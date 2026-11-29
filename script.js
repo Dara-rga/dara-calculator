@@ -9,15 +9,16 @@ const themeIcon = document.getElementById("themeIcon");
 const themeColor = document.getElementById("themeColor");
 const languageButtons = document.querySelectorAll(".language-button");
 const dashboardSearch = document.getElementById("dashboardSearch");
-const discountTab = document.getElementById("discountTab");
-const targetTab = document.getElementById("targetTab");
-const profitTab = document.getElementById("profitTab");
-const expTab = document.getElementById("expTab");
+const calculateTab = document.getElementById("calculateTab");
 const appsTab = document.getElementById("appsTab");
-const discountPanel = document.getElementById("discountPanel");
-const targetPanel = document.getElementById("targetPanel");
-const profitPanel = document.getElementById("profitPanel");
-const expPanel = document.getElementById("expPanel");
+const calculatePanel = document.getElementById("calculatePanel");
+const calculatorCards = document.querySelectorAll(".calculator-card");
+const calculatorOptions = document.querySelectorAll(".calculator-option");
+const calculatorGrid = document.getElementById("calculatorGrid");
+const calculatorWelcome = document.getElementById("calculatorWelcome");
+const calculatorDialog = document.getElementById("calculatorDialog");
+const openCalculatorChooserButton = document.getElementById("openCalculatorChooser");
+const changeCalculatorButton = document.getElementById("changeCalculatorButton");
 const appsPanel = document.getElementById("appsPanel");
 const appsHeading = document.getElementById("appsHeading");
 const appsDescription = document.getElementById("appsDescription");
@@ -25,13 +26,27 @@ const appPicker = document.getElementById("appPicker");
 const openWheelAppButton = document.getElementById("openWheelApp");
 const openStockAppButton = document.getElementById("openStockApp");
 const openLotteryAppButton = document.getElementById("openLotteryApp");
+const openExpGuideAppButton = document.getElementById("openExpGuideApp");
 const luckyWheelView = document.getElementById("luckyWheelView");
 const stockSupervisorView = document.getElementById("stockSupervisorView");
 const lotteryAppView = document.getElementById("lotteryAppView");
+const expGuideView = document.getElementById("expGuideView");
 const stockSupervisorOverview = document.getElementById("stockSupervisorOverview");
 const stockFeaturePicker = document.getElementById("stockFeaturePicker");
 const openIncomingExpButton = document.getElementById("openIncomingExp");
 const incomingExpView = document.getElementById("incomingExpView");
+const openCompanyCategoryDialogButton = document.getElementById("openCompanyCategoryDialog");
+const openCompanyConditionsFromGuideButton = document.getElementById("openCompanyConditionsFromGuide");
+const companyCategoryDialog = document.getElementById("companyCategoryDialog");
+const closeCompanyCategoryDialogButton = document.getElementById("closeCompanyCategoryDialog");
+const companyCategoryHeading = document.getElementById("companyCategoryHeading");
+const companyTypeColumnHeader = document.getElementById("companyTypeColumnHeader");
+const companyMilkPowderNote = document.getElementById("companyMilkPowderNote");
+const companyCategoryOptions = document.querySelectorAll(".company-category-option");
+const companyConditionSearch = document.getElementById("companyConditionSearch");
+const companySearchStatus = document.getElementById("companySearchStatus");
+const companyConditionsRows = document.getElementById("companyConditionsRows");
+const companyConditionsTableWrap = document.querySelector(".stock-feature-detail .company-conditions-table-wrap");
 const wheelNamesInput = document.getElementById("wheelNames");
 const saveWheelNamesButton = document.getElementById("saveWheelNames");
 const resetWheelButton = document.getElementById("resetWheel");
@@ -42,6 +57,1066 @@ const wheelStatus = document.getElementById("wheelStatus");
 const wheelRemaining = document.getElementById("wheelRemaining");
 const wheelWinners = document.getElementById("wheelWinners");
 const wheelStorageKey = "dragon-calculator-lucky-wheel-v1";
+const companyConditions = [
+  ["A2 Milk Powder", "7.5", 6],
+  ["APLUS", "7.5", 6],
+  ["Abbot (Similac + Glucerna+ Isomil+Pediasure+Ensure)", "4.5", 3],
+  ["Anlene", "7.5", 6],
+  ["Aptamil", "4.5", 3],
+  ["Alula", "7.5", 6],
+  ["Black More", "7.5", 6],
+  ["Bellamy's", "11", null, "alert"],
+  ["Baby Bio", "11", null, "warning"],
+  ["Balactan", "7.5", 6],
+  ["Mamilac", "7.5", 6],
+  ["Danalac Goat Milk", "7.5", 6],
+  ["Dana Milk", "7.5", 6],
+  ["Danalac Gold", "7.5", 6],
+  ["Danalac Standard", "7.5", 6],
+  ["Dumex", "4.5", 3],
+  ["Enfagrow Singapore", "10", null, "warning"],
+  ["Enfagrow Thailand (Mega)", "5.5", 4],
+  ["Enfagrow USA", "5", null],
+  ["Enfamil USA", "5", null],
+  ["En-Lac", "11.5", 10],
+  ["France Bebe", "4.5", 3, "alert"],
+  ["France Bebe Premium", "4.5", 3],
+  ["France Bebe Bio", "4.5", 3, "alert"],
+  ["France Lait", "4.5", 3],
+  ["Gaulac", "7.5", 6],
+  ["Guigoz (Product France)", "8", null, "warning"],
+  ["Nature One", "7.5", 6],
+  ["Grow Plus", "8.5", 7],
+  ["Hey Care", "7.5", 6],
+  ["Kabrita", "5.5", 4],
+  ["Leben", "10", null, "warning"],
+  ["Natalplex", "7.5", 6],
+  ["Neolact", "7.5", 6],
+  ["Nestle Lactogent", "4.5", 3],
+  ["Nestle Nan", "4.5", 3],
+  ["Oli6", "7.5", 6],
+  ["BTNATURE", "7.5", 6],
+  ["Nutrigold", "5.5", 4],
+  ["Pronuben", "11.5", 10],
+  ["Physiolac", "12", null, "warning"],
+  ["Physiolac Mum", "10", null],
+  ["Picot", "7.5", 6],
+  ["Primavita", "11.5", 10],
+  ["Modilac", "7.5", 6],
+  ["Meiji", "7.5", 6],
+  ["Meiji (RakuRaku Cube)", "4.5", 3],
+  ["Regilait", "4.5", 3],
+  ["Royal Premium Gold", "7.5", 6],
+  ["Bubs", "7.5", 6],
+  ["S-26 (Singapore)", "3.5", 2],
+  ["Similac (USA)", "10", null, "warning"],
+  ["Star Grow", "4.5", 3],
+  ["USA Product New", "8", null, "warning"],
+  ["Oz Farm", "7.5", 6],
+  ["MEGMILK", "7.5", 6, "alert"],
+  ["Maeil", "7.5", 6, "alert"],
+  ["XO", "4.5", 3]
+];
+const companyFreshMilkConditions = [
+  ["Angkor Milk", "4.5ខែឡើង", "មិនប្តូរ"],
+  ["Anmum", "3ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Abbot (Similac Fresh Milk)", "2.5ខែឡើង", "ដូរមុន Expire 1ខែ"],
+  ["A2", "2ខែឡើង", "មិនប្តូរ", "warning"],
+  ["A2 USA(130979)", "2ខែឡើង", "មិនប្តូរ", "alert"],
+  ["Kirkland", "2ខែឡើង", "មិនប្តូរ", "alert"],
+  ["Aptamil", "2.5ខែឡើង", "ដូរមុន Expire 1ខែ"],
+  ["Able Farm", "4.5ខែឡើង", "ដូរមុន Expire 3ខែ"],
+  ["Australia's own", "4.5ខែឡើង", "ដូរមុន Expire 3ខែ"],
+  ["Challenge", "", "", "warning"],
+  ["Baby Bio", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Bambix", "4.5ខែឡើង", "ដូរមុន Expire 3ខែ"],
+  ["Blue Diamond", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Chock Chai", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Chock Chai", "4.5ខែឡើង", "ដូរមុន Expire 3ខែ"],
+  ["Cowhead", "3ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Dumex", "2.5ខែឡើង", "ដូរមុន Expire 1ខែ"],
+  ["Dumex Dugro", "2.5ខែឡើង", "ដូរមុន Expire 1ខែ"],
+  ["Dumex Hi-Q", "3ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Dumex Super Gold", "2.5ខែឡើង", "ដូរមុន Expire 1ខែ"],
+  ["Dutch Mill", "3.5ខែឡើង", "ដូរមុន Expire 2ខែ"],
+  ["Ensure (USA)", "3ខែឡើង", "មិនប្តូរ", "warning"],
+  ["fortilia", "2.5ខែឡើង", "ដូរមុន Expire 1ខែ"],
+  ["Abbot (Ensure, Glucerna, Pediasure)", "2.5ខែឡើង", "ដូរមុន Expire 1ខែ"],
+  ["Enfagrow", "3ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Enfagrow USA", "6ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Guigoz", "3ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Gud", "4.5ខែឡើង", "ដូរមុន Expire 3ខែ"],
+  ["Indomilk", "2.5ខែឡើង", "ដូរមុន Expire 1ខែ", "success"],
+  ["Star Grow", "1.5ខែឡើង", "ប្តូរ 1ខែ"],
+  ["Kirisu", "10ថ្ងៃ", "មិនប្តូរ"],
+  ["So Natural", "4.5ខែឡើង", "ដូរមុន Expire 3ខែ"],
+  ["Marigold", "4.5ខែឡើង", "ដូរមុន Expire 3ខែ"],
+  ["Magnolia", "3.5ខែឡើង", "ដូរមុន Expire 2ខែ"],
+  ["Matilia", "4ខែឡើង", "មិនប្តូរ"],
+  ["Nestle (Milo)", "3ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Nestle", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Nestle", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Nestle Lactogent", "2.5ខែឡើង", "ដូរមុន Expire 1ខែ"],
+  ["Pediasure (USA)", "3ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Pediasure (Singapore)", "2.5ខែឡើង", "ដូរមុន Expire 1ខែ"],
+  ["Promess", "4.5ខែឡើង", "ដូរមុន Expire 3ខែ"],
+  ["Devondale", "3.5ខែឡើង", "ប្តូរ 2ខែ"],
+  ["Dana Milk", "2.5ខែឡើង", "ប្តូរ 1ខែ", "alert"],
+  ["Varna", "8.5ខែឡើង", "មិនប្តូរ"],
+  ["Maeil", "1ខែឡើង", "ប្តូរ 14ថ្ងៃ"],
+  ["S-26 Thailand", "3ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Lactimel", "4.5ខែឡើង", "ដូរមុន Expire 3ខែ"],
+  ["Farm Fresh (minifood trading)", "2.5ខែឡើង", "ដូរមុន Expire 1ខែ"],
+  ["Farm Fresh (Meiji)", "3.5ខែឡើង", "ប្តូរ 2ខែ"],
+  ["DAESANG", "2.5ខែឡើង", "ដូរមុន Expire 1ខែ"],
+  ["Goodday milk", "4.5ខែឡើង", "ដូរមុន Expire 3ខែ"],
+  ["Living Planet", "5ខែឡើង", "មិនប្តូរ"],
+  ["Meiji MeiBalance", "3.5ខែឡើង", "ប្តូរ 2ខែ"],
+  ["NutiMilk", "2.5ខែឡើង", "ដូរមុន Expire 1ខែ"],
+  ["Arla", "4ខែឡើង", "មិនប្តូរ"],
+  ["KINNS Dairy", "4.5ខែឡើង", "ដូរមុន Expire 3ខែ"],
+  ["Kikkoman", "6ខែឡើង", "មិនប្តូរ", "alert"],
+  ["Farm Fresh", "4.5ខែឡើង", "ប្តូរ 3ខែ", "alert"],
+  ["Oatly", "4.5ខែឡើង", "ប្តូរ 3ខែ", "alert"],
+  ["Meadow Fresh", "4.5ខែឡើង", "ប្តូរ 3ខែ", "alert"],
+  ["Ultra Milk", "4ខែឡើង", "មិនប្តូរ", "alert"],
+  ["KIN A2", "40ខែឡើង", "ប្តូរ 6ខែ", "alert"],
+  ["PURE HARVEST", "5ខែឡើង", "មិនប្តូរ", "alert"],
+  ["THAI-DENMARK", "3ខែឡើង", "មិនប្តូរ", "warning"]
+];
+const companyBabyDiaperConditions = [
+  ["Amico", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["BC Product", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Baby Love", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Bambo", "៣.៥ខែឡើង", "ប្តូរមុន Expire ២ខែ"],
+  ["BestDRY", "៥.៥ខែឡើង", "ប្តូរមុន Expire ៤ខែ"],
+  ["Bobby", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Mokomori", "៤.៥ខែឡើង", "ប្តូរមុន Expire ៣ខែ"],
+  ["Bippi", "១៣ខែឡើង", "ប្តូរមុន Expire ១២ខែ"],
+  ["Bangbyki", "៥.៥ខែឡើង", "ប្តូរមុន Expire ៣ខែ"],
+  ["Drypers", "៥.៥ខែឡើង", "ប្តូរមុន Expire ៣ខែ"],
+  ["Daddy Cares", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Elibell", "៥.៥ខែឡើង", "ប្តូរមុន Expire ៤ខែ"],
+  ["Hiya", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Moony", "៧.៥ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["ECOBOOM", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Goon", "៨.៥ខែឡើង", "ប្តូរមុន Expire ៧ខែ"],
+  ["Huggies", "៤.៥ខែឡើង", "ប្តូរមុន Expire ៣ខែ"],
+  ["Huggies (USA)", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["JUJU & PONY", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Cori Cori", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Little One", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Mamy Poko", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Smart Angel", "១ឆ្នាំឡើង", "ប្តូរ"],
+  ["Merries", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["MOBY", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Nomeo", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Pampers Nappy USA", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Pampers Japan", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Poki Poki", "១ឆ្នាំឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Unidry", "១ឆ្នាំឡើង", "ប្តូរ"],
+  ["Whoopee", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["K-Free", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ", "alert"],
+  ["Yuniku", "៥.៥ខែឡើង", "ប្តូរមុន Expire ៣ខែ"]
+];
+const companyAdultDiaperConditions = [
+  ["ABENA", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["ARBI-Flex", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Caryn", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Certainty", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Lifree", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Sun Mate", "១ឆ្នាំឡើង", "ប្តូរ"]
+];
+const companyBabyWipeConditions = [
+  ["BC Product", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Pura", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ", "alert"],
+  ["nufresh", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ", "alert"],
+  ["Bambo", "៧.៥ខែឡើង", "ប្តូរមុន Expire ២ខែ"],
+  ["Bippi", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Bangbyki", "៥.៥ខែឡើង", "ប្តូរមុន Expire ៣ខែ"],
+  ["Biocher", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Biolane", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Dr Brown's", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Abena", "៣.៥ខែឡើង", "ប្តូរមុន Expire ២ខែ"],
+  ["Ecoboom", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Huggies (USA)", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Johnson's (Local)", "៣.៥ខែឡើង", "មិនប្តូរ", "warning"],
+  ["K-Mom", "៥.៥ខែឡើង", "ប្តូរមុន Expire ៤ខែ"],
+  ["Klorane", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Kirkland", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Ohany", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Baby Love", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Lamoon", "16ខែឡើង", "មិនប្តូរ"],
+  ["Little One", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Little Me", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Jackie", "១២.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Smart Angel", "១ឆ្នាំឡើង", "មិនប្តូរ"],
+  ["Mamy Poko", "14ខែឡើង", "មិនប្តូរ"],
+  ["Moko Mori", "៥.៥ខែឡើង", "ប្តូរមុន Expire ៣ខែ"],
+  ["KOKOFIT", "២.៥ខែឡើង", "ប្តូរ ១ខែ"],
+  ["Moby", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Nomeo", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Pampers Wipe USA", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Pampers Wipe Japan", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Japan Product", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["GOONGBE", "20ខែឡើង", "ប្តូរមុន Expire 18ខែ"],
+  ["Parent's Choice", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Pigeon", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["JUJU&PONY", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Pureen", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["SaintAmand", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Wibbie", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Kangaroo Mommy", "១៣.៥ខែឡើង", "ប្តូរមុន Expire ១២ខែ"],
+  ["Disney ZOOTOPIA", "12ខែឡើង", "មិនប្តូរ"],
+  ["Disney MICKEY", "12ខែឡើង", "មិនប្តូរ"],
+  ["Unidry", "12ខែឡើង", "មិនប្តូរ", "alert"],
+  ["Bebesup", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["TrioCare", "9.5ខែឡើង", "ប្តូរមុន Expire 8ខែ"],
+  ["Yuniku", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"]
+];
+const companyTissueConditions = [
+  ["BC Product", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Cellox", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Comfy", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Moby", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Scott", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Kapbaah", "4.5ខែឡើង", "ប្តូរមុន 3ខែ"],
+  ["Keepo", "អស់មុនលក់", "អត់ប្តូរ"],
+  ["Nomeo", "អស់មុនលក់", "អត់ប្តូរ"],
+  ["Vinda", "7.5ខែឡើង", "ប្តូរមុន 6ខែ"],
+  ["Kleenex", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Little One", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["USA Product New", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Vatey Tissue", "១ឆ្នាំឡើង", "ប្តូរមុន 6ខែ"],
+  ["Pura", "7.5ខែឡើង", "ប្តូរមុន 6ខែ"],
+  ["ABENA", "7.5ខែឡើង", "ប្តូរមុន 6ខែ"],
+  ["Tessa", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"]
+];
+const companyFoodSpecialConditions = [
+  ["KinA2", "4ខែឡើង", "ប្តូរមុន Expire 3ខែ", "alert"]
+];
+const companyFoodYogurtConditions = [
+  ["Geber", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Angkor Milk", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Milkana", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Elle & Vire", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Bubs", "៤.៥ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Well & Good", "៦ខែឡើង", "មិនប្តូរ"],
+  ["Yabon", "៤.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Ella's", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Home & Kids", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["Piccolo", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Nestle", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Happy Baby", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Happi Sippi", "២.៥ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["cheeki monki", "៣.៥ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["Blédina", "២ខែឡើង", "ប្តូរ"],
+  ["Little Bio", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Dutchie", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["France Bebe Bio", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["Baby Bio", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Only Organic", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["USA Product New", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Arla Natural Yogurt", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Ivenet", "២.៥ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Indomilk", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ", "success"],
+  ["កូនប៉ូវ (Yogurt ស្ងួត)", "6ខែឡើង", "មិនប្តូរ", "alert"],
+  ["កូនប៉ូវ (Fresh Yogurt)", "១-២ថ្ងៃ (ក្រោយថ្ងៃផលិត)", "មិនប្តូរ", "alert"],
+  ["Babychan", "៦ខែឡើង", "មិនប្តូរ"],
+  ["Milna", "៦ខែឡើង", "មិនប្តូរ", "warning"]
+];
+const companyFoodPorridgeConditions = [
+  ["បបរមាតា", "4ខែឡើង", "ប្តូរមុនExpire 3ខែ", "alert"],
+  ["Gerber", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["PICNIC BABY", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Bubs", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Ryohin", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Ivenet", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Pigeon Product Japan", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Happy Baby", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Bledina", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["France Bebe Bio", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["Babychan", "៦ខែឡើង", "មិនប្តូរ", "alert"],
+  ["Babywum", "៦ខែឡើង", "មិនប្តូរ", "alert"],
+  ["Baby Bio", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["USA Product New", "២ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Japan Product", "៦ខែឡើង", "មិនប្តូរ", "warning"],
+  ["cheeki monki", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["Little Bio", "4.5ខែឡើង", "ប្តូរមុន Expire 4ខែ"],
+  ["KhmerngChhlat", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Maeil", "2.5ខែឡើង", "45ថ្ងៃ"]
+];
+const companyFoodCerealConditions = [
+  ["Baby’s Hungry", "2ខែឡើង", "មិនប្តូរ", "alert"],
+  ["Baby Bio", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["BRUGGEN", "2.5ខែឡើង", "45ថ្ងៃ"],
+  ["BABY NATURA", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Bubs", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Knorr", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["BEBE FOOD KOREA", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Maeil", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Nobi Nobi", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Cow & Gate", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Danalac", "7ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["Promina", "4ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["ក្មេងឆ្លាតបបរគ្រប់គ្រឿង", "៤.៥ខែឡើង", "ប្តូរមុនExpire 3ខែ"],
+  ["EIYO", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Gerber", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Honilac", "4ខែឡើង", "ប្តូរមុន Expire 4ខែ"],
+  ["Little Bio", "4ខែឡើង", "ប្តូរមុន Expire 4ខែ"],
+  ["Milna", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Mr & Mrs", "3ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["Nestle Cerelac", "4ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Temmy's", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["POST", "3ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Ivenet", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Gompyo", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["KP green Food", "3ខែឡើង", "ប្តូរមុន Expire 2ខែ", "alert"],
+  ["Wakodo", "4ខែឡើង", "ប្តូរមុន Expire 3ខែ"]
+];
+const companyFoodNoodleConditions = [
+  ["Baby’s Hungry", "១ឆ្នាំឡើង", "មិនប្តូរ", "alert"],
+  ["Noodle Mama", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Noodle Wai wai", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Enaak", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["7Select", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Nongshim", "4ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["cheeki monki", "3ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["Basraq Pororo", "3ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["Ryohin", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Love Earth", "2ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Noodle Korean", "4ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Nissin", "3ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Japan Product", "៧ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Babychan", "១ឆ្នាំឡើង", "មិនប្តូរ"],
+  ["Bebest", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["TOKYO", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Noodle Little Cook", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"]
+];
+const companyFoodBabyFoodConditions = [
+  ["Japan Product", "៧ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Love Earth", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Pigeon Product Japan", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Ryohin", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["KPgreenfood", "3ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["GOMPYO (Hot Cake, Souffle Pancake)", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["QBB Cheese Dessert", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Ivenet", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Bebest", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Daesang", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"]
+];
+const companyFoodSaltConditions = [
+  ["Babywum", "9ខែឡើង", "មិនប្តូរ", "alert"],
+  ["Baby’s Hungry", "9ខែឡើង", "មិនប្តូរ", "alert"],
+  ["THYDA", "4ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["KREUNG HLOUNG SABARA", "4ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Ivenet", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["AJINOMOTO", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["USA Product New", "៧ខែឡើង", "មិនប្តូរ", "warning"]
+];
+const companyFoodOliveConditions = [
+  ["Cobram", "7ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["Azure", "7ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["AJINOMOTO", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Bertoli", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ", "alert"],
+  ["Carbonel", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ", "alert"],
+  ["Nisshin", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Nisshin (Ouch Chankakada)", "7ខែឡើង", "ប្តូរមុន Expire 6ខែ", "alert"],
+  ["Showa", "7ខែឡើង", "ប្តូរមុន Expire 6ខែ", "alert"],
+  ["Dongwon", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ", "alert"],
+  ["Sajo", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ", "alert"],
+  ["Olive 1629", "7ខែឡើង", "ប្តូរមុន Expire 6ខែ"]
+];
+const companyFoodGeneralConditions = [
+  ["Able Farm", "4ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["OREO", "3ខែឡើង", "មិនប្តូរ", "warning"],
+  ["BOURBON", "3ខែឡើង", "មិនប្តូរ", "warning"],
+  ["RIBON-STICK JELLY", "2ខែឡើង", "មិនប្តូរ", "warning"],
+  ["EIVA", "3ខែឡើង", "មិនប្តូរ", "warning"],
+  ["ANBER", "2ខែឡើង", "មិនប្តូរ", "warning"],
+  ["KIDs&MAMA", "2ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Bingo (Seaweed)", "5ខែឡើង", "មិនប្តូរ"],
+  ["Wando (Seaweed)", "5ខែឡើង", "មិនប្តូរ"],
+  ["Loeng Manut", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["GYOMU Pure Honey", "4ខែឡើង", "មិនប្តូរ"],
+  ["PURE HARVEST", "5ខែឡើង", "មិនប្តូរ", "alert"],
+  ["Tiral", "4ខែឡើង", "មិនប្តូរ", "alert"],
+  ["Frutia", "4ខែឡើង", "មិនប្តូរ", "alert"],
+  ["Caplico", "4ខែឡើង", "មិនប្តូរ", "alert"],
+  ["GINBIS", "4ខែឡើង", "មិនប្តូរ", "alert"],
+  ["Trolli", "4ខែឡើង", "មិនប្តូរ", "alert"],
+  ["Gummy's", "4ខែឡើង", "មិនប្តូរ", "alert"],
+  ["ម្សៅត្រីល្អិត", "៣.៥ខែឡើង", "ប្តូរមុន Expire 2ខែ"]
+];
+const companySnackConditions = [
+  ["BABY FARM", "6ខែឡើង", "មិនប្តូរ"],
+  ["Bebest (Korean Products [Imported Vietnam.])", "3ខែឡើង", "មិនប្តូរ"],
+  ["Kwang Cheon Kim (Korean Products Imported Vietnam.)", "6ខែឡើង", "មិនប្តូរ"],
+  ["Tip Top", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["DRAGONFLY", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["DDM", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ", "alert"],
+  ["Apple Monkey", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["BEBEFOOD KOREA", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Baby Bites", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["BABY NATURA", "5.5ខែឡើង", "ប្តូរមុន Expire 4ខែ"],
+  ["Bambix", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Little Bio", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Promina", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Promina (puff)", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Bebest (Prime Products)", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["HATAI", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["kin's", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Barilla", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["KOKIRI", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Baby Bio", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Bledina", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Creamy Filled", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Disney", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Well & Good", "6ខែឡើង", "មិនប្តូរ", "warning"],
+  ["7Eleven", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Nestle (សៀកលី)", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["PICK ME", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["KILIN", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["bibigo", "4ខែឡើង", "មិនប្តូរ"],
+  ["Babe dang", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["SOLO", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Manjun", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Deli Foods", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["iLDONG", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Nobi Nobi", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Dr.Nature", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["Kemy", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["OCHO BING", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["Ryohin", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Pigeon Product Japan", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Gerber", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Greenday", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Happy Baby", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["LyLy Snack", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Honilac", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["Kellogg's", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Kraft", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Milna", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Mister Potato", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["ivenet Bebe", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Fullo", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Nestle", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["OREO", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["OREO (Japan-Baby Mart Items)", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Only Organic", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["PRETZ", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Pocky", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Monde", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ", "alert"],
+  ["Temmy's", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Wakodo", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Maeil", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["M&M", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["AFC", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Tao kae noi", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["France Bebe Bio", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["Big C", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Creamity", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Danisa", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Julie's", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Japan Product", "3ខែឡើង", "មិនប្តូរ", "warning"],
+  ["LEXUS", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["PRAN", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Top", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Nabati", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["TABERU", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Loacker", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Solite", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Meiji", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Mister Potato", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["ORION", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Pop Corn", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Roma", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["HMF", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["COLADA", "4.5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["LAVISH", "4.5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Shoon Fatt", "4.5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Want-Want", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["ស្នាដៃកូនខ្មែរ", "2.5ខែឡើង", "ដូរមុន Expire 1ខែ"],
+  ["ឡឹង ម៉ានុត", "4.5ខែឡើង", "ដូរមុន Expire 3ខែ"],
+  ["Big Roll", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Big Bang", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["WF", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["HELLO BEE BEE", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Big Sheet", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Koike", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["PaPang", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Genji", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Jinju", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Richy", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["ivenet Bebe", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Kim&Kim", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["KWANGCHEONKIM (KCK) (Minifood Trading)", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Pringles", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["WonderTok", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ", "warning"],
+  ["Sweet Monster", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ", "warning"],
+  ["Binari", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Basraq Pororo", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["YBC", "3ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Monesco", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ", "alert"],
+  ["Bourbon", "4ខែឡើង", "មិនប្តូរ", "alert"],
+  ["EIWA", "4ខែឡើង", "មិនប្តូរ"],
+  ["Enaak", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["GINBIS", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["HATAI (Baby Mart)", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["MACDA", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Matsunaga", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["POST", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["KP green Food", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ", "alert"],
+  ["Babychan", "6ខែឡើង", "មិនប្តូរ", "alert"],
+  ["Babywum", "6ខែឡើង", "មិនប្តូរ", "alert"],
+  ["Cheeki monki", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["Love Earth", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["DeeFruit", "7.5ខែឡើង", "ប្តូរ 6ខែ", "alert"],
+  ["GINBIS", "4ខែឡើង", "មិនប្តូរ", "alert"],
+  ["Win2", "4ខែឡើង", "មិនប្តូរ", "warning"]
+];
+const companyCandyConditions = [
+  ["Disney", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Dairy Milk", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Trident", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Nico Nico", "2ខែឡើង", "មិនប្តូរ", "alert"],
+  ["Little Bio", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Pigeon Product Japan", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Haribo", "3ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["CHEWITS", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["The Jelly Bean", "3ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["Kinder", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ", "success"],
+  ["Marshmallows", "3ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["Milk Tablets", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["My Chewy", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Nestle", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Nestle Kitkat", "3ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["Peppa Pig", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Play", "3ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["USA Product New", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Japan Product", "3ខែឡើង", "មិនប្តូរ", "warning"],
+  ["DeeFruit", "7.5ខែឡើង", "ប្តូរ 6ខែ", "alert"],
+  ["Babyum", "6ខែឡើង", "មិនប្តូរ", "alert"],
+  ["ORIHiro", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["RIBON", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["YUKIGUNI AGURI", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Measty", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ", "alert"],
+  ["Lotte ZERO", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ", "alert"],
+  ["M & M", "3ខែឡើង", "ប្តូរមុន Expire 2ខែ"]
+];
+const companySugarConditions = [
+  ["Date Me", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"]
+];
+const companySnackNotes = [
+  ["ចំពោះទំនិញដែលមិនមាន Brand ហើយនៅក្នុង Category ទាំងអស់នេះ", "4ខែឡើង", "មិនប្តូរ"],
+  ["ចំពោះទំនិញដែលមាននៅក្នុង Vendor សៀកលី (Thai Product) ទោះបីជា Brand ដូចទៅនឹងទំនិញប្តូរក៏ដោយ", "4ខែឡើង", "មិនប្តូរ"]
+];
+const companyInsectSpecialConditions = [
+  ["naga balm", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ", "alert"]
+];
+const companyInsectPestControlConditions = [
+  ["BC Product", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Jumbo", "16ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Jackie", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["K-Mom", "5.5ខែឡើង", "ប្តូរមុន Expire 4ខែ"],
+  ["Kindee", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Lamoon", "16ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Ryohin", "10ខែឡើង", "មិនប្តូរ", "warning"],
+  ["OFF", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Kangaroo Mommy", "13.5ខែឡើង", "ប្តូរមុន Expire 12ខែ"],
+  ["Aiaoon", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["Japan Product", "10ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Jolly (Electric Mosquito Liquid, Spray, Patch)", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ", "alert"],
+  ["Bear", "19.5ខែឡើង", "ប្តូរមុន Expire 18ខែ"],
+  ["YSP", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["Biolane", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ", "alert"],
+  ["Skin Vape", "១ឆ្នាំឡើង", "មិនប្តូរ", "success"],
+  ["Raid", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"]
+];
+const companySprayConditions = [
+  ["Bath & Body Works", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Biolane", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["Dove", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["SAKKIN WATER", "6ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["BDFERM", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["Suave", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"]
+];
+const companyAirFreshenerConditions = [
+  ["NEVI", "១ឆ្នាំឡើង", "មិនប្តូរ", "alert"],
+  ["CleanS", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ", "alert"],
+  ["Glade", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Jackie", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["Lysol", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Shent", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"]
+];
+const companyRollOnConditions = [
+  ["Degree", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Dove", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Chicco", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["Johnson's USA", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Klorane", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ", "success"],
+  ["ABENA", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["Nivea", "16ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Secret", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"]
+];
+const companyShampooCategoryRows = [
+  ["Hair Care", "សាប៊ូកក់សក់មនុស្សធំ", "Featheraqua", "៤.៥ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Shampoo & Conditioner", "សាប៊ូកក់សក់នឹងបន្ទន់មនុស្សធំ", "ARGANIC", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Adult Wash", "សាប៊ូដុសខ្លួនមនុស្សធំ", "Barbie", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Facial Cleansers", "ហ្វមលាងមុខ", "Clear", "16ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Water Hygiene", "ទឹកអនាម័យ", "Dove", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Baby Head to Toe", "សាប៊ូកក់នឹងដុសខ្លួនទារក", "Famasi", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Bady Lotion & Cream", "ប្រភេទឡេ  Oil & Cream", "Head & Shoulders", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Baby Bath", "សាប៊ូដុសខ្លួនទារក", "Nivea (Local)", "16ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Baby Powder", "ប្រភេទម្សៅ", "PANTENE", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Baby Hand Wash", "ប្រភេទសាប៊ូលាងដៃ", "Rejoice", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Kids Shampoo & Conditioner", "សាប៊ូកក់សក់ នឹងបន្ទន់កុមារ", "Suave", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Baby Shampoo", "ប្រភេទសាប៊ូកក់សក់ទារក", "Sunsilk", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Soap Gift Set", "ឈុតកាដូរសាប៊ូ", "TRESemme", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Laundry Care", "សាប៊ូបោកខោអាវ", "Aussie", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Floor Care", "សាប៊ូជូតឥដ្ឋ", "Babi Mild", "៨.៥ខែឡើង", "ប្តូរមុនExpire 7ខែ"],
+  ["Glass Cleaner", "សាប៊ូបាញ់សម្អាតផ្សេងៗ", "D-Nee", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Liquid Cleanser", "សាប៊ូលាងដប", "Johnson's (USA)", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Dishwashing Liquid", "សាប៊ូលាងចាន", "Johnson's (Local)", "16ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Fabric Softener", "សាប៊ូបន្ទន់ នឹង ទឹកក្រអូប", "Kindee", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Diaper Rash", "លាបរលាកខោទឹកនោម នឹងរលាកផ្សេងៗ", "Kodomo", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"]
+];
+const companyShampooSkinCareRows = [
+  ["SAKKIN WATER", "៤ខែឡើង", "ប្តូរមុនExpire 3ខែ"],
+  ["Elite Baby", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["GAIA Natural Baby", "៤.៥ខែឡើង", "ប្តូរមុនExpire 3ខែ"],
+  ["Corin de Farm", "៤.៥ខែឡើង", "ប្តូរមុនExpire 3ខែ"],
+  ["Aiaoon", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["B'5", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"]
+];
+const companyShampooOtherRows = [
+  ["SAKS", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Dove", "8.5ខែឡើង", "ប្តូរមុនExpire 7ខែ", "alert"],
+  ["GROWNSY", "19.5ខែឡើង", "ប្តូរមុន Expire 18ខែ"],
+  ["CleanS", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Organic Ground", "1ឆ្នាំឡើង", "មិនប្តូរ"],
+  ["ORA", "4.5ខែឡើង", "ប្តូរមុនExpire 3ខែ"],
+  ["ORA", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["KENZEN", "4.5ខែឡើង", "ប្តូរមុនExpire 3ខែ"],
+  ["Mustela", "១ឆ្នាំឡើង", "មិនប្្តូរ"],
+  ["MALO", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Little Me", "១ឆ្នាំឡើង", "មិនប្តូរ"],
+  ["Little Bio", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Lux", "16ខែឡើង", "មិនប្តូរ"],
+  ["BDM", "១ឆ្នាំឡើង", "មិនប្តូរ"],
+  ["Nomieo", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Ivenet", "2.5ខែឡើង", "ប្តូរមុនExpire 1ខែ"],
+  ["Eco-Soap", "4.5ខែឡើង", "ប្តូរមុនExpire 3ខែ"],
+  ["Himalaya", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Moist Diane", "13.5ខែឡើង", "ប្តូរមុនExpire 12ខែ"],
+  ["Danut", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Smart Angel", "១ឆ្នាំឡើង", "មិនប្តូរ"],
+  ["LOR", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Think Nature", "4.5ខែឡើង", "ប្តូរមុនExpire 3ខែ"],
+  ["SAAT", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["My BeBe", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["OCIIO", "4.5ខែឡើង", "ប្តូរមុនExpire 3ខែ"],
+  ["Enfant", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["OKA", "4.5ខែឡើង", "ប្តូរមុនExpire 3ខែ"],
+  ["EMPRESS", "4.5ខែឡើង", "ប្តូរមុនExpire 3ខែ"],
+  ["RINS", "4.5ខែឡើង", "ប្តូរមុនExpire 3ខែ"],
+  ["Lucky Baby", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["dmp", "13.5ខែឡើង", "ប្តូរមុនExpire 12ខែ"],
+  ["Senso", "៧.៥ឆ្នាំឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Kangaroo Mommy", "13.5ខែឡើង", "ប្តូរមុនExpire 12ខែ"],
+  ["Fromom", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Neutrogena", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["ecostore", "១ឆ្នាំឡើង", "មិនប្តូរ", "alert"],
+  ["Mongdies", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["USA Prodcut New (Noodle &Boo...)", "១០ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Earth Choice", "4.5ខែឡើង", "ប្តូរមុនExpire 3ខែ"],
+  ["OC Organic", "4.5ខែឡើង", "ប្តូរមុនExpire 3ខែ"],
+  ["Baby Shark", "១០ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Besura", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Tuoori", "13.5ខែឡើង", "ប្តូរមុនExpire 12ខែ"],
+  ["Chicco", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["ABENA", "3.5ខែឡើង", "ប្តូរមុនExpire 2ខែ"],
+  ["Blippi", "១០ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Barbie", "១០ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Coppertone", "១០ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Trolls", "១០ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Arau", "៧.៥ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["KLEN", "៧.៥ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Pigeon Product Japan", "១០ខែឡើង", "មិនប្តូរ", "warning"],
+  ["GOONGBE", "20 ខែឡើង", "ប្តូរមុនExpire 18ខែ", "info"],
+  ["Somanea Lotus", "មិនមានថ្ងៃផុតកំណត់", "គិតចាប់ពីថ្ងៃបើកប្រើ 3ខែ", "info"],
+  ["Pigeon", "៧.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Pigeon Product Japan", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Pureen", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Sanosan", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Life Boy", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Citra", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Fruiser", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Klorane (Nappy Cream)", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Klorane (Anti Hair Loss)", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Klorane (Dry Shampoo)", "7.5ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Protex", "៤.៥ខែឡើង", "ប្តូរមុនExpire 3ខែ"],
+  ["Shokubutsu", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Vaseline (Men)", "16ខែឡើង", "មិនប្តូរ", "warning"],
+  ["POND'S", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Biolane", "៧.៥ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Femfresh", "៤.៥ខែឡើង", "ប្តូរមុនExpire 3ខែ"],
+  ["Bio-Oil", "៨.៥ខែឡើង", "ប្តូរមុនExpire 7ខែ"],
+  ["PH Care", "៧.៥ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Saforelle", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Aveeno", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Baby Magic", "៧.៥ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Celliz", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Cetaphil", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Curash", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Drypers", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Japan Product", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["I Dore", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["K-Mom", "៥.៥ខែឡើង", "ប្តូរមុនExpire 4ខែ"],
+  ["Laffair", "៤.៥ខែឡើង", "ប្តូរមុនExpire 3ខែ"],
+  ["Lamoon", "16ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Mustela", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Noodle&Boo", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Charlie", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Aquaphor", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Baby Bee", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Babyganics", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Bath & Body Works", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Bepanthen", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Biocher", "៧.៥ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Condio", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Disney", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Avergers", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Minions", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Paw Petrol", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Spide-Man", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Troll", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["USA (Cerave)", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Clotrimazole", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Aqua", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Assured", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["BC Product", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Green Cross", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["KLEN", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["OKA", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Pipper", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Briz", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Downy", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Fineline", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Hygiene", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["PAO", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Tide", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Viso", "13ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Xam", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Duck", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Glade", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Whiz", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Winwow", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Jackie", "៧.៥ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["PRO", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["TEEPOL", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Toddy", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["LION", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Sunlight", "13ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Comfort", "8ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Calendula", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Desitin", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Milk Baobab", "3.5 ខែឡើង", "ប្តូរមុនExpire 2ខែ"],
+  ["Sudocream", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Juju Pony (Powder, Shampoo, Cotton Bud, Oil)", "៧.៥ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Eloezy", "៧.៥ខែឡើង", "ប្តូរមុនExpire 6ខែ"],
+  ["Aveeno", "១ឆ្នាំឡើង", "មិនប្តូរ"],
+  ["Little me", "12 ខែឡើង", "មិនប្តូរ"],
+  ["OC Naturals", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Breeze", "១ឆ្នាំឡើង", "មិនប្តូរ"],
+  ["Bebesup", "2.5 ខែឡើង", "ប្តូរមុនExpire 1ខែ"],
+  ["Carrie Junior", "12 ខែឡើង", "មិិនប្តូរ"],
+  ["Eucerin", "១ឆ្នាំឡើង", "មិនប្តូរ"],
+  ["Malizia", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Soybebe", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Ecowell", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Aishodo", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Apatheia", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Camcake", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["CICA", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Deonatulle", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Deve", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Este Quality", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["For Back", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Grace One", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Hatomugi", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Honey", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["i-SAMU", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["KUMANO", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["KAO", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["KOSE", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["KRACE", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["MASS MOLLY", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Matomage", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Meishoku", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Pelican", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["PH Care", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["p's", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Salon link", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Sana", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Senka", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Shiseido", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["StemCell", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Toami", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Tofu", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Triple", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["TSUBAKI", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Unicharm", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["YANAGIYA", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Shower Mate", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Ma Lo", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ"],
+  ["Bippi", "7.5ឆ្នាំឡើង", "ប្តូរមុនExpire ៦ខែ", "alert"],
+  ["យក្សា", "7.5 ខែឡើង", "ប្តូរមុនExpire ៦ខែ", "alert"],
+  ["Palmolive", "៤.៥ខែឡើង", "ប្តូរមុនExpire 3ខែ"]
+];
+const companyShampooNoBrandRule = [
+  "ទំនិញក្នុង Category ខាងលើដែលមិនមាន Brand",
+  "១ឆ្នាំឡើង",
+  "មិនប្តូរ"
+];
+const companyShampooGroups = [
+  ...companyShampooCategoryRows.map(([category, type, brand, expiry, condition, highlight]) => ({
+    category,
+    key: "shampoo-lotion",
+    type,
+    rows: [[brand, expiry, condition, highlight]]
+  })),
+  { category: "Skin care", key: "shampoo-lotion", type: "", rows: companyShampooSkinCareRows },
+  { category: "", key: "shampoo-unassigned", type: "", rows: companyShampooOtherRows }
+];
+const companySanitaryPadGroups = [
+  {
+    category: "Sanitary Pad",
+    key: "sanitary-pad",
+    rows: [
+      ["BC Product", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+      ["UUcare", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ", "alert"],
+      ["កញ្ញា", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ", "alert"],
+      ["Mera", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ", "alert"],
+      ["Libress", "៤.៥ខែឡើង", "ប្តូរមុន Expire 3ខែ (ថ្ងៃផុតកំណត់គឺ 4ឆ្នាំបន្ទាប់ពីថ្ងៃផលិត)"],
+      ["Sofy", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+      ["Fify", "១ឆ្នាំឡើង", "ប្តូរមុន Expire 12ខែ"],
+      ["Halen", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+      ["JUJU & PONY", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ", "alert"],
+      ["Lady Flo", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ", "alert"],
+      ["ABENA", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ", "alert"],
+      ["Cindi", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ", "alert"],
+      ["Winlon", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"]
+    ]
+  },
+  {
+    category: "Baby Pad",
+    key: "baby-pad",
+    rows: [
+      ["BC Product", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+      ["Certainty", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+      ["Moby", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+      ["Baby Pad", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+      ["Little One", "១ឆ្នាំឡើង", "មិនប្តូរ"],
+      ["Softex", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"]
+    ]
+  }
+];
+const companyDrinkConditions = [
+  ["BEBE FOOD KOREA", "៦ខែឡើង", "មិនប្តូរ", "warning"],
+  ["BELL", "១០ខែឡើង", "មិនប្តូរ", "warning"],
+  ["GERBER", "៦ខែឡើង", "មិនប្តូរ", "warning"],
+  ["USA Product New", "៦ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Ryohin", "៣ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Pigeon Product Japan", "៣ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Hong Soon", "7.5ខែឡើង", "ប្តូរមុន 6ខែ"],
+  ["Cocomong", "៣.៥ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["Olle Colle", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Capri-Sun", "១ឆ្នាំឡើង", "ប្តូរមុន Expire 9ខែ"],
+  ["Calpis", "៦ខែឡើង", "ប្តូរមុន 3ខែ"],
+  ["Perfect Earth", "៦ខែឡើង", "ប្តូរមុន 3ខែ"],
+  ["Freshy Yogurt", "7.5ខែឡើង", "ប្តូរមុន 6ខែ"],
+  ["Wakodo (Local)", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Jin Soon", "7.5ខែឡើង", "ប្តូរមុន 6ខែ"],
+  ["Jele Beautie", "៦ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Konoji", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Saint Amand", "៦ខែឡើង", "ប្តូរមុន 3ខែ"],
+  ["Japan Product", "៣ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Pororo", "1.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Martinelli's", "៦ខែឡើង", "ប្តូរមុន 3ខែ"],
+  ["Lotte", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["NAMYANG", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["ivenet Bebe", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["TT7", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Tipco (UNT)", "៦ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Olive 1629", "7.5ខែឡើង", "ប្តូរមុន 6ខែ", "alert"],
+  ["Measty", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ", "alert"],
+  ["Ribon", "៦ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Tipco (Thai)", "៦ខែឡើង", "មិនប្តូរ", "warning"]
+];
+const companyFeedingBottleGroups = [
+  {
+    category: "",
+    key: "feeding-bottle-unassigned",
+    rows: [
+      ["ROVCO", "5ឆ្នាំឡើង", "មិនប្តូរ", "alert"],
+      ["GROWNSY", "19.5ខែឡើង", "ប្តូរមុន Expire 18ខែ", "alert"]
+    ]
+  },
+  {
+    category: "គ្រប់មុខទាំងអស់លើកលែងប្រភេទសាប៊ូ",
+    key: "feeding-bottle-premature",
+    rows: [
+      ["Avent", "4ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+      ["Pigeon", "7.5ខែឡើង", "ប្តូរមុន 6ខែ"],
+      ["Simba", "4ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+      ["Natur", "2ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+      ["Lucky Baby", "7.5ខែឡើង", "ប្តូរមុន 6ខែ"],
+      ["Hibee", "១ឆ្នាំឡើង", "មិនប្តូរ"],
+      ["Smart Angel", "១ឆ្នាំឡើង", "មិនប្តូរ"],
+      ["Mam", "2ឆ្នាំឡើង", "ប្តូរមុន 6ខែ"]
+    ]
+  },
+  {
+    category: "ប្រភេទទ្រាប់ទឹកដោះ",
+    key: "feeding-bottle-starter",
+    rows: [
+      ["Moby", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+      ["Avent", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+      ["Little One", "១ឆ្នាំឡើង", "មិនប្តូរ"],
+      ["Smart Angel", "១ឆ្នាំឡើង", "មិនប្តូរ"],
+      ["Pigeon", "7.5ខែឡើង", "ប្តូរមុន 6ខែ"]
+    ]
+  }
+];
+const companyWaterConditions = [
+  ["Cristaline", "១២ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Provida", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ", "alert"],
+  ["Evian", "១២ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Kulen", "១២ខែឡើង", "មិនប្តូរ"],
+  ["Minere", "១២ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Nestle", "១២ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Lyyon", "១២ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Mont Calm", "១២ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Mont Fleur", "១២ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Mont Clar", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["O2 Water", "១២ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Onsensui", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Oxygenizer Water", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["SaintAmand", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["SanBenedetto", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Fiji Water", "៤.៥ខែឡើង", "ប្តូរមុន Expire ៣ខែ"],
+  ["V-Active", "៤.៥ខែឡើង", "ប្តូរមុន Expire ៣ខែ"],
+  ["Elan", "៤.៥ខែឡើង", "ប្តូរមុន Expire ៣ខែ"],
+  ["Kaia", "៤.៥ខែឡើង", "ប្តូរមុន Expire ៣ខែ"],
+  ["Vital", "៤.៥ខែឡើង", "ប្តូរមុន Expire ៣ខែ"],
+  ["Vittel", "១២ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Volvic", "១២ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Volvic (ខ្មែរ)", "១២ខែឡើង", "មិនប្តូរ"],
+  ["Wakodo Water (កូន155795)", "១២ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Wakodo Water (កូន141750)", "២.៥ខែឡើង", "ប្តូរមុន Expire ១ខែ"],
+  ["Water Love", "១២ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Pure Water", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Pierval", "១២ខែឡើង", "មិនប្តូរ", "warning"]
+];
+const companyDentalHealthConditions = [
+  ["SAKS", "7.5ខែឡើង", "ប្តូរមុន Expire ៦ខែ", "alert"],
+  ["CleanS", "7.5ខែឡើង", "ប្តូរមុន Expire ៦ខែ", "alert"],
+  ["Aquafresh", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Baybee", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["BC Product", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Close Up", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Colgate (Product Local)", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Colgate (Product USA)", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Chicco", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["CREST", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Darlie", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Dentiste", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["Desensin", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Dr.Brown's", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Japan Product", "១០ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Kangaroo Mommy", "13.5ខែឡើង", "ប្តូរមុន Expire 12ខែ"],
+  ["Pigeon Product Japan", "១០ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Pigeon (Company: T Depot)", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["Kindee", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Kodomo", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Lamoon", "16ខែឡើង", "មិនប្តូរ"],
+  ["Listerine", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Raiya", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["GOONGBE", "20ខែឡើង", "ប្តូរមុន Expire 18ខែ"],
+  ["Himalaya", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["red seal", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["Zettoc", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Kao", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Oras2", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["SENSODYNE", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Signal", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["The Twelve", "៦ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Trisa", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["VITIS", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["USA Product New", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Smart Angel", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Lion", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["Super Mario", "១ឆ្នាំឡើង", "មិនប្តូរ"],
+  ["Earth", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["Tsubu", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["2008", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["ecostore", "១ឆ្នាំឡើង", "មិនប្តូរ"],
+  ["Jordan", "១ឆ្នាំឡើង", "មិនប្តូរ", "alert"],
+  ["Zymafluor", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["PORORO", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["ថ្នាំដុសធ្មេញផ្កាឈូកពីរ", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"]
+];
+const companyBabyFeverReliefConditions = [
+  ["Klean & Kare", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["GROWNSY", "19.5ខែឡើង", "ប្តូរមុន Expire 18ខែ", "alert"],
+  ["NASCLEAN", "១ឆ្នាំឡើង", "មិនប្តូរ"],
+  ["Nasic Cleanse", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Physiodose", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Pigeon Product Japan", "១០ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Physiologica", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Aquamaris", "14ខែឡើង", "មិនប្តូរ", "warning"]
+];
+const companyBabyFeverReliefCoolingConditions = [
+  ["naga balm", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ", "alert"],
+  ["ICY PAD", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["Cool-Kid", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["Cool Skin Gel", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"]
+];
+const companyVitaminConditions = [
+  ["APPETON", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Coosea Koma", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["MK Gummy", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Aojiru Jelly", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["NAT C", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["Ivenet", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
+  ["Sakkin Water", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["PEDIAKIDS", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"]
+];
+const companyBalmConditions = [
+  ["DTECH", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ", "alert"],
+  ["naga balm", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ", "alert"],
+  ["Aktive Balm", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Alcohol De Menthe", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Double Dragon", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Hysan", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Kwang Long", "16ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Monkey Balm", "16ខែឡើង", "មិនប្តូរ", "warning"],
+  ["PO Sum", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Sing Pure", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Tiffy Rub", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Tiger Balm", "3.5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Vicks", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Fromom", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Rukkhak", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"],
+  ["Bear", "16.5ខែឡើង", "ប្តូរមុន Expire 18ខែ"],
+  ["SdachRikReay", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
+  ["ecostore", "១ឆ្នាំឡើង", "មិនប្តូរ", "alert"],
+  ["Zam-Buk", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"]
+];
+const companyFirstAidConditions = [
+  ["ទំនិញក្នុង Category First ទាំងអស់ប្រសិនជាមាន Expire ចាប់ពី១ឆ្នាំឡើងទើបទទួលយកលក់បាន", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"]
+];
 const wheelColors = ["#0f8790", "#5267b8", "#d18225", "#6b55a5", "#208b72", "#c64b4b"];
 let wheelState = { participants: [], remaining: [], winners: [] };
 let wheelRotation = 0;
@@ -105,14 +1180,15 @@ const translations = {
     enableDarkMode: "បើករបៀបងងឹត",
     enableLightMode: "បើករបៀបភ្លឺ",
     toolTabList: "ប្រភេទមុខងារ",
-    discountTab: "បញ្ចុះតម្លៃ",
-    discountTabNote: "Discount price",
-    targetTab: "គោលដៅលក់",
-    targetTabNote: "Sales target",
-    profitTab: "ចំណេញ/ខាត",
-    profitTabNote: "Profit & loss",
-    expTab: "ការគណនា EXP ដែលបូកឆ្នាំ",
-    expTabNote: "Expiration date",
+    calculateTab: "គណនា",
+    calculateTabNote: "មុខងារគណនា",
+    calculateHeading: "មុខងារគណនា",
+    calculateDescription: "មុខងារគណនាទាំងអស់ស្ថិតនៅទីនេះ",
+    calculatorPrompt: "សូមជ្រើសរើសមុខងារគណនាដែលអ្នកចង់ប្រើ",
+    chooseCalculator: "ជ្រើសរើសមុខងារ",
+    chooseDifferentCalculator: "ប្តូរមុខងារគណនា",
+    calculatorChooserTitle: "ជ្រើសរើសមុខងារគណនា",
+    calculatorChooserDescription: "ចុចលើមុខងារមួយដើម្បីបើក",
     expDescription: "បញ្ចូលថ្ងៃផលិត EXP និងរយៈពេលដើម្បីរកថ្ងៃផុតកំណត់",
     calculateExpButton: "គណនា",
     appsTab: "កម្មវិធីផ្សេងៗ",
@@ -120,7 +1196,8 @@ const translations = {
     appsHeading: "កម្មវិធីផ្សេងៗ",
     appsDescription: "ជ្រើសរើសកម្មវិធីដែលអ្នកចង់ប្រើ",
     backToApps: "ត្រឡប់ទៅជម្រើសមុខងារ",
-    backToStockFeatures: "ត្រឡប់ក្រោយ",
+    expGuideTitle: "របៀបយកថ្ងៃ EXP",
+    expGuideDescription: "របៀបរាប់ខែសម្រាប់កត់ត្រា EXP ប្រចាំខែ",
     lotteryTitle: "ឆែកលេខឡូ",
     lotteryDescription: "បញ្ចូលលេខឡូ ដើម្បីត្រួតពិនិត្យលទ្ធផល។ មុខងារនេះកំពុង Update ទិន្នន័យ។",
     lotteryEyebrow: "មុខងារថ្មី",
@@ -158,17 +1235,32 @@ const translations = {
     wheelEmpty: "សូមបញ្ចូលឈ្មោះ និងរក្សាទុកបញ្ជីសិន។",
     wheelCanvasLabel: "កងបង្វិលសំណាង មានឈ្មោះ {count} នាក់",
     wheelStorageError: "មិនអាចអានទិន្នន័យចាស់បានទេ។ សូមរក្សាទុកបញ្ជីថ្មី ឬចាប់ផ្ដើមជុំថ្មី។",
-    stockSupervisorEyebrow: "កម្មវិធីថ្មី",
-    stockSupervisorTitle: "លក្ខណះអំពីថ្ងៃផុតកំណត់ EXP",
-    stockSupervisorDescription: "មុខងារនេះកំពុងរៀបចំ។ សូមរង់ចាំការអាប់ដេតបន្ទាប់។",
+    stockSupervisorEyebrow: "ព័ត៌មាន",
+    stockSupervisorTitle: "លក្ខ័ណ ប្តូក្រុមហ៊ុន",
+    stockSupervisorDescription: "បង្ហាញតារាង Brand និងលក្ខ័ណប្តូក្រុមហ៊ុន។",
     monthlyExpTitle: "គណនាថ្ងៃផុតកំណត់ EXP",
     expReadyStatus: "ត្រៀមប្រើ",
     manufactureDateLabel: "ថ្ងៃផលិត EXP",
     expYearLabel: "ចំនួនឆ្នាំ",
     expMonthLabel: "ចំនួនខែ",
     expResultLabel: "ថ្ងៃផុតកំណត់ EXP",
-    incomingExpTitle: "លក្ខណៈនៃការមើល EXP ដែលត្រូវទទួលលក់",
-    stockFeatureStatus: "កំពុង Update",
+    incomingExpTitle: "លក្ខ័ណ ប្តូក្រុមហ៊ុន",
+    companyConditionsCaption: "បញ្ជីលក្ខ័ណប្តូក្រុមហ៊ុន",
+    companySearchLabel: "ស្វែងរក Brand ឬប្រភេទ",
+    companySearchPlaceholder: "បញ្ចូលឈ្មោះ Brand ឬប្រភេទ",
+    companySearchResultCount: "រកឃើញ {count} លទ្ធផល",
+    companySearchNoResults: "រកមិនឃើញលទ្ធផល",
+    companyTableScrollHint: "អូសតារាងទៅឆ្វេង ឬស្តាំ ដើម្បីមើលជួរឈរផ្សេងៗ",
+    companyCategoryColumn: "Category",
+    companyTypeColumn: "ប្រភេទ",
+    companyBrandColumn: "Brand",
+    companyExpireColumn: "Expire ដែលសាខាត្រូវទទួល",
+    companyConditionColumn: "លក្ខខ័ណ្ឌប្តូរ Expire",
+    companyCategorySelect: "ជ្រើសរើសប្រភេទ",
+    companyCategoryDialogTitle: "ជ្រើសរើសប្រភេទផលិតផល",
+    companyCategoryGroup: "ប្រភេទផលិតផល",
+    companyCategoryNoData: "មិនទាន់មានទិន្នន័យសម្រាប់ប្រភេទនេះទេ។",
+    companyMilkPowderNote: "Note: សម្រាប់ទឹកដោះគោម្សៅ Brand BTL ទាំងអស់គឺប្តូរមុន 10ខែ មាន En-lac PRONUBEN Primavita",
     discountHeading: "គណនាតម្លៃក្រោយបញ្ចុះ",
     discountDescription: "បញ្ចូលតម្លៃដើម និងភាគរយបញ្ចុះតម្លៃ",
     originalPrice: "តម្លៃដើម ($)",
@@ -256,14 +1348,15 @@ const translations = {
     enableDarkMode: "Enable dark mode",
     enableLightMode: "Enable light mode",
     toolTabList: "Calculator functions",
-    discountTab: "Discount",
-    discountTabNote: "Discount price",
-    targetTab: "Sales target",
-    targetTabNote: "Target progress",
-    profitTab: "Profit / loss",
-    profitTabNote: "Profit & loss",
-    expTab: "EXP year calculation",
-    expTabNote: "Expiration date",
+    calculateTab: "Calculate",
+    calculateTabNote: "Calculator tools",
+    calculateHeading: "Calculator tools",
+    calculateDescription: "All calculator functions are available here.",
+    calculatorPrompt: "Choose the calculator you want to use.",
+    chooseCalculator: "Choose a calculator",
+    chooseDifferentCalculator: "Choose another calculator",
+    calculatorChooserTitle: "Choose a calculator",
+    calculatorChooserDescription: "Select a function to open it.",
     expDescription: "Enter the manufacture date and duration to find the expiration date.",
     calculateExpButton: "Calculate",
     appsTab: "Other apps",
@@ -271,7 +1364,8 @@ const translations = {
     appsHeading: "Other apps",
     appsDescription: "Choose an app to use.",
     backToApps: "Back to app choices",
-    backToStockFeatures: "Go back",
+    expGuideTitle: "How to Select EXP Dates",
+    expGuideDescription: "How to count months when recording monthly EXP",
     lotteryTitle: "Check Lottery Number",
     lotteryDescription: "Enter a lottery number to check the result. Data updates are in progress.",
     lotteryEyebrow: "NEW APP",
@@ -309,17 +1403,32 @@ const translations = {
     wheelEmpty: "Enter names and save the list before spinning.",
     wheelCanvasLabel: "Lucky wheel with {count} participant names",
     wheelStorageError: "The saved game data could not be read. Save a new list or start a new game.",
-    stockSupervisorEyebrow: "COMING SOON",
-    stockSupervisorTitle: "EXP Expiration Information",
-    stockSupervisorDescription: "This feature is being prepared. Please check back for a future update.",
+    stockSupervisorEyebrow: "INFORMATION",
+    stockSupervisorTitle: "Company Change Conditions",
+    stockSupervisorDescription: "View the Brand and company change conditions table.",
     monthlyExpTitle: "Calculate EXP expiration date",
     expReadyStatus: "Ready",
     manufactureDateLabel: "EXP manufacture date",
     expYearLabel: "Years",
     expMonthLabel: "Months",
     expResultLabel: "EXP expiration date",
-    incomingExpTitle: "EXP items to receive for sale",
-    stockFeatureStatus: "Updating",
+    incomingExpTitle: "Company Change Conditions",
+    companyConditionsCaption: "Company change conditions",
+    companySearchLabel: "Search brand or category",
+    companySearchPlaceholder: "Enter a brand or category",
+    companySearchResultCount: "Found {count} results",
+    companySearchNoResults: "No results found",
+    companyTableScrollHint: "Swipe left or right to see more columns",
+    companyCategoryColumn: "Category",
+    companyTypeColumn: "Type",
+    companyBrandColumn: "Brand",
+    companyExpireColumn: "Expiry received by branch",
+    companyConditionColumn: "Expiry change condition",
+    companyCategorySelect: "Choose category",
+    companyCategoryDialogTitle: "Choose a product category",
+    companyCategoryGroup: "Product categories",
+    companyCategoryNoData: "No data has been added for this category yet.",
+    companyMilkPowderNote: "Note: All BTL milk powder brands should be changed before 10 months, including En-Lac, PRONUBEN, and Primavita.",
     discountHeading: "Discounted price",
     discountDescription: "Enter the original price and discount percentage.",
     originalPrice: "Original price ($)",
@@ -407,14 +1516,15 @@ const translations = {
     enableDarkMode: "启用深色模式",
     enableLightMode: "启用浅色模式",
     toolTabList: "计算功能",
-    discountTab: "折扣",
-    discountTabNote: "折后价格",
-    targetTab: "销售目标",
-    targetTabNote: "目标进度",
-    profitTab: "利润 / 亏损",
-    profitTabNote: "利润与亏损",
-    expTab: "EXP 年份计算",
-    expTabNote: "到期日期",
+    calculateTab: "计算",
+    calculateTabNote: "计算工具",
+    calculateHeading: "计算工具",
+    calculateDescription: "所有计算功能都在这里。",
+    calculatorPrompt: "请选择您要使用的计算功能。",
+    chooseCalculator: "选择计算功能",
+    chooseDifferentCalculator: "更换计算功能",
+    calculatorChooserTitle: "选择计算功能",
+    calculatorChooserDescription: "选择一个功能以打开。",
     expDescription: "输入生产日期和有效期时长以计算到期日。",
     calculateExpButton: "计算",
     appsTab: "其他应用",
@@ -422,7 +1532,8 @@ const translations = {
     appsHeading: "其他应用",
     appsDescription: "选择要使用的应用。",
     backToApps: "返回应用选项",
-    backToStockFeatures: "返回",
+    expGuideTitle: "如何选择 EXP 日期",
+    expGuideDescription: "记录每月 EXP 时的月份计算方法",
     lotteryTitle: "彩票号码查询",
     lotteryDescription: "输入彩票号码以查询结果。数据正在更新。",
     lotteryEyebrow: "新应用",
@@ -460,17 +1571,32 @@ const translations = {
     wheelEmpty: "请先输入姓名并保存名单。",
     wheelCanvasLabel: "幸运转盘，共有 {count} 位参与者",
     wheelStorageError: "无法读取已保存的游戏数据。请保存新名单或开始新一轮。",
-    stockSupervisorEyebrow: "即将推出",
-    stockSupervisorTitle: "了解 EXP 到期日",
-    stockSupervisorDescription: "该功能正在准备中，请等待后续更新。",
+    stockSupervisorEyebrow: "信息",
+    stockSupervisorTitle: "更换公司条件",
+    stockSupervisorDescription: "查看品牌及更换公司条件表。",
     monthlyExpTitle: "计算 EXP 到期日",
     expReadyStatus: "可使用",
     manufactureDateLabel: "EXP 生产日期",
     expYearLabel: "年",
     expMonthLabel: "个月",
     expResultLabel: "EXP 到期日",
-    incomingExpTitle: "待接收销售的 EXP 商品",
-    stockFeatureStatus: "正在更新",
+    incomingExpTitle: "更换公司条件",
+    companyConditionsCaption: "更换公司条件列表",
+    companySearchLabel: "搜索品牌或类别",
+    companySearchPlaceholder: "输入品牌或类别名称",
+    companySearchResultCount: "找到 {count} 条结果",
+    companySearchNoResults: "没有找到结果",
+    companyTableScrollHint: "左右滑动表格以查看其他列",
+    companyCategoryColumn: "类别",
+    companyTypeColumn: "类型",
+    companyBrandColumn: "Brand",
+    companyExpireColumn: "分店需接收的到期商品",
+    companyConditionColumn: "更改到期条件",
+    companyCategorySelect: "选择类别",
+    companyCategoryDialogTitle: "选择产品类别",
+    companyCategoryGroup: "产品类别",
+    companyCategoryNoData: "此类别暂无数据。",
+    companyMilkPowderNote: "注意：所有 BTL 奶粉品牌都应在 10 个月前更换，包括 En-Lac、PRONUBEN 和 Primavita。",
     discountHeading: "计算折后价格",
     discountDescription: "输入原价和折扣百分比",
     originalPrice: "原价 ($)",
@@ -536,6 +1662,8 @@ const translations = {
 };
 
 let currentLanguage = "km";
+let selectedCalculatorCard = null;
+let selectedCompanyCategory = "milk-powder";
 
 function translate(key, values) {
   let text = translations[currentLanguage][key];
@@ -545,6 +1673,212 @@ function translate(key, values) {
     });
   }
   return text;
+}
+
+function renderCompanyConditions() {
+  const tableBody = companyConditionsRows;
+  const hasProductType = selectedCompanyCategory === "shampoo-lotion";
+  companyTypeColumnHeader.hidden = !hasProductType;
+  tableBody.textContent = "";
+  const groups = selectedCompanyCategory === "milk-powder"
+    ? [{
+      category: companyCategoryHeading.textContent,
+      key: selectedCompanyCategory,
+      rows: companyConditions.map(([brand, months, receiveMonths, highlight]) => [
+        brand,
+        `${months}ខែឡើង`,
+        receiveMonths === null ? "មិនប្តូរ" : `ដូរមុន Expire ${receiveMonths}ខែ`,
+        highlight
+      ])
+    }]
+    : selectedCompanyCategory === "fresh-milk"
+      ? [{
+        category: companyCategoryHeading.textContent,
+        key: selectedCompanyCategory,
+        rows: companyFreshMilkConditions
+      }]
+      : selectedCompanyCategory === "baby-diapers"
+        ? [
+          { category: "Baby Diapers", key: "baby-diapers", rows: companyBabyDiaperConditions },
+          { category: "Adult Diaper", key: "adult-diaper", rows: companyAdultDiaperConditions }
+        ]
+        : selectedCompanyCategory === "baby-wipe"
+          ? [{ category: "Baby Wipe", key: "baby-wipe", rows: companyBabyWipeConditions }]
+        : selectedCompanyCategory === "tissue"
+          ? [{ category: "Tissue", key: "tissue", rows: companyTissueConditions }]
+        : selectedCompanyCategory === "food"
+          ? [
+            { category: "", key: "food-special", rows: companyFoodSpecialConditions },
+            { category: "Yogurt (យ៉ាអួ)", key: "food-yogurt", rows: companyFoodYogurtConditions },
+            { category: "Porridge (បបរកែវ និង បបរកញ្ចប់)", key: "food-porridge", rows: companyFoodPorridgeConditions },
+            { category: "Cereal (ម្សៅបបរ)", key: "food-cereal", rows: companyFoodCerealConditions },
+            { category: "Noodle (មី)", key: "food-noodle", rows: companyFoodNoodleConditions },
+            { category: "Baby Food", key: "food-baby-food", rows: companyFoodBabyFoodConditions },
+            { category: "Salt (អំបិល)", key: "food-salt", rows: companyFoodSaltConditions },
+            { category: "Olive (ប្រេងអូលីវ)", key: "food-olive", rows: companyFoodOliveConditions },
+            { category: "Food", key: "food-general", rows: companyFoodGeneralConditions }
+          ]
+        : selectedCompanyCategory === "water"
+          ? [{ category: "Mineral Water", key: "water", rows: companyWaterConditions }]
+        : selectedCompanyCategory === "dental-health"
+          ? [{ category: "Dental Health", key: "dental-health", rows: companyDentalHealthConditions }]
+        : selectedCompanyCategory === "baby-fever-relief"
+          ? [
+            { category: "Baby Fever Relief", key: "baby-fever-relief", rows: companyBabyFeverReliefConditions },
+            { category: "Baby Fever Relief (បិទក្តៅ)", key: "baby-fever-relief-cooling", rows: companyBabyFeverReliefCoolingConditions },
+            { category: "Vitamin", key: "vitamin", rows: companyVitaminConditions },
+            { category: "Balm", key: "balm", rows: companyBalmConditions },
+            { category: "First Aid", key: "first-aid", rows: companyFirstAidConditions }
+          ]
+        : selectedCompanyCategory === "snack"
+          ? [
+            { category: "Snack +Bite + Biscuit + Chips", key: "snack", rows: companySnackConditions },
+            { category: "Candy ( ស្ករ )", key: "candy", rows: companyCandyConditions },
+            { category: "Sugar", key: "sugar", rows: companySugarConditions }
+          ]
+        : selectedCompanyCategory === "insect-pest-control"
+          ? [
+            { category: "", key: "insect-special", rows: companyInsectSpecialConditions },
+            { category: "Insect & Pest Control", key: "insect-pest-control", rows: companyInsectPestControlConditions },
+            { category: "Spray", key: "spray", rows: companySprayConditions },
+            { category: "Air Freshener", key: "air-freshener", rows: companyAirFreshenerConditions },
+            { category: "Roll-On", key: "roll-on", rows: companyRollOnConditions }
+          ]
+        : selectedCompanyCategory === "shampoo-lotion"
+          ? companyShampooGroups
+        : selectedCompanyCategory === "sanitary-pad"
+          ? companySanitaryPadGroups
+        : selectedCompanyCategory === "drink"
+          ? [{ category: "Drink", key: "drink", rows: companyDrinkConditions }]
+        : selectedCompanyCategory === "feeding-bottle"
+          ? companyFeedingBottleGroups
+        : [];
+
+  if (!groups.some(({ rows }) => rows.length > 0)) {
+    const row = tableBody.insertRow();
+    const cell = row.insertCell();
+    cell.colSpan = hasProductType ? 5 : 4;
+    cell.className = "company-conditions-empty";
+    cell.textContent = translate("companyCategoryNoData");
+    filterCompanyConditions();
+    return;
+  }
+
+  groups.forEach(({ category, key, type, rows }) => {
+    rows.forEach((data, index) => {
+      const [brand, expiry, condition, highlight] = data;
+      const row = document.createElement("tr");
+      const categoryCell = document.createElement("th");
+      categoryCell.scope = "row";
+      categoryCell.className = "company-conditions-category";
+      categoryCell.dataset.category = key;
+      categoryCell.textContent = category;
+      if (index > 0) categoryCell.classList.add("company-conditions-category-repeat");
+      row.appendChild(categoryCell);
+      if (hasProductType) {
+        const typeCell = document.createElement("td");
+        typeCell.className = "company-conditions-type";
+        typeCell.dataset.category = key;
+        typeCell.textContent = type;
+        if (index > 0) typeCell.classList.add("company-conditions-type-repeat");
+        row.appendChild(typeCell);
+      }
+      if (highlight === "alert") row.classList.add("company-condition-alert");
+      if (highlight === "success") row.classList.add("company-condition-success");
+      [brand, expiry, condition].forEach((value, cellIndex) => {
+        const cell = row.insertCell();
+        cell.textContent = value;
+        if (highlight === "warning" && cellIndex === 2) {
+          cell.classList.add("company-condition-warning");
+        }
+        if (highlight === "info" && cellIndex === 2) {
+          cell.classList.add("company-condition-info");
+        }
+      });
+      row.dataset.searchText = [
+        companyCategoryHeading.textContent,
+        category,
+        type || "",
+        brand,
+        expiry,
+        condition
+      ].join(" ").toLocaleLowerCase();
+      tableBody.appendChild(row);
+    });
+  });
+
+  if (selectedCompanyCategory === "snack") {
+    companySnackNotes.forEach(([note, expiry, condition]) => {
+      const row = document.createElement("tr");
+      const noteCell = row.insertCell();
+      noteCell.colSpan = 2;
+      noteCell.textContent = note;
+      noteCell.classList.add("company-condition-warning");
+      row.insertCell().textContent = expiry;
+      const conditionCell = row.insertCell();
+      conditionCell.textContent = condition;
+      conditionCell.classList.add("company-condition-warning");
+      row.dataset.searchText = [
+        companyCategoryHeading.textContent,
+        note,
+        expiry,
+        condition
+      ].join(" ").toLocaleLowerCase();
+      tableBody.appendChild(row);
+    });
+  }
+
+  if (hasProductType) {
+    const row = document.createElement("tr");
+    const noteCell = row.insertCell();
+    noteCell.colSpan = 3;
+    noteCell.className = "company-condition-note";
+    noteCell.textContent = companyShampooNoBrandRule[0];
+    const expiryCell = row.insertCell();
+    expiryCell.className = "company-condition-note";
+    expiryCell.textContent = companyShampooNoBrandRule[1];
+    const conditionCell = row.insertCell();
+    conditionCell.className = "company-condition-warning";
+    conditionCell.textContent = companyShampooNoBrandRule[2];
+    row.dataset.searchText = [
+      companyCategoryHeading.textContent,
+      companyShampooNoBrandRule.join(" ")
+    ].join(" ").toLocaleLowerCase();
+    tableBody.appendChild(row);
+  }
+
+  filterCompanyConditions();
+}
+
+function filterCompanyConditions() {
+  const query = companyConditionSearch.value.trim().toLocaleLowerCase();
+  let visibleRows = 0;
+  companyConditionsRows.querySelectorAll("tr").forEach((row) => {
+    const searchableText = row.dataset.searchText || row.textContent.toLocaleLowerCase();
+    const matches = !query || searchableText.includes(query);
+    row.hidden = !matches;
+    if (matches) visibleRows += 1;
+  });
+  companyConditionsTableWrap.classList.toggle("company-condition-search-active", Boolean(query));
+  companySearchStatus.textContent = !query
+    ? ""
+    : visibleRows
+      ? translate("companySearchResultCount", { count: String(visibleRows) })
+      : translate("companySearchNoResults");
+}
+
+function selectCompanyCategory(option) {
+  if (!option) throw new Error("Company category option was not found");
+
+  selectedCompanyCategory = option.dataset.companyCategory;
+  companyCategoryHeading.textContent = option.dataset.companyCategoryTitle || option.textContent.trim();
+  companyMilkPowderNote.hidden = selectedCompanyCategory !== "milk-powder";
+  companyConditionSearch.value = "";
+  companyCategoryOptions.forEach((candidate) => {
+    candidate.setAttribute("aria-pressed", String(candidate === option));
+  });
+  if (companyCategoryDialog.open) companyCategoryDialog.close();
+  renderCompanyConditions();
 }
 
 function setLanguage(language) {
@@ -578,6 +1912,8 @@ function setLanguage(language) {
   updateDiscount();
   updateTarget();
   updateProfitLoss();
+  updateDashboardSearch();
+  renderCompanyConditions();
   renderWheel();
 }
 
@@ -954,10 +2290,7 @@ function spinWheel() {
 
 function selectTool(selectedTab) {
   [
-    { tab: discountTab, panel: discountPanel },
-    { tab: targetTab, panel: targetPanel },
-    { tab: profitTab, panel: profitPanel },
-    { tab: expTab, panel: expPanel },
+    { tab: calculateTab, panel: calculatePanel },
     { tab: appsTab, panel: appsPanel }
   ].forEach(({ tab, panel }) => {
     const selected = tab === selectedTab;
@@ -966,6 +2299,37 @@ function selectTool(selectedTab) {
     panel.hidden = !selected;
     if (selected) animateEntrance(panel);
   });
+}
+
+function openCalculatorChooser() {
+  if (!calculatorDialog.open) calculatorDialog.showModal();
+}
+
+function clearSelectedCalculator() {
+  selectedCalculatorCard = null;
+  calculatorCards.forEach((card) => {
+    card.hidden = true;
+  });
+  calculatorGrid.hidden = true;
+  calculatorWelcome.hidden = false;
+  changeCalculatorButton.hidden = true;
+}
+
+function selectCalculator(cardId) {
+  const card = Array.from(calculatorCards).find((candidate) => candidate.id === cardId);
+  if (!card) throw new Error(`Unknown calculator: ${cardId}`);
+
+  selectedCalculatorCard = card;
+  calculatorCards.forEach((candidate) => {
+    candidate.hidden = candidate !== card;
+  });
+  calculatorWelcome.hidden = true;
+  calculatorGrid.hidden = false;
+  changeCalculatorButton.hidden = false;
+  animateEntrance(card);
+  const heading = card.querySelector("h2");
+  heading.setAttribute("tabindex", "-1");
+  heading.focus();
 }
 
 function animateEntrance(element) {
@@ -982,10 +2346,12 @@ function showAppChoices() {
   luckyWheelView.hidden = true;
   stockSupervisorView.hidden = true;
   lotteryAppView.hidden = true;
+  expGuideView.hidden = true;
   showStockFeatureChoices();
   openWheelAppButton.setAttribute("aria-expanded", "false");
   openStockAppButton.setAttribute("aria-expanded", "false");
   openLotteryAppButton.setAttribute("aria-expanded", "false");
+  openExpGuideAppButton.setAttribute("aria-expanded", "false");
 }
 
 function showAppView(view, selectedButton) {
@@ -995,10 +2361,12 @@ function showAppView(view, selectedButton) {
   luckyWheelView.hidden = view !== luckyWheelView;
   stockSupervisorView.hidden = view !== stockSupervisorView;
   lotteryAppView.hidden = view !== lotteryAppView;
+  expGuideView.hidden = view !== expGuideView;
   animateEntrance(view);
   openWheelAppButton.setAttribute("aria-expanded", String(selectedButton === openWheelAppButton));
   openStockAppButton.setAttribute("aria-expanded", String(selectedButton === openStockAppButton));
   openLotteryAppButton.setAttribute("aria-expanded", String(selectedButton === openLotteryAppButton));
+  openExpGuideAppButton.setAttribute("aria-expanded", String(selectedButton === openExpGuideAppButton));
 }
 
 function showStockFeatureChoices() {
@@ -1016,6 +2384,34 @@ function showStockFeature(view, selectedButton) {
   animateEntrance(view);
   openIncomingExpButton.setAttribute("aria-expanded", String(selectedButton === openIncomingExpButton));
   view.querySelector("h3").focus();
+}
+
+function updateDashboardSearch() {
+  const query = dashboardSearch.value.trim().toLocaleLowerCase();
+  const calculatorTabMatches = calculateTab.textContent.toLocaleLowerCase().includes(query);
+  const calculatorMatches = Array.from(calculatorOptions).some((option) =>
+    option.textContent.toLocaleLowerCase().includes(query)
+  );
+  const showCalculators = !query || calculatorTabMatches || calculatorMatches;
+  const showApps = !query || appsTab.textContent.toLocaleLowerCase().includes(query);
+
+  if (selectedCalculatorCard && query && !calculatorTabMatches
+    && !selectedCalculatorCard.textContent.toLocaleLowerCase().includes(query)) {
+    clearSelectedCalculator();
+  }
+
+  calculateTab.hidden = !showCalculators;
+  appsTab.hidden = !showApps;
+  calculatorOptions.forEach((option) => {
+    option.hidden = Boolean(query) && !calculatorTabMatches
+      && !option.textContent.toLocaleLowerCase().includes(query);
+  });
+
+  const selectedTab = document.querySelector(".tool-tab.active");
+  if (selectedTab && selectedTab.hidden) {
+    if (showCalculators) selectTool(calculateTab);
+    else if (showApps) selectTool(appsTab);
+  }
 }
 
 document.getElementById("discountForm").addEventListener("submit", (event) => {
@@ -1046,43 +2442,84 @@ resetWheelButton.addEventListener("click", resetWheel);
 languageButtons.forEach((button) => {
   button.addEventListener("click", () => setLanguage(button.dataset.language));
 });
-dashboardSearch?.addEventListener("input", () => {
-  const query = dashboardSearch.value.trim().toLocaleLowerCase();
-  document.querySelectorAll(".tool-tab").forEach((tab) => {
-    tab.hidden = Boolean(query) && !tab.textContent.toLocaleLowerCase().includes(query);
-  });
-});
+dashboardSearch?.addEventListener("input", updateDashboardSearch);
 themeButton.addEventListener("click", () => {
   const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   setTheme(nextTheme);
 });
 
-discountTab.addEventListener("click", () => selectTool(discountTab));
-targetTab.addEventListener("click", () => selectTool(targetTab));
-profitTab.addEventListener("click", () => selectTool(profitTab));
-expTab.addEventListener("click", () => selectTool(expTab));
+calculateTab.addEventListener("click", () => {
+  selectTool(calculateTab);
+  openCalculatorChooser();
+});
+openCalculatorChooserButton.addEventListener("click", openCalculatorChooser);
+changeCalculatorButton.addEventListener("click", openCalculatorChooser);
+calculatorOptions.forEach((option) => {
+  option.addEventListener("click", () => {
+    const cardId = option.dataset.calculatorTarget;
+    calculatorDialog.close();
+    selectCalculator(cardId);
+  });
+});
+document.getElementById("closeCalculatorDialog").addEventListener("click", () => {
+  calculatorDialog.close();
+});
+calculatorDialog.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") calculatorDialog.close();
+});
+calculatorDialog.addEventListener("click", (event) => {
+  if (event.target === calculatorDialog) calculatorDialog.close();
+});
 appsTab.addEventListener("click", () => {
   showAppChoices();
   selectTool(appsTab);
 });
 openWheelAppButton.addEventListener("click", () => showAppView(luckyWheelView, openWheelAppButton));
 openStockAppButton.addEventListener("click", () => {
-  showStockFeatureChoices();
   showAppView(stockSupervisorView, openStockAppButton);
+  showStockFeature(incomingExpView, openIncomingExpButton);
 });
 openLotteryAppButton.addEventListener("click", () => showAppView(lotteryAppView, openLotteryAppButton));
-openIncomingExpButton.addEventListener("click", () => showStockFeature(incomingExpView, openIncomingExpButton));
-document.querySelectorAll("[data-stock-back]").forEach((button) => {
+openExpGuideAppButton.addEventListener("click", () => showAppView(expGuideView, openExpGuideAppButton));
+openCompanyConditionsFromGuideButton.addEventListener("click", () => {
+  companyConditionSearch.value = "";
+  filterCompanyConditions();
+  showAppView(stockSupervisorView, openStockAppButton);
+  showStockFeature(incomingExpView, openIncomingExpButton);
+});
+document.querySelectorAll("[data-summary-category]").forEach((button) => {
   button.addEventListener("click", () => {
-    showStockFeatureChoices();
-    openIncomingExpButton.focus();
+    const option = Array.from(companyCategoryOptions).find((candidate) =>
+      candidate.dataset.companyCategory === button.dataset.summaryCategory
+    );
+    if (!option) throw new Error(`Unknown company category: ${button.dataset.summaryCategory}`);
+    selectCompanyCategory(option);
+    showAppView(stockSupervisorView, openStockAppButton);
+    showStockFeature(incomingExpView, openIncomingExpButton);
   });
 });
+openIncomingExpButton.addEventListener("click", () => showStockFeature(incomingExpView, openIncomingExpButton));
+openCompanyCategoryDialogButton.addEventListener("click", () => {
+  companyCategoryDialog.showModal();
+  openCompanyCategoryDialogButton.setAttribute("aria-expanded", "true");
+});
+closeCompanyCategoryDialogButton.addEventListener("click", () => companyCategoryDialog.close());
+companyCategoryDialog.addEventListener("close", () => {
+  openCompanyCategoryDialogButton.setAttribute("aria-expanded", "false");
+});
+companyCategoryDialog.addEventListener("click", (event) => {
+  if (event.target === companyCategoryDialog) companyCategoryDialog.close();
+});
+companyCategoryOptions.forEach((option) => {
+  option.addEventListener("click", () => selectCompanyCategory(option));
+});
+companyConditionSearch.addEventListener("input", filterCompanyConditions);
 document.querySelectorAll("[data-app-back]").forEach((button) => {
   button.addEventListener("click", () => {
     let selectedButton = openWheelAppButton;
     if (button.closest("#stockSupervisorView")) selectedButton = openStockAppButton;
     if (button.closest("#lotteryAppView")) selectedButton = openLotteryAppButton;
+    if (button.closest("#expGuideView")) selectedButton = openExpGuideAppButton;
     showAppChoices();
     selectedButton.focus();
   });

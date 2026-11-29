@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Dragon Calculator">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=lottery-category-options-2026-11">
+  <link rel="stylesheet" href="styles.css?v=exp-guide-ux-2026-11-29">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dragon Calculator">
   <meta property="og:title" content="Dragon Calculator | កម្មវិធីគណនាតម្លៃ និងការលក់">
@@ -73,21 +73,9 @@
 
     <div class="function-toolbar">
       <div class="tool-tabs" role="tablist" aria-label="ប្រភេទមុខងារ" data-i18n-aria-label="toolTabList">
-        <button class="tool-tab active" id="discountTab" type="button" role="tab" aria-selected="true" aria-controls="discountPanel">
-          <span class="tab-icon" aria-hidden="true">％</span>
-          <span class="tab-copy"><span data-i18n="discountTab">បញ្ចុះតម្លៃ</span><small data-i18n="discountTabNote">Discount price</small></span>
-        </button>
-        <button class="tool-tab" id="targetTab" type="button" role="tab" aria-selected="false" aria-controls="targetPanel">
-          <span class="tab-icon" aria-hidden="true">◎</span>
-          <span class="tab-copy"><span data-i18n="targetTab">គោលដៅលក់</span><small data-i18n="targetTabNote">Sales target</small></span>
-        </button>
-        <button class="tool-tab" id="profitTab" type="button" role="tab" aria-selected="false" aria-controls="profitPanel">
-          <span class="tab-icon" aria-hidden="true">↗</span>
-          <span class="tab-copy"><span data-i18n="profitTab">ចំណេញ/ខាត</span><small data-i18n="profitTabNote">Profit &amp; loss</small></span>
-        </button>
-        <button class="tool-tab" id="expTab" type="button" role="tab" aria-selected="false" aria-controls="expPanel">
-          <span class="tab-icon" aria-hidden="true">EXP</span>
-          <span class="tab-copy"><span data-i18n="expTab">ការគណនា EXP ដែលបូកឆ្នាំ</span><small data-i18n="expTabNote">Expiration date</small></span>
+        <button class="tool-tab active" id="calculateTab" type="button" role="tab" aria-selected="true" aria-controls="calculatePanel" aria-haspopup="dialog">
+          <span class="tab-icon" aria-hidden="true">∑</span>
+          <span class="tab-copy"><span data-i18n="calculateTab">គណនា</span><small data-i18n="calculateTabNote">មុខងារគណនា</small></span>
         </button>
         <button class="tool-tab" id="appsTab" type="button" role="tab" aria-selected="false" aria-controls="appsPanel">
           <span class="tab-icon" aria-hidden="true">▦</span>
@@ -96,7 +84,20 @@
       </div>
     </div>
 
-    <section class="tool-panel" id="discountPanel" role="tabpanel" aria-labelledby="discountTab">
+    <section class="tool-panel calculator-dashboard" id="calculatePanel" role="tabpanel" aria-labelledby="calculateTab">
+      <h2 data-i18n="calculateHeading">មុខងារគណនា</h2>
+      <p class="section-description" data-i18n="calculateDescription">មុខងារគណនាទាំងអស់ស្ថិតនៅទីនេះ</p>
+      <div class="calculator-welcome" id="calculatorWelcome">
+        <p data-i18n="calculatorPrompt">សូមជ្រើសរើសមុខងារគណនាដែលអ្នកចង់ប្រើ</p>
+        <button class="primary-button" id="openCalculatorChooser" type="button" aria-haspopup="dialog" aria-controls="calculatorDialog">
+          <span data-i18n="chooseCalculator">ជ្រើសរើសមុខងារ</span>
+        </button>
+      </div>
+      <div class="calculator-actions">
+        <button class="secondary-button" id="changeCalculatorButton" type="button" data-i18n="chooseDifferentCalculator" hidden>ប្តូរមុខងារគណនា</button>
+      </div>
+      <div class="calculator-grid" id="calculatorGrid" hidden>
+    <section class="calculator-card" id="discountPanel" hidden>
       <h2 data-i18n="discountHeading">គណនាតម្លៃក្រោយបញ្ចុះ</h2>
       <p class="section-description" data-i18n="discountDescription">បញ្ចូលតម្លៃដើម និងភាគរយបញ្ចុះតម្លៃ</p>
       <form class="tool-form" id="discountForm">
@@ -120,7 +121,7 @@
       </div>
     </section>
 
-    <section class="tool-panel" id="targetPanel" role="tabpanel" aria-labelledby="targetTab" hidden>
+    <section class="calculator-card" id="targetPanel" hidden>
       <h2 data-i18n="targetHeading">គណនាភាគរយសម្រេចគោលដៅលក់</h2>
       <p class="section-description" data-i18n="targetDescription">ប្រៀបធៀបការលក់ជាក់ស្តែងជាមួយគោលដៅ</p>
       <form class="tool-form" id="targetForm">
@@ -147,7 +148,7 @@
       </div>
     </section>
 
-    <section class="tool-panel" id="profitPanel" role="tabpanel" aria-labelledby="profitTab" hidden>
+    <section class="calculator-card" id="profitPanel" hidden>
       <h2 data-i18n="profitHeading">គណនាចំណេញ ឬខាតក្រោយបញ្ចុះ</h2>
       <p class="section-description" data-i18n="profitDescription">ប្រៀបធៀបតម្លៃលក់ក្រោយបញ្ចុះនឹងតម្លៃទិញចូល</p>
       <form class="tool-form" id="profitForm">
@@ -192,7 +193,7 @@
       </div>
     </section>
 
-    <section class="tool-panel" id="expPanel" role="tabpanel" aria-labelledby="expTab" hidden>
+    <section class="calculator-card" id="expPanel" hidden>
       <h2 data-i18n="monthlyExpTitle">គណនាថ្ងៃផុតកំណត់ EXP</h2>
       <p class="section-description" data-i18n="expDescription">បញ្ចូលថ្ងៃផលិត EXP និងរយៈពេលដើម្បីរកថ្ងៃផុតកំណត់</p>
       <form class="exp-calculator" id="expDirectForm">
@@ -226,6 +227,8 @@
         <small id="expDirectCalculationDetail">22-Nov-2026 + 18 ខែ</small>
       </div>
     </section>
+      </div>
+    </section>
 
     <section class="tool-panel" id="appsPanel" role="tabpanel" aria-labelledby="appsTab" hidden>
       <h2 id="appsHeading" data-i18n="appsHeading" hidden>កម្មវិធីផ្សេងៗ</h2>
@@ -242,8 +245,8 @@
         <button class="app-choice" id="openStockApp" type="button" aria-controls="stockSupervisorView" aria-expanded="false">
           <span class="app-choice-icon stock-choice-icon" aria-hidden="true">▦</span>
           <span class="app-choice-copy">
-            <strong data-i18n="stockSupervisorTitle">លក្ខណះអំពីថ្ងៃផុតកំណត់ EXP</strong>
-            <small data-i18n="stockSupervisorDescription">មុខងារនេះកំពុងរៀបចំ។ សូមរង់ចាំការអាប់ដេតបន្ទាប់។</small>
+            <strong data-i18n="stockSupervisorTitle">លក្ខ័ណ ប្តូក្រុមហ៊ុន</strong>
+            <small data-i18n="stockSupervisorDescription">បង្ហាញតារាង Brand និងលក្ខ័ណប្តូក្រុមហ៊ុន។</small>
           </span>
           <span class="app-choice-arrow" aria-hidden="true">›</span>
         </button>
@@ -252,6 +255,14 @@
           <span class="app-choice-copy">
             <strong data-i18n="lotteryTitle">ឆែកលេខឡូ</strong>
             <small data-i18n="lotteryDescription">បញ្ចូលលេខឡូ ដើម្បីត្រួតពិនិត្យលទ្ធផល។ មុខងារនេះកំពុង Update ទិន្នន័យ។</small>
+          </span>
+          <span class="app-choice-arrow" aria-hidden="true">›</span>
+        </button>
+        <button class="app-choice" id="openExpGuideApp" type="button" aria-controls="expGuideView" aria-expanded="false">
+          <span class="app-choice-icon exp-guide-choice-icon" aria-hidden="true">EXP</span>
+          <span class="app-choice-copy">
+            <strong data-i18n="expGuideTitle">របៀបយកថ្ងៃ EXP</strong>
+            <small data-i18n="expGuideDescription">របៀបរាប់ខែសម្រាប់កត់ត្រា EXP ប្រចាំខែ</small>
           </span>
           <span class="app-choice-arrow" aria-hidden="true">›</span>
         </button>
@@ -334,6 +345,162 @@
         </section>
       </div>
 
+      <div class="app-view" id="expGuideView" hidden>
+        <button class="app-back-button" type="button" data-app-back>
+          <span aria-hidden="true">←</span>
+          <span data-i18n="backToApps">ត្រឡប់ទៅជម្រើសមុខងារ</span>
+        </button>
+        <section class="app-card exp-guide-card" aria-labelledby="expGuideViewTitle">
+          <header class="app-card-header">
+            <div>
+              <span class="eyebrow" data-i18n="stockSupervisorEyebrow">ព័ត៌មាន</span>
+              <h3 id="expGuideViewTitle" data-i18n="expGuideTitle">របៀបយកថ្ងៃ EXP</h3>
+            </div>
+          </header>
+          <div class="exp-guide-content">
+            <p><strong>សួស្តី! ខាងក្រោមនេះជារបៀបកត់ EXP ប្រចាំខែ។</strong></p>
+            <p>សម្រាប់ថ្ងៃដែលអ្នកត្រូវស្រង់ចូល Report នោះជាដំបូង អ្នកត្រូវតែដឹងថាតើបច្ចុប្បន្នអ្នក កំពុងស្ថិតនៅក្នុងខែណា ឧទាហរណ៍ បច្ចុប្បន្នខ្ញុំស្ថិតក្នុងខែ 11 ឆ្នាំ2026 ដូចនេះ ការកត់ EXP ក្នុងខែ 11 នេះគឺមិនមែនកត់សម្រាប់ខែ 11 ទេគឺកត់សម្រាប់ខែបន្្ទាប់ទេ គឺខែ 12៕</p>
+            <h4>គោលការណ៍រាប់ខែ</h4>
+            <p>នេះជារបៀបរាប់ខែដែលអ្នកត្រូវដឹងគឺ រាប់ពីខែ</p>
+            <ol class="exp-guide-months">
+              <li>ខែ 1 ឆ្នាំ 2027 ទៅថាមួយខែ</li>
+              <li>ខែ 2 ឆ្នាំ 2027 ទៅថាពីរខែ</li>
+              <li>ខែ 3 ឆ្នាំ 2027 ទៅថាបីខែ</li>
+              <li>ខែ 4 ឆ្នាំ 2027 ទៅថាបួនខែ</li>
+              <li>ខែ 5 ឆ្នាំ 2027 ទៅថាប្រាំខែ</li>
+              <li>ខែ 6 ឆ្នាំ 2027 ទៅថាប្រាំមួយខែ</li>
+            </ol>
+            <p>ខែបន្ទាប់ៗទៀត រាប់បន្តតាមលំដាប់ដូចគ្នា។</p>
+            <h4>ឧទាហរណ៍៖ ម្សៅទឹកដោះគោ (យក EXP មុន 6 ខែ)</h4>
+            <p>ការគិតលំអិតគឺនូវទីនេះ: ខ្ញុំនិងចាប់ផ្តើមកត់ EXP សម្រាប់ម្សៅទឹកដោះគោ អ្នកត្រូវដឹងថា ម្សៅទឺកដោះគោ គឺយក EXP មុន 6ខែ</p>
+            <p>ដូចនេះអ្នកបានដឹងពីរខាងលើហើយថា កត់EXP ក្នុងខែ 11ឆ្នាំ 2026 នេះមិនមានកត់សម្រាប់ខែ 11 ទេគឺសម្រាប់ខែ12</p>
+            <p>ហើយអ្នកក៏បានដឹងពីរបៀបរាប់ខែដែរ គឺរាប់ពីខែបន្ទាប់នៃខែ 12 នោះថាមួយខែ ដូចនេះ ខែដែលអ្នកត្រូវយកសម្រាប់ប្រភេទម្សៅទឹកដោះគោនោះគឺ យកខែ 6ឆ្នាំ2027 ព្រោះយើងរាប់ពីរ រាប់ពីខែ 1ឆ្នាំ 2027 ទៅថាមួយខែ ខែ2ឆ្នាំ 2027 ទៅថាពីខែ ខែ3ឆ្នាំ 2027 ទៅថាបីខែ ខែ4ឆ្នាំ 2027 ទៅថាបួនខែ ខែ5ឆ្នាំ 2027 ទៅថាប្រាំខែ ខែ6ឆ្នាំ 2027 ទៅថាប្រាំមួយខែ។</p>
+            <h4>ឧទាហរណ៍៖ ប្រភេទនំ (យក EXP មុន 4 ខែ)</h4>
+            <p>ខ្ញុំនិងចាប់ផ្តើមកត់ EXP សម្រាប់ប្រភេទនំ អ្នកត្រូវដឹងថា ប្រភេទនំ គឺយក EXP មុន 4ខែ(ការកត់ EXP ក្នុង ឧទាហរណ៍នេះ ខ្ញុំស្ថិតក្នុងខែ 12ឆ្នាំ 2026)</p>
+            <p>ដូចនេះអ្នកបានដឹងពីរខាងលើហើយថា កត់EXP ក្នុងខែ 12ឆ្នាំ 2026 នេះមិនមានកត់សម្រាប់ខែ 12 ទេគឺសម្រាប់ខែ1ឆ្នាំ2027</p>
+            <p>ហើយអ្នកក៏បានដឹងពីរបៀបរាប់ខែដែរ គឺរាប់ពីខែបន្ទាប់នៃខែ 1ឆ្នាំ2027 នោះថាមួយខែ ដូចនេះ ខែដែលអ្នកត្រូវយកសម្រាប់ប្រភេទនំ នោះគឺ យកខែ 5ឆ្នាំ2027 ព្រោះយើងរាប់ពីរ រាប់ពីខែ 2ឆ្នាំ 2027 ទៅថាមួយខែ ខែ3ឆ្នាំ 2027 ទៅថាពីរខែ ខែ4ឆ្នាំ 2027 ទៅថាបីខែ ខែ5ឆ្នាំ 2027 ទៅថាបួនខែ។</p>
+            <p><strong>បើមិនយល់ សូមទាក់ទងខ្ញុំ។</strong></p>
+            <section class="exp-summary-section" aria-labelledby="expSummaryCaption">
+              <p class="exp-summary-intro">
+                នេះជាតារាងសង្ខេបឥវ៉ាន់ប្តូរក្រុមហ៊ុន។ បើចង់មើលលម្អិត សូមចុច
+                <button class="exp-guide-shortcut" id="openCompanyConditionsFromGuide" type="button">លក្ខ័ណ ប្តូក្រុមហ៊ុន</button>។
+              </p>
+              <div class="company-conditions-table-wrap exp-summary-table-wrap" role="region" aria-label="តារាងសង្ខេបឥវ៉ាន់ប្តូរក្រុមហ៊ុន">
+                <table class="company-conditions-table exp-summary-table">
+                  <caption id="expSummaryCaption">តារាងសង្ខេបឥវ៉ាន់ប្តូរក្រុមហ៊ុន</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">ប្រភេទ</th>
+                      <th scope="col">លក្ខខណ្ឌប្តូរ</th>
+                      <th scope="col">Brand និងលក្ខខណ្ឌពិសេស</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="milk-powder">ម្សៅទឹកដោះគោ</button></th>
+                      <td>ប្តូរមុន 6ខែ</td>
+                      <td><ul class="exp-summary-exceptions"><li>Brand ប្តូរមុន 10ខែ៖ Primavita, Pronuben, En-Lac</li></ul></td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="fresh-milk">ទឹកដោះគោស្រស់</button></th>
+                      <td>ប្តូរមុន 4ខែ</td>
+                      <td>—</td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="baby-diapers">ខោទឹកនោម</button></th>
+                      <td>ប្តូរមុន 6ខែ</td>
+                      <td><ul class="exp-summary-exceptions"><li>Brand ប្តូរមុន 12ខែ៖ Bippi</li></ul></td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="water">ទឹកបរិសុទ្ធ</button></th>
+                      <td>ប្តូរមុន 6ខែ</td>
+                      <td>—</td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="snack">នំគ្រប់ប្រភេទ និងប្រភេទស្ករ</button></th>
+                      <td>ប្តូរមុន 4ខែ</td>
+                      <td>—</td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="food">ប្រភេទអាហារ</button></th>
+                      <td>ប្តូរមុន 6ខែ</td>
+                      <td>—</td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="shampoo-lotion">សាប៊ូគ្រប់មុខ ឡេ Cream និងទឹកអនាម័យ</button></th>
+                      <td>ប្តូរមុន 6ខែ</td>
+                      <td>
+                        <ul class="exp-summary-exceptions">
+                          <li>Brand ប្តូរមុន 7ខែ៖ Dove, Bio-Oil</li>
+                          <li>Brand ប្តូរមុន 18ខែ៖ GROWNSY, GOONGBE</li>
+                          <li>Brand ប្តូរមុន 12ខែ៖ Moist Diane, Kangaroo Mommy, Tuoori</li>
+                        </ul>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="sanitary-pad">សំឡីអនាម័យ និង Baby Pad</button></th>
+                      <td>ប្តូរមុន 6ខែ</td>
+                      <td>
+                        <ul class="exp-summary-exceptions">
+                          <li>Brand ប្តូរមុន 12ខែ៖ Fify</li>
+                          <li>Libress ប្តូរមុន Expire 3ខែ (បើផុតកំណត់ក៏អាចប្តូរជូនបាន)</li>
+                        </ul>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="baby-wipe">ក្រដាសសើម</button></th>
+                      <td>ប្តូរមុន 6ខែ</td>
+                      <td>
+                        <ul class="exp-summary-exceptions">
+                          <li>Brand ប្តូរមុន 12ខែ៖ Kangaroo Mommy</li>
+                          <li>Brand ប្តូរមុន 18ខែ៖ GOONGBE</li>
+                          <li>Brand ប្តូរមុន 8ខែ៖ TrioCare</li>
+                        </ul>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="tissue">ក្រដាសស្ងួត</button></th>
+                      <td>ប្តូរមុន 6ខែ</td>
+                      <td>—</td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="dental-health">ថ្នាំដុសធ្មេញ ទឹកខ្ពុលមាត់ និងថ្នាំបន្តក់ធ្មេញ</button></th>
+                      <td>ប្តូរមុន 6ខែ</td>
+                      <td>—</td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="baby-fever-relief">សេរ៉ូមប្រៃ សម្ភារៈពេទ្យ Vitamin បិតក្បាល និងប្រេងកូឡា</button></th>
+                      <td>ប្តូរមុន 6ខែ</td>
+                      <td><ul class="exp-summary-exceptions"><li>Brand ប្តូរមុន 18ខែ៖ GROWNSY Bear</li></ul></td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="insect-pest-control">ថ្នាំបាញ់មូស ថ្នាំសម្លាប់មេរោគ ស្ព្រៃបាញ់បន្ទប់ និង Roll-On</button></th>
+                      <td>ប្តូរមុន 6ខែ</td>
+                      <td>
+                        <ul class="exp-summary-exceptions">
+                          <li>Brand ប្តូរមុន 12ខែ៖ Kangaroo Mommy</li>
+                          <li>Brand ប្តូរមុន 18ខែ៖ Bear</li>
+                        </ul>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="drink">ទឹកផ្លែឈើ ភេសជ្ជៈ និងទឹកត្រជៀកកាំ</button></th>
+                      <td>ប្តូរមុន 6ខែ</td>
+                      <td>—</td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="feeding-bottle">ប្រភេទដប និងប្រភេទប្រើប្រាស់ផ្សេងៗ</button></th>
+                      <td>ប្តូរមុន 6ខែ</td>
+                      <td>—</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+      </div>
+
       <div class="app-view" id="stockSupervisorView" hidden>
         <button class="app-back-button" type="button" data-app-back>
           <span aria-hidden="true">←</span>
@@ -342,30 +509,82 @@
         <section class="app-card stock-card" id="stockSupervisorOverview" aria-labelledby="stockSupervisorTitle">
           <header class="app-card-header">
             <div>
-              <span class="eyebrow" data-i18n="stockSupervisorEyebrow">កម្មវិធីថ្មី</span>
-              <h3 id="stockSupervisorTitle" data-i18n="stockSupervisorTitle">លក្ខណះអំពីថ្ងៃផុតកំណត់ EXP</h3>
-              <p data-i18n="stockSupervisorDescription">មុខងារនេះកំពុងរៀបចំ។ សូមរង់ចាំការអាប់ដេតបន្ទាប់។</p>
+              <span class="eyebrow" data-i18n="stockSupervisorEyebrow">ព័ត៌មាន</span>
+              <h3 id="stockSupervisorTitle" data-i18n="stockSupervisorTitle">លក្ខ័ណ ប្តូក្រុមហ៊ុន</h3>
+              <p data-i18n="stockSupervisorDescription">បង្ហាញតារាង Brand និងលក្ខ័ណប្តូក្រុមហ៊ុន។</p>
             </div>
           </header>
           <div class="stock-feature-grid" id="stockFeaturePicker">
             <button class="stock-feature" id="openIncomingExp" type="button" aria-controls="incomingExpView" aria-expanded="false">
-              <span class="stock-feature-title" data-i18n="incomingExpTitle">លក្ខណៈនៃការមើល EXP ដែលត្រូវទទួលលក់</span>
-              <span class="app-status" data-i18n="stockFeatureStatus">កំពុង Update</span>
+              <span class="stock-feature-title" data-i18n="incomingExpTitle">លក្ខ័ណ ប្តូក្រុមហ៊ុន</span>
             </button>
           </div>
         </section>
         <section class="app-card stock-feature-detail" id="incomingExpView" aria-labelledby="incomingExpViewTitle" hidden>
-          <button class="app-back-button" type="button" data-stock-back="incoming">
-            <span aria-hidden="true">←</span>
-            <span data-i18n="backToStockFeatures">ត្រឡប់ក្រោយ</span>
-          </button>
           <header class="app-card-header">
             <div>
-              <span class="eyebrow" data-i18n="stockSupervisorEyebrow">កម្មវិធីថ្មី</span>
-              <h3 id="incomingExpViewTitle" tabindex="-1" data-i18n="incomingExpTitle">លក្ខណៈនៃការមើល EXP ដែលត្រូវទទួលលក់</h3>
+              <span class="eyebrow" data-i18n="stockSupervisorEyebrow">ព័ត៌មាន</span>
+              <h3 id="incomingExpViewTitle" tabindex="-1" data-i18n="incomingExpTitle">លក្ខ័ណ ប្តូក្រុមហ៊ុន</h3>
             </div>
-            <span class="app-status" data-i18n="stockFeatureStatus">កំពុង Update</span>
           </header>
+          <div class="company-category-picker">
+            <button class="secondary-button company-category-select" id="openCompanyCategoryDialog" type="button" aria-haspopup="dialog" aria-controls="companyCategoryDialog" aria-expanded="false">
+              <span data-i18n="companyCategorySelect">ជ្រើសរើសប្រភេទ</span>
+              <span aria-hidden="true">▾</span>
+            </button>
+            <div class="company-category-labels">
+              <p class="company-category-note" id="companyMilkPowderNote" data-i18n="companyMilkPowderNote">Note: សម្រាប់ទឹកដោះគោម្សៅ Brand BTL ទាំងអស់គឺប្តូរមុន 10ខែ មាន En-lac PRONUBEN Primavita</p>
+              <h4 class="company-category-heading" id="companyCategoryHeading" aria-live="polite">Milk Powder</h4>
+            </div>
+          </div>
+          <dialog class="calculator-dialog company-category-dialog" id="companyCategoryDialog" aria-labelledby="companyCategoryDialogTitle">
+            <header class="calculator-dialog-header">
+              <div>
+                <h2 id="companyCategoryDialogTitle" data-i18n="companyCategoryDialogTitle">ជ្រើសរើសប្រភេទផលិតផល</h2>
+              </div>
+              <button class="dialog-close" id="closeCompanyCategoryDialog" type="button" aria-label="បិទ" data-i18n-aria-label="close">×</button>
+            </header>
+            <div class="company-category-options" role="group" aria-label="ប្រភេទផលិតផល" data-i18n-aria-label="companyCategoryGroup">
+              <button class="company-category-option" type="button" data-company-category="milk-powder" data-company-category-title="Milk Powder" aria-pressed="true">Milk Powder (ប្រភេទម្សៅទឹកដោះគោ)</button>
+              <button class="company-category-option" type="button" data-company-category="fresh-milk" data-company-category-title="Fresh Milk" aria-pressed="false">Fresh Milk (ប្រភេទទឹកដោះគោស្រស់)</button>
+              <button class="company-category-option" type="button" data-company-category="baby-diapers" data-company-category-title="Baby Diapers" aria-pressed="false">Baby Diapers (ប្រភេទខោទឹកនោម)</button>
+              <button class="company-category-option" type="button" data-company-category="baby-wipe" data-company-category-title="Baby Wipe" aria-pressed="false">Baby Wipe (ប្រភេទក្រដាសសើម)</button>
+              <button class="company-category-option" type="button" data-company-category="tissue" data-company-category-title="Tissue" aria-pressed="false">Tissue (ប្រភេទក្រដាសស្ងួត)</button>
+              <button class="company-category-option" type="button" data-company-category="food" data-company-category-title="Food" aria-pressed="false">Food (ប្រភេទអាហារ)</button>
+              <button class="company-category-option" type="button" data-company-category="water" data-company-category-title="Water" aria-pressed="false">Water (ប្រភេទទឹកសុទ្ធ)</button>
+              <button class="company-category-option" type="button" data-company-category="dental-health" data-company-category-title="Dental Health" aria-pressed="false">Dental Health (ប្រភេទថ្នាំដុសធ្មេញ ទឹកខ្ពុលមាត់ នឹង ថ្នាំបន្តក់ធ្មេញ)</button>
+              <button class="company-category-option" type="button" data-company-category="baby-fever-relief" data-company-category-title="Baby Fever Relief" aria-pressed="false">Baby Fever Relief (ប្រភេទសេរ៉ូមប្រៃ សំភារៈពេទ្យ Vitamin បិតក្បាល នឹងប្រេងកូឡា)</button>
+              <button class="company-category-option" type="button" data-company-category="snack" data-company-category-title="Snack" aria-pressed="false">Snack (ប្រភេទនំគ្រប់ប្រភេទ និង ប្រភេទស្ករ)</button>
+              <button class="company-category-option" type="button" data-company-category="insect-pest-control" data-company-category-title="Insect &amp; Pest Control" aria-pressed="false">Insect &amp; Pest Control (ប្រភេទថ្នាំបាញ់មូស ប្រភេទសំលាប់មេរោគ ស្ព្រៃបាញ់បន្ទប់ និង Roll-On)</button>
+              <button class="company-category-option" type="button" data-company-category="shampoo-lotion" data-company-category-title="Shampoo &amp; Lotion" aria-pressed="false">Shampoo &amp; Lotion (ប្រភេទសាប៊ូគ្រប់មុខ ឡេ Cream និងទឹកអនាម័យ)</button>
+              <button class="company-category-option" type="button" data-company-category="sanitary-pad" data-company-category-title="Sanitary Pad" aria-pressed="false">Sanitary Pad (ប្រភេទសំឡីអនាម័យ និង Baby Pad)</button>
+              <button class="company-category-option" type="button" data-company-category="drink" data-company-category-title="Drink" aria-pressed="false">Drink (ប្រភេទទឹកផ្លែឈើ ភេសជ្ជៈ និងទឹកត្រជៀកកាំ)</button>
+              <button class="company-category-option" type="button" data-company-category="feeding-bottle" data-company-category-title="Feeding Bottle" aria-pressed="false">Feeding Bottle (ប្រភេទដបនឹងប្រភេទប្រើប្រាស់ផ្សេងៗ)</button>
+            </div>
+          </dialog>
+          <div class="company-conditions-search">
+            <label class="field" for="companyConditionSearch">
+              <span data-i18n="companySearchLabel">ស្វែងរក Brand ឬប្រភេទ</span>
+              <input id="companyConditionSearch" type="search" autocomplete="off" data-i18n-placeholder="companySearchPlaceholder" placeholder="បញ្ចូលឈ្មោះ Brand ឬប្រភេទ">
+            </label>
+            <p class="company-search-status" id="companySearchStatus" aria-live="polite"></p>
+          </div>
+          <div class="company-conditions-table-wrap" role="region" aria-label="លក្ខ័ណ ប្តូក្រុមហ៊ុន" data-i18n-aria-label="incomingExpTitle">
+            <table class="company-conditions-table">
+              <caption data-i18n="companyConditionsCaption">បញ្ជីលក្ខ័ណប្តូក្រុមហ៊ុន</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="companyCategoryColumn">Category</th>
+                  <th id="companyTypeColumnHeader" scope="col" data-i18n="companyTypeColumn" hidden>ប្រភេទ</th>
+                  <th scope="col" data-i18n="companyBrandColumn">Brand</th>
+                  <th scope="col" data-i18n="companyExpireColumn">Expire ដែលសាខាត្រូវទទួល</th>
+                  <th scope="col" data-i18n="companyConditionColumn">លក្ខខ័ណ្ឌប្តូរ Expire</th>
+                </tr>
+              </thead>
+              <tbody id="companyConditionsRows"></tbody>
+            </table>
+          </div>
+          <p class="company-table-scroll-hint" data-i18n="companyTableScrollHint">អូសតារាងទៅឆ្វេង ឬស្តាំ ដើម្បីមើលជួរឈរផ្សេងៗ</p>
         </section>
       </div>
     </section>
@@ -378,6 +597,34 @@
       </span>
     </footer>
   </main>
+
+    <dialog class="calculator-dialog" id="calculatorDialog" aria-labelledby="calculatorChooserTitle">
+      <header class="calculator-dialog-header">
+        <div>
+          <h2 id="calculatorChooserTitle" data-i18n="calculatorChooserTitle">ជ្រើសរើសមុខងារគណនា</h2>
+          <p data-i18n="calculatorChooserDescription">ចុចលើមុខងារមួយដើម្បីបើក</p>
+        </div>
+        <button class="dialog-close" id="closeCalculatorDialog" type="button" aria-label="បិទ" data-i18n-aria-label="close">×</button>
+      </header>
+      <div class="calculator-options">
+        <button class="calculator-option" type="button" data-calculator-target="discountPanel" aria-controls="discountPanel">
+          <span class="calculator-option-icon" aria-hidden="true">％</span>
+          <span><strong data-i18n="discountHeading">គណនាតម្លៃក្រោយបញ្ចុះ</strong><small data-i18n="discountDescription">បញ្ចូលតម្លៃដើម និងភាគរយបញ្ចុះតម្លៃ</small></span>
+        </button>
+        <button class="calculator-option" type="button" data-calculator-target="targetPanel" aria-controls="targetPanel">
+          <span class="calculator-option-icon" aria-hidden="true">◎</span>
+          <span><strong data-i18n="targetHeading">គណនាភាគរយសម្រេចគោលដៅលក់</strong><small data-i18n="targetDescription">ប្រៀបធៀបការលក់ជាក់ស្តែងជាមួយគោលដៅ</small></span>
+        </button>
+        <button class="calculator-option" type="button" data-calculator-target="profitPanel" aria-controls="profitPanel">
+          <span class="calculator-option-icon" aria-hidden="true">↗</span>
+          <span><strong data-i18n="profitHeading">គណនាចំណេញ ឬខាតក្រោយបញ្ចុះ</strong><small data-i18n="profitDescription">ប្រៀបធៀបតម្លៃលក់ក្រោយបញ្ចុះនឹងតម្លៃទិញចូល</small></span>
+        </button>
+        <button class="calculator-option" type="button" data-calculator-target="expPanel" aria-controls="expPanel">
+          <span class="calculator-option-icon" aria-hidden="true">EXP</span>
+          <span><strong data-i18n="monthlyExpTitle">គណនាថ្ងៃផុតកំណត់ EXP</strong><small data-i18n="expDescription">បញ្ចូលថ្ងៃផលិត EXP និងរយៈពេលដើម្បីរកថ្ងៃផុតកំណត់</small></span>
+        </button>
+      </div>
+    </dialog>
 
   <dialog class="about-dialog" id="aboutDialog" aria-labelledby="aboutTitle">
     <img class="about-profile-image" src="dragon-welcome.jpg" alt="រូបរបស់អង្គការធ្វើដោយ Dragon Calculator">
@@ -464,6 +711,6 @@
     </div>
   </dialog>
 
-  <script src="script.js?v=contact-links-2026-11" defer></script>
+  <script src="script.js?v=exp-guide-ux-2026-11-29" defer></script>
 </body>
 </html>

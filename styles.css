@@ -226,7 +226,7 @@ button { -webkit-tap-highlight-color: transparent; }
   display: grid;
   flex: 1 1 auto;
   min-width: 0;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
 }
@@ -1063,6 +1063,7 @@ body {
 .app-choice:hover .app-choice-icon { transform: scale(1.06); box-shadow: 0 5px 14px rgba(15, 135, 144, 0.12); }
 .wheel-choice-icon { color: #0b57d0; background: #e8f0fe; }
 .stock-choice-icon { color: #188038; background: #e6f4ea; }
+.exp-guide-choice-icon { color: #0b57d0; background: #e8f0fe; font-size: 0.9rem; }
 .app-choice-copy { display: grid; flex: 1 1 auto; min-width: 0; gap: 7px; }
 .app-choice-copy strong { color: var(--navy); font-size: 1rem; line-height: 1.5; }
 .app-choice-copy small { color: var(--muted); font-size: 0.82rem; font-weight: 400; line-height: 1.6; }
@@ -1095,11 +1096,87 @@ body {
 :root[data-theme="dark"] .app-choice-copy strong { color: var(--ink); }
 :root[data-theme="dark"] .wheel-choice-icon { color: #a8c7fa; background: #263b57; }
 :root[data-theme="dark"] .stock-choice-icon { color: #81c995; background: #203b2b; }
+:root[data-theme="dark"] .exp-guide-choice-icon { color: #a8c7fa; background: #263b57; }
 :root[data-theme="dark"] .app-back-button:hover { background: #263b57; }
+
+.exp-guide-content {
+  display: grid;
+  gap: 12px;
+  color: var(--ink);
+  line-height: 1.75;
+}
+.exp-guide-content p { margin: 0; }
+.exp-guide-content h4 {
+  margin: 8px 0 0;
+  color: var(--navy);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.exp-guide-months {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 1.5rem;
+}
+.exp-summary-section { display: grid; gap: 12px; margin-top: 12px; }
+.exp-summary-intro { margin: 0; }
+.exp-summary-row-link {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--navy);
+  background: transparent;
+  font: inherit;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+.exp-summary-row-link:hover { color: var(--teal-dark); background: var(--surface); transform: translateX(2px); }
+.exp-summary-row-link:focus-visible { outline: 3px solid rgba(15, 135, 144, 0.45); outline-offset: 2px; }
+.exp-guide-shortcut {
+  padding: 0;
+  border: 0;
+  color: #0b57d0;
+  background: transparent;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.exp-guide-shortcut:focus-visible { outline: 3px solid rgba(15, 135, 144, 0.45); outline-offset: 3px; }
+.exp-summary-table { min-width: 760px; }
+.exp-summary-table th,
+.exp-summary-table td { vertical-align: top; }
+.exp-summary-table th[scope="row"] { text-align: left; }
+.exp-summary-exceptions { margin: 0; padding-left: 1.25rem; }
+.exp-summary-exceptions li + li { margin-top: 5px; }
+.company-conditions-search .field { gap: 6px; }
+.company-search-status { min-height: 1.4em; margin: 2px 0 0; color: var(--muted); font-size: 0.82rem; }
+.company-table-scroll-hint { display: none; margin: 0; color: var(--muted); font-size: 0.78rem; }
+.company-conditions-category-repeat,
+.company-conditions-type-repeat { visibility: hidden; border-top-color: transparent; }
+.company-conditions-table-wrap.company-condition-search-active .company-conditions-category-repeat,
+.company-conditions-table-wrap.company-condition-search-active .company-conditions-type-repeat { visibility: visible; }
+:root[data-theme="dark"] .exp-guide-shortcut { color: #a8c7fa; }
 
 @media (max-width: 760px) {
   .app-picker { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .app-choice { min-height: 110px; padding: 16px; }
+  .exp-summary-table { min-width: 0; table-layout: fixed; font-size: 0.78rem; }
+  .exp-summary-table thead th:nth-child(1) { width: 30%; }
+  .exp-summary-table thead th:nth-child(2) { width: 23%; }
+  .exp-summary-table thead th:nth-child(3) { width: 47%; }
+  .exp-summary-table th,
+  .exp-summary-table td { padding: 8px 6px; overflow-wrap: anywhere; }
+  .exp-summary-row-link { padding: 6px 2px; }
+  .stock-feature-detail .company-conditions-table-wrap { max-height: 65vh; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .stock-feature-detail .company-conditions-table thead th { position: sticky; top: 0; z-index: 2; }
+  .company-table-scroll-hint { display: block; }
+  .company-conditions-search .field input { min-height: 48px; font-size: 16px; }
 }
 
 @media (max-width: 520px) {
@@ -1139,7 +1216,184 @@ body {
   background: #fafdff;
   box-shadow: 0 8px 24px rgba(24, 47, 78, 0.08);
 }
-.stock-feature-detail .app-back-button { margin: 0 0 16px; }
+.company-conditions-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.company-conditions-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ink);
+  text-align: left;
+}
+.company-conditions-table caption {
+  padding: 14px 16px;
+  color: var(--navy);
+  font-weight: 650;
+  text-align: left;
+}
+.company-conditions-table th,
+.company-conditions-table td {
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+.company-conditions-table th {
+  color: var(--navy);
+  background: var(--canvas);
+  font-weight: 650;
+}
+.company-conditions-table .company-conditions-category {
+  vertical-align: middle;
+  text-align: center;
+}
+.company-conditions-table .company-conditions-category[data-category="sanitary-pad"],
+.company-conditions-table .company-conditions-category[data-category="baby-pad"],
+.company-conditions-table .company-conditions-category[data-category="drink"],
+.company-conditions-table .company-conditions-category[data-category="feeding-bottle-unassigned"],
+.company-conditions-table .company-conditions-category[data-category="feeding-bottle-premature"],
+.company-conditions-table .company-conditions-category[data-category="feeding-bottle-starter"] {
+  background: #ffcaca;
+}
+.company-conditions-table .company-conditions-category[data-category="baby-diapers"] {
+  background: #ffcaca;
+}
+.company-conditions-table .company-conditions-category[data-category="baby-wipe"] {
+  background: #ffcaca;
+}
+.company-conditions-table .company-conditions-category[data-category="tissue"] {
+  background: #ffcaca;
+}
+.company-conditions-table .company-conditions-category[data-category="food-special"],
+.company-conditions-table .company-conditions-category[data-category="food-yogurt"] {
+  background: #ffcaca;
+}
+.company-conditions-table .company-conditions-category[data-category="food-porridge"] {
+  background: #b7dfe9;
+}
+.company-conditions-table .company-conditions-category[data-category="food-cereal"] {
+  background: #d7e5c4;
+}
+.company-conditions-table .company-conditions-category[data-category="food-noodle"],
+.company-conditions-table .company-conditions-category[data-category="food-baby-food"] {
+  background: #b7a5cb;
+}
+.company-conditions-table .company-conditions-category[data-category="food-salt"] {
+  background: #fff000;
+}
+.company-conditions-table .company-conditions-category[data-category="food-olive"],
+.company-conditions-table .company-conditions-category[data-category="food-general"] {
+  background: #fbd3b4;
+}
+.company-conditions-table .company-conditions-category[data-category="water"] {
+  background: #ffcaca;
+}
+.company-conditions-table .company-conditions-category[data-category="dental-health"] {
+  background: #ffcaca;
+}
+.company-conditions-table .company-conditions-category[data-category="baby-fever-relief"],
+.company-conditions-table .company-conditions-category[data-category="baby-fever-relief-cooling"],
+.company-conditions-table .company-conditions-category[data-category="vitamin"],
+.company-conditions-table .company-conditions-category[data-category="balm"],
+.company-conditions-table .company-conditions-category[data-category="first-aid"] {
+  background: #ffcaca;
+}
+.company-conditions-table .company-conditions-category[data-category="snack"],
+.company-conditions-table .company-conditions-category[data-category="candy"],
+.company-conditions-table .company-conditions-category[data-category="sugar"] {
+  background: #ffcaca;
+}
+.company-conditions-table .company-conditions-category[data-category="insect-special"],
+.company-conditions-table .company-conditions-category[data-category="insect-pest-control"],
+.company-conditions-table .company-conditions-category[data-category="spray"],
+.company-conditions-table .company-conditions-category[data-category="air-freshener"],
+.company-conditions-table .company-conditions-category[data-category="roll-on"] {
+  background: #ffcaca;
+}
+.company-conditions-table .company-conditions-category[data-category="shampoo-lotion"],
+.company-conditions-table .company-conditions-type[data-category="shampoo-lotion"] {
+  background: #ffcaca;
+}
+.company-conditions-table .company-conditions-category[data-category="shampoo-unassigned"],
+.company-conditions-table .company-conditions-type[data-category="shampoo-unassigned"] {
+  background: #fff;
+}
+.company-conditions-table .company-conditions-type {
+  vertical-align: middle;
+  text-align: center;
+}
+.company-conditions-table .company-conditions-category[data-category="adult-diaper"] {
+  background: #f9d2b4;
+}
+.company-conditions-table .company-condition-alert { color: #111; background: #f00; }
+.company-conditions-table .company-condition-warning { color: #111; background: #ff0; }
+.company-conditions-table .company-condition-info { color: #111; background: #548dd4; }
+.company-conditions-table .company-condition-note { color: #f00; background: #8ccad8; text-align: center; }
+.company-conditions-table .company-condition-success { color: #111; background: #00f000; }
+.company-conditions-empty { color: var(--muted); text-align: center; }
+.company-category-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.company-category-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.company-category-labels {
+  display: grid;
+  flex: 1 1 400px;
+  gap: 4px;
+  min-width: 0;
+}
+.company-category-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+.company-category-heading {
+  margin: 0;
+  color: var(--navy);
+  font-size: 1rem;
+}
+.company-category-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px 24px 24px;
+}
+.company-category-option {
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.company-category-option:hover,
+.company-category-option[aria-pressed="true"] {
+  border-color: #9dc9e7;
+  background: #f4faff;
+}
+.company-category-option:focus-visible {
+  outline: 3px solid rgba(15, 135, 144, 0.45);
+  outline-offset: 2px;
+}
+:root[data-theme="dark"] .company-category-heading { color: var(--ink); }
+:root[data-theme="dark"] .company-category-option:hover,
+:root[data-theme="dark"] .company-category-option[aria-pressed="true"] {
+  border-color: #52718d;
+  background: #202d3c;
+}
 .exp-calculator {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -2258,6 +2512,203 @@ body {
 
   .lottery-check-form .primary-button {
     width: 100%;
+  }
+}
+
+.calculator-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.calculator-welcome {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  padding: clamp(32px, 5vw, 56px) 20px;
+  border: 1px dashed #c9dce9;
+  border-radius: 20px;
+  color: #60758a;
+  background: #f4faff;
+  text-align: center;
+}
+
+.calculator-welcome[hidden],
+.calculator-actions [hidden],
+.calculator-option[hidden] {
+  display: none;
+}
+
+.calculator-welcome p {
+  margin: 0;
+  line-height: 1.7;
+}
+
+.calculator-welcome .primary-button {
+  width: auto;
+  min-width: 190px;
+  padding: 0 20px;
+}
+
+.calculator-grid[hidden] {
+  display: none;
+}
+
+.calculator-card {
+  min-width: 0;
+  padding: clamp(18px, 2.5vw, 28px);
+  border: 1px solid #dfeaf3;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(73, 123, 160, 0.06);
+}
+
+.calculator-card[hidden] {
+  display: none;
+}
+
+.calculator-card h2 {
+  margin: 0;
+  color: #26384b;
+  font-size: clamp(1.12rem, 2vw, 1.4rem);
+  line-height: 1.5;
+}
+
+.calculator-card .section-description {
+  margin-bottom: 20px;
+}
+
+.calculator-dialog {
+  width: min(720px, calc(100vw - 32px));
+  max-height: min(82vh, 720px);
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 30px 90px rgba(16, 35, 63, 0.22);
+}
+
+.calculator-dialog::backdrop {
+  background: rgba(16, 35, 63, 0.48);
+  backdrop-filter: blur(4px);
+}
+
+.calculator-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px 12px;
+}
+
+.calculator-dialog-header h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.15rem, 3vw, 1.4rem);
+}
+
+.calculator-dialog-header p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.calculator-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 12px 24px 24px;
+}
+
+.calculator-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  min-height: 92px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--ink);
+  background: var(--surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+}
+
+.calculator-option:hover {
+  transform: translateY(-2px);
+  border-color: #9dc9e7;
+  background: #f4faff;
+}
+
+.calculator-option-icon {
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 12px;
+  color: #2f83b6;
+  background: #eaf5fc;
+  font-weight: 750;
+}
+
+.calculator-option strong,
+.calculator-option small {
+  display: block;
+}
+
+.calculator-option strong {
+  margin: 2px 0 5px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.calculator-option small {
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+:root[data-theme="dark"] .calculator-card {
+  border-color: #557692;
+  background: #26394a;
+}
+
+:root[data-theme="dark"] .calculator-card h2,
+:root[data-theme="dark"] .calculator-card .field,
+:root[data-theme="dark"] .calculator-welcome {
+  color: #edf5ff;
+}
+
+:root[data-theme="dark"] .calculator-welcome {
+  border-color: #557692;
+  background: #1d2b38;
+}
+
+:root[data-theme="dark"] .calculator-option:hover {
+  border-color: #72bdf2;
+  background: #2d4053;
+}
+
+@media (max-width: 760px) {
+  .calculator-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .calculator-options {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px 16px 16px;
+  }
+
+  .calculator-dialog-header {
+    padding: 18px 16px 10px;
   }
 }
 
