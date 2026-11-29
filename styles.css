@@ -2834,3 +2834,19 @@ body {
   color: #edf5ff;
   background: #1d2b38;
 }
+
+:root[data-theme="dark"] #expGuideView .exp-guide-card {
+  border-color: #557692;
+  background: #26394a;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+
+:root[data-theme="dark"] .app-back-button { color: #a8c7fa; }
+:root[data-theme="dark"] .info-icon { color: #a0aec0; }
+
+:root[data-theme="dark"] .company-conditions-table .company-conditions-category[data-category]:not([data-category="milk-powder"]):not([data-category="fresh-milk"]),
+:root[data-theme="dark"] .company-conditions-table .company-conditions-type {
+  color: #142b4b;
+}
+
+:root[data-theme="dark"] .company-conditions-table .company-condition-note { color: #142b4b; }
