@@ -1250,7 +1250,6 @@ const translations = {
     companySearchPlaceholder: "បញ្ចូលឈ្មោះ Brand ឬប្រភេទ",
     companySearchResultCount: "រកឃើញ {count} លទ្ធផល",
     companySearchNoResults: "រកមិនឃើញលទ្ធផល",
-    companyTableScrollHint: "អូសតារាងទៅឆ្វេង ឬស្តាំ ដើម្បីមើលជួរឈរផ្សេងៗ",
     companyCategoryColumn: "Category",
     companyTypeColumn: "ប្រភេទ",
     companyBrandColumn: "Brand",
@@ -1418,7 +1417,6 @@ const translations = {
     companySearchPlaceholder: "Enter a brand or category",
     companySearchResultCount: "Found {count} results",
     companySearchNoResults: "No results found",
-    companyTableScrollHint: "Swipe left or right to see more columns",
     companyCategoryColumn: "Category",
     companyTypeColumn: "Type",
     companyBrandColumn: "Brand",
@@ -1586,7 +1584,6 @@ const translations = {
     companySearchPlaceholder: "输入品牌或类别名称",
     companySearchResultCount: "找到 {count} 条结果",
     companySearchNoResults: "没有找到结果",
-    companyTableScrollHint: "左右滑动表格以查看其他列",
     companyCategoryColumn: "类别",
     companyTypeColumn: "类型",
     companyBrandColumn: "Brand",
@@ -1679,6 +1676,7 @@ function renderCompanyConditions() {
   const tableBody = companyConditionsRows;
   const hasProductType = selectedCompanyCategory === "shampoo-lotion";
   companyTypeColumnHeader.hidden = !hasProductType;
+  companyConditionsTableWrap.dataset.hasProductType = String(hasProductType);
   tableBody.textContent = "";
   const groups = selectedCompanyCategory === "milk-powder"
     ? [{
@@ -1779,14 +1777,22 @@ function renderCompanyConditions() {
         const typeCell = document.createElement("td");
         typeCell.className = "company-conditions-type";
         typeCell.dataset.category = key;
+        typeCell.dataset.labelKey = "companyTypeColumn";
+        typeCell.dataset.label = translate(typeCell.dataset.labelKey);
+        typeCell.dataset.field = "type";
         typeCell.textContent = type;
         if (index > 0) typeCell.classList.add("company-conditions-type-repeat");
         row.appendChild(typeCell);
       }
       if (highlight === "alert") row.classList.add("company-condition-alert");
       if (highlight === "success") row.classList.add("company-condition-success");
+      const fieldNames = ["brand", "expiry", "condition"];
+      const labelKeys = ["companyBrandColumn", "companyExpireColumn", "companyConditionColumn"];
       [brand, expiry, condition].forEach((value, cellIndex) => {
         const cell = row.insertCell();
+        cell.dataset.field = fieldNames[cellIndex];
+        cell.dataset.labelKey = labelKeys[cellIndex];
+        cell.dataset.label = translate(cell.dataset.labelKey);
         cell.textContent = value;
         if (highlight === "warning" && cellIndex === 2) {
           cell.classList.add("company-condition-warning");
@@ -1814,8 +1820,15 @@ function renderCompanyConditions() {
       noteCell.colSpan = 2;
       noteCell.textContent = note;
       noteCell.classList.add("company-condition-warning");
-      row.insertCell().textContent = expiry;
+      const expiryCell = row.insertCell();
+      expiryCell.dataset.field = "expiry";
+      expiryCell.dataset.labelKey = "companyExpireColumn";
+      expiryCell.dataset.label = translate(expiryCell.dataset.labelKey);
+      expiryCell.textContent = expiry;
       const conditionCell = row.insertCell();
+      conditionCell.dataset.field = "condition";
+      conditionCell.dataset.labelKey = "companyConditionColumn";
+      conditionCell.dataset.label = translate(conditionCell.dataset.labelKey);
       conditionCell.textContent = condition;
       conditionCell.classList.add("company-condition-warning");
       row.dataset.searchText = [
@@ -1836,9 +1849,15 @@ function renderCompanyConditions() {
     noteCell.textContent = companyShampooNoBrandRule[0];
     const expiryCell = row.insertCell();
     expiryCell.className = "company-condition-note";
+    expiryCell.dataset.field = "expiry";
+    expiryCell.dataset.labelKey = "companyExpireColumn";
+    expiryCell.dataset.label = translate(expiryCell.dataset.labelKey);
     expiryCell.textContent = companyShampooNoBrandRule[1];
     const conditionCell = row.insertCell();
     conditionCell.className = "company-condition-warning";
+    conditionCell.dataset.field = "condition";
+    conditionCell.dataset.labelKey = "companyConditionColumn";
+    conditionCell.dataset.label = translate(conditionCell.dataset.labelKey);
     conditionCell.textContent = companyShampooNoBrandRule[2];
     row.dataset.searchText = [
       companyCategoryHeading.textContent,
@@ -1897,6 +1916,9 @@ function setLanguage(language) {
   });
   document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
     element.setAttribute("placeholder", translate(element.dataset.i18nPlaceholder));
+  });
+  companyConditionsRows.querySelectorAll("[data-label-key]").forEach((cell) => {
+    cell.dataset.label = translate(cell.dataset.labelKey);
   });
   updateLotteryCategoryName();
   document.querySelectorAll("[data-i18n-aria-label]").forEach((element) => {

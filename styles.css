@@ -1156,7 +1156,6 @@ body {
 .exp-summary-exceptions li + li { margin-top: 5px; }
 .company-conditions-search .field { gap: 6px; }
 .company-search-status { min-height: 1.4em; margin: 2px 0 0; color: var(--muted); font-size: 0.82rem; }
-.company-table-scroll-hint { display: none; margin: 0; color: var(--muted); font-size: 0.78rem; }
 .company-conditions-category-repeat,
 .company-conditions-type-repeat { visibility: hidden; border-top-color: transparent; }
 .company-conditions-table-wrap.company-condition-search-active .company-conditions-category-repeat,
@@ -1173,9 +1172,56 @@ body {
   .exp-summary-table th,
   .exp-summary-table td { padding: 8px 6px; overflow-wrap: anywhere; }
   .exp-summary-row-link { padding: 6px 2px; }
-  .stock-feature-detail .company-conditions-table-wrap { max-height: 65vh; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-  .stock-feature-detail .company-conditions-table thead th { position: sticky; top: 0; z-index: 2; }
-  .company-table-scroll-hint { display: block; }
+  .stock-feature-detail .company-conditions-table-wrap { max-height: 65vh; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .stock-feature-detail .company-conditions-table { display: block; min-width: 0; }
+  .stock-feature-detail .company-conditions-table caption { display: block; }
+  .stock-feature-detail .company-conditions-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .stock-feature-detail .company-conditions-table tbody { display: grid; gap: 10px; padding: 8px; }
+  .stock-feature-detail .company-conditions-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .stock-feature-detail .company-conditions-table tbody tr[hidden] { display: none; }
+  .stock-feature-detail .company-conditions-table tbody th,
+  .stock-feature-detail .company-conditions-table tbody td {
+    min-width: 0;
+    padding: 9px 10px;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  .stock-feature-detail .company-conditions-table tbody th.company-conditions-category {
+    grid-column: 1 / -1;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    visibility: visible;
+  }
+  .stock-feature-detail .company-conditions-table tbody th.company-conditions-category:empty { display: none; }
+  .stock-feature-detail .company-conditions-table tbody td { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .stock-feature-detail .company-conditions-table tbody td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 650;
+  }
+  .stock-feature-detail .company-conditions-table tbody td[colspan],
+  .stock-feature-detail .company-conditions-table-wrap:not([data-has-product-type="true"]) .company-conditions-table tbody td[data-field="condition"] {
+    grid-column: 1 / -1;
+  }
+  .stock-feature-detail .company-conditions-table tbody .company-conditions-category-repeat,
+  .stock-feature-detail .company-conditions-table tbody .company-conditions-type-repeat { visibility: visible; }
   .company-conditions-search .field input { min-height: 48px; font-size: 16px; }
 }
 
