@@ -61,7 +61,7 @@ button { -webkit-tap-highlight-color: transparent; }
   background: linear-gradient(135deg, var(--navy-strong), #0f8790);
 }
 
-.intro-content { width: min(100%, 700px); animation: rise-in 0.8s ease both; }
+.intro-content { width: min(100%, 700px); animation: rise-in 0.25s ease both; }
 
 .intro h1 {
   margin: 0;
@@ -3077,4 +3077,58 @@ body {
   .inventory-scanner-dialog .about-header { padding: 18px 16px 14px; }
   .inventory-scanner-status { margin: 14px 16px; }
   .inventory-scanner-reader { margin: 0 16px 16px; }
+}
+
+@media (max-width: 760px) {
+  .calculator { padding: 0 10px 12px; }
+  .brand { min-height: 0; padding: 8px 12px; }
+  .brand-name { flex: 1 1 auto; }
+  .brand-icon { flex-basis: 38px; width: 38px; height: 38px; }
+  .brand-copy strong { font-size: 0.86rem; }
+  .mobile-menu-toggle {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 1px solid #dfeaf3;
+    border-radius: 12px;
+    color: #236ea2;
+    background: #fff;
+    font: 700 1.15rem/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .dashboard-search {
+    height: 42px;
+    min-height: 42px;
+    margin-top: 6px;
+    padding: 0 12px;
+  }
+  .function-toolbar { display: none; padding: 8px 0 0; }
+  .calculator.mobile-menu-open .function-toolbar { display: block; }
+  .tool-tabs { gap: 6px; }
+  .tool-tab { min-height: 54px; padding: 6px; }
+  .tab-icon { flex-basis: 30px; width: 30px; height: 30px; }
+  .sidebar-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px;
+    margin-top: 6px;
+  }
+  .sidebar-action { min-height: 44px; gap: 4px; padding: 6px 4px; font-size: 0.72rem; }
+  .sidebar-action .info-icon { flex-basis: 24px; width: 24px; height: 24px; }
+  .tool-panel { margin-top: 8px; padding: 16px 12px; }
+  .site-footer { margin-top: 6px; padding: 4px 4px 0; gap: 1px; font-size: 0.75rem; }
+}
+
+@media (max-width: 390px) {
+  .sidebar-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 360px) and (max-width: 760px) {
+  .site-footer { align-items: center; flex-direction: row; justify-content: space-between; }
+}
+
+.mobile-menu-toggle { display: none; }
+
+@media (max-width: 760px) {
+  .mobile-menu-toggle { display: grid; }
 }

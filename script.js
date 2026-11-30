@@ -3,6 +3,9 @@ const aboutDialog = document.getElementById("aboutDialog");
 const settingsDialog = document.getElementById("settingsDialog");
 const introWelcome = document.getElementById("introWelcome");
 const brandName = document.getElementById("brandName");
+const calculatorLayout = document.querySelector(".calculator");
+const functionToolbar = document.getElementById("functionToolbar");
+const mobileMenuToggle = document.getElementById("mobileMenuToggle");
 const themeButton = document.getElementById("themeButton");
 const themeButtonLabel = document.getElementById("themeButtonLabel");
 const themeIcon = document.getElementById("themeIcon");
@@ -55,6 +58,8 @@ const inventorySupabaseConfig = window.inventorySupabaseConfig || {};
 const inventoryStorageKey = "inventory_reports";
 let inventoryReports = [];
 let inventoryProductCatalogPromise;
+let inventoryScannerLibraryPromise;
+let inventoryScannerLibraryIsLoading = false;
 let inventoryBarcodeScanner;
 let inventoryScannerIsStarting = false;
 let inventoryScannerStopRequested = false;
@@ -1203,6 +1208,8 @@ const translations = {
     lightMode: "របៀបភ្លឺ",
     enableDarkMode: "បើករបៀបងងឹត",
     enableLightMode: "បើករបៀបភ្លឺ",
+    openMenu: "បើកម៉ឺនុយ",
+    closeMenu: "បិទម៉ឺនុយ",
     toolTabList: "ប្រភេទមុខងារ",
     calculateTab: "គណនា",
     calculateTabNote: "មុខងារគណនា",
@@ -1417,6 +1424,8 @@ const translations = {
     lightMode: "Light mode",
     enableDarkMode: "Enable dark mode",
     enableLightMode: "Enable light mode",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
     toolTabList: "Calculator functions",
     calculateTab: "Calculate",
     calculateTabNote: "Calculator tools",
@@ -1631,6 +1640,8 @@ const translations = {
     lightMode: "浅色模式",
     enableDarkMode: "启用深色模式",
     enableLightMode: "启用浅色模式",
+    openMenu: "打开菜单",
+    closeMenu: "关闭菜单",
     toolTabList: "计算功能",
     calculateTab: "计算",
     calculateTabNote: "计算工具",
@@ -2110,6 +2121,14 @@ function updateThemeButton() {
   themeButton.setAttribute("aria-label", translate(isDark ? "enableLightMode" : "enableDarkMode"));
   themeButton.setAttribute("aria-pressed", String(isDark));
   themeIcon.textContent = isDark ? "☀" : "☾";
+}
+
+function setMobileMenuOpen(isOpen) {
+  const labelKey = isOpen ? "closeMenu" : "openMenu";
+  calculatorLayout.classList.toggle("mobile-menu-open", isOpen);
+  mobileMenuToggle.setAttribute("aria-expanded", String(isOpen));
+  mobileMenuToggle.dataset.i18nAriaLabel = labelKey;
+  mobileMenuToggle.setAttribute("aria-label", translate(labelKey));
 }
 
 function setTheme(theme) {
@@ -2662,6 +2681,25 @@ function renderInventoryReports() {
   inventoryReportsRows.replaceChildren(fragment);
 }
 
+function loadInventoryScannerLibrary() {
+  if (typeof window.Html5Qrcode === "function" && window.Html5QrcodeSupportedFormats) {
+    return Promise.resolve();
+  }
+  if (!inventoryScannerLibraryPromise) {
+    inventoryScannerLibraryPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js";
+      script.onload = resolve;
+      script.onerror = () => reject(new Error("Could not load the barcode scanner library."));
+      document.head.appendChild(script);
+    }).catch((error) => {
+      inventoryScannerLibraryPromise = null;
+      throw error;
+    });
+  }
+  return inventoryScannerLibraryPromise;
+}
+
 async function loadInventoryProductCatalog() {
   if (!inventoryProductCatalogPromise) {
     inventoryProductCatalogPromise = fetch("./product-catalog.json")
@@ -2805,10 +2843,21 @@ async function stopInventoryBarcodeScanner(scanner) {
 }
 
 async function startInventoryBarcodeScanner() {
-  if (inventoryScannerDialog.open || inventoryBarcodeScanner || inventoryScannerStopPromise) return;
+  if (inventoryScannerDialog.open || inventoryBarcodeScanner || inventoryScannerStopPromise
+    || inventoryScannerLibraryIsLoading) return;
   if (!window.isSecureContext || !navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
     inventoryStatus.textContent = translate("inventoryScannerError");
     return;
+  }
+  inventoryScannerLibraryIsLoading = true;
+  try {
+    await loadInventoryScannerLibrary();
+  } catch (error) {
+    console.error(error);
+    inventoryStatus.textContent = translate("inventoryScannerUnavailable");
+    return;
+  } finally {
+    inventoryScannerLibraryIsLoading = false;
   }
   if (typeof window.Html5Qrcode !== "function" || !window.Html5QrcodeSupportedFormats) {
     inventoryStatus.textContent = translate("inventoryScannerUnavailable");
@@ -3005,6 +3054,24 @@ languageButtons.forEach((button) => {
   button.addEventListener("click", () => setLanguage(button.dataset.language));
 });
 dashboardSearch?.addEventListener("input", updateDashboardSearch);
+mobileMenuToggle.addEventListener("click", () => {
+  setMobileMenuOpen(mobileMenuToggle.getAttribute("aria-expanded") !== "true");
+});
+functionToolbar.addEventListener("click", (event) => {
+  if (event.target instanceof Element && event.target.closest("button")) {
+    setMobileMenuOpen(false);
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && mobileMenuToggle.getAttribute("aria-expanded") === "true") {
+    setMobileMenuOpen(false);
+  }
+});
+window.addEventListener("resize", () => {
+  if (window.innerWidth > 760 && mobileMenuToggle.getAttribute("aria-expanded") === "true") {
+    setMobileMenuOpen(false);
+  }
+});
 themeButton.addEventListener("click", () => {
   const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   setTheme(nextTheme);
@@ -3276,7 +3343,7 @@ settingsDialog.addEventListener("click", (event) => {
 });
 window.setTimeout(() => {
   intro.classList.add("dismissed");
-}, 1000);
+}, 250);
 
 initializeWheel();
 setLanguage("km");

@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Dragon Calculator">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=inventory-camera-scanner-2026-11-30">
+  <link rel="stylesheet" href="styles.css?v=compact-mobile-footer-v2-2026-11-30">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dragon Calculator">
   <meta property="og:title" content="Dragon Calculator | កម្មវិធីគណនាតម្លៃ និងការលក់">
@@ -55,13 +55,16 @@
           <small class="brand-tagline" data-i18n="brandTagline">ភាពអាចទៅរួច</small>
         </span>
       </span>
+      <button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-expanded="false" aria-controls="functionToolbar" aria-label="បើកម៉ឺនុយ" data-i18n-aria-label="openMenu">
+        <span aria-hidden="true">☰</span>
+      </button>
       <label class="dashboard-search" aria-label="ស្វែងរកមុខងារ">
         <span aria-hidden="true">⌕</span>
         <input id="dashboardSearch" type="search" placeholder="ស្វែងរកមុខងារ..." autocomplete="off">
       </label>
     </header>
 
-    <div class="function-toolbar">
+    <div class="function-toolbar" id="functionToolbar">
       <div class="tool-tabs" role="tablist" aria-label="ប្រភេទមុខងារ" data-i18n-aria-label="toolTabList">
         <button class="tool-tab active" id="calculateTab" type="button" role="tab" aria-selected="true" aria-controls="calculatePanel" aria-haspopup="dialog">
           <span class="tab-icon" aria-hidden="true">∑</span>
@@ -811,7 +814,6 @@
   </dialog>
 
   <script src="supabase-config.js?v=project-config-v2" defer></script>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
-  <script src="script.js?v=inventory-camera-scanner-2026-11-30" defer></script>
+  <script src="script.js?v=mobile-menu-2026-11-30" defer></script>
 </body>
 </html>
