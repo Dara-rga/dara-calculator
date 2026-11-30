@@ -14,7 +14,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Dragon Calculator">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=compact-stock-table-2026-11-30">
+  <link rel="preload" href="fonts/NotoSansKhmer-Khmer.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=consistent-khmer-font">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dragon Calculator">
   <meta property="og:title" content="Dragon Calculator | កម្មវិធីគណនាតម្លៃ និងការលក់">
@@ -66,24 +67,99 @@
 
     <div class="function-toolbar" id="functionToolbar">
       <div class="tool-tabs" role="tablist" aria-label="ប្រភេទមុខងារ" data-i18n-aria-label="toolTabList">
-        <button class="tool-tab active" id="calculateTab" type="button" role="tab" aria-selected="true" aria-controls="calculatePanel" aria-haspopup="dialog">
-          <span class="tab-icon" aria-hidden="true">∑</span>
-          <span class="tab-copy"><span data-i18n="calculateTab">គណនា</span><small data-i18n="calculateTabNote">មុខងារគណនា</small></span>
-        </button>
-        <button class="tool-tab" id="appsTab" type="button" role="tab" aria-selected="false" aria-controls="appsPanel">
-          <span class="tab-icon" aria-hidden="true">▦</span>
-          <span class="tab-copy"><span data-i18n="appsTab">កម្មវិធីផ្សេងៗ</span><small data-i18n="appsTabNote">Other apps</small></span>
-        </button>
+        <div class="tool-group" role="presentation">
+          <button class="tool-tab active" id="calculateTab" type="button" role="tab" aria-selected="true" aria-expanded="false" aria-controls="calculatePanel calculatorSubmenu" aria-haspopup="dialog">
+            <span class="tab-icon" aria-hidden="true">∑</span>
+            <span class="tab-copy"><span data-i18n="calculateTab">គណនា</span><small data-i18n="calculateTabNote">មុខងារគណនា</small></span>
+            <span class="tool-tab-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <div class="sidebar-submenu" id="calculatorSubmenu" role="group" aria-labelledby="calculateTab" hidden>
+            <button class="sidebar-submenu-item" type="button" data-calculator-target="discountPanel">
+              <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
+              <span data-i18n="discountHeading">គណនាតម្លៃក្រោយបញ្ចុះ</span>
+            </button>
+            <button class="sidebar-submenu-item" type="button" data-calculator-target="targetPanel">
+              <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
+              <span data-i18n="targetHeading">គណនាភាគរយសម្រេចគោលដៅលក់</span>
+            </button>
+            <button class="sidebar-submenu-item" type="button" data-calculator-target="profitPanel">
+              <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
+              <span data-i18n="profitHeading">គណនាចំណេញ ឬខាតក្រោយបញ្ចុះ</span>
+            </button>
+            <button class="sidebar-submenu-item" type="button" data-calculator-target="expPanel">
+              <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
+              <span data-i18n="monthlyExpTitle">គណនាថ្ងៃផុតកំណត់ EXP</span>
+            </button>
+          </div>
+        </div>
+        <div class="tool-group" role="presentation">
+          <button class="tool-tab" id="appsTab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="appsPanel appsSubmenu">
+            <span class="tab-icon" aria-hidden="true">▦</span>
+            <span class="tab-copy"><span data-i18n="appsTab">កម្មវិធីផ្សេងៗ</span><small data-i18n="appsTabNote">Other apps</small></span>
+            <span class="tool-tab-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <div class="sidebar-submenu" id="appsSubmenu" role="group" aria-labelledby="appsTab" hidden>
+            <button class="sidebar-submenu-item" type="button" data-app-target="openWheelApp">
+              <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
+              <span data-i18n="wheelTitle">កងបង្វិលសំណាង</span>
+            </button>
+            <button class="sidebar-submenu-item" type="button" data-app-target="openLotteryApp">
+              <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
+              <span data-i18n="lotteryTitle">ឆែកលេខឡូ</span>
+            </button>
+            <button class="sidebar-submenu-item" type="button" data-app-target="openStockApp">
+              <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
+              <span data-i18n="stockSupervisorTitle">លក្ខ័ណ ប្តូក្រុមហ៊ុន</span>
+            </button>
+            <button class="sidebar-submenu-item" type="button" data-app-target="openExpGuideApp">
+              <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
+              <span data-i18n="expGuideTitle">របៀបយកថ្ងៃ EXP</span>
+            </button>
+          </div>
+        </div>
       </div>
       <div class="sidebar-actions">
-        <button class="about-button sidebar-action" id="inventoryReportsButton" type="button" aria-controls="inventoryReportsView">
-          <span class="info-icon" aria-hidden="true">▤</span>
-          <span data-i18n="inventoryTitle">ព័ត៌មានឥវ៉ាន់</span>
-        </button>
-        <button class="about-button sidebar-action" id="settingsButton" type="button" aria-haspopup="dialog" aria-controls="settingsDialog">
-          <span class="info-icon" aria-hidden="true">⚙</span>
-          <span data-i18n="settingsButton">ការកំណត់</span>
-        </button>
+        <div class="sidebar-action-group inventory-menu-group">
+          <button class="about-button sidebar-action" id="inventoryReportsButton" type="button" aria-expanded="false" aria-controls="inventorySubmenu">
+            <span class="info-icon" aria-hidden="true">▤</span>
+            <span data-i18n="inventoryNavTitle">ព័ត៌មានឥវ៉ាន់</span>
+            <span class="tool-tab-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <div class="sidebar-submenu" id="inventorySubmenu" role="group" aria-labelledby="inventoryReportsButton" hidden>
+            <button class="sidebar-submenu-item" type="button" data-inventory-target="reports">
+              <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
+              <span data-i18n="inventoryTitle">មតិត្រឡប់ឥវ៉ាន់</span>
+            </button>
+            <button class="sidebar-submenu-item" type="button" data-inventory-target="catalog">
+              <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
+              <span data-i18n="inventoryCatalogTitle">ស្វែងរកកូតឥវ៉ាន់</span>
+            </button>
+          </div>
+        </div>
+        <div class="sidebar-action-group">
+          <button class="about-button sidebar-action" id="settingsButton" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="settingsSubmenu settingsDialog">
+            <span class="info-icon" aria-hidden="true">⚙</span>
+            <span data-i18n="settingsButton">ការកំណត់</span>
+            <span class="tool-tab-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <div class="sidebar-submenu settings-submenu" id="settingsSubmenu" role="group" aria-labelledby="settingsButton" hidden>
+            <div class="settings-submenu-control">
+              <span class="settings-submenu-label" data-i18n="themeSettingLabel">រូបរាង</span>
+              <button class="theme-button" id="sidebarThemeButton" type="button" aria-pressed="false">
+                <span class="theme-icon" id="sidebarThemeIcon" aria-hidden="true">☾</span>
+                <span id="sidebarThemeButtonLabel">របៀបងងឹត</span>
+              </button>
+            </div>
+            <div class="settings-submenu-control">
+              <span class="settings-submenu-label" data-i18n="languageSettingLabel">ភាសា</span>
+              <div class="language-switch sidebar-language-switch" role="group" aria-label="ជ្រើសរើសភាសា" data-i18n-aria-label="languageSelect">
+                <button class="language-button active" type="button" data-language="km" aria-pressed="true">ខ្មែរ</button>
+                <button class="language-button" type="button" data-language="en" aria-pressed="false">English</button>
+                <button class="language-button" type="button" data-language="zh" aria-pressed="false">中文</button>
+              </div>
+            </div>
+          </div>
+        </div>
         <button class="about-button sidebar-action" id="aboutButton" type="button" aria-haspopup="dialog">
           <span class="info-icon" aria-hidden="true">i</span>
           <span data-i18n="aboutButton">អំពីកម្មវិធី</span>
@@ -270,6 +346,14 @@
           <span class="app-choice-copy">
             <strong data-i18n="expGuideTitle">របៀបយកថ្ងៃ EXP</strong>
             <small data-i18n="expGuideDescription">របៀបរាប់ខែសម្រាប់កត់ត្រា EXP ប្រចាំខែ</small>
+          </span>
+          <span class="app-choice-arrow" aria-hidden="true">›</span>
+        </button>
+        <button class="app-choice" id="openInventoryCatalogApp" type="button" aria-controls="inventoryCatalogView" aria-expanded="false">
+          <span class="app-choice-icon inventory-catalog-choice-icon" aria-hidden="true">⌕</span>
+          <span class="app-choice-copy">
+            <strong data-i18n="inventoryCatalogTitle">ស្វែងរកកូតឥវ៉ាន់</strong>
+            <small data-i18n="inventoryCatalogDescription">ស្វែងរកកូតក្នុង Catalog និងមើល Category និង Brand។</small>
           </span>
           <span class="app-choice-arrow" aria-hidden="true">›</span>
         </button>
@@ -517,7 +601,7 @@
           <header class="app-card-header">
             <div>
               <span class="eyebrow" data-i18n="inventoryEyebrow">បញ្ជីរួម</span>
-              <h3 id="inventoryTitle" tabindex="-1" data-i18n="inventoryTitle">ព័ត៌មានឥវ៉ាន់</h3>
+              <h3 id="inventoryTitle" tabindex="-1" data-i18n="inventoryTitle">មតិត្រឡប់ឥវ៉ាន់</h3>
               <p data-i18n="inventoryDescription">ស្កេន Barcode ដើម្បីបំពេញព័ត៌មាន រួចរក្សាទុកក្នុងបញ្ជីរួម។</p>
             </div>
             <button class="secondary-button" id="refreshInventoryReports" type="button" data-i18n="inventoryRefresh">ធ្វើបច្ចុប្បន្នភាព</button>
@@ -527,12 +611,13 @@
             <label class="field inventory-barcode-field" for="inventoryBarcode">
               <span data-i18n="inventoryBarcode">Barcode</span>
               <span class="inventory-barcode-control">
-                <input id="inventoryBarcode" type="text" inputmode="numeric" autocomplete="off" minlength="8" maxlength="14" pattern="[0-9]{8,14}" required>
+                <input id="inventoryBarcode" type="text" role="combobox" aria-haspopup="listbox" autocomplete="off" maxlength="50" aria-autocomplete="list" aria-controls="inventoryBarcodeSuggestions" aria-expanded="false" required>
                 <button class="secondary-button" id="lookupInventoryBarcode" type="button" data-i18n="inventoryLookup">ស្វែងរក</button>
                 <button class="secondary-button" id="scanInventoryBarcode" type="button" aria-haspopup="dialog" aria-controls="inventoryScannerDialog" data-i18n="inventoryScanCamera">ស្កេនតាមកាមេរ៉ា</button>
               </span>
-              <small data-i18n="inventoryScanHelp">ស្កេន Barcode ឬបញ្ចូលលេខ រួចចុច Enter។</small>
+              <small data-i18n="inventoryScanHelp">ស្កេន Barcode ឬបញ្ចូលកូដ រួចចុច Enter។</small>
             </label>
+            <div class="inventory-code-suggestions" id="inventoryBarcodeSuggestions" role="listbox" aria-label="កូដផលិតផលដែលត្រូវគ្នា" data-i18n-aria-label="inventoryCodeSuggestionsLabel" hidden></div>
             <label class="field" for="inventoryDescription">
               <span data-i18n="inventoryProductDescription">Description</span>
               <input id="inventoryDescription" type="text" maxlength="250" required>
@@ -588,6 +673,48 @@
               </table>
             </div>
           </section>
+        </section>
+      </div>
+
+      <div class="app-view" id="inventoryCatalogView" hidden>
+        <button class="app-back-button" type="button" data-app-back>
+          <span aria-hidden="true">←</span>
+          <span data-i18n="backToApps">ត្រឡប់ទៅជម្រើសមុខងារ</span>
+        </button>
+        <section class="app-card inventory-card" aria-labelledby="inventoryCatalogViewTitle">
+          <header class="app-card-header">
+            <div>
+              <span class="eyebrow" data-i18n="inventoryEyebrow">បញ្ជីរួម</span>
+              <h3 id="inventoryCatalogViewTitle" tabindex="-1" data-i18n="inventoryCatalogTitle">ស្វែងរកកូតឥវ៉ាន់</h3>
+              <p data-i18n="inventoryCatalogDescription">ស្វែងរកកូតក្នុង Catalog និងមើល Category និង Brand។</p>
+            </div>
+          </header>
+          <div class="inventory-catalog-toolbar">
+            <label class="field" for="inventoryCatalogSearch">
+              <span data-i18n="inventoryCatalogSearchLabel">ស្វែងរកកូត, Description, Category ឬ Brand</span>
+              <input id="inventoryCatalogSearch" type="search" autocomplete="off" data-i18n-placeholder="inventoryCatalogSearchPlaceholder" placeholder="បញ្ចូលកូត ឬឈ្មោះផលិតផល">
+            </label>
+            <p class="inventory-status" id="inventoryCatalogStatus" role="status" aria-live="polite"></p>
+          </div>
+          <div class="inventory-table-wrap inventory-catalog-table-wrap" role="region" aria-label="បញ្ជីកូតឥវ៉ាន់" data-i18n-aria-label="inventoryCatalogTitle">
+            <table class="inventory-table inventory-catalog-table">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col" data-i18n="inventoryCatalogCode">កូត / Barcode</th>
+                  <th scope="col" data-i18n="inventoryProductDescription">Description</th>
+                  <th scope="col" data-i18n="inventoryCategory">Category</th>
+                  <th scope="col" data-i18n="inventoryBrand">Brand</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryCatalogRows"></tbody>
+            </table>
+          </div>
+          <nav class="inventory-catalog-pagination" aria-label="ទំព័របញ្ជីកូត" data-i18n-aria-label="inventoryCatalogPaginationLabel">
+            <button class="secondary-button" id="inventoryCatalogPrevious" type="button" data-i18n="inventoryCatalogPrevious">មុន</button>
+            <span id="inventoryCatalogPageStatus" aria-live="polite"></span>
+            <button class="secondary-button" id="inventoryCatalogNext" type="button" data-i18n="inventoryCatalogNext">បន្ទាប់</button>
+          </nav>
         </section>
       </div>
 
@@ -814,6 +941,6 @@
   </dialog>
 
   <script src="supabase-config.js?v=project-config-v2" defer></script>
-  <script src="script.js?v=mobile-menu-2026-11-30" defer></script>
+  <script src="script.js?v=consistent-khmer-font" defer></script>
 </body>
 </html>

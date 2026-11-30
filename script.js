@@ -9,11 +9,20 @@ const mobileMenuToggle = document.getElementById("mobileMenuToggle");
 const themeButton = document.getElementById("themeButton");
 const themeButtonLabel = document.getElementById("themeButtonLabel");
 const themeIcon = document.getElementById("themeIcon");
+const sidebarThemeButton = document.getElementById("sidebarThemeButton");
+const sidebarThemeButtonLabel = document.getElementById("sidebarThemeButtonLabel");
+const sidebarThemeIcon = document.getElementById("sidebarThemeIcon");
+const settingsButton = document.getElementById("settingsButton");
+const settingsSubmenu = document.getElementById("settingsSubmenu");
 const themeColor = document.getElementById("themeColor");
 const languageButtons = document.querySelectorAll(".language-button");
 const dashboardSearch = document.getElementById("dashboardSearch");
 const calculateTab = document.getElementById("calculateTab");
+const calculatorSubmenu = document.getElementById("calculatorSubmenu");
+const sidebarCalculatorItems = document.querySelectorAll(".sidebar-submenu-item[data-calculator-target]");
 const appsTab = document.getElementById("appsTab");
+const appsSubmenu = document.getElementById("appsSubmenu");
+const sidebarAppItems = document.querySelectorAll(".sidebar-submenu-item[data-app-target]");
 const calculatePanel = document.getElementById("calculatePanel");
 const calculatorCards = document.querySelectorAll(".calculator-card");
 const calculatorOptions = document.querySelectorAll(".calculator-option");
@@ -30,6 +39,7 @@ const openWheelAppButton = document.getElementById("openWheelApp");
 const openStockAppButton = document.getElementById("openStockApp");
 const openLotteryAppButton = document.getElementById("openLotteryApp");
 const openExpGuideAppButton = document.getElementById("openExpGuideApp");
+const openInventoryCatalogAppButton = document.getElementById("openInventoryCatalogApp");
 const luckyWheelView = document.getElementById("luckyWheelView");
 const stockSupervisorView = document.getElementById("stockSupervisorView");
 const lotteryAppView = document.getElementById("lotteryAppView");
@@ -39,9 +49,22 @@ const stockFeaturePicker = document.getElementById("stockFeaturePicker");
 const openIncomingExpButton = document.getElementById("openIncomingExp");
 const incomingExpView = document.getElementById("incomingExpView");
 const inventoryReportsView = document.getElementById("inventoryReportsView");
+const inventoryCatalogView = document.getElementById("inventoryCatalogView");
 const inventoryReportsButton = document.getElementById("inventoryReportsButton");
+const inventoryMenuGroup = document.querySelector(".inventory-menu-group");
+const inventorySubmenu = document.getElementById("inventorySubmenu");
+const sidebarInventoryItems = document.querySelectorAll(".sidebar-submenu-item[data-inventory-target]");
+const inventoryReportsMenuItem = document.querySelector('[data-inventory-target="reports"]');
+const inventoryCatalogMenuItem = document.querySelector('[data-inventory-target="catalog"]');
+const inventoryCatalogSearch = document.getElementById("inventoryCatalogSearch");
+const inventoryCatalogStatus = document.getElementById("inventoryCatalogStatus");
+const inventoryCatalogRows = document.getElementById("inventoryCatalogRows");
+const inventoryCatalogPageStatus = document.getElementById("inventoryCatalogPageStatus");
+const inventoryCatalogPreviousButton = document.getElementById("inventoryCatalogPrevious");
+const inventoryCatalogNextButton = document.getElementById("inventoryCatalogNext");
 const inventoryReportForm = document.getElementById("inventoryReportForm");
 const inventoryBarcode = document.getElementById("inventoryBarcode");
+const inventoryBarcodeSuggestions = document.getElementById("inventoryBarcodeSuggestions");
 const inventoryDescription = document.getElementById("inventoryDescription");
 const inventoryCategory = document.getElementById("inventoryCategory");
 const inventoryBrand = document.getElementById("inventoryBrand");
@@ -58,6 +81,11 @@ const inventorySupabaseConfig = window.inventorySupabaseConfig || {};
 const inventoryStorageKey = "inventory_reports";
 let inventoryReports = [];
 let inventoryProductCatalogPromise;
+let inventoryCatalogEntries = [];
+let inventoryCatalogPage = 0;
+const inventoryCatalogPageSize = 100;
+let inventoryProductDetailsCode = "";
+let inventoryBarcodeSuggestionRequest = 0;
 let inventoryScannerLibraryPromise;
 let inventoryScannerLibraryIsLoading = false;
 let inventoryBarcodeScanner;
@@ -1227,9 +1255,23 @@ const translations = {
     appsHeading: "កម្មវិធីផ្សេងៗ",
     appsDescription: "ជ្រើសរើសកម្មវិធីដែលអ្នកចង់ប្រើ",
     backToApps: "ត្រឡប់ទៅជម្រើសមុខងារ",
-    inventoryTitle: "ព័ត៌មានឥវ៉ាន់",
+    inventoryNavTitle: "ព័ត៌មានឥវ៉ាន់",
+    inventoryTitle: "មតិត្រឡប់ឥវ៉ាន់",
     inventoryEyebrow: "បញ្ជីរួម",
-    inventoryDescription: "ស្កេន Barcode ដើម្បីបំពេញព័ត៌មាន រួចរក្សាទុកក្នុងបញ្ជីរួម។",
+    inventoryDescription: "ស្កេន Barcode ដើម្បីបំពេញព័ត៌មានផលិតផល រួចរក្សាទុកមតិត្រឡប់ក្នុងបញ្ជីរួម។",
+    inventoryCatalogTitle: "ស្វែងរកកូតឥវ៉ាន់",
+    inventoryCatalogDescription: "ស្វែងរកកូតក្នុង Catalog និងមើល Description, Category និង Brand។",
+    inventoryCatalogSearchLabel: "ស្វែងរកកូត, Description, Category ឬ Brand",
+    inventoryCatalogSearchPlaceholder: "បញ្ចូលកូត ឬឈ្មោះផលិតផល",
+    inventoryCatalogCode: "កូត / Barcode",
+    inventoryCatalogLoading: "កំពុងផ្ទុកកូតក្នុង Catalog...",
+    inventoryCatalogLoadError: "មិនអាចផ្ទុក Catalog បានទេ។ សូមពិនិត្យការភ្ជាប់ ហើយព្យាយាមម្ដងទៀត។",
+    inventoryCatalogCount: "បង្ហាញ {start}–{end} ក្នុងចំណោម {count} លទ្ធផល ({total} កូតក្នុង Catalog)។",
+    inventoryCatalogNoResults: "រកមិនឃើញកូតដែលត្រូវគ្នាទេ។",
+    inventoryCatalogPaginationLabel: "ទំព័របញ្ជីកូត",
+    inventoryCatalogPageStatus: "ទំព័រ {page}/{pages}",
+    inventoryCatalogPrevious: "មុន",
+    inventoryCatalogNext: "បន្ទាប់",
     inventoryBarcode: "Barcode",
     inventoryProductDescription: "Description",
     inventoryCategory: "Category",
@@ -1237,10 +1279,14 @@ const translations = {
     inventoryQuantity: "QTY",
     inventoryReason: "មូលហេតុ",
     inventorySolution: "ដំណោះស្រាយ",
-    inventoryScanHelp: "ស្កេន Barcode ឬបញ្ចូលលេខ រួចចុច Enter។",
+    inventoryScanHelp: "ស្កេន Barcode ឬបញ្ចូលកូដ រួចចុច Enter។",
+    inventoryCodeSuggestionsLabel: "កូដផលិតផលដែលត្រូវគ្នា",
+    inventoryCodeSuggestionCode: "Barcode: {code}",
+    inventoryCodeSuggestionPrompt: "សូមជ្រើសរើសផលិតផល ដើម្បីផ្ទៀងផ្ទាត់ Barcode ពេញលេញ។",
+    inventoryLookupDoneWithCode: "បានរកឃើញព័ត៌មានផលិតផល។ Barcode ពេញលេញ៖ {code}។",
     inventoryScanCamera: "ស្កេនតាមកាមេរ៉ា",
     inventoryScannerTitle: "ស្កេន Barcode",
-    inventoryScannerDescription: "ដាក់ Barcode ក្នុងស៊ុមកាមេរ៉ា។ គាំទ្រ EAN-13, EAN-8, UPC-A និង UPC-E។",
+    inventoryScannerDescription: "ដាក់ Barcode ឬកូដក្នុងស៊ុមកាមេរ៉ា។ គាំទ្រ EAN-13, EAN-8, UPC-A, UPC-E, ITF, Code 128 និង Code 39។",
     inventoryScannerView: "ទិដ្ឋភាពកាមេរ៉ាស្កេន Barcode",
     inventoryScannerStarting: "កំពុងបើកកាមេរ៉ា...",
     inventoryScannerReady: "កាមេរ៉ារួចរាល់។ ដាក់ Barcode ក្នុងស៊ុម។",
@@ -1248,13 +1294,13 @@ const translations = {
     inventoryScannerPermission: "សូមអនុញ្ញាត Camera នៅក្នុងកម្មវិធីរុករក រួចព្យាយាមម្ដងទៀត។",
     inventoryScannerNoCamera: "មិនឃើញកាមេរ៉ាទេ។ សូមពិនិត្យឧបករណ៍ ឬបញ្ចូល Barcode ដោយដៃ។",
     inventoryScannerError: "មិនអាចបើកកាមេរ៉ាបានទេ។ សូមប្រើ HTTPS និងពិនិត្យសិទ្ធិ Camera។",
-    inventoryScannerInvalid: "Barcode នេះមិនមែនជាកូដលេខ 8–14 ខ្ទង់ដែលគាំទ្រទេ។",
+    inventoryScannerInvalid: "កូដស្កេនត្រូវមានពី 1 ដល់ 50 តួអក្សរ។",
     inventoryScannerStopError: "មានបញ្ហាក្នុងការបិទកាមេរ៉ា។ សូមពិនិត្យថាកាមេរ៉ាបានបិទហើយ។",
     inventoryLookup: "ស្វែងរក",
     inventorySave: "រក្សាទុកព័ត៌មាន",
     inventoryExport: "Export CSV",
     inventoryRefresh: "ធ្វើបច្ចុប្បន្នភាព",
-    inventoryListTitle: "បញ្ជីព័ត៌មានឥវ៉ាន់",
+    inventoryListTitle: "បញ្ជីមតិត្រឡប់ឥវ៉ាន់",
     inventorySearch: "ស្វែងរកក្នុងបញ្ជី",
     inventoryCreatedAt: "ថ្ងៃរក្សាទុក",
     inventoryNoReports: "មិនទាន់មានទិន្នន័យក្នុងបញ្ជីទេ។",
@@ -1443,9 +1489,23 @@ const translations = {
     appsHeading: "Other apps",
     appsDescription: "Choose an app to use.",
     backToApps: "Back to app choices",
-    inventoryTitle: "Item Information",
+    inventoryNavTitle: "Inventory",
+    inventoryTitle: "Item Feedback",
     inventoryEyebrow: "SHARED LIST",
-    inventoryDescription: "Scan a barcode to fill in product details, then save it to the shared list.",
+    inventoryDescription: "Scan a barcode to fill in product details, then save feedback to the shared list.",
+    inventoryCatalogTitle: "Search Product Codes",
+    inventoryCatalogDescription: "Browse and search every catalog code with its description, category, and brand.",
+    inventoryCatalogSearchLabel: "Search code, description, category, or brand",
+    inventoryCatalogSearchPlaceholder: "Enter a code or product name",
+    inventoryCatalogCode: "Code / Barcode",
+    inventoryCatalogLoading: "Loading catalog codes...",
+    inventoryCatalogLoadError: "Could not load the catalog. Check your connection and try again.",
+    inventoryCatalogCount: "Showing {start}–{end} of {count} results ({total} catalog codes).",
+    inventoryCatalogNoResults: "No matching catalog codes found.",
+    inventoryCatalogPaginationLabel: "Catalog pages",
+    inventoryCatalogPageStatus: "Page {page} of {pages}",
+    inventoryCatalogPrevious: "Previous",
+    inventoryCatalogNext: "Next",
     inventoryBarcode: "Barcode",
     inventoryProductDescription: "Description",
     inventoryCategory: "Category",
@@ -1453,10 +1513,14 @@ const translations = {
     inventoryQuantity: "QTY",
     inventoryReason: "Reason",
     inventorySolution: "Solution",
-    inventoryScanHelp: "Scan a barcode or type it, then press Enter.",
+    inventoryScanHelp: "Scan a barcode or enter a code, then press Enter.",
+    inventoryCodeSuggestionsLabel: "Matching product codes",
+    inventoryCodeSuggestionCode: "Barcode: {code}",
+    inventoryCodeSuggestionPrompt: "Choose a product to confirm its full barcode.",
+    inventoryLookupDoneWithCode: "Product details found. Full barcode: {code}.",
     inventoryScanCamera: "Scan with camera",
     inventoryScannerTitle: "Scan barcode",
-    inventoryScannerDescription: "Place the barcode inside the camera frame. EAN-13, EAN-8, UPC-A, and UPC-E are supported.",
+    inventoryScannerDescription: "Place a barcode or code inside the camera frame. EAN-13, EAN-8, UPC-A, UPC-E, ITF, Code 128, and Code 39 are supported.",
     inventoryScannerView: "Barcode scanner camera view",
     inventoryScannerStarting: "Starting camera...",
     inventoryScannerReady: "Camera ready. Place a barcode inside the frame.",
@@ -1464,13 +1528,13 @@ const translations = {
     inventoryScannerPermission: "Allow camera access in your browser settings, then try again.",
     inventoryScannerNoCamera: "No camera was found. Check your device or enter the barcode manually.",
     inventoryScannerError: "Could not start the camera. Use HTTPS and check camera permissions.",
-    inventoryScannerInvalid: "This is not a supported numeric barcode (8–14 digits).",
+    inventoryScannerInvalid: "Scanned codes must be 1–50 characters long.",
     inventoryScannerStopError: "There was a problem stopping the camera. Check that it is no longer active.",
     inventoryLookup: "Look up",
     inventorySave: "Save report",
     inventoryExport: "Export CSV",
     inventoryRefresh: "Refresh",
-    inventoryListTitle: "Item information list",
+    inventoryListTitle: "Item feedback list",
     inventorySearch: "Search the list",
     inventoryCreatedAt: "Saved at",
     inventoryNoReports: "There are no reports in the list yet.",
@@ -1659,9 +1723,23 @@ const translations = {
     appsHeading: "其他应用",
     appsDescription: "选择要使用的应用。",
     backToApps: "返回应用选项",
-    inventoryTitle: "商品信息",
+    inventoryNavTitle: "商品信息",
+    inventoryTitle: "商品反馈",
     inventoryEyebrow: "共享列表",
-    inventoryDescription: "扫描条码以填写商品信息，然后保存到共享列表。",
+    inventoryDescription: "扫描条码以填写商品信息，然后将反馈保存到共享列表。",
+    inventoryCatalogTitle: "搜索商品代码",
+    inventoryCatalogDescription: "浏览和搜索 Catalog 中的所有代码及其描述、类别和品牌。",
+    inventoryCatalogSearchLabel: "搜索代码、描述、类别或品牌",
+    inventoryCatalogSearchPlaceholder: "输入代码或商品名称",
+    inventoryCatalogCode: "代码 / 条码",
+    inventoryCatalogLoading: "正在加载 Catalog 代码……",
+    inventoryCatalogLoadError: "无法加载 Catalog。请检查网络连接并重试。",
+    inventoryCatalogCount: "显示第 {start}–{end} 项，共 {count} 个结果（Catalog 中共 {total} 个代码）。",
+    inventoryCatalogNoResults: "没有找到匹配的 Catalog 代码。",
+    inventoryCatalogPaginationLabel: "Catalog 分页",
+    inventoryCatalogPageStatus: "第 {page} / {pages} 页",
+    inventoryCatalogPrevious: "上一页",
+    inventoryCatalogNext: "下一页",
     inventoryBarcode: "条码",
     inventoryProductDescription: "商品描述",
     inventoryCategory: "类别",
@@ -1669,10 +1747,14 @@ const translations = {
     inventoryQuantity: "数量",
     inventoryReason: "原因",
     inventorySolution: "解决方案",
-    inventoryScanHelp: "扫描或输入条码，然后按 Enter。",
+    inventoryScanHelp: "扫描条码或输入代码，然后按 Enter。",
+    inventoryCodeSuggestionsLabel: "匹配的商品代码",
+    inventoryCodeSuggestionCode: "条码：{code}",
+    inventoryCodeSuggestionPrompt: "请选择商品以确认完整条码。",
+    inventoryLookupDoneWithCode: "已找到商品信息。完整条码：{code}。",
     inventoryScanCamera: "使用相机扫描",
     inventoryScannerTitle: "扫描条码",
-    inventoryScannerDescription: "将条码放入相机取景框。支持 EAN-13、EAN-8、UPC-A 和 UPC-E。",
+    inventoryScannerDescription: "将条码或代码放入相机取景框。支持 EAN-13、EAN-8、UPC-A、UPC-E、ITF、Code 128 和 Code 39。",
     inventoryScannerView: "条码扫描相机画面",
     inventoryScannerStarting: "正在启动相机……",
     inventoryScannerReady: "相机已就绪。请将条码放入取景框。",
@@ -1680,13 +1762,13 @@ const translations = {
     inventoryScannerPermission: "请在浏览器设置中允许相机访问，然后重试。",
     inventoryScannerNoCamera: "未找到相机。请检查设备或手动输入条码。",
     inventoryScannerError: "无法启动相机。请使用 HTTPS 并检查相机权限。",
-    inventoryScannerInvalid: "此条码不是支持的纯数字格式（8–14 位）。",
+    inventoryScannerInvalid: "扫描代码长度须为 1–50 个字符。",
     inventoryScannerStopError: "关闭相机时发生问题。请确认相机已停止。",
     inventoryLookup: "查询",
     inventorySave: "保存记录",
     inventoryExport: "导出 CSV",
     inventoryRefresh: "刷新",
-    inventoryListTitle: "商品信息列表",
+    inventoryListTitle: "商品反馈列表",
     inventorySearch: "搜索列表",
     inventoryCreatedAt: "保存时间",
     inventoryNoReports: "列表中还没有记录。",
@@ -2111,6 +2193,7 @@ function setLanguage(language) {
   updateTarget();
   updateProfitLoss();
   updateDashboardSearch();
+  if (inventoryCatalogEntries.length) renderInventoryCatalog();
   renderCompanyConditions();
   renderWheel();
 }
@@ -2121,6 +2204,10 @@ function updateThemeButton() {
   themeButton.setAttribute("aria-label", translate(isDark ? "enableLightMode" : "enableDarkMode"));
   themeButton.setAttribute("aria-pressed", String(isDark));
   themeIcon.textContent = isDark ? "☀" : "☾";
+  sidebarThemeButtonLabel.textContent = themeButtonLabel.textContent;
+  sidebarThemeButton.setAttribute("aria-label", themeButton.getAttribute("aria-label"));
+  sidebarThemeButton.setAttribute("aria-pressed", String(isDark));
+  sidebarThemeIcon.textContent = themeIcon.textContent;
 }
 
 function setMobileMenuOpen(isOpen) {
@@ -2324,7 +2411,7 @@ function drawLuckyWheel() {
     wheelContext.translate(centerX, centerY);
     wheelContext.rotate(startAngle + sliceAngle / 2);
     wheelContext.fillStyle = "#ffffff";
-    wheelContext.font = `600 ${fontSize}px system-ui, "Noto Sans Khmer", sans-serif`;
+    wheelContext.font = `600 ${fontSize}px "Noto Sans Khmer", system-ui, sans-serif`;
     wheelContext.textAlign = "right";
     wheelContext.textBaseline = "middle";
     const labelWidth = Math.max(12, 2 * (radius - 24) * Math.sin(sliceAngle / 2) - 4);
@@ -2505,6 +2592,32 @@ function selectTool(selectedTab) {
     panel.hidden = !selected;
     if (selected) animateEntrance(panel);
   });
+  updateSidebarSubmenus(true);
+}
+
+function updateSidebarSubmenus(expandActive = false) {
+  const isDesktop = window.matchMedia("(min-width: 761px)").matches;
+  const calculatorsExpanded = isDesktop && calculateTab.classList.contains("active")
+    && (expandActive || calculateTab.getAttribute("aria-expanded") === "true");
+  const appsExpanded = isDesktop && appsTab.classList.contains("active")
+    && (expandActive || appsTab.getAttribute("aria-expanded") === "true");
+  calculatorSubmenu.hidden = !calculatorsExpanded;
+  appsSubmenu.hidden = !appsExpanded;
+  calculateTab.setAttribute("aria-expanded", String(calculatorsExpanded));
+  appsTab.setAttribute("aria-expanded", String(appsExpanded));
+}
+
+function toggleSidebarSubmenu(tab, submenu) {
+  const expanded = submenu.hidden;
+  submenu.hidden = !expanded;
+  tab.setAttribute("aria-expanded", String(expanded));
+}
+
+function updateSettingsSubmenu() {
+  const expanded = window.matchMedia("(min-width: 761px)").matches
+    && settingsButton.getAttribute("aria-expanded") === "true";
+  settingsSubmenu.hidden = !expanded;
+  settingsButton.setAttribute("aria-expanded", String(expanded));
 }
 
 function openCalculatorChooser() {
@@ -2519,6 +2632,10 @@ function clearSelectedCalculator() {
   calculatorGrid.hidden = true;
   calculatorWelcome.hidden = false;
   changeCalculatorButton.hidden = true;
+  sidebarCalculatorItems.forEach((item) => {
+    item.classList.remove("active");
+    item.removeAttribute("aria-current");
+  });
 }
 
 function selectCalculator(cardId) {
@@ -2533,6 +2650,12 @@ function selectCalculator(cardId) {
   calculatorGrid.hidden = false;
   changeCalculatorButton.hidden = false;
   animateEntrance(card);
+  sidebarCalculatorItems.forEach((item) => {
+    const selected = item.dataset.calculatorTarget === card.id;
+    item.classList.toggle("active", selected);
+    if (selected) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
+  });
   const heading = card.querySelector("h2");
   heading.setAttribute("tabindex", "-1");
   heading.focus();
@@ -2554,12 +2677,23 @@ function showAppChoices() {
   lotteryAppView.hidden = true;
   expGuideView.hidden = true;
   inventoryReportsView.hidden = true;
+  inventoryCatalogView.hidden = true;
   showStockFeatureChoices();
   openWheelAppButton.setAttribute("aria-expanded", "false");
   openStockAppButton.setAttribute("aria-expanded", "false");
   openLotteryAppButton.setAttribute("aria-expanded", "false");
   openExpGuideAppButton.setAttribute("aria-expanded", "false");
+  openInventoryCatalogAppButton.setAttribute("aria-expanded", "false");
   inventoryReportsButton.setAttribute("aria-expanded", "false");
+  inventorySubmenu.hidden = true;
+  sidebarAppItems.forEach((item) => {
+    item.classList.remove("active");
+    item.removeAttribute("aria-current");
+  });
+  sidebarInventoryItems.forEach((item) => {
+    item.classList.remove("active");
+    item.removeAttribute("aria-current");
+  });
 }
 
 function showAppView(view, selectedButton) {
@@ -2571,12 +2705,41 @@ function showAppView(view, selectedButton) {
   lotteryAppView.hidden = view !== lotteryAppView;
   expGuideView.hidden = view !== expGuideView;
   inventoryReportsView.hidden = view !== inventoryReportsView;
+  inventoryCatalogView.hidden = view !== inventoryCatalogView;
   animateEntrance(view);
   openWheelAppButton.setAttribute("aria-expanded", String(selectedButton === openWheelAppButton));
   openStockAppButton.setAttribute("aria-expanded", String(selectedButton === openStockAppButton));
   openLotteryAppButton.setAttribute("aria-expanded", String(selectedButton === openLotteryAppButton));
   openExpGuideAppButton.setAttribute("aria-expanded", String(selectedButton === openExpGuideAppButton));
-  inventoryReportsButton.setAttribute("aria-expanded", String(selectedButton === inventoryReportsButton));
+  openInventoryCatalogAppButton.setAttribute("aria-expanded", String(selectedButton === openInventoryCatalogAppButton));
+  sidebarAppItems.forEach((item) => {
+    const selected = item.dataset.appTarget === selectedButton.id;
+    item.classList.toggle("active", selected);
+    if (selected) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
+  });
+  sidebarInventoryItems.forEach((item) => {
+    const selected = item === selectedButton
+      || (item.dataset.inventoryTarget === "catalog" && selectedButton === openInventoryCatalogAppButton);
+    item.classList.toggle("active", selected);
+    if (selected) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
+  });
+}
+
+function openInventoryReports(selectedButton) {
+  selectTool(appsTab);
+  showAppView(inventoryReportsView, selectedButton);
+  inventoryReportsView.querySelector("h3").focus();
+  inventoryBarcode.focus();
+  loadInventoryReports();
+}
+
+function openInventoryCatalog(selectedButton) {
+  selectTool(appsTab);
+  showAppView(inventoryCatalogView, selectedButton);
+  loadInventoryCatalogView();
+  inventoryCatalogSearch.focus();
 }
 
 function showStockFeatureChoices() {
@@ -2603,7 +2766,19 @@ function updateDashboardSearch() {
     option.textContent.toLocaleLowerCase().includes(query)
   );
   const showCalculators = !query || calculatorTabMatches || calculatorMatches;
-  const showApps = !query || appsTab.textContent.toLocaleLowerCase().includes(query);
+  const appItemMatches = Array.from(sidebarAppItems).some((item) =>
+    item.textContent.toLocaleLowerCase().includes(query)
+  );
+  const inventoryItemMatches = Array.from(sidebarInventoryItems).some((item) =>
+    item.textContent.toLocaleLowerCase().includes(query)
+  );
+  const showInventory = !query
+    || inventoryReportsButton.textContent.toLocaleLowerCase().includes(query)
+    || inventoryItemMatches;
+  const showApps = !query
+    || appsTab.textContent.toLocaleLowerCase().includes(query)
+    || appItemMatches
+    || showInventory;
 
   if (selectedCalculatorCard && query && !calculatorTabMatches
     && !selectedCalculatorCard.textContent.toLocaleLowerCase().includes(query)) {
@@ -2612,9 +2787,20 @@ function updateDashboardSearch() {
 
   calculateTab.hidden = !showCalculators;
   appsTab.hidden = !showApps;
+  inventoryMenuGroup.hidden = !showInventory;
   calculatorOptions.forEach((option) => {
     option.hidden = Boolean(query) && !calculatorTabMatches
       && !option.textContent.toLocaleLowerCase().includes(query);
+  });
+  sidebarCalculatorItems.forEach((item) => {
+    item.hidden = Boolean(query) && !calculatorTabMatches
+      && !item.textContent.toLocaleLowerCase().includes(query);
+  });
+  sidebarAppItems.forEach((item) => {
+    item.hidden = Boolean(query) && !item.textContent.toLocaleLowerCase().includes(query);
+  });
+  sidebarInventoryItems.forEach((item) => {
+    item.hidden = Boolean(query) && !item.textContent.toLocaleLowerCase().includes(query);
   });
 
   const selectedTab = document.querySelector(".tool-tab.active");
@@ -2702,7 +2888,7 @@ function loadInventoryScannerLibrary() {
 
 async function loadInventoryProductCatalog() {
   if (!inventoryProductCatalogPromise) {
-    inventoryProductCatalogPromise = fetch("./product-catalog.json")
+    inventoryProductCatalogPromise = fetch("./product-catalog.json?v=report68-full-catalog")
       .then((response) => {
         if (!response.ok) throw new Error(`Product catalog request failed: ${response.status}`);
         return response.json();
@@ -2713,6 +2899,149 @@ async function loadInventoryProductCatalog() {
       });
   }
   return inventoryProductCatalogPromise;
+}
+
+function renderInventoryCatalog() {
+  const query = inventoryCatalogSearch.value.trim().toLocaleLowerCase();
+  const filteredEntries = query
+    ? inventoryCatalogEntries.filter((entry) => entry.searchText.includes(query))
+    : inventoryCatalogEntries;
+  const pageCount = Math.max(1, Math.ceil(filteredEntries.length / inventoryCatalogPageSize));
+  inventoryCatalogPage = Math.min(inventoryCatalogPage, pageCount - 1);
+  const pageStart = inventoryCatalogPage * inventoryCatalogPageSize;
+  const pageEntries = filteredEntries.slice(pageStart, pageStart + inventoryCatalogPageSize);
+
+  inventoryCatalogRows.replaceChildren();
+  if (!pageEntries.length) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 5;
+    cell.textContent = translate("inventoryCatalogNoResults");
+    row.append(cell);
+    inventoryCatalogRows.append(row);
+  } else {
+    pageEntries.forEach((entry, index) => {
+      const row = document.createElement("tr");
+      const numberCell = document.createElement("td");
+      numberCell.textContent = String(pageStart + index + 1);
+      row.append(numberCell);
+      [entry.code, entry.description, entry.category, entry.brand].forEach((value) => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.append(cell);
+      });
+      inventoryCatalogRows.append(row);
+    });
+  }
+
+  inventoryCatalogStatus.textContent = translate("inventoryCatalogCount", {
+    start: String(pageEntries.length ? pageStart + 1 : 0),
+    end: String(pageStart + pageEntries.length),
+    count: String(filteredEntries.length),
+    total: String(inventoryCatalogEntries.length)
+  });
+  inventoryCatalogPageStatus.textContent = translate("inventoryCatalogPageStatus", {
+    page: String(inventoryCatalogPage + 1),
+    pages: String(pageCount)
+  });
+  inventoryCatalogPreviousButton.disabled = inventoryCatalogPage === 0;
+  inventoryCatalogNextButton.disabled = inventoryCatalogPage >= pageCount - 1;
+}
+
+async function loadInventoryCatalogView() {
+  if (inventoryCatalogEntries.length) {
+    renderInventoryCatalog();
+    return;
+  }
+
+  inventoryCatalogStatus.textContent = translate("inventoryCatalogLoading");
+  try {
+    const catalog = await loadInventoryProductCatalog();
+    inventoryCatalogEntries = Object.entries(catalog).map(([code, product]) => {
+      if (!Array.isArray(product) || product.length < 3) {
+        throw new Error(`Product catalog entry is incomplete for code ${code}.`);
+      }
+      const [description, category, brand] = product;
+      return {
+        code,
+        description,
+        category,
+        brand,
+        searchText: `${code} ${description} ${category} ${brand}`.toLocaleLowerCase()
+      };
+    });
+    inventoryCatalogPage = 0;
+    renderInventoryCatalog();
+  } catch (error) {
+    console.error("Could not load product catalog for the code search view.", error);
+    inventoryCatalogStatus.textContent = translate("inventoryCatalogLoadError");
+  }
+}
+
+function hideInventoryBarcodeSuggestions() {
+  inventoryBarcodeSuggestions.hidden = true;
+  inventoryBarcodeSuggestions.replaceChildren();
+  inventoryBarcode.setAttribute("aria-expanded", "false");
+}
+
+function findInventoryBarcodeSuffixMatches(catalog, suffix) {
+  return Object.entries(catalog)
+    .filter(([code]) => /^\d+$/.test(code) && code.length > suffix.length && code.endsWith(suffix))
+    .sort(([firstCode], [secondCode]) => firstCode.localeCompare(secondCode));
+}
+
+function showInventoryBarcodeSuggestions(matches) {
+  inventoryBarcodeSuggestions.replaceChildren();
+  matches.forEach(([code, product], index) => {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.id = `inventoryBarcodeSuggestion${index}`;
+    option.className = "inventory-code-suggestion";
+    option.setAttribute("role", "option");
+    option.setAttribute("aria-selected", "false");
+
+    const name = document.createElement("span");
+    name.className = "inventory-code-suggestion-name";
+    name.textContent = product[0] || code;
+
+    const barcode = document.createElement("span");
+    barcode.className = "inventory-code-suggestion-barcode";
+    barcode.textContent = translate("inventoryCodeSuggestionCode", { code });
+
+    option.append(name, barcode);
+    option.addEventListener("click", () => {
+      inventoryBarcode.value = code;
+      inventoryProductDetailsCode = code;
+      [inventoryDescription.value, inventoryCategory.value, inventoryBrand.value] = product;
+      hideInventoryBarcodeSuggestions();
+      inventoryStatus.textContent = translate("inventoryLookupDoneWithCode", { code });
+      inventoryBarcode.focus();
+    });
+    inventoryBarcodeSuggestions.append(option);
+  });
+  inventoryBarcodeSuggestions.hidden = matches.length === 0;
+  inventoryBarcode.setAttribute("aria-expanded", String(matches.length > 0));
+}
+
+async function updateInventoryBarcodeSuggestions() {
+  const request = ++inventoryBarcodeSuggestionRequest;
+  const query = inventoryBarcode.value.trim();
+  hideInventoryBarcodeSuggestions();
+  if (!/^\d{6,}$/.test(query)) return;
+
+  try {
+    const catalog = await loadInventoryProductCatalog();
+    if (request !== inventoryBarcodeSuggestionRequest || inventoryBarcode.value.trim() !== query) return;
+    if (Array.isArray(catalog[query] || catalog[query.toUpperCase()])) return;
+    const matches = findInventoryBarcodeSuffixMatches(catalog, query);
+    showInventoryBarcodeSuggestions(matches);
+    if (matches.length) inventoryStatus.textContent = translate("inventoryCodeSuggestionPrompt");
+  } catch (error) {
+    console.error("Could not load product catalog for code suggestions.", error);
+    if (request === inventoryBarcodeSuggestionRequest && inventoryBarcode.value.trim() === query) {
+      inventoryStatus.textContent = translate("inventoryLookupError");
+    }
+  }
 }
 
 async function loadInventoryReports() {
@@ -2756,22 +3085,40 @@ async function loadInventoryReports() {
 async function lookupInventoryBarcode() {
   if (!inventoryBarcode.reportValidity()) return;
   const barcode = inventoryBarcode.value.trim();
+  inventoryProductDetailsCode = "";
   inventoryDescription.value = "";
   inventoryCategory.value = "";
   inventoryBrand.value = "";
+  hideInventoryBarcodeSuggestions();
   inventoryStatus.textContent = translate("inventoryLookingUp");
 
+  let catalog;
   let catalogProduct;
   try {
-    const catalog = await loadInventoryProductCatalog();
-    catalogProduct = catalog[barcode];
+    catalog = await loadInventoryProductCatalog();
+    catalogProduct = catalog[barcode] || catalog[barcode.toUpperCase()];
   } catch (error) {
     console.error("Could not load the supplied product catalog.", error);
   }
   if (inventoryBarcode.value.trim() !== barcode) return;
   if (Array.isArray(catalogProduct)) {
     [inventoryDescription.value, inventoryCategory.value, inventoryBrand.value] = catalogProduct;
+    inventoryProductDetailsCode = barcode;
     inventoryStatus.textContent = translate("inventoryLookupDone");
+    return;
+  }
+
+  if (/^\d{6,}$/.test(barcode) && catalog) {
+    const matches = findInventoryBarcodeSuffixMatches(catalog, barcode);
+    if (matches.length) {
+      showInventoryBarcodeSuggestions(matches);
+      inventoryStatus.textContent = translate("inventoryCodeSuggestionPrompt");
+      return;
+    }
+  }
+
+  if (!/^\d{8,14}$/.test(barcode)) {
+    inventoryStatus.textContent = translate("inventoryLookupNotFound");
     return;
   }
 
@@ -2790,6 +3137,7 @@ async function lookupInventoryBarcode() {
     inventoryDescription.value = product.product_name || product.product_name_en || "";
     inventoryCategory.value = (product.categories || "").split(",")[0].trim();
     inventoryBrand.value = (product.brands || "").split(",")[0].trim();
+    inventoryProductDetailsCode = barcode;
     inventoryStatus.textContent = translate("inventoryLookupDone");
   } catch (error) {
     console.error("Could not look up product barcode.", error);
@@ -2903,7 +3251,7 @@ async function startInventoryBarcodeScanner() {
       async (decodedText) => {
         if (inventoryScannerStopRequested || inventoryBarcodeScanner !== scanner) return;
         const barcode = String(decodedText).trim();
-        if (!/^\d{8,14}$/.test(barcode)) {
+        if (!barcode || barcode.length > 50) {
           inventoryScannerStatus.textContent = translate("inventoryScannerInvalid");
           return;
         }
@@ -3058,7 +3406,8 @@ mobileMenuToggle.addEventListener("click", () => {
   setMobileMenuOpen(mobileMenuToggle.getAttribute("aria-expanded") !== "true");
 });
 functionToolbar.addEventListener("click", (event) => {
-  if (event.target instanceof Element && event.target.closest("button")) {
+  const clickedButton = event.target instanceof Element ? event.target.closest("button") : null;
+  if (clickedButton && clickedButton.id !== "inventoryReportsButton") {
     setMobileMenuOpen(false);
   }
 });
@@ -3068,6 +3417,8 @@ document.addEventListener("keydown", (event) => {
   }
 });
 window.addEventListener("resize", () => {
+  updateSidebarSubmenus();
+  updateSettingsSubmenu();
   if (window.innerWidth > 760 && mobileMenuToggle.getAttribute("aria-expanded") === "true") {
     setMobileMenuOpen(false);
   }
@@ -3076,10 +3427,26 @@ themeButton.addEventListener("click", () => {
   const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   setTheme(nextTheme);
 });
+sidebarThemeButton.addEventListener("click", () => {
+  const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  setTheme(nextTheme);
+});
 
 calculateTab.addEventListener("click", () => {
+  const isDesktop = window.matchMedia("(min-width: 761px)").matches;
+  if (isDesktop && calculateTab.classList.contains("active")) {
+    toggleSidebarSubmenu(calculateTab, calculatorSubmenu);
+    return;
+  }
+
   selectTool(calculateTab);
-  openCalculatorChooser();
+  if (!isDesktop) openCalculatorChooser();
+});
+sidebarCalculatorItems.forEach((item) => {
+  item.addEventListener("click", () => {
+    selectTool(calculateTab);
+    selectCalculator(item.dataset.calculatorTarget);
+  });
 });
 openCalculatorChooserButton.addEventListener("click", openCalculatorChooser);
 changeCalculatorButton.addEventListener("click", openCalculatorChooser);
@@ -3100,6 +3467,12 @@ calculatorDialog.addEventListener("click", (event) => {
   if (event.target === calculatorDialog) calculatorDialog.close();
 });
 appsTab.addEventListener("click", () => {
+  const isDesktop = window.matchMedia("(min-width: 761px)").matches;
+  if (isDesktop && appsTab.classList.contains("active")) {
+    toggleSidebarSubmenu(appsTab, appsSubmenu);
+    return;
+  }
+
   showAppChoices();
   selectTool(appsTab);
 });
@@ -3110,14 +3483,34 @@ openStockAppButton.addEventListener("click", () => {
 });
 openLotteryAppButton.addEventListener("click", () => showAppView(lotteryAppView, openLotteryAppButton));
 openExpGuideAppButton.addEventListener("click", () => showAppView(expGuideView, openExpGuideAppButton));
-inventoryReportsButton.addEventListener("click", () => {
-  selectTool(appsTab);
-  showAppView(inventoryReportsView, inventoryReportsButton);
-  inventoryReportsView.querySelector("h3").focus();
-  inventoryBarcode.focus();
-  loadInventoryReports();
+openInventoryCatalogAppButton.addEventListener("click", () => {
+  openInventoryCatalog(inventoryCatalogMenuItem);
+});
+sidebarAppItems.forEach((item) => {
+  item.addEventListener("click", () => {
+    document.getElementById(item.dataset.appTarget).click();
+  });
+});
+inventoryReportsButton.addEventListener("click", () => toggleSidebarSubmenu(inventoryReportsButton, inventorySubmenu));
+sidebarInventoryItems.forEach((item) => {
+  item.addEventListener("click", () => {
+    if (item.dataset.inventoryTarget === "reports") openInventoryReports(item);
+    else if (item.dataset.inventoryTarget === "catalog") openInventoryCatalog(item);
+  });
 });
 document.getElementById("refreshInventoryReports").addEventListener("click", loadInventoryReports);
+inventoryCatalogSearch.addEventListener("input", () => {
+  inventoryCatalogPage = 0;
+  if (inventoryCatalogEntries.length) renderInventoryCatalog();
+});
+inventoryCatalogPreviousButton.addEventListener("click", () => {
+  inventoryCatalogPage -= 1;
+  renderInventoryCatalog();
+});
+inventoryCatalogNextButton.addEventListener("click", () => {
+  inventoryCatalogPage += 1;
+  renderInventoryCatalog();
+});
 document.getElementById("lookupInventoryBarcode").addEventListener("click", lookupInventoryBarcode);
 scanInventoryBarcodeButton.addEventListener("click", startInventoryBarcodeScanner);
 document.getElementById("closeInventoryScanner").addEventListener("click", () => inventoryScannerDialog.close());
@@ -3132,12 +3525,36 @@ inventoryScannerDialog.addEventListener("click", (event) => {
   if (event.target === inventoryScannerDialog) inventoryScannerDialog.close();
 });
 inventoryBarcode.addEventListener("input", () => {
-  inventoryBarcode.value = inventoryBarcode.value.replace(/\D/g, "").slice(0, 14);
+  if (inventoryProductDetailsCode && inventoryBarcode.value.trim() !== inventoryProductDetailsCode) {
+    inventoryDescription.value = "";
+    inventoryCategory.value = "";
+    inventoryBrand.value = "";
+    inventoryProductDetailsCode = "";
+    inventoryStatus.textContent = "";
+  } else if (inventoryStatus.textContent === translate("inventoryCodeSuggestionPrompt")) {
+    inventoryStatus.textContent = "";
+  }
+  updateInventoryBarcodeSuggestions();
 });
 inventoryBarcode.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowDown" && !inventoryBarcodeSuggestions.hidden) {
+    const firstSuggestion = inventoryBarcodeSuggestions.querySelector(".inventory-code-suggestion");
+    if (firstSuggestion) {
+      event.preventDefault();
+      firstSuggestion.focus();
+    }
+    return;
+  }
   if (event.key === "Enter") {
     event.preventDefault();
-    lookupInventoryBarcode();
+    const suggestions = inventoryBarcodeSuggestions.querySelectorAll(".inventory-code-suggestion");
+    if (suggestions.length === 1) {
+      suggestions[0].click();
+    } else if (suggestions.length > 1) {
+      suggestions[0].focus();
+    } else {
+      lookupInventoryBarcode();
+    }
   }
 });
 inventoryReportForm.addEventListener("submit", saveInventoryReport);
@@ -3183,6 +3600,11 @@ document.querySelectorAll("[data-app-back]").forEach((button) => {
     if (button.closest("#lotteryAppView")) selectedButton = openLotteryAppButton;
     if (button.closest("#expGuideView")) selectedButton = openExpGuideAppButton;
     if (button.closest("#inventoryReportsView")) selectedButton = inventoryReportsButton;
+    if (button.closest("#inventoryCatalogView")) {
+      selectedButton = window.matchMedia("(min-width: 761px)").matches
+        ? inventoryReportsButton
+        : openInventoryCatalogAppButton;
+    }
     showAppChoices();
     selectedButton.focus();
   });
@@ -3320,7 +3742,12 @@ expDirectForm?.addEventListener("submit", (event) => {
 document.getElementById("aboutButton").addEventListener("click", () => {
   aboutDialog.showModal();
 });
-document.getElementById("settingsButton").addEventListener("click", () => {
+settingsButton.addEventListener("click", () => {
+  if (window.matchMedia("(min-width: 761px)").matches) {
+    settingsButton.setAttribute("aria-expanded", String(settingsSubmenu.hidden));
+    updateSettingsSubmenu();
+    return;
+  }
   settingsDialog.showModal();
 });
 document.getElementById("closeAbout").addEventListener("click", () => {
@@ -3348,6 +3775,8 @@ window.setTimeout(() => {
 initializeWheel();
 setLanguage("km");
 setTheme(localStorage.getItem("dragon-calculator-theme") === "dark" ? "dark" : "light");
+updateSidebarSubmenus(true);
+updateSettingsSubmenu();
 updateDirectExpExpiration();
 
 if ("serviceWorker" in navigator) {

@@ -30,6 +30,15 @@
   --shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
 }
 
+@font-face {
+  font-family: "Noto Sans Khmer";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/NotoSansKhmer-Khmer.woff2") format("woff2");
+  unicode-range: U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC;
+}
+
 * { box-sizing: border-box; }
 
 body {
@@ -42,7 +51,7 @@ body {
   background:
     radial-gradient(ellipse at 92% 3%, rgba(15, 135, 144, 0.08), transparent 28rem),
     var(--canvas);
-  font-family: system-ui, "Noto Sans Khmer", sans-serif;
+  font-family: "Noto Sans Khmer", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -147,7 +156,7 @@ button { -webkit-tap-highlight-color: transparent; }
   border-radius: 12px;
   color: var(--navy);
   background: #fff;
-  font: 600 0.86rem system-ui, "Noto Sans Khmer", sans-serif;
+  font: 600 0.86rem "Noto Sans Khmer", system-ui, sans-serif;
   white-space: nowrap;
   cursor: pointer;
   transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
@@ -164,7 +173,7 @@ button { -webkit-tap-highlight-color: transparent; }
   border-radius: 12px;
   color: var(--navy);
   background: #fff;
-  font: 600 0.86rem system-ui, "Noto Sans Khmer", sans-serif;
+  font: 600 0.86rem "Noto Sans Khmer", system-ui, sans-serif;
   white-space: nowrap;
   cursor: pointer;
   transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
@@ -211,7 +220,7 @@ button { -webkit-tap-highlight-color: transparent; }
   border-radius: 8px;
   color: #66758a;
   background: transparent;
-  font: 600 0.8rem system-ui, "Noto Sans Khmer", sans-serif;
+  font: 600 0.8rem "Noto Sans Khmer", system-ui, sans-serif;
   cursor: pointer;
   transition: color 150ms ease, background 150ms ease, box-shadow 150ms ease;
 }
@@ -242,7 +251,7 @@ button { -webkit-tap-highlight-color: transparent; }
   border-radius: 16px;
   color: #526176;
   background: #fff;
-  font: 600 0.92rem/1.35 system-ui, "Noto Sans Khmer", sans-serif;
+  font: 600 0.92rem/1.35 "Noto Sans Khmer", system-ui, sans-serif;
   text-align: left;
   cursor: pointer;
   transition: border-color 160ms ease, background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
@@ -604,7 +613,7 @@ button { -webkit-tap-highlight-color: transparent; }
   border-radius: 12px;
   color: var(--ink);
   background: var(--surface);
-  font: 500 0.95rem/1.65 system-ui, "Noto Sans Khmer", sans-serif;
+  font: 500 0.95rem/1.65 "Noto Sans Khmer", system-ui, sans-serif;
 }
 .field textarea:focus { border-color: var(--teal); outline: none; box-shadow: 0 0 0 3px rgba(15, 135, 144, 0.12); }
 .field textarea:disabled { opacity: 0.75; }
@@ -619,7 +628,7 @@ button { -webkit-tap-highlight-color: transparent; }
   padding: 10px 15px;
   border: 1px solid transparent;
   border-radius: 12px;
-  font: 650 0.88rem/1.4 system-ui, "Noto Sans Khmer", sans-serif;
+  font: 650 0.88rem/1.4 "Noto Sans Khmer", system-ui, sans-serif;
   text-align: center;
   cursor: pointer;
   transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
@@ -1064,6 +1073,7 @@ body {
 .wheel-choice-icon { color: #0b57d0; background: #e8f0fe; }
 .stock-choice-icon { color: #188038; background: #e6f4ea; }
 .exp-guide-choice-icon { color: #0b57d0; background: #e8f0fe; font-size: 0.9rem; }
+.inventory-catalog-choice-icon { color: #0b57d0; background: #e8f0fe; }
 .app-choice-copy { display: grid; flex: 1 1 auto; min-width: 0; gap: 7px; }
 .app-choice-copy strong { color: var(--navy); font-size: 1rem; line-height: 1.5; }
 .app-choice-copy small { color: var(--muted); font-size: 0.82rem; font-weight: 400; line-height: 1.6; }
@@ -1083,7 +1093,7 @@ body {
   border-radius: 999px;
   color: #0b57d0;
   background: transparent;
-  font: 600 0.86rem system-ui, "Noto Sans Khmer", sans-serif;
+  font: 600 0.86rem "Noto Sans Khmer", system-ui, sans-serif;
   cursor: pointer;
   transition: color 150ms ease, background 150ms ease, transform 150ms ease;
 }
@@ -1097,6 +1107,7 @@ body {
 :root[data-theme="dark"] .wheel-choice-icon { color: #a8c7fa; background: #263b57; }
 :root[data-theme="dark"] .stock-choice-icon { color: #81c995; background: #203b2b; }
 :root[data-theme="dark"] .exp-guide-choice-icon { color: #a8c7fa; background: #263b57; }
+:root[data-theme="dark"] .inventory-catalog-choice-icon { color: #a8c7fa; background: #263b57; }
 :root[data-theme="dark"] .app-back-button:hover { background: #263b57; }
 
 .exp-guide-content {
@@ -1594,7 +1605,7 @@ body {
   padding: 0 10px;
   color: #31475a;
   background: transparent;
-  font: 500 0.88rem system-ui, "Noto Sans Khmer", sans-serif;
+  font: 500 0.88rem "Noto Sans Khmer", system-ui, sans-serif;
 }
 
 .function-toolbar {
@@ -2447,7 +2458,7 @@ body {
   border-radius: 12px;
   color: var(--ink);
   background: var(--surface);
-  font: 700 0.92rem/1.4 system-ui, "Noto Sans Khmer", sans-serif;
+  font: 700 0.92rem/1.4 "Noto Sans Khmer", system-ui, sans-serif;
   text-align: left;
   cursor: pointer;
 }
@@ -2484,7 +2495,7 @@ body {
   border-radius: 9px;
   color: var(--ink);
   background: transparent;
-  font: 700 0.92rem/1.4 system-ui, "Noto Sans Khmer", sans-serif;
+  font: 700 0.92rem/1.4 "Noto Sans Khmer", system-ui, sans-serif;
   text-align: left;
   cursor: pointer;
 }
@@ -2935,6 +2946,40 @@ body {
   gap: 8px;
 }
 
+.inventory-code-suggestions {
+  grid-column: 1 / -1;
+  max-height: min(320px, 40vh);
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.inventory-code-suggestions[hidden] { display: none; }
+
+.inventory-code-suggestion {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 11px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+}
+
+.inventory-code-suggestion:last-child { border-bottom: 0; }
+.inventory-code-suggestion:hover,
+.inventory-code-suggestion:focus-visible { outline: none; background: rgba(15, 135, 144, 0.08); }
+.inventory-code-suggestion-name { font-weight: 650; }
+.inventory-code-suggestion-barcode { color: var(--teal-dark); font-size: 0.8rem; }
+
 .inventory-scanner-dialog {
   width: min(640px, calc(100vw - 24px));
 }
@@ -3005,6 +3050,18 @@ body {
   width: min(100%, 300px);
 }
 
+.inventory-catalog-toolbar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.inventory-catalog-toolbar .field { width: min(100%, 480px); }
+.inventory-catalog-toolbar .inventory-status { flex: 1 1 260px; margin: 0; }
+.inventory-table.inventory-catalog-table { min-width: 850px; }
+
 .inventory-table-wrap {
   max-height: 65vh;
   overflow: auto;
@@ -3045,6 +3102,16 @@ body {
 .inventory-table tbody tr:last-child td { border-bottom: 0; }
 .inventory-table tbody tr:hover { background: rgba(15, 135, 144, 0.045); }
 
+.inventory-catalog-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.inventory-catalog-pagination span { color: var(--muted); font-size: 0.85rem; }
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -3069,6 +3136,9 @@ body {
   #scanInventoryBarcode { grid-column: 1 / -1; }
   .inventory-list-header { align-items: stretch; flex-direction: column; }
   .inventory-list-header .field { width: 100%; }
+  .inventory-catalog-toolbar { align-items: stretch; flex-direction: column; }
+  .inventory-catalog-toolbar .field { width: 100%; }
+  .inventory-catalog-toolbar .inventory-status { flex-basis: auto; }
   .inventory-form-actions > button { flex: 1 1 auto; }
 }
 
@@ -3113,6 +3183,42 @@ body {
     gap: 2px;
     margin-top: 6px;
   }
+  .sidebar-actions > .inventory-menu-group { grid-column: 1 / -1; }
+  .inventory-menu-group .sidebar-submenu {
+    display: grid;
+    gap: 2px;
+    margin: 0 0 8px;
+    padding: 2px 0 2px 4px;
+  }
+  .inventory-menu-group .sidebar-submenu[hidden] { display: none; }
+  .inventory-menu-group .sidebar-submenu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 5px;
+    color: #283442;
+    background: transparent;
+    font: 500 0.9rem/1.45 "Noto Sans Khmer", system-ui, sans-serif;
+    text-align: left;
+    cursor: pointer;
+  }
+  .inventory-menu-group .sidebar-submenu-item:hover,
+  .inventory-menu-group .sidebar-submenu-item.active {
+    color: #087f82;
+    background: #f3f7f7;
+  }
+  .inventory-menu-group .sidebar-submenu-bullet {
+    flex: 0 0 14px;
+    color: #788896;
+    font-size: 1.2rem;
+    line-height: 1;
+    text-align: center;
+  }
+  .inventory-menu-group > .sidebar-action { justify-content: flex-start; }
   .sidebar-action { min-height: 44px; gap: 4px; padding: 6px 4px; font-size: 0.72rem; }
   .sidebar-action .info-icon { flex-basis: 24px; width: 24px; height: 24px; }
   .tool-panel { margin-top: 8px; padding: 16px 12px; }
@@ -3141,6 +3247,16 @@ body {
     font-size: 1.05rem;
     line-height: 1.35;
   }
+
+  :root[data-theme="dark"] .inventory-menu-group .sidebar-submenu-item {
+    color: #bdc9d8;
+  }
+
+  :root[data-theme="dark"] .inventory-menu-group .sidebar-submenu-item:hover,
+  :root[data-theme="dark"] .inventory-menu-group .sidebar-submenu-item.active {
+    color: #a8c7fa;
+    background: #29394b;
+  }
   .stock-feature-detail .company-category-picker { gap: 8px; margin-bottom: 8px; }
   .stock-feature-detail .company-category-select { min-height: 44px; padding: 7px 12px; }
   .stock-feature-detail .company-category-labels { gap: 2px; }
@@ -3154,4 +3270,259 @@ body {
   .stock-feature-detail .company-conditions-table tbody th,
   .stock-feature-detail .company-conditions-table tbody td { padding: 7px 8px; }
   .stock-feature-detail .company-conditions-table tbody th.company-conditions-category { padding: 8px 10px; }
+}
+
+@media (min-width: 761px) {
+  #appsPanel #appPicker {
+    display: none;
+  }
+
+  #calculatePanel .calculator-welcome,
+  #calculatePanel .calculator-actions {
+    display: none;
+  }
+
+  .function-toolbar {
+    padding: 16px 8px 20px 12px;
+  }
+
+  .tool-tabs {
+    gap: 2px;
+  }
+
+  .tool-group {
+    display: contents;
+  }
+
+  .tool-tab {
+    min-height: 44px;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: #283442;
+    font-size: 0.94rem;
+    font-weight: 550;
+  }
+
+  .tool-tab:hover {
+    color: #087f82;
+    background: #f3f7f7;
+  }
+
+  .tool-tab.active {
+    color: #008b8e;
+    background: #e0f2f1;
+    box-shadow: none;
+  }
+
+  .tab-icon,
+  .tool-tab.active .tab-icon {
+    flex-basis: 22px;
+    width: 22px;
+    height: 22px;
+    border-radius: 0;
+    color: #647381;
+    background: transparent;
+    box-shadow: none;
+    font-size: 1rem;
+  }
+
+  .tool-tab.active .tab-icon {
+    color: #009b9d;
+  }
+
+  .tab-copy {
+    display: block;
+    flex: 1 1 auto;
+  }
+
+  .tab-copy small {
+    display: none;
+  }
+
+  .tool-tab-chevron {
+    margin-left: auto;
+    color: #647381;
+    font-size: 1.1rem;
+    line-height: 1;
+    transition: transform 160ms ease;
+  }
+
+  .tool-tab[aria-expanded="true"] .tool-tab-chevron {
+    transform: rotate(180deg);
+  }
+
+  .sidebar-submenu {
+    display: grid;
+    gap: 2px;
+    margin: 0 0 8px;
+    padding: 2px 0 2px 4px;
+  }
+
+  .sidebar-submenu[hidden] {
+    display: none;
+  }
+
+  .sidebar-submenu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 5px;
+    color: #283442;
+    background: transparent;
+    font: 500 0.9rem/1.45 "Noto Sans Khmer", system-ui, sans-serif;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .sidebar-submenu-item:hover {
+    color: #087f82;
+    background: #f3f7f7;
+  }
+
+  .sidebar-submenu-item.active {
+    color: #087f82;
+    font-weight: 700;
+  }
+
+  .sidebar-submenu-bullet {
+    flex: 0 0 14px;
+    color: #788896;
+    font-size: 1.2rem;
+    line-height: 1;
+    text-align: center;
+  }
+
+  .sidebar-actions {
+    gap: 2px;
+    margin-top: 8px;
+  }
+
+  .sidebar-action-group {
+    display: grid;
+  }
+
+  .sidebar-action-group[hidden] {
+    display: none;
+  }
+
+  .sidebar-action {
+    min-height: 44px;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: #283442;
+    font-size: 0.94rem;
+    font-weight: 550;
+  }
+
+  .sidebar-action:hover {
+    color: #087f82;
+    background: #f3f7f7;
+  }
+
+  .sidebar-action .info-icon {
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    border-radius: 0;
+    color: #647381;
+    background: transparent;
+    font-size: 1rem;
+  }
+
+  .sidebar-action .tool-tab-chevron {
+    color: #647381;
+  }
+
+  .sidebar-action[aria-expanded="true"] .tool-tab-chevron {
+    transform: rotate(180deg);
+  }
+
+  .settings-submenu-control {
+    display: grid;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+
+  .settings-submenu-label {
+    color: #647381;
+    font-size: 0.78rem;
+    font-weight: 650;
+  }
+
+  .settings-submenu .theme-button {
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+  }
+
+  .settings-submenu .language-switch {
+    justify-content: space-between;
+    gap: 0;
+    margin: 0;
+    padding: 2px;
+  }
+
+  .settings-submenu .language-button {
+    flex: 1 1 0;
+    min-height: 32px;
+    padding: 4px 2px;
+    font-size: 0.7rem;
+  }
+
+  :root[data-theme="dark"] .tool-tab,
+  :root[data-theme="dark"] .sidebar-action {
+    color: #d7e1eb;
+  }
+
+  :root[data-theme="dark"] .tool-tab:hover,
+  :root[data-theme="dark"] .sidebar-action:hover {
+    color: #73d5d1;
+    background: #263640;
+  }
+
+  :root[data-theme="dark"] .tool-tab.active {
+    color: #73d5d1;
+    background: #203b3d;
+  }
+
+  :root[data-theme="dark"] .tab-icon,
+  :root[data-theme="dark"] .tool-tab-chevron,
+  :root[data-theme="dark"] .sidebar-action .info-icon {
+    color: #a0aec0;
+  }
+
+  :root[data-theme="dark"] .tool-tab.active .tab-icon {
+    color: #73d5d1;
+  }
+
+  :root[data-theme="dark"] .sidebar-submenu-item {
+    color: #d7e1eb;
+  }
+
+  :root[data-theme="dark"] .sidebar-submenu-item:hover,
+  :root[data-theme="dark"] .sidebar-submenu-item.active {
+    color: #73d5d1;
+    background: #263640;
+  }
+
+  :root[data-theme="dark"] .sidebar-submenu-bullet {
+    color: #a0aec0;
+  }
+
+  :root[data-theme="dark"] .settings-submenu-label {
+    color: #a0aec0;
+  }
+}
+
+@media (max-width: 760px) {
+  .tool-tab-chevron { display: none; }
 }
