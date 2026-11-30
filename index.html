@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Dragon Calculator">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=dark-mode-contrast-v2-2026-11-29">
+  <link rel="stylesheet" href="styles.css?v=inventory-reports-2026-11-29">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dragon Calculator">
   <meta property="og:title" content="Dragon Calculator | កម្មវិធីគណនាតម្លៃ និងការលក់">
@@ -59,16 +59,6 @@
         <span aria-hidden="true">⌕</span>
         <input id="dashboardSearch" type="search" placeholder="ស្វែងរកមុខងារ..." autocomplete="off">
       </label>
-      <div class="brand-actions">
-        <button class="about-button" id="settingsButton" type="button" aria-haspopup="dialog" aria-controls="settingsDialog">
-          <span class="info-icon" aria-hidden="true">⚙</span>
-          <span data-i18n="settingsButton">ការកំណត់</span>
-        </button>
-        <button class="about-button" id="aboutButton" type="button" aria-haspopup="dialog">
-          <span class="info-icon" aria-hidden="true">i</span>
-          <span data-i18n="aboutButton">អំពីកម្មវិធី</span>
-        </button>
-      </div>
     </header>
 
     <div class="function-toolbar">
@@ -80,6 +70,20 @@
         <button class="tool-tab" id="appsTab" type="button" role="tab" aria-selected="false" aria-controls="appsPanel">
           <span class="tab-icon" aria-hidden="true">▦</span>
           <span class="tab-copy"><span data-i18n="appsTab">កម្មវិធីផ្សេងៗ</span><small data-i18n="appsTabNote">Other apps</small></span>
+        </button>
+      </div>
+      <div class="sidebar-actions">
+        <button class="about-button sidebar-action" id="inventoryReportsButton" type="button" aria-controls="inventoryReportsView">
+          <span class="info-icon" aria-hidden="true">▤</span>
+          <span data-i18n="inventoryTitle">ព័ត៌មានឥវ៉ាន់</span>
+        </button>
+        <button class="about-button sidebar-action" id="settingsButton" type="button" aria-haspopup="dialog" aria-controls="settingsDialog">
+          <span class="info-icon" aria-hidden="true">⚙</span>
+          <span data-i18n="settingsButton">ការកំណត់</span>
+        </button>
+        <button class="about-button sidebar-action" id="aboutButton" type="button" aria-haspopup="dialog">
+          <span class="info-icon" aria-hidden="true">i</span>
+          <span data-i18n="aboutButton">អំពីកម្មវិធី</span>
         </button>
       </div>
     </div>
@@ -501,6 +505,88 @@
         </section>
       </div>
 
+      <div class="app-view" id="inventoryReportsView" hidden>
+        <button class="app-back-button" type="button" data-app-back>
+          <span aria-hidden="true">←</span>
+          <span data-i18n="backToApps">ត្រឡប់ទៅជម្រើសមុខងារ</span>
+        </button>
+        <section class="app-card inventory-card" aria-labelledby="inventoryTitle">
+          <header class="app-card-header">
+            <div>
+              <span class="eyebrow" data-i18n="inventoryEyebrow">បញ្ជីរួម</span>
+              <h3 id="inventoryTitle" tabindex="-1" data-i18n="inventoryTitle">ព័ត៌មានឥវ៉ាន់</h3>
+              <p data-i18n="inventoryDescription">ស្កេន Barcode ដើម្បីបំពេញព័ត៌មាន រួចរក្សាទុកក្នុងបញ្ជីរួម។</p>
+            </div>
+            <button class="secondary-button" id="refreshInventoryReports" type="button" data-i18n="inventoryRefresh">ធ្វើបច្ចុប្បន្នភាព</button>
+          </header>
+          <p class="inventory-status" id="inventoryStatus" role="status" aria-live="polite"></p>
+          <form class="inventory-form" id="inventoryReportForm">
+            <label class="field inventory-barcode-field" for="inventoryBarcode">
+              <span data-i18n="inventoryBarcode">Barcode</span>
+              <span class="inventory-barcode-control">
+                <input id="inventoryBarcode" type="text" inputmode="numeric" autocomplete="off" minlength="8" maxlength="14" pattern="[0-9]{8,14}" required>
+                <button class="secondary-button" id="lookupInventoryBarcode" type="button" data-i18n="inventoryLookup">ស្វែងរក</button>
+              </span>
+              <small data-i18n="inventoryScanHelp">ស្កេន Barcode ឬបញ្ចូលលេខ រួចចុច Enter។</small>
+            </label>
+            <label class="field" for="inventoryDescription">
+              <span data-i18n="inventoryProductDescription">Description</span>
+              <input id="inventoryDescription" type="text" maxlength="250" required>
+            </label>
+            <label class="field" for="inventoryCategory">
+              <span data-i18n="inventoryCategory">Category</span>
+              <input id="inventoryCategory" type="text" maxlength="120" required>
+            </label>
+            <label class="field" for="inventoryBrand">
+              <span data-i18n="inventoryBrand">Brand</span>
+              <input id="inventoryBrand" type="text" maxlength="120" required>
+            </label>
+            <label class="field" for="inventoryQuantity">
+              <span data-i18n="inventoryQuantity">QTY</span>
+              <input id="inventoryQuantity" type="number" min="0.01" step="any" inputmode="decimal" required>
+            </label>
+            <label class="field" for="inventoryReason">
+              <span data-i18n="inventoryReason">មូលហេតុ</span>
+              <textarea id="inventoryReason" rows="2" maxlength="1000" required></textarea>
+            </label>
+            <label class="field" for="inventorySolution">
+              <span data-i18n="inventorySolution">ដំណោះស្រាយ</span>
+              <textarea id="inventorySolution" rows="2" maxlength="1000" required></textarea>
+            </label>
+            <div class="inventory-form-actions">
+              <button class="primary-button" id="saveInventoryReport" type="submit" data-i18n="inventorySave">រក្សាទុកព័ត៌មាន</button>
+              <button class="secondary-button" id="exportInventoryReports" type="button" data-i18n="inventoryExport">Export CSV</button>
+            </div>
+          </form>
+          <section class="inventory-list" aria-labelledby="inventoryListTitle">
+            <header class="inventory-list-header">
+              <h4 id="inventoryListTitle" data-i18n="inventoryListTitle">បញ្ជីព័ត៌មានឥវ៉ាន់</h4>
+              <label class="field" for="inventorySearch">
+                <span class="visually-hidden" data-i18n="inventorySearch">ស្វែងរកក្នុងបញ្ជី</span>
+                <input id="inventorySearch" type="search" autocomplete="off" data-i18n-placeholder="inventorySearch" placeholder="ស្វែងរកក្នុងបញ្ជី">
+              </label>
+            </header>
+            <div class="inventory-table-wrap" role="region" aria-label="បញ្ជីព័ត៌មានឥវ៉ាន់" data-i18n-aria-label="inventoryListTitle">
+              <table class="inventory-table">
+                <thead>
+                  <tr>
+                    <th scope="col" data-i18n="inventoryCreatedAt">ថ្ងៃរក្សាទុក</th>
+                    <th scope="col" data-i18n="inventoryBarcode">Barcode</th>
+                    <th scope="col" data-i18n="inventoryProductDescription">Description</th>
+                    <th scope="col" data-i18n="inventoryCategory">Category</th>
+                    <th scope="col" data-i18n="inventoryBrand">Brand</th>
+                    <th scope="col" data-i18n="inventoryQuantity">QTY</th>
+                    <th scope="col" data-i18n="inventoryReason">មូលហេតុ</th>
+                    <th scope="col" data-i18n="inventorySolution">ដំណោះស្រាយ</th>
+                  </tr>
+                </thead>
+                <tbody id="inventoryReportsRows"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+      </div>
+
       <div class="app-view" id="stockSupervisorView" hidden>
         <button class="app-back-button" type="button" data-app-back>
           <span aria-hidden="true">←</span>
@@ -710,6 +796,7 @@
     </div>
   </dialog>
 
-  <script src="script.js?v=mobile-table-cards-2026-11-29" defer></script>
+  <script src="supabase-config.js?v=project-config-v2" defer></script>
+  <script src="script.js?v=inventory-reports-v3-2026-11-29" defer></script>
 </body>
 </html>

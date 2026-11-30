@@ -35,6 +35,23 @@ const stockSupervisorOverview = document.getElementById("stockSupervisorOverview
 const stockFeaturePicker = document.getElementById("stockFeaturePicker");
 const openIncomingExpButton = document.getElementById("openIncomingExp");
 const incomingExpView = document.getElementById("incomingExpView");
+const inventoryReportsView = document.getElementById("inventoryReportsView");
+const inventoryReportsButton = document.getElementById("inventoryReportsButton");
+const inventoryReportForm = document.getElementById("inventoryReportForm");
+const inventoryBarcode = document.getElementById("inventoryBarcode");
+const inventoryDescription = document.getElementById("inventoryDescription");
+const inventoryCategory = document.getElementById("inventoryCategory");
+const inventoryBrand = document.getElementById("inventoryBrand");
+const inventoryQuantity = document.getElementById("inventoryQuantity");
+const inventoryReason = document.getElementById("inventoryReason");
+const inventorySolution = document.getElementById("inventorySolution");
+const inventoryStatus = document.getElementById("inventoryStatus");
+const inventoryReportsRows = document.getElementById("inventoryReportsRows");
+const inventorySearch = document.getElementById("inventorySearch");
+const inventorySupabaseConfig = window.inventorySupabaseConfig || {};
+const inventoryStorageKey = "inventory_reports";
+let inventoryReports = [];
+let inventoryProductCatalogPromise;
 const openCompanyCategoryDialogButton = document.getElementById("openCompanyCategoryDialog");
 const openCompanyConditionsFromGuideButton = document.getElementById("openCompanyConditionsFromGuide");
 const companyCategoryDialog = document.getElementById("companyCategoryDialog");
@@ -1196,6 +1213,41 @@ const translations = {
     appsHeading: "កម្មវិធីផ្សេងៗ",
     appsDescription: "ជ្រើសរើសកម្មវិធីដែលអ្នកចង់ប្រើ",
     backToApps: "ត្រឡប់ទៅជម្រើសមុខងារ",
+    inventoryTitle: "ព័ត៌មានឥវ៉ាន់",
+    inventoryEyebrow: "បញ្ជីរួម",
+    inventoryDescription: "ស្កេន Barcode ដើម្បីបំពេញព័ត៌មាន រួចរក្សាទុកក្នុងបញ្ជីរួម។",
+    inventoryBarcode: "Barcode",
+    inventoryProductDescription: "Description",
+    inventoryCategory: "Category",
+    inventoryBrand: "Brand",
+    inventoryQuantity: "QTY",
+    inventoryReason: "មូលហេតុ",
+    inventorySolution: "ដំណោះស្រាយ",
+    inventoryScanHelp: "ស្កេន Barcode ឬបញ្ចូលលេខ រួចចុច Enter។",
+    inventoryLookup: "ស្វែងរក",
+    inventorySave: "រក្សាទុកព័ត៌មាន",
+    inventoryExport: "Export CSV",
+    inventoryRefresh: "ធ្វើបច្ចុប្បន្នភាព",
+    inventoryListTitle: "បញ្ជីព័ត៌មានឥវ៉ាន់",
+    inventorySearch: "ស្វែងរកក្នុងបញ្ជី",
+    inventoryCreatedAt: "ថ្ងៃរក្សាទុក",
+    inventoryNoReports: "មិនទាន់មានទិន្នន័យក្នុងបញ្ជីទេ។",
+    inventoryNoSearchResults: "រកមិនឃើញលទ្ធផលដែលត្រូវគ្នាទេ។",
+    inventoryConfigMissing: "មិនទាន់ភ្ជាប់ Supabase ទេ។ សូមកំណត់ Project URL និង publishable key តាមការណែនាំក្នុង README។",
+    inventoryLoading: "កំពុងទាញយកបញ្ជីរួម...",
+    inventoryLoaded: "បានបង្ហាញព័ត៌មាន {count} កំណត់ត្រា។",
+    inventoryLoadError: "មិនអាចទាញយកបញ្ជីបានទេ។ សូមពិនិត្យការភ្ជាប់ និងចុចធ្វើបច្ចុប្បន្នភាពម្ដងទៀត។",
+    inventorySaving: "កំពុងរក្សាទុក...",
+    inventorySaved: "បានរក្សាទុកព័ត៌មានក្នុងបញ្ជីរួមរួចហើយ។",
+    inventorySavedRefreshError: "បានរក្សាទុករួច ប៉ុន្តែមិនអាចធ្វើបច្ចុប្បន្នភាពបញ្ជីបានទេ។ សូមចុចធ្វើបច្ចុប្បន្នភាព។",
+    inventorySaveError: "មិនអាចរក្សាទុកបានទេ។ សូមពិនិត្យការភ្ជាប់ ហើយព្យាយាមម្ដងទៀត។",
+    inventoryLookingUp: "កំពុងស្វែងរក Barcode...",
+    inventoryLookupDone: "បានបំពេញព័ត៌មានផលិតផល។ អ្នកអាចកែប្រែព័ត៌មានមុនរក្សាទុកបាន។",
+    inventoryLookupSample: "បានបំពេញព័ត៌មាន Physiolac Step1 400g (1x12)។",
+    inventoryLookupNotFound: "រកមិនឃើញព័ត៌មាន Barcode នេះទេ។ សូមបញ្ចូល Description, Category និង Brand ដោយដៃ។",
+    inventoryLookupError: "មិនអាចស្វែងរក Barcode បានទេ។ សូមបញ្ចូលព័ត៌មានផលិតផលដោយដៃ។",
+    inventoryNothingToExport: "មិនមានកំណត់ត្រាសម្រាប់ Export ទេ។",
+    inventoryExported: "បាន Export បញ្ជីជា CSV រួចហើយ។",
     expGuideTitle: "របៀបយកថ្ងៃ EXP",
     expGuideDescription: "របៀបរាប់ខែសម្រាប់កត់ត្រា EXP ប្រចាំខែ",
     lotteryTitle: "ឆែកលេខឡូ",
@@ -1363,6 +1415,41 @@ const translations = {
     appsHeading: "Other apps",
     appsDescription: "Choose an app to use.",
     backToApps: "Back to app choices",
+    inventoryTitle: "Item Information",
+    inventoryEyebrow: "SHARED LIST",
+    inventoryDescription: "Scan a barcode to fill in product details, then save it to the shared list.",
+    inventoryBarcode: "Barcode",
+    inventoryProductDescription: "Description",
+    inventoryCategory: "Category",
+    inventoryBrand: "Brand",
+    inventoryQuantity: "QTY",
+    inventoryReason: "Reason",
+    inventorySolution: "Solution",
+    inventoryScanHelp: "Scan a barcode or type it, then press Enter.",
+    inventoryLookup: "Look up",
+    inventorySave: "Save report",
+    inventoryExport: "Export CSV",
+    inventoryRefresh: "Refresh",
+    inventoryListTitle: "Item information list",
+    inventorySearch: "Search the list",
+    inventoryCreatedAt: "Saved at",
+    inventoryNoReports: "There are no reports in the list yet.",
+    inventoryNoSearchResults: "No matching reports found.",
+    inventoryConfigMissing: "Supabase is not connected. Set the Project URL and publishable key as described in README.",
+    inventoryLoading: "Loading the shared list...",
+    inventoryLoaded: "Showing {count} report(s).",
+    inventoryLoadError: "Could not load the list. Check your connection and try refreshing.",
+    inventorySaving: "Saving...",
+    inventorySaved: "The report was saved to the shared list.",
+    inventorySavedRefreshError: "The report was saved, but the list could not be refreshed. Please refresh.",
+    inventorySaveError: "Could not save the report. Check your connection and try again.",
+    inventoryLookingUp: "Looking up barcode...",
+    inventoryLookupDone: "Product details filled in. You can edit them before saving.",
+    inventoryLookupSample: "Physiolac Step1 400g (1x12) details filled in.",
+    inventoryLookupNotFound: "No product details found for this barcode. Enter the description, category, and brand manually.",
+    inventoryLookupError: "Could not look up this barcode. Enter the product details manually.",
+    inventoryNothingToExport: "There are no reports to export.",
+    inventoryExported: "The list was exported as CSV.",
     expGuideTitle: "How to Select EXP Dates",
     expGuideDescription: "How to count months when recording monthly EXP",
     lotteryTitle: "Check Lottery Number",
@@ -1530,6 +1617,41 @@ const translations = {
     appsHeading: "其他应用",
     appsDescription: "选择要使用的应用。",
     backToApps: "返回应用选项",
+    inventoryTitle: "商品信息",
+    inventoryEyebrow: "共享列表",
+    inventoryDescription: "扫描条码以填写商品信息，然后保存到共享列表。",
+    inventoryBarcode: "条码",
+    inventoryProductDescription: "商品描述",
+    inventoryCategory: "类别",
+    inventoryBrand: "品牌",
+    inventoryQuantity: "数量",
+    inventoryReason: "原因",
+    inventorySolution: "解决方案",
+    inventoryScanHelp: "扫描或输入条码，然后按 Enter。",
+    inventoryLookup: "查询",
+    inventorySave: "保存记录",
+    inventoryExport: "导出 CSV",
+    inventoryRefresh: "刷新",
+    inventoryListTitle: "商品信息列表",
+    inventorySearch: "搜索列表",
+    inventoryCreatedAt: "保存时间",
+    inventoryNoReports: "列表中还没有记录。",
+    inventoryNoSearchResults: "没有找到匹配的记录。",
+    inventoryConfigMissing: "尚未连接 Supabase。请按照 README 中的说明设置 Project URL 和 publishable key。",
+    inventoryLoading: "正在加载共享列表……",
+    inventoryLoaded: "正在显示 {count} 条记录。",
+    inventoryLoadError: "无法加载列表。请检查网络连接并重试。",
+    inventorySaving: "正在保存……",
+    inventorySaved: "记录已保存到共享列表。",
+    inventorySavedRefreshError: "记录已保存，但无法刷新列表。请手动刷新。",
+    inventorySaveError: "无法保存记录。请检查网络连接并重试。",
+    inventoryLookingUp: "正在查询条码……",
+    inventoryLookupDone: "已填写商品信息。保存前可以进行修改。",
+    inventoryLookupSample: "已填写 Physiolac Step1 400g (1x12) 信息。",
+    inventoryLookupNotFound: "未找到此条码的商品信息。请手动填写描述、类别和品牌。",
+    inventoryLookupError: "无法查询此条码。请手动填写商品信息。",
+    inventoryNothingToExport: "没有可导出的记录。",
+    inventoryExported: "列表已导出为 CSV。",
     expGuideTitle: "如何选择 EXP 日期",
     expGuideDescription: "记录每月 EXP 时的月份计算方法",
     lotteryTitle: "彩票号码查询",
@@ -2369,11 +2491,13 @@ function showAppChoices() {
   stockSupervisorView.hidden = true;
   lotteryAppView.hidden = true;
   expGuideView.hidden = true;
+  inventoryReportsView.hidden = true;
   showStockFeatureChoices();
   openWheelAppButton.setAttribute("aria-expanded", "false");
   openStockAppButton.setAttribute("aria-expanded", "false");
   openLotteryAppButton.setAttribute("aria-expanded", "false");
   openExpGuideAppButton.setAttribute("aria-expanded", "false");
+  inventoryReportsButton.setAttribute("aria-expanded", "false");
 }
 
 function showAppView(view, selectedButton) {
@@ -2384,11 +2508,13 @@ function showAppView(view, selectedButton) {
   stockSupervisorView.hidden = view !== stockSupervisorView;
   lotteryAppView.hidden = view !== lotteryAppView;
   expGuideView.hidden = view !== expGuideView;
+  inventoryReportsView.hidden = view !== inventoryReportsView;
   animateEntrance(view);
   openWheelAppButton.setAttribute("aria-expanded", String(selectedButton === openWheelAppButton));
   openStockAppButton.setAttribute("aria-expanded", String(selectedButton === openStockAppButton));
   openLotteryAppButton.setAttribute("aria-expanded", String(selectedButton === openLotteryAppButton));
   openExpGuideAppButton.setAttribute("aria-expanded", String(selectedButton === openExpGuideAppButton));
+  inventoryReportsButton.setAttribute("aria-expanded", String(selectedButton === inventoryReportsButton));
 }
 
 function showStockFeatureChoices() {
@@ -2433,6 +2559,252 @@ function updateDashboardSearch() {
   if (selectedTab && selectedTab.hidden) {
     if (showCalculators) selectTool(calculateTab);
     else if (showApps) selectTool(appsTab);
+  }
+}
+
+function getInventorySupabaseSettings() {
+  const projectUrl = String(inventorySupabaseConfig.projectUrl || "").trim().replace(/\/+$/, "");
+  const publishableKey = String(
+    inventorySupabaseConfig.publishableKey || inventorySupabaseConfig.anonKey || ""
+  ).trim();
+  if (!projectUrl || !publishableKey || !projectUrl.startsWith("https://")) return null;
+  return { projectUrl, publishableKey };
+}
+
+function renderInventoryReports() {
+  const query = inventorySearch.value.trim().toLocaleLowerCase();
+  const visibleReports = inventoryReports.filter((report) =>
+    [
+      report.barcode,
+      report.description,
+      report.category,
+      report.brand,
+      report.quantity,
+      report.reason,
+      report.solution,
+      report.created_at
+    ].some((value) => String(value ?? "").toLocaleLowerCase().includes(query))
+  );
+  const fragment = document.createDocumentFragment();
+  visibleReports.forEach((report) => {
+    const row = document.createElement("tr");
+    const savedAt = new Date(report.created_at);
+    const dateText = Number.isNaN(savedAt.getTime())
+      ? String(report.created_at || "")
+      : savedAt.toLocaleString(currentLanguage === "km" ? "km-KH" : currentLanguage);
+    [
+      dateText,
+      report.barcode,
+      report.description,
+      report.category,
+      report.brand,
+      report.quantity,
+      report.reason,
+      report.solution
+    ].forEach((value) => {
+      const cell = document.createElement("td");
+      cell.textContent = String(value ?? "");
+      row.appendChild(cell);
+    });
+    fragment.appendChild(row);
+  });
+  if (!visibleReports.length) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 8;
+    cell.textContent = translate(inventoryReports.length ? "inventoryNoSearchResults" : "inventoryNoReports");
+    row.appendChild(cell);
+    fragment.appendChild(row);
+  }
+  inventoryReportsRows.replaceChildren(fragment);
+}
+
+async function loadInventoryProductCatalog() {
+  if (!inventoryProductCatalogPromise) {
+    inventoryProductCatalogPromise = fetch("./product-catalog.json")
+      .then((response) => {
+        if (!response.ok) throw new Error(`Product catalog request failed: ${response.status}`);
+        return response.json();
+      })
+      .catch((error) => {
+        inventoryProductCatalogPromise = null;
+        throw error;
+      });
+  }
+  return inventoryProductCatalogPromise;
+}
+
+async function loadInventoryReports() {
+  const settings = getInventorySupabaseSettings();
+  if (!settings) {
+    inventoryStatus.textContent = translate("inventoryConfigMissing");
+    return false;
+  }
+
+  inventoryStatus.textContent = translate("inventoryLoading");
+  try {
+    const url = new URL(`${settings.projectUrl}/rest/v1/${inventoryStorageKey}`);
+    url.searchParams.set("select", "id,barcode,description,category,brand,quantity,reason,solution,created_at");
+    url.searchParams.set("order", "created_at.desc");
+    const loadedReports = [];
+    for (let offset = 0; ; offset += 1000) {
+      const response = await fetch(url, {
+        headers: {
+          apikey: settings.publishableKey,
+          "Range-Unit": "items",
+          Range: `${offset}-${offset + 999}`
+        }
+      });
+      if (!response.ok) throw new Error(`Supabase list request failed: ${response.status} ${await response.text()}`);
+      const page = await response.json();
+      if (!Array.isArray(page)) throw new Error("Supabase returned an invalid report list");
+      loadedReports.push(...page);
+      if (page.length < 1000) break;
+    }
+    inventoryReports = loadedReports;
+    renderInventoryReports();
+    inventoryStatus.textContent = translate("inventoryLoaded", { count: String(inventoryReports.length) });
+    return true;
+  } catch (error) {
+    console.error("Could not load shared inventory reports.", error);
+    inventoryStatus.textContent = translate("inventoryLoadError");
+    return false;
+  }
+}
+
+async function lookupInventoryBarcode() {
+  if (!inventoryBarcode.reportValidity()) return;
+  const barcode = inventoryBarcode.value.trim();
+  inventoryDescription.value = "";
+  inventoryCategory.value = "";
+  inventoryBrand.value = "";
+  inventoryStatus.textContent = translate("inventoryLookingUp");
+
+  let catalogProduct;
+  try {
+    const catalog = await loadInventoryProductCatalog();
+    catalogProduct = catalog[barcode];
+  } catch (error) {
+    console.error("Could not load the supplied product catalog.", error);
+  }
+  if (inventoryBarcode.value.trim() !== barcode) return;
+  if (Array.isArray(catalogProduct)) {
+    [inventoryDescription.value, inventoryCategory.value, inventoryBrand.value] = catalogProduct;
+    inventoryStatus.textContent = translate("inventoryLookupDone");
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json?fields=product_name,product_name_en,brands,categories`
+    );
+    if (!response.ok) throw new Error(`Barcode lookup request failed: ${response.status}`);
+    const result = await response.json();
+    if (inventoryBarcode.value.trim() !== barcode) return;
+    const product = result.product;
+    if (result.status !== 1 || !product) {
+      inventoryStatus.textContent = translate("inventoryLookupNotFound");
+      return;
+    }
+    inventoryDescription.value = product.product_name || product.product_name_en || "";
+    inventoryCategory.value = (product.categories || "").split(",")[0].trim();
+    inventoryBrand.value = (product.brands || "").split(",")[0].trim();
+    inventoryStatus.textContent = translate("inventoryLookupDone");
+  } catch (error) {
+    console.error("Could not look up product barcode.", error);
+    inventoryStatus.textContent = translate("inventoryLookupError");
+  }
+}
+
+function exportInventoryReports() {
+  if (!inventoryReports.length) {
+    inventoryStatus.textContent = translate("inventoryNothingToExport");
+    return;
+  }
+  const headers = [
+    "inventoryCreatedAt",
+    "inventoryBarcode",
+    "inventoryProductDescription",
+    "inventoryCategory",
+    "inventoryBrand",
+    "inventoryQuantity",
+    "inventoryReason",
+    "inventorySolution"
+  ].map((key) => translate(key));
+  const rows = inventoryReports.map((report) => [
+    report.created_at,
+    report.barcode,
+    report.description,
+    report.category,
+    report.brand,
+    report.quantity,
+    report.reason,
+    report.solution
+  ]);
+  const csv = [headers, ...rows]
+    .map((row) => row.map((value) => {
+      const text = String(value ?? "");
+      const safeText = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+      return `"${safeText.replace(/"/g, '""')}"`;
+    }).join(","))
+    .join("\r\n");
+  const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+  const downloadUrl = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = downloadUrl;
+  link.download = `item-information-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+  inventoryStatus.textContent = translate("inventoryExported");
+}
+
+async function saveInventoryReport(event) {
+  event.preventDefault();
+  if (!inventoryReportForm.reportValidity()) return;
+  const settings = getInventorySupabaseSettings();
+  if (!settings) {
+    inventoryStatus.textContent = translate("inventoryConfigMissing");
+    return;
+  }
+
+  const submitButton = document.getElementById("saveInventoryReport");
+  const report = {
+    barcode: inventoryBarcode.value.trim(),
+    description: inventoryDescription.value.trim(),
+    category: inventoryCategory.value.trim(),
+    brand: inventoryBrand.value.trim(),
+    quantity: Number(inventoryQuantity.value),
+    reason: inventoryReason.value.trim(),
+    solution: inventorySolution.value.trim()
+  };
+  if (!Number.isFinite(report.quantity) || report.quantity <= 0) {
+    inventoryQuantity.setCustomValidity("Quantity must be greater than zero.");
+    inventoryQuantity.reportValidity();
+    inventoryQuantity.setCustomValidity("");
+    return;
+  }
+
+  submitButton.disabled = true;
+  inventoryStatus.textContent = translate("inventorySaving");
+  try {
+    const response = await fetch(`${settings.projectUrl}/rest/v1/${inventoryStorageKey}`, {
+      method: "POST",
+      headers: {
+        apikey: settings.publishableKey,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify(report)
+    });
+    if (!response.ok) throw new Error(`Supabase insert failed: ${response.status} ${await response.text()}`);
+    inventoryReportForm.reset();
+    const refreshed = await loadInventoryReports();
+    inventoryStatus.textContent = translate(refreshed ? "inventorySaved" : "inventorySavedRefreshError");
+  } catch (error) {
+    console.error("Could not save shared inventory report.", error);
+    inventoryStatus.textContent = translate("inventorySaveError");
+  } finally {
+    submitButton.disabled = false;
   }
 }
 
@@ -2503,6 +2875,27 @@ openStockAppButton.addEventListener("click", () => {
 });
 openLotteryAppButton.addEventListener("click", () => showAppView(lotteryAppView, openLotteryAppButton));
 openExpGuideAppButton.addEventListener("click", () => showAppView(expGuideView, openExpGuideAppButton));
+inventoryReportsButton.addEventListener("click", () => {
+  selectTool(appsTab);
+  showAppView(inventoryReportsView, inventoryReportsButton);
+  inventoryReportsView.querySelector("h3").focus();
+  inventoryBarcode.focus();
+  loadInventoryReports();
+});
+document.getElementById("refreshInventoryReports").addEventListener("click", loadInventoryReports);
+document.getElementById("lookupInventoryBarcode").addEventListener("click", lookupInventoryBarcode);
+inventoryBarcode.addEventListener("input", () => {
+  inventoryBarcode.value = inventoryBarcode.value.replace(/\D/g, "").slice(0, 14);
+});
+inventoryBarcode.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    lookupInventoryBarcode();
+  }
+});
+inventoryReportForm.addEventListener("submit", saveInventoryReport);
+inventorySearch.addEventListener("input", renderInventoryReports);
+document.getElementById("exportInventoryReports").addEventListener("click", exportInventoryReports);
 openCompanyConditionsFromGuideButton.addEventListener("click", () => {
   companyConditionSearch.value = "";
   filterCompanyConditions();
@@ -2542,6 +2935,7 @@ document.querySelectorAll("[data-app-back]").forEach((button) => {
     if (button.closest("#stockSupervisorView")) selectedButton = openStockAppButton;
     if (button.closest("#lotteryAppView")) selectedButton = openLotteryAppButton;
     if (button.closest("#expGuideView")) selectedButton = openExpGuideAppButton;
+    if (button.closest("#inventoryReportsView")) selectedButton = inventoryReportsButton;
     showAppChoices();
     selectedButton.focus();
   });
