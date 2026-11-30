@@ -2931,8 +2931,42 @@ body {
 
 .inventory-barcode-control {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 8px;
+}
+
+.inventory-scanner-dialog {
+  width: min(640px, calc(100vw - 24px));
+}
+
+.inventory-scanner-description {
+  margin: 7px 0 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.inventory-scanner-status {
+  min-height: 1.6em;
+  margin: 16px 24px;
+  color: var(--teal-dark);
+  font-size: 0.88rem;
+  font-weight: 650;
+  line-height: 1.6;
+}
+
+.inventory-scanner-reader {
+  min-height: 220px;
+  margin: 0 24px 24px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #0b1220;
+}
+
+.inventory-scanner-reader video {
+  width: 100% !important;
+  height: auto !important;
+  max-height: min(60vh, 480px);
+  object-fit: cover;
 }
 
 .inventory-form .field small {
@@ -3031,7 +3065,16 @@ body {
 
 @media (max-width: 600px) {
   .inventory-form { grid-template-columns: minmax(0, 1fr); }
+  .inventory-barcode-control { grid-template-columns: minmax(0, 1fr) auto; }
+  #scanInventoryBarcode { grid-column: 1 / -1; }
   .inventory-list-header { align-items: stretch; flex-direction: column; }
   .inventory-list-header .field { width: 100%; }
   .inventory-form-actions > button { flex: 1 1 auto; }
+}
+
+@media (max-width: 520px) {
+  .inventory-scanner-dialog { width: calc(100vw - 16px); }
+  .inventory-scanner-dialog .about-header { padding: 18px 16px 14px; }
+  .inventory-scanner-status { margin: 14px 16px; }
+  .inventory-scanner-reader { margin: 0 16px 16px; }
 }

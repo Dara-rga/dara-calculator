@@ -48,10 +48,17 @@ const inventorySolution = document.getElementById("inventorySolution");
 const inventoryStatus = document.getElementById("inventoryStatus");
 const inventoryReportsRows = document.getElementById("inventoryReportsRows");
 const inventorySearch = document.getElementById("inventorySearch");
+const scanInventoryBarcodeButton = document.getElementById("scanInventoryBarcode");
+const inventoryScannerDialog = document.getElementById("inventoryScannerDialog");
+const inventoryScannerStatus = document.getElementById("inventoryScannerStatus");
 const inventorySupabaseConfig = window.inventorySupabaseConfig || {};
 const inventoryStorageKey = "inventory_reports";
 let inventoryReports = [];
 let inventoryProductCatalogPromise;
+let inventoryBarcodeScanner;
+let inventoryScannerIsStarting = false;
+let inventoryScannerStopRequested = false;
+let inventoryScannerStopPromise;
 const openCompanyCategoryDialogButton = document.getElementById("openCompanyCategoryDialog");
 const openCompanyConditionsFromGuideButton = document.getElementById("openCompanyConditionsFromGuide");
 const companyCategoryDialog = document.getElementById("companyCategoryDialog");
@@ -1224,6 +1231,18 @@ const translations = {
     inventoryReason: "មូលហេតុ",
     inventorySolution: "ដំណោះស្រាយ",
     inventoryScanHelp: "ស្កេន Barcode ឬបញ្ចូលលេខ រួចចុច Enter។",
+    inventoryScanCamera: "ស្កេនតាមកាមេរ៉ា",
+    inventoryScannerTitle: "ស្កេន Barcode",
+    inventoryScannerDescription: "ដាក់ Barcode ក្នុងស៊ុមកាមេរ៉ា។ គាំទ្រ EAN-13, EAN-8, UPC-A និង UPC-E។",
+    inventoryScannerView: "ទិដ្ឋភាពកាមេរ៉ាស្កេន Barcode",
+    inventoryScannerStarting: "កំពុងបើកកាមេរ៉ា...",
+    inventoryScannerReady: "កាមេរ៉ារួចរាល់។ ដាក់ Barcode ក្នុងស៊ុម។",
+    inventoryScannerUnavailable: "មិនអាចដំណើរការ Scanner បានទេ។ សូម Refresh ទំព័រ ឬបញ្ចូល Barcode ដោយដៃ។",
+    inventoryScannerPermission: "សូមអនុញ្ញាត Camera នៅក្នុងកម្មវិធីរុករក រួចព្យាយាមម្ដងទៀត។",
+    inventoryScannerNoCamera: "មិនឃើញកាមេរ៉ាទេ។ សូមពិនិត្យឧបករណ៍ ឬបញ្ចូល Barcode ដោយដៃ។",
+    inventoryScannerError: "មិនអាចបើកកាមេរ៉ាបានទេ។ សូមប្រើ HTTPS និងពិនិត្យសិទ្ធិ Camera។",
+    inventoryScannerInvalid: "Barcode នេះមិនមែនជាកូដលេខ 8–14 ខ្ទង់ដែលគាំទ្រទេ។",
+    inventoryScannerStopError: "មានបញ្ហាក្នុងការបិទកាមេរ៉ា។ សូមពិនិត្យថាកាមេរ៉ាបានបិទហើយ។",
     inventoryLookup: "ស្វែងរក",
     inventorySave: "រក្សាទុកព័ត៌មាន",
     inventoryExport: "Export CSV",
@@ -1426,6 +1445,18 @@ const translations = {
     inventoryReason: "Reason",
     inventorySolution: "Solution",
     inventoryScanHelp: "Scan a barcode or type it, then press Enter.",
+    inventoryScanCamera: "Scan with camera",
+    inventoryScannerTitle: "Scan barcode",
+    inventoryScannerDescription: "Place the barcode inside the camera frame. EAN-13, EAN-8, UPC-A, and UPC-E are supported.",
+    inventoryScannerView: "Barcode scanner camera view",
+    inventoryScannerStarting: "Starting camera...",
+    inventoryScannerReady: "Camera ready. Place a barcode inside the frame.",
+    inventoryScannerUnavailable: "The scanner is unavailable. Refresh the page or enter the barcode manually.",
+    inventoryScannerPermission: "Allow camera access in your browser settings, then try again.",
+    inventoryScannerNoCamera: "No camera was found. Check your device or enter the barcode manually.",
+    inventoryScannerError: "Could not start the camera. Use HTTPS and check camera permissions.",
+    inventoryScannerInvalid: "This is not a supported numeric barcode (8–14 digits).",
+    inventoryScannerStopError: "There was a problem stopping the camera. Check that it is no longer active.",
     inventoryLookup: "Look up",
     inventorySave: "Save report",
     inventoryExport: "Export CSV",
@@ -1628,6 +1659,18 @@ const translations = {
     inventoryReason: "原因",
     inventorySolution: "解决方案",
     inventoryScanHelp: "扫描或输入条码，然后按 Enter。",
+    inventoryScanCamera: "使用相机扫描",
+    inventoryScannerTitle: "扫描条码",
+    inventoryScannerDescription: "将条码放入相机取景框。支持 EAN-13、EAN-8、UPC-A 和 UPC-E。",
+    inventoryScannerView: "条码扫描相机画面",
+    inventoryScannerStarting: "正在启动相机……",
+    inventoryScannerReady: "相机已就绪。请将条码放入取景框。",
+    inventoryScannerUnavailable: "扫描器不可用。请刷新页面或手动输入条码。",
+    inventoryScannerPermission: "请在浏览器设置中允许相机访问，然后重试。",
+    inventoryScannerNoCamera: "未找到相机。请检查设备或手动输入条码。",
+    inventoryScannerError: "无法启动相机。请使用 HTTPS 并检查相机权限。",
+    inventoryScannerInvalid: "此条码不是支持的纯数字格式（8–14 位）。",
+    inventoryScannerStopError: "关闭相机时发生问题。请确认相机已停止。",
     inventoryLookup: "查询",
     inventorySave: "保存记录",
     inventoryExport: "导出 CSV",
@@ -2716,6 +2759,131 @@ async function lookupInventoryBarcode() {
   }
 }
 
+function getInventoryScannerErrorKey(error) {
+  const errorName = error && typeof error.name === "string" ? error.name : "";
+  if (errorName === "NotAllowedError" || errorName === "PermissionDeniedError" || errorName === "SecurityError") {
+    return "inventoryScannerPermission";
+  }
+  if (errorName === "NotFoundError") return "inventoryScannerNoCamera";
+  return "inventoryScannerError";
+}
+
+async function stopInventoryBarcodeScanner(scanner) {
+  const activeScanner = scanner || inventoryBarcodeScanner;
+  if (!activeScanner || (scanner && inventoryBarcodeScanner !== scanner)) return;
+  if (inventoryScannerStopPromise) {
+    await inventoryScannerStopPromise;
+    return;
+  }
+
+  const stopPromise = (async () => {
+    let stopFailed = false;
+    try {
+      if (activeScanner.isScanning) await activeScanner.stop();
+    } catch (error) {
+      stopFailed = true;
+      console.error("Could not stop the inventory barcode camera.", error);
+    }
+    try {
+      activeScanner.clear();
+    } catch (error) {
+      stopFailed = true;
+      console.error("Could not clear the inventory barcode camera.", error);
+    }
+    if (inventoryBarcodeScanner === activeScanner) inventoryBarcodeScanner = null;
+    if (stopFailed) {
+      inventoryScannerStatus.textContent = translate("inventoryScannerStopError");
+      inventoryStatus.textContent = translate("inventoryScannerStopError");
+    }
+  })();
+  inventoryScannerStopPromise = stopPromise;
+  try {
+    await stopPromise;
+  } finally {
+    if (inventoryScannerStopPromise === stopPromise) inventoryScannerStopPromise = null;
+  }
+}
+
+async function startInventoryBarcodeScanner() {
+  if (inventoryScannerDialog.open || inventoryBarcodeScanner || inventoryScannerStopPromise) return;
+  if (!window.isSecureContext || !navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+    inventoryStatus.textContent = translate("inventoryScannerError");
+    return;
+  }
+  if (typeof window.Html5Qrcode !== "function" || !window.Html5QrcodeSupportedFormats) {
+    inventoryStatus.textContent = translate("inventoryScannerUnavailable");
+    return;
+  }
+
+  const supportedFormats = window.Html5QrcodeSupportedFormats;
+  const formatsToSupport = [
+    supportedFormats.EAN_13,
+    supportedFormats.EAN_8,
+    supportedFormats.UPC_A,
+    supportedFormats.UPC_E,
+    supportedFormats.ITF,
+    supportedFormats.CODE_128,
+    supportedFormats.CODE_39
+  ].filter((format) => format !== undefined);
+  if (!formatsToSupport.length) {
+    inventoryStatus.textContent = translate("inventoryScannerUnavailable");
+    return;
+  }
+
+  inventoryScannerDialog.showModal();
+  inventoryScannerStatus.textContent = translate("inventoryScannerStarting");
+  inventoryScannerStopRequested = false;
+
+  let scanner;
+  try {
+    scanner = new window.Html5Qrcode("inventoryScannerReader", {
+      formatsToSupport,
+      verbose: false
+    });
+    inventoryBarcodeScanner = scanner;
+    inventoryScannerIsStarting = true;
+    await scanner.start(
+      { facingMode: "environment" },
+      {
+        fps: 10,
+        qrbox: (viewfinderWidth, viewfinderHeight) => ({
+          width: Math.min(viewfinderWidth, 520),
+          height: Math.max(80, Math.min(Math.floor(viewfinderHeight * 0.3), 140))
+        })
+      },
+      async (decodedText) => {
+        if (inventoryScannerStopRequested || inventoryBarcodeScanner !== scanner) return;
+        const barcode = String(decodedText).trim();
+        if (!/^\d{8,14}$/.test(barcode)) {
+          inventoryScannerStatus.textContent = translate("inventoryScannerInvalid");
+          return;
+        }
+
+        inventoryScannerStopRequested = true;
+        inventoryBarcode.value = barcode;
+        inventoryBarcode.dispatchEvent(new Event("input", { bubbles: true }));
+        await stopInventoryBarcodeScanner(scanner);
+        if (inventoryScannerDialog.open) inventoryScannerDialog.close();
+        await lookupInventoryBarcode();
+      },
+      () => {}
+    );
+    inventoryScannerIsStarting = false;
+    if (inventoryScannerStopRequested || !inventoryScannerDialog.open) {
+      await stopInventoryBarcodeScanner(scanner);
+      return;
+    }
+    inventoryScannerStatus.textContent = translate("inventoryScannerReady");
+  } catch (error) {
+    inventoryScannerIsStarting = false;
+    console.error("Could not start the inventory barcode camera.", error);
+    const message = translate(getInventoryScannerErrorKey(error));
+    if (inventoryScannerDialog.open) inventoryScannerStatus.textContent = message;
+    else inventoryStatus.textContent = message;
+    await stopInventoryBarcodeScanner(scanner);
+  }
+}
+
 function exportInventoryReports() {
   if (!inventoryReports.length) {
     inventoryStatus.textContent = translate("inventoryNothingToExport");
@@ -2884,6 +3052,18 @@ inventoryReportsButton.addEventListener("click", () => {
 });
 document.getElementById("refreshInventoryReports").addEventListener("click", loadInventoryReports);
 document.getElementById("lookupInventoryBarcode").addEventListener("click", lookupInventoryBarcode);
+scanInventoryBarcodeButton.addEventListener("click", startInventoryBarcodeScanner);
+document.getElementById("closeInventoryScanner").addEventListener("click", () => inventoryScannerDialog.close());
+inventoryScannerDialog.addEventListener("cancel", () => {
+  inventoryScannerStopRequested = true;
+});
+inventoryScannerDialog.addEventListener("close", () => {
+  inventoryScannerStopRequested = true;
+  if (!inventoryScannerIsStarting) stopInventoryBarcodeScanner();
+});
+inventoryScannerDialog.addEventListener("click", (event) => {
+  if (event.target === inventoryScannerDialog) inventoryScannerDialog.close();
+});
 inventoryBarcode.addEventListener("input", () => {
   inventoryBarcode.value = inventoryBarcode.value.replace(/\D/g, "").slice(0, 14);
 });

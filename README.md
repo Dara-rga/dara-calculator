@@ -25,3 +25,5 @@
 `publishable key` អាចបង្ហាញនៅក្នុងគេហទំព័រ ដោយសារតារាងប្រើ Row Level Security។ កុំដាក់ `service_role` ឬ secret key ក្នុងគេហទំព័រ។ បញ្ជីនេះអនុញ្ញាតឱ្យសាធារណជនមើល និងបន្ថែមទិន្នន័យ ប៉ុន្តែមិនអនុញ្ញាតកែប្រែ ឬលុបកំណត់ត្រាតាមគេហទំព័រទេ។
 
 ការស្វែងរក Barcode ប្រើ `product-catalog.json` ដែលបានបង្កើតពី `File/Quantity On Hand Report (67).xlsx` ហើយស្វែងរកបន្ថែមតាម Open Food Facts ប្រសិនបើមិនមានក្នុងបញ្ជី។ ឯកសារ Excel ដើមមិនត្រូវបានបង្ហោះទៅ repository ទេ។ ប្រភេទលេខកូដដែលមិនមែនជា Barcode លេខសុទ្ធ មិនត្រូវបានបញ្ចូលក្នុង catalog ទេ។
+
+ការស្កេន Barcode តាមកាមេរ៉ាប្រើ [html5-qrcode](https://github.com/mebjas/html5-qrcode) (Apache-2.0) ហើយត្រូវការគេហទំព័រ HTTPS និងការអនុញ្ញាត Camera ពី browser។ បើមិនអាចប្រើកាមេរ៉ា អ្នកអាចបញ្ចូលលេខ Barcode ដោយដៃបាន។

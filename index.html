@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Dragon Calculator">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=inventory-reports-2026-11-29">
+  <link rel="stylesheet" href="styles.css?v=inventory-camera-scanner-2026-11-30">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dragon Calculator">
   <meta property="og:title" content="Dragon Calculator | កម្មវិធីគណនាតម្លៃ និងការលក់">
@@ -526,6 +526,7 @@
               <span class="inventory-barcode-control">
                 <input id="inventoryBarcode" type="text" inputmode="numeric" autocomplete="off" minlength="8" maxlength="14" pattern="[0-9]{8,14}" required>
                 <button class="secondary-button" id="lookupInventoryBarcode" type="button" data-i18n="inventoryLookup">ស្វែងរក</button>
+                <button class="secondary-button" id="scanInventoryBarcode" type="button" aria-haspopup="dialog" aria-controls="inventoryScannerDialog" data-i18n="inventoryScanCamera">ស្កេនតាមកាមេរ៉ា</button>
               </span>
               <small data-i18n="inventoryScanHelp">ស្កេន Barcode ឬបញ្ចូលលេខ រួចចុច Enter។</small>
             </label>
@@ -796,7 +797,21 @@
     </div>
   </dialog>
 
+  <dialog class="about-dialog inventory-scanner-dialog" id="inventoryScannerDialog" aria-labelledby="inventoryScannerTitle">
+    <header class="about-header">
+      <div>
+        <span class="eyebrow" data-i18n="inventoryTitle">ព័ត៌មានឥវ៉ាន់</span>
+        <h2 id="inventoryScannerTitle" data-i18n="inventoryScannerTitle">ស្កេន Barcode</h2>
+        <p class="inventory-scanner-description" data-i18n="inventoryScannerDescription">ដាក់ Barcode ក្នុងស៊ុមកាមេរ៉ា។ គាំទ្រ EAN-13, EAN-8, UPC-A និង UPC-E។</p>
+      </div>
+      <button class="dialog-close" id="closeInventoryScanner" type="button" aria-label="បិទ" data-i18n-aria-label="close">×</button>
+    </header>
+    <p class="inventory-scanner-status" id="inventoryScannerStatus" role="status" aria-live="polite"></p>
+    <div class="inventory-scanner-reader" id="inventoryScannerReader" aria-label="ទិដ្ឋភាពកាមេរ៉ាស្កេន Barcode" data-i18n-aria-label="inventoryScannerView"></div>
+  </dialog>
+
   <script src="supabase-config.js?v=project-config-v2" defer></script>
-  <script src="script.js?v=inventory-reports-v3-2026-11-29" defer></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <script src="script.js?v=inventory-camera-scanner-2026-11-30" defer></script>
 </body>
 </html>
