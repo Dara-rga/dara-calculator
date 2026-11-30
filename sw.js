@@ -1,8 +1,8 @@
-const CACHE_NAME = "dragon-calculator-v64";
+const CACHE_NAME = "dragon-calculator-v65";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=compact-mobile-footer-v2-2026-11-30",
+  "./styles.css?v=compact-stock-table-2026-11-30",
   "./supabase-config.js?v=project-config-v2",
   "./script.js?v=mobile-menu-2026-11-30",
   "./favicon.svg",
