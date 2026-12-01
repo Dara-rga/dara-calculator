@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="Dragon Calculator">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="preload" href="fonts/NotoSansKhmer-Khmer.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=admin-password-setup-v1">
+  <link rel="stylesheet" href="styles.css?v=feedback-v1">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dragon Calculator">
   <meta property="og:title" content="Dragon Calculator | កម្មវិធីគណនាតម្លៃ និងការលក់">
@@ -62,6 +62,10 @@
     </header>
 
     <div class="function-toolbar" id="functionToolbar">
+      <button class="sidebar-collapse-toggle" id="sidebarCollapseToggle" type="button" aria-expanded="true" aria-controls="functionToolbar" aria-label="លាក់ម៉ឺនុយ" data-i18n-aria-label="hideMenu">
+        <span class="sidebar-collapse-icon" aria-hidden="true">‹</span>
+        <span class="sidebar-collapse-label" data-i18n="hideMenu">លាក់ម៉ឺនុយ</span>
+      </button>
       <div class="sidebar-action-group inventory-menu-group">
         <button class="about-button sidebar-action" id="inventoryReportsButton" type="button" aria-expanded="false" aria-controls="inventorySubmenu">
           <span class="info-icon" aria-hidden="true">▤</span>
@@ -136,6 +140,10 @@
           <span class="info-icon" aria-hidden="true">i</span>
           <span data-i18n="aboutButton">អំពីកម្មវិធី</span>
         </button>
+        <button class="about-button sidebar-action" id="feedbackButton" type="button" aria-haspopup="dialog" aria-controls="feedbackDialog">
+          <span class="info-icon" aria-hidden="true">✉</span>
+          <span data-i18n="feedbackButton">មតិទៅកាន់អ្នកគ្រប់គ្រង</span>
+        </button>
         <div class="sidebar-action-group">
           <button class="about-button sidebar-action" id="settingsButton" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="settingsSubmenu settingsDialog">
             <span class="info-icon" aria-hidden="true">⚙</span>
@@ -159,6 +167,28 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+      <div class="sidebar-user-section" id="sidebarUserSection">
+        <button class="sidebar-user-button" id="sidebarUserButton" type="button" aria-expanded="false" aria-controls="sidebarUserMenu" aria-label="ទម្រង់អ្នកប្រើ" data-i18n-aria-label="userProfileMenuLabel">
+          <span class="sidebar-user-avatar" id="sidebarUserAvatar" aria-hidden="true">U</span>
+          <span class="sidebar-user-copy">
+            <strong id="sidebarUserName">User</strong>
+            <small id="sidebarUserDetails" data-i18n="normalUserDetails">អ្នកប្រើធម្មតា · មើលតែប៉ុណ្ណោះ</small>
+          </span>
+          <span class="sidebar-user-chevron" aria-hidden="true">⌄</span>
+        </button>
+        <div class="sidebar-user-menu" id="sidebarUserMenu" role="group" aria-label="ទម្រង់អ្នកប្រើ" data-i18n-aria-label="userProfileMenuLabel" hidden>
+          <div class="sidebar-user-menu-profile">
+            <span class="sidebar-user-avatar" id="sidebarUserMenuAvatar" aria-hidden="true">U</span>
+            <span class="sidebar-user-copy">
+              <strong id="sidebarUserMenuName">User</strong>
+              <small id="sidebarUserMenuDetails" data-i18n="normalUserDetails">អ្នកប្រើធម្មតា · មើលតែប៉ុណ្ណោះ</small>
+            </span>
+          </div>
+          <button class="sidebar-user-menu-action" id="sidebarAdminLogoutButton" type="button" data-i18n="adminLogout" hidden>
+            ចាកចេញពី Admin
+          </button>
         </div>
       </div>
     </div>
@@ -752,7 +782,6 @@
           </div>
           <div class="company-admin-toolbar">
             <button class="primary-button" id="addCompanyConditionButton" type="button" data-i18n="companyAddRow" hidden>បន្ថែមព័ត៌មាន</button>
-            <button class="secondary-button" id="companyAdminLogoutButton" type="button" data-i18n="adminLogout" hidden>ចាកចេញពី Admin</button>
             <p class="company-admin-status" id="companyAdminStatus" role="status" aria-live="polite"></p>
           </div>
           <dialog class="calculator-dialog company-category-dialog" id="companyCategoryDialog" aria-labelledby="companyCategoryDialogTitle">
@@ -1031,6 +1060,40 @@
     </div>
   </dialog>
 
+  <dialog class="about-dialog feedback-dialog" id="feedbackDialog" aria-labelledby="feedbackTitle">
+    <header class="about-header">
+      <div>
+        <span class="eyebrow" data-i18n="feedbackButton">មតិទៅកាន់អ្នកគ្រប់គ្រង</span>
+        <h2 id="feedbackTitle" data-i18n="feedbackTitle">ផ្ញើមតិយោបល់ទៅអ្នកគ្រប់គ្រង</h2>
+        <p data-i18n="feedbackDescription">មតិយោបល់របស់អ្នកនឹងត្រូវផ្ញើទៅអ្នកគ្រប់គ្រង។</p>
+      </div>
+      <button class="dialog-close" id="closeFeedback" type="button" aria-label="បិទ" data-i18n-aria-label="close">×</button>
+    </header>
+    <form class="feedback-form" id="feedbackForm">
+      <label class="field" for="feedbackName">
+        <span data-i18n="feedbackNameLabel">ឈ្មោះ (មិនចាំបាច់)</span>
+        <input id="feedbackName" name="name" type="text" maxlength="100" autocomplete="name">
+      </label>
+      <label class="field" for="feedbackEmail">
+        <span data-i18n="feedbackEmailLabel">អ៊ីមែល (មិនចាំបាច់)</span>
+        <input id="feedbackEmail" name="email" type="email" maxlength="254" autocomplete="email">
+      </label>
+      <label class="field" for="feedbackMessage">
+        <span data-i18n="feedbackMessageLabel">មតិយោបល់</span>
+        <textarea id="feedbackMessage" name="message" rows="6" minlength="5" maxlength="4000" required></textarea>
+      </label>
+      <div class="feedback-honeypot" aria-hidden="true">
+        <label for="feedbackWebsite">Website</label>
+        <input id="feedbackWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      <p class="feedback-status" id="feedbackStatus" role="status" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button class="secondary-button" id="cancelFeedback" type="button" data-i18n="feedbackCancel">បោះបង់</button>
+        <button class="primary-button" id="sendFeedback" type="submit" data-i18n="feedbackSend">ផ្ញើមតិ</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog class="about-dialog inventory-scanner-dialog" id="inventoryScannerDialog" aria-labelledby="inventoryScannerTitle">
     <header class="about-header">
       <div>
@@ -1045,6 +1108,6 @@
   </dialog>
 
   <script src="supabase-config.js?v=admin-password-setup-v1" defer></script>
-  <script src="script.js?v=admin-password-setup-v1" defer></script>
+  <script src="script.js?v=feedback-v2" defer></script>
 </body>
 </html>

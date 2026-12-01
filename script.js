@@ -1,11 +1,26 @@
 const intro = document.getElementById("intro");
 const aboutDialog = document.getElementById("aboutDialog");
 const settingsDialog = document.getElementById("settingsDialog");
+const feedbackDialog = document.getElementById("feedbackDialog");
+const feedbackForm = document.getElementById("feedbackForm");
+const feedbackStatus = document.getElementById("feedbackStatus");
+const sendFeedbackButton = document.getElementById("sendFeedback");
 const introWelcome = document.getElementById("introWelcome");
 const brandName = document.getElementById("brandName");
 const calculatorLayout = document.querySelector(".calculator");
 const functionToolbar = document.getElementById("functionToolbar");
 const mobileMenuToggle = document.getElementById("mobileMenuToggle");
+const sidebarCollapseToggle = document.getElementById("sidebarCollapseToggle");
+const sidebarUserSection = document.getElementById("sidebarUserSection");
+const sidebarUserButton = document.getElementById("sidebarUserButton");
+const sidebarUserMenu = document.getElementById("sidebarUserMenu");
+const sidebarUserAvatar = document.getElementById("sidebarUserAvatar");
+const sidebarUserName = document.getElementById("sidebarUserName");
+const sidebarUserDetails = document.getElementById("sidebarUserDetails");
+const sidebarUserMenuAvatar = document.getElementById("sidebarUserMenuAvatar");
+const sidebarUserMenuName = document.getElementById("sidebarUserMenuName");
+const sidebarUserMenuDetails = document.getElementById("sidebarUserMenuDetails");
+const sidebarAdminLogoutButton = document.getElementById("sidebarAdminLogoutButton");
 const themeButton = document.getElementById("themeButton");
 const themeButtonLabel = document.getElementById("themeButtonLabel");
 const themeIcon = document.getElementById("themeIcon");
@@ -120,7 +135,6 @@ const adminPassword = document.getElementById("adminPassword");
 const adminLoginStatus = document.getElementById("adminLoginStatus");
 const adminLoginSubmit = document.getElementById("adminLoginSubmit");
 const addCompanyConditionButton = document.getElementById("addCompanyConditionButton");
-const companyAdminLogoutButton = document.getElementById("companyAdminLogoutButton");
 const companyAdminStatus = document.getElementById("companyAdminStatus");
 const companyActionsColumnHeader = document.getElementById("companyActionsColumnHeader");
 const companyConditionEditor = document.getElementById("companyConditionEditor");
@@ -1262,6 +1276,19 @@ const translations = {
     brandTagline: "ភាពអាចទៅរួច",
     languageSelect: "ជ្រើសរើសភាសា",
     aboutButton: "អំពីកម្មវិធី",
+    feedbackButton: "មតិទៅកាន់អ្នកគ្រប់គ្រង",
+    feedbackTitle: "ផ្ញើមតិយោបល់ទៅអ្នកគ្រប់គ្រង",
+    feedbackDescription: "មតិយោបល់របស់អ្នកនឹងត្រូវផ្ញើទៅ Gmail របស់អ្នកគ្រប់គ្រង។",
+    feedbackNameLabel: "ឈ្មោះ (មិនចាំបាច់)",
+    feedbackEmailLabel: "អ៊ីមែល (មិនចាំបាច់)",
+    feedbackMessageLabel: "មតិយោបល់",
+    feedbackSend: "ផ្ញើមតិ",
+    feedbackCancel: "បោះបង់",
+    feedbackSending: "កំពុងផ្ញើមតិ...",
+    feedbackSuccess: "បានផ្ញើមតិជូនអ្នកគ្រប់គ្រងរួចហើយ។",
+    feedbackError: "ផ្ញើមតិមិនបានទេ។ សូមព្យាយាមម្ដងទៀតនៅពេលក្រោយ។",
+    feedbackRateLimited: "បានផ្ញើមតិច្រើនពេក។ សូមព្យាយាមម្ដងទៀតនៅពេលក្រោយ។",
+    feedbackUnavailable: "សេវាផ្ញើមតិមិនទាន់បានរៀបចំទេ។ សូមទាក់ទងអ្នកគ្រប់គ្រង។",
     settingsButton: "ការកំណត់",
     settingsEyebrow: "ការកំណត់",
     settingsTitle: "ការកំណត់",
@@ -1275,6 +1302,14 @@ const translations = {
     enableLightMode: "បើករបៀបភ្លឺ",
     openMenu: "បើកម៉ឺនុយ",
     closeMenu: "បិទម៉ឺនុយ",
+    hideMenu: "លាក់ម៉ឺនុយ",
+    showMenu: "បង្ហាញម៉ឺនុយ",
+    normalUserLabel: "អ្នកប្រើធម្មតា",
+    adminUserLabel: "អ្នកគ្រប់គ្រង",
+    normalUserDetails: "អ្នកប្រើធម្មតា · មើលតែប៉ុណ្ណោះ",
+    adminUserDetails: "គណនី Admin",
+    userProfileMenuLabel: "ទម្រង់អ្នកប្រើ",
+    userProfileButtonLabel: "ទម្រង់ {role}",
     toolTabList: "ប្រភេទមុខងារ",
     calculateTab: "គណនា",
     calculateTabNote: "មុខងារគណនា",
@@ -1538,6 +1573,19 @@ const translations = {
     brandTagline: "Possibility",
     languageSelect: "Select language",
     aboutButton: "About",
+    feedbackButton: "Send feedback",
+    feedbackTitle: "Send feedback to the administrator",
+    feedbackDescription: "Your feedback will be emailed to the administrator's Gmail.",
+    feedbackNameLabel: "Name (optional)",
+    feedbackEmailLabel: "Email (optional)",
+    feedbackMessageLabel: "Feedback",
+    feedbackSend: "Send feedback",
+    feedbackCancel: "Cancel",
+    feedbackSending: "Sending feedback...",
+    feedbackSuccess: "Your feedback was sent to the administrator.",
+    feedbackError: "Could not send feedback. Please try again later.",
+    feedbackRateLimited: "Too many feedback submissions. Please try again later.",
+    feedbackUnavailable: "Feedback delivery is not configured yet. Please contact the administrator.",
     settingsButton: "Settings",
     settingsEyebrow: "PREFERENCES",
     settingsTitle: "Settings",
@@ -1551,6 +1599,14 @@ const translations = {
     enableLightMode: "Enable light mode",
     openMenu: "Open menu",
     closeMenu: "Close menu",
+    hideMenu: "Hide menu",
+    showMenu: "Show menu",
+    normalUserLabel: "Regular user",
+    adminUserLabel: "Administrator",
+    normalUserDetails: "Regular user · View only",
+    adminUserDetails: "Administrator account",
+    userProfileMenuLabel: "User profile",
+    userProfileButtonLabel: "{role} profile",
     toolTabList: "Calculator functions",
     calculateTab: "Calculate",
     calculateTabNote: "Calculator tools",
@@ -1814,6 +1870,19 @@ const translations = {
     brandTagline: "无限可能",
     languageSelect: "选择语言",
     aboutButton: "关于应用",
+    feedbackButton: "向管理员反馈",
+    feedbackTitle: "向管理员发送反馈",
+    feedbackDescription: "您的反馈将通过电子邮件发送到管理员的 Gmail。",
+    feedbackNameLabel: "姓名（选填）",
+    feedbackEmailLabel: "电子邮件（选填）",
+    feedbackMessageLabel: "反馈内容",
+    feedbackSend: "发送反馈",
+    feedbackCancel: "取消",
+    feedbackSending: "正在发送反馈...",
+    feedbackSuccess: "反馈已发送给管理员。",
+    feedbackError: "无法发送反馈，请稍后重试。",
+    feedbackRateLimited: "反馈提交次数过多，请稍后重试。",
+    feedbackUnavailable: "反馈服务尚未配置，请联系管理员。",
     settingsButton: "设置",
     settingsEyebrow: "偏好设置",
     settingsTitle: "设置",
@@ -1827,6 +1896,14 @@ const translations = {
     enableLightMode: "启用浅色模式",
     openMenu: "打开菜单",
     closeMenu: "关闭菜单",
+    hideMenu: "隐藏菜单",
+    showMenu: "显示菜单",
+    normalUserLabel: "普通用户",
+    adminUserLabel: "管理员",
+    normalUserDetails: "普通用户 · 仅查看",
+    adminUserDetails: "管理员账户",
+    userProfileMenuLabel: "用户资料",
+    userProfileButtonLabel: "{role}资料",
     toolTabList: "计算功能",
     calculateTab: "计算",
     calculateTabNote: "计算工具",
@@ -2535,13 +2612,35 @@ async function loadCompanyConditionsDocument() {
 
 function setCurrentUserRole(role) {
   currentUserRole = role;
+  updateSidebarUserProfile(role);
   if (role === "admin" && companyConditionsDocumentLoaded && !companyConditionsDocument) {
     ensureCompanyConditionsDocument();
   }
   addCompanyConditionButton.hidden = role !== "admin";
   addCompanyConditionButton.disabled = role === "admin" && !companyConditionsDocumentLoaded;
-  companyAdminLogoutButton.hidden = role !== "admin";
   renderCompanyConditions();
+}
+
+function updateSidebarUserProfile(role) {
+  const isAdmin = role === "admin";
+  const roleKey = isAdmin ? "adminUserLabel" : "normalUserLabel";
+  const detailsKey = isAdmin ? "adminUserDetails" : "normalUserDetails";
+  const metadata = adminSession && adminSession.user && adminSession.user.user_metadata;
+  const displayName = isAdmin
+    ? String((metadata && (metadata.full_name || metadata.name)) || translate(roleKey))
+    : translate(roleKey);
+  const details = translate(detailsKey);
+  const avatar = isAdmin ? "A" : "U";
+
+  sidebarAdminLogoutButton.hidden = !isAdmin;
+  sidebarUserButton.dataset.i18nAriaLabel = "userProfileButtonLabel";
+  sidebarUserButton.setAttribute("aria-label", translate("userProfileButtonLabel", { role: translate(roleKey) }));
+  sidebarUserAvatar.textContent = avatar;
+  sidebarUserName.textContent = displayName;
+  sidebarUserDetails.textContent = details;
+  sidebarUserMenuAvatar.textContent = avatar;
+  sidebarUserMenuName.textContent = displayName;
+  sidebarUserMenuDetails.textContent = details;
 }
 
 function saveAdminSession(session) {
@@ -3012,6 +3111,7 @@ function setLanguage(language) {
   document.querySelectorAll("[data-i18n-aria-label]").forEach((element) => {
     element.setAttribute("aria-label", translate(element.dataset.i18nAriaLabel));
   });
+  updateSidebarUserProfile(currentUserRole);
   languageButtons.forEach((button) => {
     const selected = button.dataset.language === language;
     button.classList.toggle("active", selected);
@@ -3045,6 +3145,32 @@ function setMobileMenuOpen(isOpen) {
   mobileMenuToggle.setAttribute("aria-expanded", String(isOpen));
   mobileMenuToggle.dataset.i18nAriaLabel = labelKey;
   mobileMenuToggle.setAttribute("aria-label", translate(labelKey));
+}
+
+function setSidebarUserMenuOpen(isOpen) {
+  sidebarUserMenu.hidden = !isOpen;
+  sidebarUserButton.setAttribute("aria-expanded", String(isOpen));
+}
+
+function setSidebarCollapsed(isCollapsed) {
+  const labelKey = isCollapsed ? "showMenu" : "hideMenu";
+  calculatorLayout.classList.toggle("sidebar-collapsed", isCollapsed);
+  sidebarCollapseToggle.setAttribute("aria-expanded", String(!isCollapsed));
+  sidebarCollapseToggle.dataset.i18nAriaLabel = labelKey;
+  sidebarCollapseToggle.setAttribute("aria-label", translate(labelKey));
+  sidebarCollapseToggle.querySelector(".sidebar-collapse-icon").textContent = isCollapsed ? "›" : "‹";
+  const sidebarCollapseLabel = sidebarCollapseToggle.querySelector(".sidebar-collapse-label");
+  sidebarCollapseLabel.dataset.i18n = labelKey;
+  sidebarCollapseLabel.textContent = translate(labelKey);
+  if (isCollapsed) {
+    [calculateTab, appsTab, inventoryReportsButton, settingsButton].forEach((button) => {
+      button.setAttribute("aria-expanded", "false");
+    });
+    [calculatorSubmenu, appsSubmenu, inventorySubmenu, settingsSubmenu].forEach((submenu) => {
+      submenu.hidden = true;
+    });
+  }
+  localStorage.setItem("dragon-calculator-sidebar-collapsed", String(isCollapsed));
 }
 
 function setTheme(theme) {
@@ -3595,6 +3721,58 @@ function getInventorySupabaseSettings() {
   ).trim();
   if (!projectUrl || !publishableKey || !projectUrl.startsWith("https://")) return null;
   return { projectUrl, publishableKey };
+}
+
+async function submitAdminFeedback(event) {
+  event.preventDefault();
+  const settings = getInventorySupabaseSettings();
+  if (!settings) {
+    feedbackStatus.className = "feedback-status is-error";
+    feedbackStatus.textContent = translate("feedbackUnavailable");
+    return;
+  }
+
+  sendFeedbackButton.disabled = true;
+  feedbackStatus.className = "feedback-status";
+  feedbackStatus.textContent = translate("feedbackSending");
+  try {
+    const response = await fetch(`${settings.projectUrl}/functions/v1/send-feedback`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: settings.publishableKey,
+        Authorization: `Bearer ${settings.publishableKey}`
+      },
+      body: JSON.stringify({
+        name: document.getElementById("feedbackName").value.trim(),
+        email: document.getElementById("feedbackEmail").value.trim(),
+        message: document.getElementById("feedbackMessage").value.trim(),
+        website: document.getElementById("feedbackWebsite").value.trim()
+      })
+    });
+    if (response.status === 429) {
+      feedbackStatus.className = "feedback-status is-error";
+      feedbackStatus.textContent = translate("feedbackRateLimited");
+      return;
+    }
+    if (response.status === 503) {
+      feedbackStatus.className = "feedback-status is-error";
+      feedbackStatus.textContent = translate("feedbackUnavailable");
+      return;
+    }
+    if (!response.ok) {
+      throw new Error(`Feedback endpoint returned HTTP ${response.status}`);
+    }
+    feedbackForm.reset();
+    feedbackStatus.className = "feedback-status is-success";
+    feedbackStatus.textContent = translate("feedbackSuccess");
+  } catch (error) {
+    console.error("Could not send feedback to the administrator.", error);
+    feedbackStatus.className = "feedback-status is-error";
+    feedbackStatus.textContent = translate("feedbackError");
+  } finally {
+    sendFeedbackButton.disabled = false;
+  }
 }
 
 function renderInventoryReports() {
@@ -4200,9 +4378,6 @@ document.getElementById("backToRoleChoices").addEventListener("click", () => {
 });
 adminLoginForm.addEventListener("submit", submitAdminLogin);
 adminPasswordSetupForm.addEventListener("submit", submitAdminPasswordSetup);
-companyAdminLogoutButton.addEventListener("click", () => {
-  void signOutAdmin();
-});
 addCompanyConditionButton.addEventListener("click", () => openCompanyConditionEditor());
 companyConditionsRows.addEventListener("click", (event) => {
   const actionButton = event.target.closest("button[data-condition-action]");
@@ -4227,15 +4402,32 @@ companyConditionEditor.addEventListener("click", (event) => {
   if (event.target === companyConditionEditor) companyConditionEditor.close();
 });
 mobileMenuToggle.addEventListener("click", () => {
+  setSidebarUserMenuOpen(false);
   setMobileMenuOpen(mobileMenuToggle.getAttribute("aria-expanded") !== "true");
+});
+sidebarCollapseToggle.addEventListener("click", () => {
+  setSidebarCollapsed(!calculatorLayout.classList.contains("sidebar-collapsed"));
+});
+sidebarUserButton.addEventListener("click", () => {
+  setSidebarUserMenuOpen(sidebarUserMenu.hidden);
+});
+sidebarAdminLogoutButton.addEventListener("click", () => {
+  setSidebarUserMenuOpen(false);
+  void signOutAdmin();
+});
+document.addEventListener("click", (event) => {
+  if (event.target instanceof Node && !sidebarUserSection.contains(event.target)) {
+    setSidebarUserMenuOpen(false);
+  }
 });
 functionToolbar.addEventListener("click", (event) => {
   const clickedButton = event.target instanceof Element ? event.target.closest("button") : null;
-  if (clickedButton && clickedButton.id !== "inventoryReportsButton") {
+  if (clickedButton && !["inventoryReportsButton", "sidebarUserButton"].includes(clickedButton.id)) {
     setMobileMenuOpen(false);
   }
 });
 document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") setSidebarUserMenuOpen(false);
   if (event.key === "Escape" && mobileMenuToggle.getAttribute("aria-expanded") === "true") {
     setMobileMenuOpen(false);
   }
@@ -4566,6 +4758,22 @@ expDirectForm?.addEventListener("submit", (event) => {
 document.getElementById("aboutButton").addEventListener("click", () => {
   aboutDialog.showModal();
 });
+document.getElementById("feedbackButton").addEventListener("click", () => {
+  feedbackStatus.className = "feedback-status";
+  feedbackStatus.textContent = "";
+  feedbackDialog.showModal();
+  document.getElementById("feedbackName").focus();
+});
+document.getElementById("closeFeedback").addEventListener("click", () => {
+  feedbackDialog.close();
+});
+document.getElementById("cancelFeedback").addEventListener("click", () => {
+  feedbackDialog.close();
+});
+feedbackForm.addEventListener("submit", submitAdminFeedback);
+feedbackDialog.addEventListener("click", (event) => {
+  if (event.target === feedbackDialog) feedbackDialog.close();
+});
 settingsButton.addEventListener("click", () => {
   if (window.matchMedia("(min-width: 761px)").matches) {
     settingsButton.setAttribute("aria-expanded", String(settingsSubmenu.hidden));
@@ -4603,6 +4811,7 @@ void loadCompanyConditionsDocument();
 void initializeUserAccess();
 updateSidebarSubmenus(true);
 updateSettingsSubmenu();
+setSidebarCollapsed(localStorage.getItem("dragon-calculator-sidebar-collapsed") === "true");
 updateDirectExpExpiration();
 
 if ("serviceWorker" in navigator) {
