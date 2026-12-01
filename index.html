@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="Dragon Calculator">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="preload" href="fonts/NotoSansKhmer-Khmer.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=consistent-khmer-font">
+  <link rel="stylesheet" href="styles.css?v=admin-password-setup-v1">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dragon Calculator">
   <meta property="og:title" content="Dragon Calculator | កម្មវិធីគណនាតម្លៃ និងការលក់">
@@ -59,13 +59,26 @@
       <button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-expanded="false" aria-controls="functionToolbar" aria-label="បើកម៉ឺនុយ" data-i18n-aria-label="openMenu">
         <span aria-hidden="true">☰</span>
       </button>
-      <label class="dashboard-search" aria-label="ស្វែងរកមុខងារ">
-        <span aria-hidden="true">⌕</span>
-        <input id="dashboardSearch" type="search" placeholder="ស្វែងរកមុខងារ..." autocomplete="off">
-      </label>
     </header>
 
     <div class="function-toolbar" id="functionToolbar">
+      <div class="sidebar-action-group inventory-menu-group">
+        <button class="about-button sidebar-action" id="inventoryReportsButton" type="button" aria-expanded="false" aria-controls="inventorySubmenu">
+          <span class="info-icon" aria-hidden="true">▤</span>
+          <span data-i18n="inventoryNavTitle">ព័ត៌មានឥវ៉ាន់</span>
+          <span class="tool-tab-chevron" aria-hidden="true">⌄</span>
+        </button>
+        <div class="sidebar-submenu" id="inventorySubmenu" role="group" aria-labelledby="inventoryReportsButton" hidden>
+          <button class="sidebar-submenu-item" type="button" data-inventory-target="reports">
+            <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
+            <span data-i18n="inventoryTitle">មតិត្រឡប់ឥវ៉ាន់</span>
+          </button>
+          <button class="sidebar-submenu-item" type="button" data-inventory-target="catalog">
+            <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
+            <span data-i18n="inventoryCatalogTitle">ស្វែងរកកូតឥវ៉ាន់</span>
+          </button>
+        </div>
+      </div>
       <div class="tool-tabs" role="tablist" aria-label="ប្រភេទមុខងារ" data-i18n-aria-label="toolTabList">
         <div class="tool-group" role="presentation">
           <button class="tool-tab active" id="calculateTab" type="button" role="tab" aria-selected="true" aria-expanded="false" aria-controls="calculatePanel calculatorSubmenu" aria-haspopup="dialog">
@@ -119,23 +132,10 @@
         </div>
       </div>
       <div class="sidebar-actions">
-        <div class="sidebar-action-group inventory-menu-group">
-          <button class="about-button sidebar-action" id="inventoryReportsButton" type="button" aria-expanded="false" aria-controls="inventorySubmenu">
-            <span class="info-icon" aria-hidden="true">▤</span>
-            <span data-i18n="inventoryNavTitle">ព័ត៌មានឥវ៉ាន់</span>
-            <span class="tool-tab-chevron" aria-hidden="true">⌄</span>
-          </button>
-          <div class="sidebar-submenu" id="inventorySubmenu" role="group" aria-labelledby="inventoryReportsButton" hidden>
-            <button class="sidebar-submenu-item" type="button" data-inventory-target="reports">
-              <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
-              <span data-i18n="inventoryTitle">មតិត្រឡប់ឥវ៉ាន់</span>
-            </button>
-            <button class="sidebar-submenu-item" type="button" data-inventory-target="catalog">
-              <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
-              <span data-i18n="inventoryCatalogTitle">ស្វែងរកកូតឥវ៉ាន់</span>
-            </button>
-          </div>
-        </div>
+        <button class="about-button sidebar-action" id="aboutButton" type="button" aria-haspopup="dialog">
+          <span class="info-icon" aria-hidden="true">i</span>
+          <span data-i18n="aboutButton">អំពីកម្មវិធី</span>
+        </button>
         <div class="sidebar-action-group">
           <button class="about-button sidebar-action" id="settingsButton" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="settingsSubmenu settingsDialog">
             <span class="info-icon" aria-hidden="true">⚙</span>
@@ -160,10 +160,6 @@
             </div>
           </div>
         </div>
-        <button class="about-button sidebar-action" id="aboutButton" type="button" aria-haspopup="dialog">
-          <span class="info-icon" aria-hidden="true">i</span>
-          <span data-i18n="aboutButton">អំពីកម្មវិធី</span>
-        </button>
       </div>
     </div>
 
@@ -754,6 +750,11 @@
               <h4 class="company-category-heading" id="companyCategoryHeading" aria-live="polite">Milk Powder</h4>
             </div>
           </div>
+          <div class="company-admin-toolbar">
+            <button class="primary-button" id="addCompanyConditionButton" type="button" data-i18n="companyAddRow" hidden>បន្ថែមព័ត៌មាន</button>
+            <button class="secondary-button" id="companyAdminLogoutButton" type="button" data-i18n="adminLogout" hidden>ចាកចេញពី Admin</button>
+            <p class="company-admin-status" id="companyAdminStatus" role="status" aria-live="polite"></p>
+          </div>
           <dialog class="calculator-dialog company-category-dialog" id="companyCategoryDialog" aria-labelledby="companyCategoryDialogTitle">
             <header class="calculator-dialog-header">
               <div>
@@ -796,6 +797,7 @@
                   <th scope="col" data-i18n="companyBrandColumn">Brand</th>
                   <th scope="col" data-i18n="companyExpireColumn">Expire ដែលសាខាត្រូវទទួល</th>
                   <th scope="col" data-i18n="companyConditionColumn">លក្ខខ័ណ្ឌប្តូរ Expire</th>
+                  <th id="companyActionsColumnHeader" scope="col" data-i18n="companyActionsColumn" hidden>កែប្រែ</th>
                 </tr>
               </thead>
               <tbody id="companyConditionsRows"></tbody>
@@ -813,6 +815,108 @@
       </span>
     </footer>
   </main>
+
+    <dialog class="calculator-dialog role-dialog" id="roleDialog" aria-labelledby="roleDialogTitle">
+      <header class="calculator-dialog-header">
+        <div>
+          <h2 id="roleDialogTitle" data-i18n="roleDialogTitle">ជ្រើសរើសប្រភេទអ្នកប្រើ</h2>
+          <p data-i18n="roleDialogDescription">ជ្រើសរើសសិទ្ធិដែលត្រូវប្រើលើគេហទំព័រ</p>
+        </div>
+      </header>
+      <div id="roleChoices" class="role-choices">
+        <button class="primary-button" id="regularUserButton" type="button" data-i18n="regularUserChoice">អ្នកប្រើធម្មតា · មើលតែប៉ុណ្ណោះ</button>
+        <button class="secondary-button" id="adminUserButton" type="button" data-i18n="adminUserChoice">អ្នកគ្រប់គ្រង</button>
+      </div>
+      <p class="role-status" id="roleStatus" role="status" aria-live="polite"></p>
+      <form id="adminLoginForm" class="admin-login-form" hidden>
+        <label class="field" for="adminUsername">
+          <span data-i18n="adminUsernameLabel">ឈ្មោះអ្នកប្រើ</span>
+          <input id="adminUsername" name="username" type="text" autocomplete="username" required>
+        </label>
+        <label class="field" for="adminPassword">
+          <span data-i18n="adminPasswordLabel">ពាក្យសម្ងាត់</span>
+          <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <p class="admin-login-status" id="adminLoginStatus" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="backToRoleChoices" type="button" data-i18n="roleBack">ត្រឡប់ក្រោយ</button>
+          <button class="primary-button" id="adminLoginSubmit" type="submit" data-i18n="adminLogin">ចូលជា Admin</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="calculator-dialog role-dialog" id="adminPasswordSetupDialog" aria-labelledby="adminPasswordSetupTitle">
+      <header class="calculator-dialog-header">
+        <div>
+          <h2 id="adminPasswordSetupTitle" data-i18n="adminPasswordSetupTitle">កំណត់ពាក្យសម្ងាត់ Admin</h2>
+          <p data-i18n="adminPasswordSetupDescription">កំណត់ពាក្យសម្ងាត់ថ្មី ដើម្បីបញ្ចប់ការរៀបចំគណនី។</p>
+        </div>
+      </header>
+      <form id="adminPasswordSetupForm" class="admin-login-form admin-password-setup-form">
+        <label class="field" for="adminNewPassword">
+          <span data-i18n="adminNewPasswordLabel">ពាក្យសម្ងាត់ថ្មី</span>
+          <input id="adminNewPassword" type="password" autocomplete="new-password" minlength="8" required>
+        </label>
+        <label class="field" for="adminConfirmPassword">
+          <span data-i18n="adminConfirmPasswordLabel">បញ្ជាក់ពាក្យសម្ងាត់ថ្មី</span>
+          <input id="adminConfirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+        </label>
+        <p class="admin-login-status" id="adminPasswordSetupStatus" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button class="primary-button" id="adminPasswordSetupSubmit" type="submit" data-i18n="adminPasswordSave">រក្សាទុកពាក្យសម្ងាត់</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="calculator-dialog company-condition-editor" id="companyConditionEditor" aria-labelledby="companyConditionEditorTitle">
+      <header class="calculator-dialog-header">
+        <div>
+          <h2 id="companyConditionEditorTitle" data-i18n="companyEditorTitle">កែព័ត៌មានក្នុងតារាង</h2>
+        </div>
+        <button class="dialog-close" id="closeCompanyConditionEditor" type="button" aria-label="បិទ" data-i18n-aria-label="close">×</button>
+      </header>
+      <form id="companyConditionEditorForm" class="company-condition-editor-form">
+        <label class="field" for="companyEditorGroup">
+          <span data-i18n="companyEditorGroup">ក្រុម Category</span>
+          <select id="companyEditorGroup" required></select>
+        </label>
+        <label class="field" for="companyEditorType" id="companyEditorTypeField" hidden>
+          <span data-i18n="companyTypeColumn">ប្រភេទ</span>
+          <input id="companyEditorType" type="text">
+        </label>
+        <label class="field" for="companyEditorBrand">
+          <span data-i18n="companyBrandColumn">Brand</span>
+          <input id="companyEditorBrand" type="text">
+        </label>
+        <label class="field" for="companyEditorExpiry">
+          <span data-i18n="companyExpireColumn">Expire ដែលសាខាត្រូវទទួល</span>
+          <input id="companyEditorExpiry" type="text" required>
+        </label>
+        <label class="field" for="companyEditorCondition">
+          <span data-i18n="companyConditionColumn">លក្ខខ័ណ្ឌប្តូរ Expire</span>
+          <input id="companyEditorCondition" type="text" required>
+        </label>
+        <label class="field" for="companyEditorNote">
+          <span data-i18n="companyEditorNote">កំណត់សម្គាល់ (បើមាន)</span>
+          <textarea id="companyEditorNote" rows="3"></textarea>
+        </label>
+        <label class="field" for="companyEditorHighlight">
+          <span data-i18n="companyEditorHighlight">ពណ៌សម្គាល់</span>
+          <select id="companyEditorHighlight">
+            <option value="" data-i18n="companyHighlightNone">គ្មាន</option>
+            <option value="warning" data-i18n="companyHighlightWarning">ព្រមាន</option>
+            <option value="alert" data-i18n="companyHighlightAlert">សំខាន់</option>
+            <option value="success" data-i18n="companyHighlightSuccess">បៃតង</option>
+            <option value="info" data-i18n="companyHighlightInfo">ព័ត៌មាន</option>
+          </select>
+        </label>
+        <p class="company-editor-status" id="companyEditorStatus" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="cancelCompanyConditionEdit" type="button" data-i18n="companyEditorCancel">បោះបង់</button>
+          <button class="primary-button" id="saveCompanyCondition" type="submit" data-i18n="companyEditorSave">រក្សាទុក</button>
+        </div>
+      </form>
+    </dialog>
 
     <dialog class="calculator-dialog" id="calculatorDialog" aria-labelledby="calculatorChooserTitle">
       <header class="calculator-dialog-header">
@@ -940,7 +1044,7 @@
     <div class="inventory-scanner-reader" id="inventoryScannerReader" aria-label="ទិដ្ឋភាពកាមេរ៉ាស្កេន Barcode" data-i18n-aria-label="inventoryScannerView"></div>
   </dialog>
 
-  <script src="supabase-config.js?v=project-config-v2" defer></script>
-  <script src="script.js?v=consistent-khmer-font" defer></script>
+  <script src="supabase-config.js?v=admin-password-setup-v1" defer></script>
+  <script src="script.js?v=admin-password-setup-v1" defer></script>
 </body>
 </html>

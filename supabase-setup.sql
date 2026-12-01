@@ -25,3 +25,45 @@ create policy "Anyone can add inventory reports"
   on public.inventory_reports for insert
   to anon, authenticated
   with check (true);
+
+create table if not exists public.company_conditions_document (
+  id smallint primary key check (id = 1),
+  data jsonb not null,
+  updated_at timestamptz not null default now(),
+  updated_by uuid not null references auth.users(id)
+);
+
+alter table public.company_conditions_document enable row level security;
+
+grant select on table public.company_conditions_document to anon, authenticated;
+grant insert, update on table public.company_conditions_document to authenticated;
+revoke insert, update, delete on table public.company_conditions_document from anon;
+revoke delete on table public.company_conditions_document from authenticated;
+
+drop policy if exists "Anyone can read company conditions"
+  on public.company_conditions_document;
+create policy "Anyone can read company conditions"
+  on public.company_conditions_document for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Admins can create company conditions"
+  on public.company_conditions_document;
+create policy "Admins can create company conditions"
+  on public.company_conditions_document for insert
+  to authenticated
+  with check (
+    auth.jwt() -> 'app_metadata' ->> 'role' = 'admin'
+    and updated_by = auth.uid()
+  );
+
+drop policy if exists "Admins can update company conditions"
+  on public.company_conditions_document;
+create policy "Admins can update company conditions"
+  on public.company_conditions_document for update
+  to authenticated
+  using (auth.jwt() -> 'app_metadata' ->> 'role' = 'admin')
+  with check (
+    auth.jwt() -> 'app_metadata' ->> 'role' = 'admin'
+    and updated_by = auth.uid()
+  );

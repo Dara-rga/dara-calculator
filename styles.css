@@ -764,6 +764,7 @@ button { -webkit-tap-highlight-color: transparent; }
   .calculator { padding: clamp(18px, 4vw, 28px); border-radius: 23px; }
   .brand { margin-bottom: 16px; }
   .function-toolbar { flex-wrap: wrap; }
+  .function-toolbar > .inventory-menu-group { flex: 1 1 100%; }
   .tool-tabs { flex: 1 1 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .brand-actions { margin-left: auto; }
   .tool-tab { min-height: 70px; padding: 10px 12px; }
@@ -1231,6 +1232,10 @@ body {
   .stock-feature-detail .company-conditions-table-wrap:not([data-has-product-type="true"]) .company-conditions-table tbody td[data-field="condition"] {
     grid-column: 1 / -1;
   }
+  .stock-feature-detail .company-conditions-table tbody td.company-condition-actions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+  }
   .stock-feature-detail .company-conditions-table tbody .company-conditions-category-repeat,
   .stock-feature-detail .company-conditions-table tbody .company-conditions-type-repeat { visibility: visible; }
   .company-conditions-search .field input { min-height: 48px; font-size: 16px; }
@@ -1582,32 +1587,6 @@ body {
   color: #7d94aa;
 }
 
-.dashboard-search {
-  display: flex;
-  align-items: center;
-  width: min(38vw, 520px);
-  height: 46px;
-  margin: 0 auto;
-  padding: 0 15px;
-  border: 1px solid #e2edf6;
-  border-radius: 999px;
-  color: #96aabd;
-  background: #fff;
-  box-shadow: 0 8px 26px rgba(74, 128, 168, 0.07);
-}
-
-.dashboard-search input {
-  width: 100%;
-  min-width: 0;
-  height: 100%;
-  border: 0;
-  outline: 0;
-  padding: 0 10px;
-  color: #31475a;
-  background: transparent;
-  font: 500 0.88rem "Noto Sans Khmer", system-ui, sans-serif;
-}
-
 .function-toolbar {
   padding: 24px 12px 24px 18px;
 }
@@ -1780,15 +1759,6 @@ body {
   background: rgba(27, 39, 53, 0.92);
 }
 
-:root[data-theme="dark"] .dashboard-search {
-  border-color: var(--line);
-  background: #202d3c;
-}
-
-:root[data-theme="dark"] .dashboard-search input {
-  color: var(--ink);
-}
-
 :root[data-theme="dark"] .tool-panel,
 :root[data-theme="dark"] .app-choice,
 :root[data-theme="dark"] .stock-feature {
@@ -1804,16 +1774,6 @@ body {
 
   .brand {
     min-height: 72px;
-  }
-
-  .dashboard-search {
-    order: 3;
-    width: 100%;
-    margin: 10px 0 0;
-  }
-
-  .brand {
-    flex-wrap: wrap;
   }
 
   .function-toolbar {
@@ -2020,10 +1980,6 @@ body {
     font-size: 0.74rem;
   }
 
-  .dashboard-search {
-    min-height: 44px;
-  }
-
   .tool-tabs {
     gap: 8px;
   }
@@ -2091,10 +2047,6 @@ body {
   .brand-actions {
     width: 100%;
     justify-content: flex-end;
-  }
-
-  .dashboard-search {
-    margin-top: 8px;
   }
 
   .tool-tabs {
@@ -3167,23 +3119,16 @@ body {
     font: 700 1.15rem/1 system-ui, sans-serif;
     cursor: pointer;
   }
-  .dashboard-search {
-    height: 42px;
-    min-height: 42px;
-    margin-top: 6px;
-    padding: 0 12px;
-  }
   .function-toolbar { display: none; padding: 8px 0 0; }
   .calculator.mobile-menu-open .function-toolbar { display: block; }
   .tool-tabs { gap: 6px; }
   .tool-tab { min-height: 54px; padding: 6px; }
   .tab-icon { flex-basis: 30px; width: 30px; height: 30px; }
   .sidebar-actions {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2px;
     margin-top: 6px;
   }
-  .sidebar-actions > .inventory-menu-group { grid-column: 1 / -1; }
   .inventory-menu-group .sidebar-submenu {
     display: grid;
     gap: 2px;
@@ -3525,4 +3470,103 @@ body {
 
 @media (max-width: 760px) {
   .tool-tab-chevron { display: none; }
+}
+
+.role-dialog {
+  width: min(460px, calc(100vw - 32px));
+}
+
+.role-choices,
+.admin-login-form,
+.admin-password-setup-form,
+.company-condition-editor-form {
+  display: grid;
+  gap: 14px;
+}
+
+.role-choices[hidden],
+.admin-login-form[hidden] { display: none; }
+
+.role-choices { padding: 18px 24px 24px; }
+.role-choices button { width: 100%; }
+.admin-login-form { padding: 8px 24px 24px; }
+.role-status {
+  margin: 0;
+  padding: 0 24px 12px;
+  color: #b42318;
+  font-size: 0.84rem;
+}
+
+.role-status:empty { display: none; }
+
+.admin-login-status,
+.company-editor-status {
+  min-height: 1.4em;
+  margin: 0;
+  color: #b42318;
+  font-size: 0.88rem;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.company-admin-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.company-admin-toolbar button { min-height: 38px; }
+.company-admin-status {
+  flex: 1 1 100%;
+  min-height: 1.4em;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.company-condition-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.company-condition-action {
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--surface);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.company-condition-delete { color: #b42318; }
+.company-condition-editor { width: min(560px, calc(100vw - 32px)); }
+.company-condition-editor-form { padding: 8px 24px 24px; }
+.company-condition-editor-form .field textarea { min-height: 80px; }
+
+:root[data-theme="dark"] .company-condition-action {
+  border-color: var(--line);
+  color: var(--ink);
+  background: var(--surface);
+}
+
+:root[data-theme="dark"] .company-condition-delete { color: #ff9a91; }
+
+@media (max-width: 520px) {
+  .role-choices,
+  .admin-login-form,
+  .admin-password-setup-form,
+  .company-condition-editor-form { padding-right: 16px; padding-left: 16px; }
+  .role-status { padding-right: 16px; padding-left: 16px; }
+  .company-admin-toolbar > button { flex: 1 1 auto; }
+  .dialog-actions > button { flex: 1 1 auto; }
 }

@@ -16,7 +16,6 @@ const settingsButton = document.getElementById("settingsButton");
 const settingsSubmenu = document.getElementById("settingsSubmenu");
 const themeColor = document.getElementById("themeColor");
 const languageButtons = document.querySelectorAll(".language-button");
-const dashboardSearch = document.getElementById("dashboardSearch");
 const calculateTab = document.getElementById("calculateTab");
 const calculatorSubmenu = document.getElementById("calculatorSubmenu");
 const sidebarCalculatorItems = document.querySelectorAll(".sidebar-submenu-item[data-calculator-target]");
@@ -104,6 +103,44 @@ const companyConditionSearch = document.getElementById("companyConditionSearch")
 const companySearchStatus = document.getElementById("companySearchStatus");
 const companyConditionsRows = document.getElementById("companyConditionsRows");
 const companyConditionsTableWrap = document.querySelector(".stock-feature-detail .company-conditions-table-wrap");
+const roleDialog = document.getElementById("roleDialog");
+const roleChoices = document.getElementById("roleChoices");
+const regularUserButton = document.getElementById("regularUserButton");
+const adminUserButton = document.getElementById("adminUserButton");
+const roleStatus = document.getElementById("roleStatus");
+const adminPasswordSetupDialog = document.getElementById("adminPasswordSetupDialog");
+const adminPasswordSetupForm = document.getElementById("adminPasswordSetupForm");
+const adminNewPassword = document.getElementById("adminNewPassword");
+const adminConfirmPassword = document.getElementById("adminConfirmPassword");
+const adminPasswordSetupStatus = document.getElementById("adminPasswordSetupStatus");
+const adminPasswordSetupSubmit = document.getElementById("adminPasswordSetupSubmit");
+const adminLoginForm = document.getElementById("adminLoginForm");
+const adminUsername = document.getElementById("adminUsername");
+const adminPassword = document.getElementById("adminPassword");
+const adminLoginStatus = document.getElementById("adminLoginStatus");
+const adminLoginSubmit = document.getElementById("adminLoginSubmit");
+const addCompanyConditionButton = document.getElementById("addCompanyConditionButton");
+const companyAdminLogoutButton = document.getElementById("companyAdminLogoutButton");
+const companyAdminStatus = document.getElementById("companyAdminStatus");
+const companyActionsColumnHeader = document.getElementById("companyActionsColumnHeader");
+const companyConditionEditor = document.getElementById("companyConditionEditor");
+const companyConditionEditorForm = document.getElementById("companyConditionEditorForm");
+const companyEditorGroup = document.getElementById("companyEditorGroup");
+const companyEditorTypeField = document.getElementById("companyEditorTypeField");
+const companyEditorType = document.getElementById("companyEditorType");
+const companyEditorBrand = document.getElementById("companyEditorBrand");
+const companyEditorExpiry = document.getElementById("companyEditorExpiry");
+const companyEditorCondition = document.getElementById("companyEditorCondition");
+const companyEditorNote = document.getElementById("companyEditorNote");
+const companyEditorHighlight = document.getElementById("companyEditorHighlight");
+const companyEditorStatus = document.getElementById("companyEditorStatus");
+const adminSessionStorageKey = "dragon-calculator-admin-session-v1";
+let currentUserRole = "viewer";
+let adminSession = null;
+let adminPasswordSetupSession = null;
+let companyConditionsDocument = null;
+let companyConditionsDocumentLoaded = false;
+let companyConditionBeingEdited = null;
 const wheelNamesInput = document.getElementById("wheelNames");
 const saveWheelNamesButton = document.getElementById("saveWheelNames");
 const resetWheelButton = document.getElementById("resetWheel");
@@ -1383,6 +1420,48 @@ const translations = {
     companyCategoryDialogTitle: "ជ្រើសរើសប្រភេទផលិតផល",
     companyCategoryGroup: "ប្រភេទផលិតផល",
     companyCategoryNoData: "មិនទាន់មានទិន្នន័យសម្រាប់ប្រភេទនេះទេ។",
+    roleDialogTitle: "ជ្រើសរើសប្រភេទអ្នកប្រើ",
+    roleDialogDescription: "ជ្រើសរើសសិទ្ធិដែលត្រូវប្រើលើគេហទំព័រ",
+    regularUserChoice: "អ្នកប្រើធម្មតា · មើលតែប៉ុណ្ណោះ",
+    adminUserChoice: "អ្នកគ្រប់គ្រង",
+    adminUsernameLabel: "ឈ្មោះអ្នកប្រើ",
+    adminPasswordLabel: "ពាក្យសម្ងាត់",
+    adminLogin: "ចូលជា Admin",
+    roleBack: "ត្រឡប់ក្រោយ",
+    adminLoginChecking: "កំពុងផ្ទៀងផ្ទាត់គណនី...",
+    adminLoginFailed: "មិនអាចចូលបានទេ។ សូមពិនិត្យឈ្មោះ និងពាក្យសម្ងាត់។",
+    adminLoginNotAuthorized: "គណនីនេះមិនមានសិទ្ធិអ្នកគ្រប់គ្រងទេ។",
+    adminPasswordSetupTitle: "កំណត់ពាក្យសម្ងាត់ Admin",
+    adminPasswordSetupDescription: "កំណត់ពាក្យសម្ងាត់ថ្មី ដើម្បីបញ្ចប់ការរៀបចំគណនី។",
+    adminNewPasswordLabel: "ពាក្យសម្ងាត់ថ្មី",
+    adminConfirmPasswordLabel: "បញ្ជាក់ពាក្យសម្ងាត់ថ្មី",
+    adminPasswordMismatch: "ពាក្យសម្ងាត់ទាំងពីរមិនដូចគ្នាទេ។",
+    adminPasswordSetupLinkInvalid: "តំណកំណត់ពាក្យសម្ងាត់មិនត្រឹមត្រូវ ឬផុតកំណត់។ សូមស្នើតំណថ្មី។",
+    adminPasswordSetupSaving: "កំពុងរក្សាទុកពាក្យសម្ងាត់...",
+    adminPasswordSetupFailed: "មិនអាចរក្សាទុកពាក្យសម្ងាត់បានទេ។ សូមស្នើតំណថ្មី ឬពិនិត្យការភ្ជាប់។",
+    adminPasswordSave: "រក្សាទុកពាក្យសម្ងាត់",
+    adminLogoutError: "បានចាកចេញក្នុងឧបករណ៍នេះ ប៉ុន្តែមិនអាចបញ្ចប់ Session លើ Server បានទេ។",
+    adminLogout: "ចាកចេញពី Admin",
+    companyAddRow: "បន្ថែមព័ត៌មាន",
+    companyActionsColumn: "កែប្រែ",
+    companyEditorTitle: "កែព័ត៌មានក្នុងតារាង",
+    companyEditorCancel: "បោះបង់",
+    companyEditorSave: "រក្សាទុក",
+    companyEditorGroup: "ក្រុម Category",
+    companyEditorNote: "កំណត់សម្គាល់ (បើមាន)",
+    companyEditorHighlight: "ពណ៌សម្គាល់",
+    companyEditRow: "កែ",
+    companyDeleteRow: "លុប",
+    companyHighlightNone: "គ្មាន",
+    companyHighlightWarning: "ព្រមាន",
+    companyHighlightAlert: "សំខាន់",
+    companyHighlightSuccess: "បៃតង",
+    companyHighlightInfo: "ព័ត៌មាន",
+    companyAdminLoading: "កំពុងទាញយកទិន្នន័យតារាង...",
+    companyAdminLoadError: "មិនអាចទាញទិន្នន័យរួមបានទេ។ កំពុងបង្ហាញទិន្នន័យដើម។",
+    companyAdminSaveSuccess: "បានរក្សាទុកទិន្នន័យរួមរួចរាល់។",
+    companyAdminSaveError: "មិនអាចរក្សាទុកបានទេ។ សូមពិនិត្យ Supabase និងសិទ្ធិ Admin។",
+    companyDeleteConfirm: "តើអ្នកប្រាកដថាចង់លុបព័ត៌មាននេះមែនទេ?",
     companyMilkPowderNote: "Note: សម្រាប់ទឹកដោះគោម្សៅ Brand BTL ទាំងអស់គឺប្តូរមុន 10ខែ មាន En-lac PRONUBEN Primavita",
     discountHeading: "គណនាតម្លៃក្រោយបញ្ចុះ",
     discountDescription: "បញ្ចូលតម្លៃដើម និងភាគរយបញ្ចុះតម្លៃ",
@@ -1617,6 +1696,48 @@ const translations = {
     companyCategoryDialogTitle: "Choose a product category",
     companyCategoryGroup: "Product categories",
     companyCategoryNoData: "No data has been added for this category yet.",
+    roleDialogTitle: "Choose your user type",
+    roleDialogDescription: "Select how you want to use this website.",
+    regularUserChoice: "Regular user · View only",
+    adminUserChoice: "Administrator",
+    adminUsernameLabel: "Username",
+    adminPasswordLabel: "Password",
+    adminLogin: "Sign in as Admin",
+    roleBack: "Back",
+    adminLoginChecking: "Verifying account...",
+    adminLoginFailed: "Could not sign in. Check the username and password.",
+    adminLoginNotAuthorized: "This account does not have administrator access.",
+    adminPasswordSetupTitle: "Set your Admin password",
+    adminPasswordSetupDescription: "Choose a new password to finish setting up your account.",
+    adminNewPasswordLabel: "New password",
+    adminConfirmPasswordLabel: "Confirm new password",
+    adminPasswordMismatch: "The passwords do not match.",
+    adminPasswordSetupLinkInvalid: "This password setup link is invalid or expired. Request a new link.",
+    adminPasswordSetupSaving: "Saving password...",
+    adminPasswordSetupFailed: "Could not save the password. Request a new link or check your connection.",
+    adminPasswordSave: "Save password",
+    adminLogoutError: "Signed out on this device, but the server session could not be revoked.",
+    adminLogout: "Sign out of Admin",
+    companyAddRow: "Add information",
+    companyActionsColumn: "Actions",
+    companyEditorTitle: "Edit table information",
+    companyEditorCancel: "Cancel",
+    companyEditorSave: "Save",
+    companyEditorGroup: "Category group",
+    companyEditorNote: "Note (optional)",
+    companyEditorHighlight: "Highlight",
+    companyEditRow: "Edit",
+    companyDeleteRow: "Delete",
+    companyHighlightNone: "None",
+    companyHighlightWarning: "Warning",
+    companyHighlightAlert: "Important",
+    companyHighlightSuccess: "Green",
+    companyHighlightInfo: "Information",
+    companyAdminLoading: "Loading shared table data...",
+    companyAdminLoadError: "Could not load shared data. Showing the built-in data.",
+    companyAdminSaveSuccess: "Shared table data saved.",
+    companyAdminSaveError: "Could not save. Check Supabase and administrator permissions.",
+    companyDeleteConfirm: "Are you sure you want to delete this information?",
     companyMilkPowderNote: "Note: All BTL milk powder brands should be changed before 10 months, including En-Lac, PRONUBEN, and Primavita.",
     discountHeading: "Discounted price",
     discountDescription: "Enter the original price and discount percentage.",
@@ -1851,6 +1972,48 @@ const translations = {
     companyCategoryDialogTitle: "选择产品类别",
     companyCategoryGroup: "产品类别",
     companyCategoryNoData: "此类别暂无数据。",
+    roleDialogTitle: "选择用户类型",
+    roleDialogDescription: "请选择您使用此网站的方式。",
+    regularUserChoice: "普通用户 · 仅查看",
+    adminUserChoice: "管理员",
+    adminUsernameLabel: "用户名",
+    adminPasswordLabel: "密码",
+    adminLogin: "以管理员身份登录",
+    roleBack: "返回",
+    adminLoginChecking: "正在验证账户……",
+    adminLoginFailed: "无法登录。请检查用户名和密码。",
+    adminLoginNotAuthorized: "此账户没有管理员权限。",
+    adminPasswordSetupTitle: "设置管理员密码",
+    adminPasswordSetupDescription: "设置新密码以完成账户配置。",
+    adminNewPasswordLabel: "新密码",
+    adminConfirmPasswordLabel: "确认新密码",
+    adminPasswordMismatch: "两次输入的密码不一致。",
+    adminPasswordSetupLinkInvalid: "密码设置链接无效或已过期，请重新申请链接。",
+    adminPasswordSetupSaving: "正在保存密码……",
+    adminPasswordSetupFailed: "无法保存密码。请重新申请链接或检查网络连接。",
+    adminPasswordSave: "保存密码",
+    adminLogoutError: "已在此设备退出，但无法撤销服务器会话。",
+    adminLogout: "退出管理员",
+    companyAddRow: "添加信息",
+    companyActionsColumn: "操作",
+    companyEditorTitle: "编辑表格信息",
+    companyEditorCancel: "取消",
+    companyEditorSave: "保存",
+    companyEditorGroup: "类别分组",
+    companyEditorNote: "备注（可选）",
+    companyEditorHighlight: "标记颜色",
+    companyEditRow: "编辑",
+    companyDeleteRow: "删除",
+    companyHighlightNone: "无",
+    companyHighlightWarning: "警告",
+    companyHighlightAlert: "重要",
+    companyHighlightSuccess: "绿色",
+    companyHighlightInfo: "信息",
+    companyAdminLoading: "正在加载共享表格数据……",
+    companyAdminLoadError: "无法加载共享数据。正在显示内置数据。",
+    companyAdminSaveSuccess: "共享表格数据已保存。",
+    companyAdminSaveError: "无法保存。请检查 Supabase 和管理员权限。",
+    companyDeleteConfirm: "确定要删除此信息吗？",
     companyMilkPowderNote: "注意：所有 BTL 奶粉品牌都应在 10 个月前更换，包括 En-Lac、PRONUBEN 和 Primavita。",
     discountHeading: "计算折后价格",
     discountDescription: "输入原价和折扣百分比",
@@ -1930,13 +2093,36 @@ function translate(key, values) {
   return text;
 }
 
+function newCompanyConditionId() {
+  return window.crypto && typeof window.crypto.randomUUID === "function"
+    ? window.crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function appendCompanyConditionActions(row, id) {
+  if (currentUserRole !== "admin" || !id) return;
+  const actionsCell = row.insertCell();
+  actionsCell.className = "company-condition-actions";
+  actionsCell.dataset.label = translate("companyActionsColumn");
+  [["edit", "companyEditRow"], ["delete", "companyDeleteRow"]].forEach(([action, key]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `company-condition-action company-condition-${action}`;
+    button.dataset.conditionAction = action;
+    button.dataset.conditionId = id;
+    button.textContent = translate(key);
+    actionsCell.appendChild(button);
+  });
+}
+
 function renderCompanyConditions() {
   const tableBody = companyConditionsRows;
   const hasProductType = selectedCompanyCategory === "shampoo-lotion";
   companyTypeColumnHeader.hidden = !hasProductType;
+  companyActionsColumnHeader.hidden = currentUserRole !== "admin";
   companyConditionsTableWrap.dataset.hasProductType = String(hasProductType);
   tableBody.textContent = "";
-  const groups = selectedCompanyCategory === "milk-powder"
+  let groups = selectedCompanyCategory === "milk-powder"
     ? [{
       category: companyCategoryHeading.textContent,
       key: selectedCompanyCategory,
@@ -2009,11 +2195,28 @@ function renderCompanyConditions() {
         : selectedCompanyCategory === "feeding-bottle"
           ? companyFeedingBottleGroups
         : [];
+  const savedCategory = companyConditionsDocument && companyConditionsDocument[selectedCompanyCategory];
+  if (savedCategory) {
+    groups = savedCategory.groups.map((group) => ({
+      category: group.category,
+      key: group.key,
+      type: group.type,
+      rows: group.rows.map((item) => [
+        item.brand,
+        item.expiry,
+        item.condition,
+        item.highlight,
+        item.id,
+        item.type
+      ])
+    }));
+  }
 
   if (!groups.some(({ rows }) => rows.length > 0)) {
     const row = tableBody.insertRow();
     const cell = row.insertCell();
     cell.colSpan = hasProductType ? 5 : 4;
+    if (currentUserRole === "admin") cell.colSpan += 1;
     cell.className = "company-conditions-empty";
     cell.textContent = translate("companyCategoryNoData");
     filterCompanyConditions();
@@ -2022,8 +2225,9 @@ function renderCompanyConditions() {
 
   groups.forEach(({ category, key, type, rows }) => {
     rows.forEach((data, index) => {
-      const [brand, expiry, condition, highlight] = data;
+      const [brand, expiry, condition, highlight, conditionId, rowType] = data;
       const row = document.createElement("tr");
+      if (conditionId) row.dataset.conditionId = conditionId;
       const categoryCell = document.createElement("th");
       categoryCell.scope = "row";
       categoryCell.className = "company-conditions-category";
@@ -2038,7 +2242,7 @@ function renderCompanyConditions() {
         typeCell.dataset.labelKey = "companyTypeColumn";
         typeCell.dataset.label = translate(typeCell.dataset.labelKey);
         typeCell.dataset.field = "type";
-        typeCell.textContent = type;
+        typeCell.textContent = rowType || type || "";
         if (index > 0) typeCell.classList.add("company-conditions-type-repeat");
         row.appendChild(typeCell);
       }
@@ -2059,10 +2263,11 @@ function renderCompanyConditions() {
           cell.classList.add("company-condition-info");
         }
       });
+      appendCompanyConditionActions(row, conditionId);
       row.dataset.searchText = [
         companyCategoryHeading.textContent,
         category,
-        type || "",
+        rowType || type || "",
         brand,
         expiry,
         condition
@@ -2071,7 +2276,40 @@ function renderCompanyConditions() {
     });
   });
 
-  if (selectedCompanyCategory === "snack") {
+  if (savedCategory) {
+    savedCategory.notes.forEach((note) => {
+      const row = document.createElement("tr");
+      row.dataset.conditionId = note.id;
+      row.dataset.conditionKind = "note";
+      const noteCell = row.insertCell();
+      noteCell.colSpan = note.noteColSpan;
+      if (note.noteClass === "company-condition-note") {
+        noteCell.className = note.noteClass;
+      } else if (note.highlight) {
+        noteCell.classList.add(`company-condition-${note.highlight}`);
+      }
+      noteCell.textContent = note.note;
+      const expiryCell = row.insertCell();
+      expiryCell.dataset.field = "expiry";
+      expiryCell.dataset.labelKey = "companyExpireColumn";
+      expiryCell.dataset.label = translate(expiryCell.dataset.labelKey);
+      expiryCell.textContent = note.expiry;
+      const conditionCell = row.insertCell();
+      conditionCell.dataset.field = "condition";
+      conditionCell.dataset.labelKey = "companyConditionColumn";
+      conditionCell.dataset.label = translate(conditionCell.dataset.labelKey);
+      conditionCell.textContent = note.condition;
+      if (note.highlight) conditionCell.classList.add(`company-condition-${note.highlight}`);
+      appendCompanyConditionActions(row, note.id);
+      row.dataset.searchText = [
+        companyCategoryHeading.textContent,
+        note.note,
+        note.expiry,
+        note.condition
+      ].join(" ").toLocaleLowerCase();
+      tableBody.appendChild(row);
+    });
+  } else if (selectedCompanyCategory === "snack") {
     companySnackNotes.forEach(([note, expiry, condition]) => {
       const row = document.createElement("tr");
       const noteCell = row.insertCell();
@@ -2099,7 +2337,7 @@ function renderCompanyConditions() {
     });
   }
 
-  if (hasProductType) {
+  if (!savedCategory && hasProductType) {
     const row = document.createElement("tr");
     const noteCell = row.insertCell();
     noteCell.colSpan = 3;
@@ -2125,6 +2363,598 @@ function renderCompanyConditions() {
   }
 
   filterCompanyConditions();
+}
+
+function getCompanyConditionHighlight(row, noteCell, conditionCell) {
+  if (row.classList.contains("company-condition-alert")) return "alert";
+  if (row.classList.contains("company-condition-success")) return "success";
+  if (noteCell && noteCell.classList.contains("company-condition-warning")) return "warning";
+  if (conditionCell && conditionCell.classList.contains("company-condition-warning")) return "warning";
+  if (conditionCell && conditionCell.classList.contains("company-condition-info")) return "info";
+  return "";
+}
+
+function createDefaultCompanyConditionsDocument() {
+  const documentData = {};
+  const previousCategory = selectedCompanyCategory;
+  const previousHeading = companyCategoryHeading.textContent;
+  const previousSearch = companyConditionSearch.value;
+
+  companyConditionSearch.value = "";
+  companyCategoryOptions.forEach((option) => {
+    const categoryKey = option.dataset.companyCategory;
+    selectedCompanyCategory = categoryKey;
+    companyCategoryHeading.textContent = option.dataset.companyCategoryTitle || option.textContent.trim();
+    companyMilkPowderNote.hidden = categoryKey !== "milk-powder";
+    renderCompanyConditions();
+
+    const categoryData = { groups: [], notes: [] };
+    const groupMap = new Map();
+    companyConditionsRows.querySelectorAll("tr").forEach((row) => {
+      const brandCell = row.querySelector('[data-field="brand"]');
+      const expiryCell = row.querySelector('[data-field="expiry"]');
+      const conditionCell = row.querySelector('[data-field="condition"]');
+      const noteCell = row.cells[0];
+      if (brandCell) {
+        const categoryCell = row.querySelector(".company-conditions-category");
+        const groupKey = categoryCell ? categoryCell.dataset.category : categoryKey;
+        const type = row.querySelector('[data-field="type"]')?.textContent.trim() || "";
+        const mapKey = `${groupKey}\u0000${type}`;
+        let group = groupMap.get(mapKey);
+        if (!group) {
+          group = {
+            key: groupKey,
+            category: categoryCell ? categoryCell.textContent.trim() : "",
+            type,
+            rows: []
+          };
+          groupMap.set(mapKey, group);
+          categoryData.groups.push(group);
+        }
+        group.rows.push({
+          id: newCompanyConditionId(),
+          type,
+          brand: brandCell.textContent,
+          expiry: expiryCell ? expiryCell.textContent : "",
+          condition: conditionCell ? conditionCell.textContent : "",
+          highlight: getCompanyConditionHighlight(row, noteCell, conditionCell)
+        });
+        return;
+      }
+
+      if (!noteCell || !expiryCell || !conditionCell) return;
+      categoryData.notes.push({
+        id: newCompanyConditionId(),
+        note: noteCell.textContent,
+        noteColSpan: noteCell.colSpan,
+        noteClass: noteCell.classList.contains("company-condition-note")
+          ? "company-condition-note"
+          : "",
+        expiry: expiryCell.textContent,
+        condition: conditionCell.textContent,
+        highlight: getCompanyConditionHighlight(row, noteCell, conditionCell)
+      });
+    });
+    documentData[categoryKey] = categoryData;
+  });
+
+  selectedCompanyCategory = previousCategory;
+  companyCategoryHeading.textContent = previousHeading;
+  companyMilkPowderNote.hidden = previousCategory !== "milk-powder";
+  companyConditionSearch.value = previousSearch;
+  renderCompanyConditions();
+  return documentData;
+}
+
+function isValidCompanyConditionsDocument(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const allowedHighlights = new Set(["", "warning", "alert", "success", "info"]);
+  const expectedCategories = new Set(Array.from(companyCategoryOptions, (option) =>
+    option.dataset.companyCategory
+  ));
+  const categoryKeys = Object.keys(value);
+  if (categoryKeys.length !== expectedCategories.size
+    || categoryKeys.some((key) => !expectedCategories.has(key))) return false;
+  const recordIds = new Set();
+  for (const category of Object.values(value)) {
+    if (!category || !Array.isArray(category.groups) || !Array.isArray(category.notes)) return false;
+    for (const group of category.groups) {
+      if (!group || typeof group.key !== "string" || typeof group.category !== "string"
+        || typeof group.type !== "string" || !Array.isArray(group.rows)) return false;
+      for (const row of group.rows) {
+        if (!row || typeof row.id !== "string" || !row.id || recordIds.has(row.id)
+          || typeof row.type !== "string" || typeof row.brand !== "string"
+          || typeof row.expiry !== "string" || typeof row.condition !== "string"
+          || !allowedHighlights.has(row.highlight || "")) return false;
+        recordIds.add(row.id);
+      }
+    }
+    for (const note of category.notes) {
+      if (!note || typeof note.id !== "string" || !note.id || recordIds.has(note.id)
+        || typeof note.note !== "string" || (note.noteColSpan !== 2 && note.noteColSpan !== 3)
+        || (note.noteClass !== "" && note.noteClass !== "company-condition-note")
+        || typeof note.expiry !== "string" || typeof note.condition !== "string"
+        || !allowedHighlights.has(note.highlight || "")) return false;
+      recordIds.add(note.id);
+    }
+  }
+  return true;
+}
+
+async function loadCompanyConditionsDocument() {
+  if (companyConditionsDocumentLoaded) return;
+  companyAdminStatus.textContent = translate("companyAdminLoading");
+  const settings = getInventorySupabaseSettings();
+  if (!settings) {
+    companyAdminStatus.textContent = translate("inventoryConfigMissing");
+    companyConditionsDocumentLoaded = true;
+    if (currentUserRole === "admin") ensureCompanyConditionsDocument();
+    addCompanyConditionButton.disabled = false;
+    renderCompanyConditions();
+    return;
+  }
+
+  try {
+    const url = new URL(`${settings.projectUrl}/rest/v1/company_conditions_document`);
+    url.searchParams.set("id", "eq.1");
+    url.searchParams.set("select", "data");
+    const response = await fetch(url, {
+      headers: { apikey: settings.publishableKey }
+    });
+    if (!response.ok) {
+      throw new Error(`Could not load company conditions: ${response.status} ${await response.text()}`);
+    }
+    const rows = await response.json();
+    if (!Array.isArray(rows) || rows.length > 1) {
+      throw new Error("Supabase returned an invalid company conditions document");
+    }
+    if (rows.length === 1) {
+      if (!isValidCompanyConditionsDocument(rows[0].data)) {
+        throw new Error("Supabase company conditions document has an invalid shape");
+      }
+      companyConditionsDocument = rows[0].data;
+    }
+    companyAdminStatus.textContent = "";
+    companyConditionsDocumentLoaded = true;
+    if (currentUserRole === "admin" && !companyConditionsDocument) {
+      ensureCompanyConditionsDocument();
+    }
+    addCompanyConditionButton.disabled = false;
+    renderCompanyConditions();
+  } catch (error) {
+    console.error("Could not load shared company conditions.", error);
+    companyAdminStatus.textContent = translate("companyAdminLoadError");
+    companyConditionsDocumentLoaded = true;
+    if (currentUserRole === "admin" && !companyConditionsDocument) {
+      ensureCompanyConditionsDocument();
+    }
+    addCompanyConditionButton.disabled = false;
+    renderCompanyConditions();
+  }
+}
+
+function setCurrentUserRole(role) {
+  currentUserRole = role;
+  if (role === "admin" && companyConditionsDocumentLoaded && !companyConditionsDocument) {
+    ensureCompanyConditionsDocument();
+  }
+  addCompanyConditionButton.hidden = role !== "admin";
+  addCompanyConditionButton.disabled = role === "admin" && !companyConditionsDocumentLoaded;
+  companyAdminLogoutButton.hidden = role !== "admin";
+  renderCompanyConditions();
+}
+
+function saveAdminSession(session) {
+  adminSession = session;
+  try {
+    sessionStorage.setItem(adminSessionStorageKey, JSON.stringify(session));
+  } catch (error) {
+    console.error("Could not persist the admin session in this tab.", error);
+  }
+}
+
+function clearAdminSession() {
+  adminSession = null;
+  try {
+    sessionStorage.removeItem(adminSessionStorageKey);
+  } catch (error) {
+    console.error("Could not clear the saved admin session.", error);
+  }
+}
+
+async function requestSupabaseAuth(path, options) {
+  const settings = getInventorySupabaseSettings();
+  if (!settings) throw new Error("Supabase is not configured");
+  const headers = {
+    apikey: settings.publishableKey,
+    "Content-Type": "application/json"
+  };
+  if (options.accessToken) headers.Authorization = `Bearer ${options.accessToken}`;
+  const response = await fetch(`${settings.projectUrl}/auth/v1/${path}`, {
+    method: options.method || "GET",
+    headers,
+    body: options.body ? JSON.stringify(options.body) : undefined
+  });
+  if (!response.ok) {
+    throw new Error(`Supabase authentication request failed: ${response.status} ${await response.text()}`);
+  }
+  return response.status === 204 ? null : response.json();
+}
+
+async function refreshAdminSession() {
+  if (!adminSession || !adminSession.refresh_token) {
+    throw new Error("No refresh token is available for the admin session");
+  }
+  const refreshed = await requestSupabaseAuth("token?grant_type=refresh_token", {
+    method: "POST",
+    body: { refresh_token: adminSession.refresh_token }
+  });
+  if (!refreshed.user || refreshed.user.app_metadata?.role !== "admin") {
+    clearAdminSession();
+    setCurrentUserRole("viewer");
+    throw new Error("The refreshed session is not an administrator session");
+  }
+  saveAdminSession({
+    ...refreshed,
+    expires_at: Date.now() + Number(refreshed.expires_in || 3600) * 1000
+  });
+  return adminSession.access_token;
+}
+
+async function getAdminAccessToken() {
+  if (!adminSession) throw new Error("Admin sign-in is required");
+  if (adminSession.expires_at <= Date.now() + 60000) return refreshAdminSession();
+  return adminSession.access_token;
+}
+
+async function restoreAdminSession() {
+  let savedSession;
+  try {
+    savedSession = JSON.parse(sessionStorage.getItem(adminSessionStorageKey) || "null");
+  } catch (error) {
+    console.error("Could not read the saved admin session.", error);
+    clearAdminSession();
+    return false;
+  }
+  if (!savedSession || !savedSession.access_token || !savedSession.refresh_token) return false;
+  adminSession = savedSession;
+  try {
+    await refreshAdminSession();
+    setCurrentUserRole("admin");
+    return true;
+  } catch (error) {
+    console.error("Could not restore the admin session.", error);
+    clearAdminSession();
+    setCurrentUserRole("viewer");
+    return false;
+  }
+}
+
+async function initializeUserAccess() {
+  const setupLink = getAdminPasswordSetupSessionFromUrl();
+  if (setupLink) {
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+    if (!setupLink.session) {
+      roleStatus.textContent = translate("adminPasswordSetupLinkInvalid");
+      roleDialog.showModal();
+      return;
+    }
+    adminPasswordSetupSession = setupLink.session;
+    adminPasswordSetupDialog.showModal();
+    adminNewPassword.focus();
+    return;
+  }
+  if (await restoreAdminSession()) return;
+  roleDialog.showModal();
+}
+
+function getAdminPasswordSetupSessionFromUrl() {
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  if (!["invite", "recovery"].includes(params.get("type"))) return null;
+
+  const accessToken = params.get("access_token");
+  const refreshToken = params.get("refresh_token");
+  if (!accessToken || !refreshToken) return { session: null };
+
+  const expiresIn = Number(params.get("expires_in")) || 3600;
+  const expiresAt = Number(params.get("expires_at"));
+  return {
+    session: {
+      access_token: accessToken,
+      refresh_token: refreshToken,
+      expires_in: expiresIn,
+      expires_at: expiresAt > 0 ? expiresAt * 1000 : Date.now() + expiresIn * 1000
+    }
+  };
+}
+
+async function submitAdminPasswordSetup(event) {
+  event.preventDefault();
+  if (!adminPasswordSetupForm.reportValidity()) return;
+  if (adminNewPassword.value !== adminConfirmPassword.value) {
+    adminPasswordSetupStatus.textContent = translate("adminPasswordMismatch");
+    return;
+  }
+  if (!adminPasswordSetupSession) {
+    adminPasswordSetupStatus.textContent = translate("adminPasswordSetupLinkInvalid");
+    return;
+  }
+
+  adminPasswordSetupSubmit.disabled = true;
+  adminPasswordSetupStatus.textContent = translate("adminPasswordSetupSaving");
+  try {
+    const user = await requestSupabaseAuth("user", {
+      method: "PUT",
+      accessToken: adminPasswordSetupSession.access_token,
+      body: { password: adminNewPassword.value }
+    });
+    if (!user || user.app_metadata?.role !== "admin") {
+      adminPasswordSetupDialog.close();
+      roleStatus.textContent = translate("adminLoginNotAuthorized");
+      roleDialog.showModal();
+      return;
+    }
+
+    saveAdminSession({ ...adminPasswordSetupSession, user });
+    adminPasswordSetupSession = null;
+    adminPasswordSetupForm.reset();
+    adminPasswordSetupDialog.close();
+    setCurrentUserRole("admin");
+  } catch (error) {
+    console.error("Could not set the administrator password.", error);
+    adminPasswordSetupStatus.textContent = translate("adminPasswordSetupFailed");
+  } finally {
+    adminPasswordSetupSubmit.disabled = false;
+  }
+}
+
+function ensureCompanyConditionsDocument() {
+  if (!companyConditionsDocument) {
+    companyConditionsDocument = createDefaultCompanyConditionsDocument();
+  }
+}
+
+async function persistCompanyConditionsDocument() {
+  if (currentUserRole !== "admin" || !adminSession) {
+    throw new Error("Only an authenticated administrator can save company conditions");
+  }
+  const settings = getInventorySupabaseSettings();
+  if (!settings) throw new Error("Supabase is not configured");
+  const accessToken = await getAdminAccessToken();
+  const url = new URL(`${settings.projectUrl}/rest/v1/company_conditions_document`);
+  url.searchParams.set("on_conflict", "id");
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      apikey: settings.publishableKey,
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+      Prefer: "resolution=merge-duplicates,return=minimal"
+    },
+    body: JSON.stringify({
+      id: 1,
+      data: companyConditionsDocument,
+      updated_at: new Date().toISOString(),
+      updated_by: adminSession.user.id
+    })
+  });
+  if (!response.ok) {
+    throw new Error(`Could not save company conditions: ${response.status} ${await response.text()}`);
+  }
+}
+
+function findCompanyConditionRecord(id, documentData = companyConditionsDocument) {
+  const category = documentData && documentData[selectedCompanyCategory];
+  if (!category) return null;
+  for (let groupIndex = 0; groupIndex < category.groups.length; groupIndex += 1) {
+    const rowIndex = category.groups[groupIndex].rows.findIndex((row) => row.id === id);
+    if (rowIndex >= 0) {
+      return {
+        kind: "row",
+        groupIndex,
+        rowIndex,
+        record: category.groups[groupIndex].rows[rowIndex]
+      };
+    }
+  }
+  const noteIndex = category.notes.findIndex((note) => note.id === id);
+  return noteIndex >= 0
+    ? { kind: "note", noteIndex, record: category.notes[noteIndex] }
+    : null;
+}
+
+function openCompanyConditionEditor(id) {
+  ensureCompanyConditionsDocument();
+  const category = companyConditionsDocument[selectedCompanyCategory];
+  const existing = id ? findCompanyConditionRecord(id) : null;
+  if (id && !existing) throw new Error("Company condition record was not found");
+  if (!category.groups.length) {
+    category.groups.push({
+      key: selectedCompanyCategory,
+      category: companyCategoryHeading.textContent,
+      type: "",
+      rows: []
+    });
+  }
+
+  companyEditorGroup.textContent = "";
+  category.groups.forEach((group, index) => {
+    const option = document.createElement("option");
+    option.value = String(index);
+    option.textContent = [group.category, group.type].filter(Boolean).join(" · ") || group.key;
+    companyEditorGroup.appendChild(option);
+  });
+  const selectedGroupIndex = existing && existing.kind === "row" ? existing.groupIndex : 0;
+  companyEditorGroup.value = String(selectedGroupIndex);
+  companyEditorTypeField.hidden = selectedCompanyCategory !== "shampoo-lotion";
+  companyEditorType.value = existing && existing.kind === "row"
+    ? existing.record.type || category.groups[selectedGroupIndex].type || ""
+    : category.groups[selectedGroupIndex].type || "";
+  companyEditorBrand.value = existing && existing.kind === "row" ? existing.record.brand : "";
+  companyEditorExpiry.value = existing ? existing.record.expiry : "";
+  companyEditorCondition.value = existing ? existing.record.condition : "";
+  companyEditorNote.value = existing && existing.kind === "note" ? existing.record.note : "";
+  companyEditorHighlight.value = existing ? existing.record.highlight || "" : "";
+  companyConditionBeingEdited = id || null;
+  companyEditorStatus.textContent = "";
+  companyConditionEditor.showModal();
+  (existing && existing.kind === "row" ? companyEditorBrand : companyEditorNote).focus();
+}
+
+function applyCompanyConditionEdit(documentData, id) {
+  const category = documentData[selectedCompanyCategory];
+  const existing = id ? findCompanyConditionRecord(id, documentData) : null;
+  let preservedNoteClass = "";
+  let recordId = id || newCompanyConditionId();
+  if (existing) {
+    if (existing.kind === "row") {
+      category.groups[existing.groupIndex].rows.splice(existing.rowIndex, 1);
+    } else {
+      preservedNoteClass = existing.record.noteClass || "";
+      category.notes.splice(existing.noteIndex, 1);
+    }
+  }
+
+  const groupIndex = Number(companyEditorGroup.value);
+  const group = category.groups[groupIndex];
+  if (!group) throw new Error("Choose a valid company condition category");
+  const expiry = companyEditorExpiry.value.trim();
+  const condition = companyEditorCondition.value.trim();
+  const highlight = companyEditorHighlight.value;
+  const noteText = companyEditorNote.value.trim();
+  if (!expiry || !condition || (!noteText && !companyEditorBrand.value.trim())) {
+    throw new Error("Enter the brand or note, expiry, and change condition");
+  }
+
+  if (noteText) {
+    category.notes.push({
+      id: recordId,
+      note: noteText,
+      noteColSpan: selectedCompanyCategory === "shampoo-lotion" ? 3 : 2,
+      noteClass: preservedNoteClass
+        || (selectedCompanyCategory === "shampoo-lotion" ? "company-condition-note" : ""),
+      expiry,
+      condition,
+      highlight
+    });
+  } else {
+    group.rows.push({
+      id: recordId,
+      type: companyEditorType.value.trim(),
+      brand: companyEditorBrand.value.trim(),
+      expiry,
+      condition,
+      highlight
+    });
+  }
+}
+
+async function saveCompanyConditionFromEditor(event) {
+  event.preventDefault();
+  if (companyConditionEditorForm.reportValidity() === false) return;
+  ensureCompanyConditionsDocument();
+  const previousDocument = JSON.parse(JSON.stringify(companyConditionsDocument));
+  const nextDocument = JSON.parse(JSON.stringify(companyConditionsDocument));
+  try {
+    applyCompanyConditionEdit(nextDocument, companyConditionBeingEdited);
+  } catch (error) {
+    companyEditorStatus.textContent = error.message;
+    return;
+  }
+
+  companyConditionsDocument = nextDocument;
+  document.getElementById("saveCompanyCondition").disabled = true;
+  companyEditorStatus.textContent = translate("companyAdminLoading");
+  try {
+    await persistCompanyConditionsDocument();
+    companyConditionsDocumentLoaded = true;
+    companyConditionEditor.close();
+    renderCompanyConditions();
+    companyAdminStatus.textContent = translate("companyAdminSaveSuccess");
+  } catch (error) {
+    console.error("Could not save company condition changes.", error);
+    companyConditionsDocument = previousDocument;
+    companyEditorStatus.textContent = translate("companyAdminSaveError");
+    renderCompanyConditions();
+  } finally {
+    document.getElementById("saveCompanyCondition").disabled = false;
+  }
+}
+
+async function deleteCompanyCondition(id) {
+  if (!window.confirm(translate("companyDeleteConfirm"))) return;
+  ensureCompanyConditionsDocument();
+  const previousDocument = JSON.parse(JSON.stringify(companyConditionsDocument));
+  const category = companyConditionsDocument[selectedCompanyCategory];
+  const record = findCompanyConditionRecord(id);
+  if (!record) throw new Error("Company condition record was not found");
+  if (record.kind === "row") category.groups[record.groupIndex].rows.splice(record.rowIndex, 1);
+  else category.notes.splice(record.noteIndex, 1);
+
+  renderCompanyConditions();
+  companyAdminStatus.textContent = translate("companyAdminLoading");
+  try {
+    await persistCompanyConditionsDocument();
+    companyAdminStatus.textContent = translate("companyAdminSaveSuccess");
+  } catch (error) {
+    console.error("Could not delete company condition.", error);
+    companyConditionsDocument = previousDocument;
+    renderCompanyConditions();
+    companyAdminStatus.textContent = translate("companyAdminSaveError");
+  }
+}
+
+async function submitAdminLogin(event) {
+  event.preventDefault();
+  if (!adminLoginForm.reportValidity()) return;
+  const username = adminUsername.value.trim().toLocaleLowerCase();
+  const email = String(inventorySupabaseConfig.adminEmail || "").trim();
+  if (username !== "dara-vs" || !email) {
+    adminLoginStatus.textContent = translate("adminLoginFailed");
+    return;
+  }
+
+  adminLoginSubmit.disabled = true;
+  adminLoginStatus.textContent = translate("adminLoginChecking");
+  try {
+    const session = await requestSupabaseAuth("token?grant_type=password", {
+      method: "POST",
+      body: { email, password: adminPassword.value }
+    });
+    if (!session.user || session.user.app_metadata?.role !== "admin") {
+      adminLoginStatus.textContent = translate("adminLoginNotAuthorized");
+      return;
+    }
+    saveAdminSession({
+      ...session,
+      expires_at: Date.now() + Number(session.expires_in || 3600) * 1000
+    });
+    setCurrentUserRole("admin");
+    adminPassword.value = "";
+    roleDialog.close();
+  } catch (error) {
+    console.error("Admin sign-in failed.", error);
+    adminLoginStatus.textContent = translate("adminLoginFailed");
+  } finally {
+    adminLoginSubmit.disabled = false;
+  }
+}
+
+async function signOutAdmin() {
+  const accessToken = adminSession && adminSession.access_token;
+  clearAdminSession();
+  setCurrentUserRole("viewer");
+  adminLoginForm.hidden = true;
+  roleChoices.hidden = false;
+  roleStatus.textContent = "";
+  roleDialog.showModal();
+  if (!accessToken) return;
+  try {
+    await requestSupabaseAuth("logout", { method: "POST", accessToken });
+  } catch (error) {
+    console.error("Could not revoke the Supabase session during sign-out.", error);
+    roleStatus.textContent = translate("adminLogoutError");
+  }
 }
 
 function filterCompanyConditions() {
@@ -2192,7 +3022,6 @@ function setLanguage(language) {
   updateDiscount();
   updateTarget();
   updateProfitLoss();
-  updateDashboardSearch();
   if (inventoryCatalogEntries.length) renderInventoryCatalog();
   renderCompanyConditions();
   renderWheel();
@@ -2757,57 +3586,6 @@ function showStockFeature(view, selectedButton) {
   animateEntrance(view);
   openIncomingExpButton.setAttribute("aria-expanded", String(selectedButton === openIncomingExpButton));
   view.querySelector("h3").focus();
-}
-
-function updateDashboardSearch() {
-  const query = dashboardSearch.value.trim().toLocaleLowerCase();
-  const calculatorTabMatches = calculateTab.textContent.toLocaleLowerCase().includes(query);
-  const calculatorMatches = Array.from(calculatorOptions).some((option) =>
-    option.textContent.toLocaleLowerCase().includes(query)
-  );
-  const showCalculators = !query || calculatorTabMatches || calculatorMatches;
-  const appItemMatches = Array.from(sidebarAppItems).some((item) =>
-    item.textContent.toLocaleLowerCase().includes(query)
-  );
-  const inventoryItemMatches = Array.from(sidebarInventoryItems).some((item) =>
-    item.textContent.toLocaleLowerCase().includes(query)
-  );
-  const showInventory = !query
-    || inventoryReportsButton.textContent.toLocaleLowerCase().includes(query)
-    || inventoryItemMatches;
-  const showApps = !query
-    || appsTab.textContent.toLocaleLowerCase().includes(query)
-    || appItemMatches
-    || showInventory;
-
-  if (selectedCalculatorCard && query && !calculatorTabMatches
-    && !selectedCalculatorCard.textContent.toLocaleLowerCase().includes(query)) {
-    clearSelectedCalculator();
-  }
-
-  calculateTab.hidden = !showCalculators;
-  appsTab.hidden = !showApps;
-  inventoryMenuGroup.hidden = !showInventory;
-  calculatorOptions.forEach((option) => {
-    option.hidden = Boolean(query) && !calculatorTabMatches
-      && !option.textContent.toLocaleLowerCase().includes(query);
-  });
-  sidebarCalculatorItems.forEach((item) => {
-    item.hidden = Boolean(query) && !calculatorTabMatches
-      && !item.textContent.toLocaleLowerCase().includes(query);
-  });
-  sidebarAppItems.forEach((item) => {
-    item.hidden = Boolean(query) && !item.textContent.toLocaleLowerCase().includes(query);
-  });
-  sidebarInventoryItems.forEach((item) => {
-    item.hidden = Boolean(query) && !item.textContent.toLocaleLowerCase().includes(query);
-  });
-
-  const selectedTab = document.querySelector(".tool-tab.active");
-  if (selectedTab && selectedTab.hidden) {
-    if (showCalculators) selectTool(calculateTab);
-    else if (showApps) selectTool(appsTab);
-  }
 }
 
 function getInventorySupabaseSettings() {
@@ -3401,7 +4179,53 @@ resetWheelButton.addEventListener("click", resetWheel);
 languageButtons.forEach((button) => {
   button.addEventListener("click", () => setLanguage(button.dataset.language));
 });
-dashboardSearch?.addEventListener("input", updateDashboardSearch);
+roleDialog.addEventListener("cancel", (event) => event.preventDefault());
+regularUserButton.addEventListener("click", () => {
+  clearAdminSession();
+  setCurrentUserRole("viewer");
+  roleStatus.textContent = "";
+  roleDialog.close();
+});
+adminUserButton.addEventListener("click", () => {
+  roleChoices.hidden = true;
+  adminLoginForm.hidden = false;
+  roleStatus.textContent = "";
+  adminLoginStatus.textContent = "";
+  adminUsername.focus();
+});
+document.getElementById("backToRoleChoices").addEventListener("click", () => {
+  adminLoginForm.hidden = true;
+  roleChoices.hidden = false;
+  adminLoginStatus.textContent = "";
+});
+adminLoginForm.addEventListener("submit", submitAdminLogin);
+adminPasswordSetupForm.addEventListener("submit", submitAdminPasswordSetup);
+companyAdminLogoutButton.addEventListener("click", () => {
+  void signOutAdmin();
+});
+addCompanyConditionButton.addEventListener("click", () => openCompanyConditionEditor());
+companyConditionsRows.addEventListener("click", (event) => {
+  const actionButton = event.target.closest("button[data-condition-action]");
+  if (!actionButton) return;
+  const { conditionAction, conditionId } = actionButton.dataset;
+  if (conditionAction === "edit") openCompanyConditionEditor(conditionId);
+  else if (conditionAction === "delete") {
+    void deleteCompanyCondition(conditionId).catch((error) => {
+      console.error("Could not delete company condition.", error);
+      companyAdminStatus.textContent = translate("companyAdminSaveError");
+    });
+  }
+});
+companyConditionEditorForm.addEventListener("submit", saveCompanyConditionFromEditor);
+document.getElementById("closeCompanyConditionEditor").addEventListener("click", () => {
+  companyConditionEditor.close();
+});
+document.getElementById("cancelCompanyConditionEdit").addEventListener("click", () => {
+  companyConditionEditor.close();
+});
+companyConditionEditor.addEventListener("click", (event) => {
+  if (event.target === companyConditionEditor) companyConditionEditor.close();
+});
 mobileMenuToggle.addEventListener("click", () => {
   setMobileMenuOpen(mobileMenuToggle.getAttribute("aria-expanded") !== "true");
 });
@@ -3775,6 +4599,8 @@ window.setTimeout(() => {
 initializeWheel();
 setLanguage("km");
 setTheme(localStorage.getItem("dragon-calculator-theme") === "dark" ? "dark" : "light");
+void loadCompanyConditionsDocument();
+void initializeUserAccess();
 updateSidebarSubmenus(true);
 updateSettingsSubmenu();
 updateDirectExpExpiration();
