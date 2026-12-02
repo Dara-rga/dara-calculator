@@ -240,9 +240,15 @@ Deno.serve(async (request) => {
     });
   }
 
-  const contentType = request.headers.get("content-type")?.toLowerCase() || "";
-  const isPublicSubmission = contentType.startsWith("multipart/form-data;");
-  if (!isPublicSubmission && !contentType.includes("application/json")) {
+  const contentType = request.headers.get("content-type") || "";
+  const normalizedContentType = contentType.toLowerCase();
+  const isPublicSubmission = normalizedContentType.startsWith(
+    "multipart/form-data;",
+  );
+  if (
+    !isPublicSubmission &&
+    !normalizedContentType.includes("application/json")
+  ) {
     return jsonResponse({ error: "Expected a JSON or multipart request." }, 415);
   }
 
