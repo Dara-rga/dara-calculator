@@ -5,6 +5,26 @@ const feedbackDialog = document.getElementById("feedbackDialog");
 const feedbackForm = document.getElementById("feedbackForm");
 const feedbackStatus = document.getElementById("feedbackStatus");
 const sendFeedbackButton = document.getElementById("sendFeedback");
+const feedbackAuthPanel = document.getElementById("feedbackAuthPanel");
+const feedbackAuthForm = document.getElementById("feedbackAuthForm");
+const feedbackAuthStatus = document.getElementById("feedbackAuthStatus");
+const feedbackWorkspace = document.getElementById("feedbackWorkspace");
+const feedbackHistoryView = document.getElementById("feedbackHistoryView");
+const feedbackSubmitView = document.getElementById("feedbackSubmitView");
+const feedbackDetailView = document.getElementById("feedbackDetailView");
+const feedbackMessage = document.getElementById("feedbackMessage");
+const feedbackScreenshot = document.getElementById("feedbackScreenshot");
+const feedbackHistoryStatus = document.getElementById("feedbackHistoryStatus");
+const feedbackList = document.getElementById("feedbackList");
+const feedbackDetailContent = document.getElementById("feedbackDetailContent");
+const feedbackNotificationContainer = document.getElementById("feedbackNotificationContainer");
+const feedbackNotificationButton = document.getElementById("feedbackNotificationButton");
+const feedbackNotificationDropdown = document.getElementById("feedbackNotificationDropdown");
+const feedbackNotificationCount = document.getElementById("feedbackNotificationCount");
+const feedbackNotificationMarkAll = document.getElementById("feedbackNotificationMarkAll");
+const feedbackNotificationStatus = document.getElementById("feedbackNotificationStatus");
+const feedbackNotificationList = document.getElementById("feedbackNotificationList");
+const feedbackSessionStorageKey = "dragon-calculator-feedback-session-v1";
 const introWelcome = document.getElementById("introWelcome");
 const brandName = document.getElementById("brandName");
 const calculatorLayout = document.querySelector(".calculator");
@@ -20,7 +40,31 @@ const sidebarUserDetails = document.getElementById("sidebarUserDetails");
 const sidebarUserMenuAvatar = document.getElementById("sidebarUserMenuAvatar");
 const sidebarUserMenuName = document.getElementById("sidebarUserMenuName");
 const sidebarUserMenuDetails = document.getElementById("sidebarUserMenuDetails");
+const sidebarAdminFeedbackButton = document.getElementById("sidebarAdminFeedbackButton");
 const sidebarAdminLogoutButton = document.getElementById("sidebarAdminLogoutButton");
+const adminFeedbackDashboard = document.getElementById("adminFeedbackDashboard");
+const adminFeedbackIdentity = document.getElementById("adminFeedbackIdentity");
+const adminFeedbackTitle = document.getElementById("adminFeedbackTitle");
+const adminFeedbackOverviewView = document.getElementById("adminFeedbackOverviewView");
+const adminFeedbackListView = document.getElementById("adminFeedbackListView");
+const adminFeedbackDetailView = document.getElementById("adminFeedbackDetailView");
+const adminFeedbackOverviewStatus = document.getElementById("adminFeedbackOverviewStatus");
+const adminFeedbackActivityStatus = document.getElementById("adminFeedbackActivityStatus");
+const adminFeedbackActivityList = document.getElementById("adminFeedbackActivityList");
+const adminFeedbackListStatus = document.getElementById("adminFeedbackListStatus");
+const adminFeedbackRecordList = document.getElementById("adminFeedbackRecordList");
+const adminFeedbackPagination = document.getElementById("adminFeedbackPagination");
+const adminFeedbackPageStatus = document.getElementById("adminFeedbackPageStatus");
+const adminFeedbackSearch = document.getElementById("adminFeedbackSearch");
+const adminFeedbackCategory = document.getElementById("adminFeedbackCategory");
+const adminFeedbackPriority = document.getElementById("adminFeedbackPriority");
+const adminFeedbackStatus = document.getElementById("adminFeedbackStatus");
+const adminFeedbackSort = document.getElementById("adminFeedbackSort");
+const adminFeedbackDetailStatus = document.getElementById("adminFeedbackDetailStatus");
+const adminFeedbackDetailContent = document.getElementById("adminFeedbackDetailContent");
+const adminFeedbackConfirmDialog = document.getElementById("adminFeedbackConfirmDialog");
+const adminFeedbackConfirmMessage = document.getElementById("adminFeedbackConfirmMessage");
+const adminFeedbackConfirmAccept = document.getElementById("adminFeedbackConfirmAccept");
 const themeButton = document.getElementById("themeButton");
 const themeButtonLabel = document.getElementById("themeButtonLabel");
 const themeIcon = document.getElementById("themeIcon");
@@ -151,7 +195,29 @@ const companyEditorStatus = document.getElementById("companyEditorStatus");
 const adminSessionStorageKey = "dragon-calculator-admin-session-v1";
 let currentUserRole = "viewer";
 let adminSession = null;
+let feedbackAuthSession = null;
+let feedbackSubmissions = [];
+let feedbackSelectedSubmission = null;
+let feedbackActiveView = "submit";
+let feedbackIsSubmitting = false;
+let feedbackIsLoading = false;
+let feedbackHistoryRequestId = 0;
+let feedbackNotificationRows = [];
+let feedbackNotificationLoadPromise = null;
+let feedbackNotificationRequestId = 0;
+let feedbackNotificationUnreadCount = 0;
 let adminPasswordSetupSession = null;
+const adminFeedbackPageSize = 20;
+let adminFeedbackDashboardReturnState = null;
+let adminFeedbackDashboardView = "overview";
+let adminFeedbackCurrentPage = 1;
+let adminFeedbackTotalCount = 0;
+let adminFeedbackRows = [];
+let adminFeedbackSelectedRecord = null;
+let adminFeedbackPendingAction = null;
+let adminFeedbackActionInProgress = false;
+let adminFeedbackSearchTimer = null;
+let adminFeedbackRequestId = 0;
 let companyConditionsDocument = null;
 let companyConditionsDocumentLoaded = false;
 let companyConditionBeingEdited = null;
@@ -1277,18 +1343,74 @@ const translations = {
     languageSelect: "ជ្រើសរើសភាសា",
     aboutButton: "អំពីកម្មវិធី",
     feedbackButton: "មតិទៅកាន់អ្នកគ្រប់គ្រង",
-    feedbackTitle: "ផ្ញើមតិយោបល់ទៅអ្នកគ្រប់គ្រង",
-    feedbackDescription: "មតិយោបល់របស់អ្នកនឹងត្រូវផ្ញើទៅ Gmail របស់អ្នកគ្រប់គ្រង។",
-    feedbackNameLabel: "ឈ្មោះ (មិនចាំបាច់)",
-    feedbackEmailLabel: "អ៊ីមែល (មិនចាំបាច់)",
-    feedbackMessageLabel: "មតិយោបល់",
-    feedbackSend: "ផ្ញើមតិ",
-    feedbackCancel: "បោះបង់",
-    feedbackSending: "កំពុងផ្ញើមតិ...",
-    feedbackSuccess: "បានផ្ញើមតិជូនអ្នកគ្រប់គ្រងរួចហើយ។",
-    feedbackError: "ផ្ញើមតិមិនបានទេ។ សូមព្យាយាមម្ដងទៀតនៅពេលក្រោយ។",
-    feedbackRateLimited: "បានផ្ញើមតិច្រើនពេក។ សូមព្យាយាមម្ដងទៀតនៅពេលក្រោយ។",
-    feedbackUnavailable: "សេវាផ្ញើមតិមិនទាន់បានរៀបចំទេ។ សូមទាក់ទងអ្នកគ្រប់គ្រង។",
+    feedbackTitle: "មតិត្រឡប់ និងសំណើ",
+    feedbackDescription: "ចែករំលែកមតិយោបល់ ឬសំណើរបស់អ្នកជាមួយក្រុមការងារ។",
+    feedbackMessageLabel: "សារលម្អិត",
+    feedbackSend: "បញ្ជូនមតិ",
+    feedbackSending: "កំពុងបញ្ជូនមតិ...",
+    feedbackSuccess: "បានបញ្ជូនមតិរបស់អ្នកដោយជោគជ័យ។ សូមអរគុណ!",
+    feedbackError: "មិនអាចបញ្ជូនមតិបានទេ។ សូមព្យាយាមម្ដងទៀត។",
+    feedbackRateLimited: "បានបញ្ជូនសំណើច្រើនពេក។ សូមព្យាយាមម្ដងទៀតនៅពេលក្រោយ។",
+    feedbackUnavailable: "មិនអាចភ្ជាប់ទៅសេវាមតិត្រឡប់បានទេ។",
+    feedbackSignInDescription: "សូមចូលគណនី ដើម្បីផ្ញើមតិ និងមើលប្រវត្តិរបស់អ្នក។",
+    feedbackAuthEmailLabel: "អ៊ីមែល",
+    feedbackAuthPasswordLabel: "ពាក្យសម្ងាត់",
+    feedbackSignIn: "ចូលគណនី",
+    feedbackSignInLoading: "កំពុងចូលគណនី...",
+    feedbackSignInError: "ចូលគណនីមិនបានទេ។ សូមពិនិត្យអ៊ីមែល និងពាក្យសម្ងាត់។",
+    feedbackSignOut: "ចាកចេញ",
+    feedbackNewTab: "ផ្ញើមតិថ្មី",
+    feedbackHistoryTab: "មតិរបស់ខ្ញុំ",
+    feedbackSections: "ផ្នែកមតិត្រឡប់",
+    feedbackSubjectLabel: "ប្រធានបទ",
+    feedbackRequiredText: "សូមបំពេញប្រអប់នេះ។",
+    feedbackCategoryLabel: "ប្រភេទ",
+    feedbackSelectOption: "ជ្រើសរើស",
+    feedbackCategoryBug: "រាយការណ៍បញ្ហា",
+    feedbackCategorySuggestion: "សំណើ",
+    feedbackCategoryImprovement: "ការកែលម្អ",
+    feedbackCategoryOther: "ផ្សេងៗ",
+    feedbackPriorityLabel: "អាទិភាព",
+    feedbackPriorityLow: "ទាប",
+    feedbackPriorityMedium: "មធ្យម",
+    feedbackPriorityHigh: "ខ្ពស់",
+    feedbackPriorityUrgent: "បន្ទាន់",
+    feedbackScreenshotLabel: "រូបថតអេក្រង់ (ជាជម្រើស)",
+    feedbackScreenshotHint: "PNG, JPG ឬ WEBP · រហូតដល់ 5 MB",
+    feedbackScreenshotTypeError: "សូមជ្រើសរើសរូបភាព PNG, JPG ឬ WEBP។",
+    feedbackScreenshotSizeError: "រូបភាពត្រូវមានទំហំមិនលើស 5 MB។",
+    feedbackSearchLabel: "ស្វែងរក",
+    feedbackSearchPlaceholder: "ស្វែងរកតាមប្រធានបទ ឬសារ",
+    feedbackFilterAllCategories: "គ្រប់ប្រភេទ",
+    feedbackStatusLabel: "ស្ថានភាព",
+    feedbackFilterAllStatuses: "គ្រប់ស្ថានភាព",
+    feedbackStatusPending: "កំពុងរង់ចាំ",
+    feedbackStatusReviewing: "កំពុងពិនិត្យ",
+    feedbackStatusResolved: "បានដោះស្រាយ",
+    feedbackStatusRejected: "បានបដិសេធ",
+    feedbackHistoryLoading: "កំពុងផ្ទុកប្រវត្តិមតិ...",
+    feedbackHistoryError: "មិនអាចផ្ទុកប្រវត្តិមតិបានទេ។ សូមព្យាយាមម្ដងទៀត។",
+    feedbackHistoryEmpty: "អ្នកមិនទាន់មានមតិត្រឡប់នៅឡើយទេ។",
+    feedbackHistoryNoResults: "រកមិនឃើញមតិដែលត្រូវនឹងការស្វែងរកទេ។",
+    feedbackDateLabel: "បានបញ្ជូន",
+    feedbackReplyLabel: "ការឆ្លើយតបពី Admin",
+    feedbackReplyDateLabel: "បានឆ្លើយតប",
+    feedbackNoReply: "មិនទាន់មានការឆ្លើយតបទេ។",
+    feedbackNotifications: "ការជូនដំណឹង",
+    feedbackNotificationMarkAll: "សម្គាល់ថាបានអានទាំងអស់",
+    feedbackNotificationMarkRead: "សម្គាល់ថាបានអាន",
+    feedbackNotificationLoading: "កំពុងផ្ទុកការជូនដំណឹង...",
+    feedbackNotificationError: "មិនអាចផ្ទុកការជូនដំណឹងបានទេ។ សូមព្យាយាមម្ដងទៀត។",
+    feedbackNotificationEmpty: "មិនទាន់មានការជូនដំណឹងទេ។",
+    feedbackNotificationReplyTitle: "Admin បានឆ្លើយតបមតិរបស់អ្នក",
+    feedbackNotificationOpenFeedback: "បើកមតិត្រឡប់",
+    feedbackNotificationReadError: "មិនអាចធ្វើបច្ចុប្បន្នភាពការជូនដំណឹងបានទេ។",
+    feedbackBackToHistory: "ត្រឡប់ទៅមតិរបស់ខ្ញុំ",
+    feedbackAttachmentOpen: "មើលរូបភាព",
+    feedbackAttachmentLoading: "កំពុងបើករូបភាព...",
+    feedbackAttachmentError: "មិនអាចបើករូបភាពបានទេ។",
+    feedbackEmailWarning: "មតិត្រូវបានរក្សាទុក ប៉ុន្តែមិនអាចផ្ញើសារជូនដំណឹងទៅ Admin បានទេ។",
+    feedbackSubmitLoading: "កំពុងបញ្ជូន...",
     settingsButton: "ការកំណត់",
     settingsEyebrow: "ការកំណត់",
     settingsTitle: "ការកំណត់",
@@ -1308,6 +1430,70 @@ const translations = {
     adminUserLabel: "អ្នកគ្រប់គ្រង",
     normalUserDetails: "អ្នកប្រើធម្មតា · មើលតែប៉ុណ្ណោះ",
     adminUserDetails: "គណនី Admin",
+    adminFeedbackNav: "គ្រប់គ្រងមតិត្រឡប់",
+    adminFeedbackBrand: "Feedback Admin",
+    adminFeedbackSubtitle: "មជ្ឈមណ្ឌលគ្រប់គ្រងមតិ",
+    adminFeedbackNavLabel: "ម៉ឺនុយគ្រប់គ្រងមតិត្រឡប់",
+    adminFeedbackOverview: "ទិដ្ឋភាពទូទៅ",
+    adminFeedbackQueue: "បញ្ជីមតិ",
+    adminFeedbackReturn: "ត្រឡប់ទៅកម្មវិធី",
+    adminFeedbackStatsLabel: "ស្ថិតិមតិត្រឡប់",
+    adminFeedbackTotal: "សរុបមតិ",
+    adminFeedbackUrgent: "មតិបន្ទាន់",
+    adminFeedbackRecentActivity: "សកម្មភាព Admin ថ្មីៗ",
+    adminFeedbackActivityDescription: "កំណត់ត្រាស្ថានភាព និងការឆ្លើយតប",
+    adminFeedbackViewQueue: "មើលបញ្ជីមតិ",
+    adminFeedbackQueueDescription: "ស្វែងរក និងគ្រប់គ្រងមតិពីអ្នកប្រើ",
+    adminFeedbackRefresh: "ផ្ទុកឡើងវិញ",
+    adminFeedbackSearchPlaceholder: "ស្វែងរកតាមប្រធានបទ ឬសារ",
+    adminFeedbackAllPriorities: "គ្រប់អាទិភាព",
+    adminFeedbackAllStatuses: "គ្រប់ស្ថានភាព",
+    adminFeedbackSort: "តម្រៀប",
+    adminFeedbackNewest: "ថ្មីបំផុតមុន",
+    adminFeedbackOldest: "ចាស់បំផុតមុន",
+    adminFeedbackPaginationLabel: "ទំព័របញ្ជីមតិត្រឡប់",
+    adminFeedbackPrevious: "មុន",
+    adminFeedbackNext: "បន្ទាប់",
+    adminFeedbackPageStatus: "ទំព័រ {page}/{pages}",
+    adminFeedbackLoading: "កំពុងផ្ទុកទិន្នន័យមតិត្រឡប់...",
+    adminFeedbackError: "មិនអាចផ្ទុកមតិត្រឡប់បានទេ។ សូមព្យាយាមម្ដងទៀត។",
+    adminFeedbackDenied: "សម័យ Admin មិនត្រឹមត្រូវ ឬគ្មានសិទ្ធិចូលប្រើ។",
+    adminFeedbackEmpty: "មិនទាន់មានមតិត្រឡប់ទេ។",
+    adminFeedbackNoResults: "រកមិនឃើញមតិដែលត្រូវនឹងលក្ខខណ្ឌស្វែងរកទេ។",
+    adminFeedbackNoActivity: "មិនទាន់មានសកម្មភាព Admin ទេ។",
+    adminFeedbackActivityLoading: "កំពុងផ្ទុកសកម្មភាព...",
+    adminFeedbackActivityError: "មិនអាចផ្ទុកកំណត់ត្រាសកម្មភាពបានទេ។",
+    adminFeedbackActivityStatusChanged: "បានប្តូរស្ថានភាព",
+    adminFeedbackActivityReplyChanged: "បានផ្ញើ ឬកែប្រែចម្លើយ",
+    adminFeedbackActivityBothChanged: "បានប្តូរស្ថានភាព និងចម្លើយ",
+    adminFeedbackActivityStatus: "ស្ថានភាព: {status}",
+    adminFeedbackActivityReply: "ចម្លើយ Admin ត្រូវបានកែប្រែ",
+    adminFeedbackOpen: "មើលព័ត៌មានលម្អិត",
+    adminFeedbackBackToQueue: "ត្រឡប់ទៅបញ្ជីមតិ",
+    adminFeedbackDetails: "ព័ត៌មានមតិត្រឡប់",
+    adminFeedbackSubmitter: "អ្នកផ្ញើ",
+    adminFeedbackEmailUnavailable: "មិនមានអ៊ីមែល",
+    adminFeedbackCurrentReply: "ចម្លើយ Admin បច្ចុប្បន្ន",
+    adminFeedbackNoReply: "មិនទាន់មានចម្លើយទេ។",
+    adminFeedbackChangeStatus: "ប្តូរស្ថានភាព",
+    adminFeedbackSaveStatus: "រក្សាទុកស្ថានភាព",
+    adminFeedbackReplyHeading: "ឆ្លើយតបអ្នកប្រើ",
+    adminFeedbackReplyPlaceholder: "សរសេរចម្លើយរបស់ Admin...",
+    adminFeedbackReplyStatusLabel: "ស្ថានភាពបន្ទាប់ពីឆ្លើយតប",
+    adminFeedbackReplyHistory: "ប្រវត្តិការឆ្លើយតប",
+    adminFeedbackReplyHistoryLoading: "កំពុងផ្ទុកប្រវត្តិការឆ្លើយតប...",
+    adminFeedbackReplyHistoryError: "មិនអាចផ្ទុកប្រវត្តិការឆ្លើយតបបានទេ។",
+    adminFeedbackReplyHistoryEmpty: "មិនទាន់មានប្រវត្តិការឆ្លើយតបទេ។",
+    adminFeedbackSendReply: "ផ្ញើចម្លើយ",
+    adminFeedbackStatusSaved: "បានធ្វើបច្ចុប្បន្នភាពស្ថានភាព។",
+    adminFeedbackReplySaved: "បានរក្សាទុកចម្លើយ ហើយកត់ត្រាសកម្មភាព។",
+    adminFeedbackActionError: "មិនអាចរក្សាទុកការផ្លាស់ប្តូរបានទេ។ សូមព្យាយាមម្ដងទៀត។",
+    adminFeedbackConfirmTitle: "បញ្ជាក់សកម្មភាព",
+    adminFeedbackConfirmMessage: "តើអ្នកប្រាកដថាចង់អនុវត្តសកម្មភាពនេះទេ?",
+    adminFeedbackConfirmStatus: "តើអ្នកចង់ប្តូរស្ថានភាពទៅជា {status} មែនទេ?",
+    adminFeedbackConfirmReply: "តើអ្នកចង់ផ្ញើចម្លើយនេះទៅអ្នកប្រើមែនទេ?",
+    adminFeedbackConfirmReplyWithStatus: "តើអ្នកចង់ផ្ញើចម្លើយ និងប្តូរស្ថានភាពទៅជា {status} មែនទេ?",
+    adminFeedbackCancel: "បោះបង់",
     userProfileMenuLabel: "ទម្រង់អ្នកប្រើ",
     userProfileButtonLabel: "ទម្រង់ {role}",
     toolTabList: "ប្រភេទមុខងារ",
@@ -1574,18 +1760,74 @@ const translations = {
     languageSelect: "Select language",
     aboutButton: "About",
     feedbackButton: "Send feedback",
-    feedbackTitle: "Send feedback to the administrator",
-    feedbackDescription: "Your feedback will be emailed to the administrator's Gmail.",
-    feedbackNameLabel: "Name (optional)",
-    feedbackEmailLabel: "Email (optional)",
-    feedbackMessageLabel: "Feedback",
-    feedbackSend: "Send feedback",
-    feedbackCancel: "Cancel",
-    feedbackSending: "Sending feedback...",
-    feedbackSuccess: "Your feedback was sent to the administrator.",
-    feedbackError: "Could not send feedback. Please try again later.",
-    feedbackRateLimited: "Too many feedback submissions. Please try again later.",
-    feedbackUnavailable: "Feedback delivery is not configured yet. Please contact the administrator.",
+    feedbackTitle: "Feedback & Suggestions",
+    feedbackDescription: "Share your feedback or ideas with our team.",
+    feedbackMessageLabel: "Message",
+    feedbackSend: "Submit feedback",
+    feedbackSending: "Submitting feedback...",
+    feedbackSuccess: "Your feedback was submitted successfully. Thank you!",
+    feedbackError: "Could not submit feedback. Please try again.",
+    feedbackRateLimited: "Too many requests. Please try again later.",
+    feedbackUnavailable: "Could not connect to the feedback service.",
+    feedbackSignInDescription: "Sign in to submit feedback and view your history.",
+    feedbackAuthEmailLabel: "Email",
+    feedbackAuthPasswordLabel: "Password",
+    feedbackSignIn: "Sign in",
+    feedbackSignInLoading: "Signing in...",
+    feedbackSignInError: "Sign-in failed. Check your email and password.",
+    feedbackSignOut: "Sign out",
+    feedbackNewTab: "New feedback",
+    feedbackHistoryTab: "My feedback",
+    feedbackSections: "Feedback sections",
+    feedbackSubjectLabel: "Subject",
+    feedbackRequiredText: "Please fill out this field.",
+    feedbackCategoryLabel: "Category",
+    feedbackSelectOption: "Select",
+    feedbackCategoryBug: "Bug Report",
+    feedbackCategorySuggestion: "Suggestion",
+    feedbackCategoryImprovement: "Improvement",
+    feedbackCategoryOther: "Other",
+    feedbackPriorityLabel: "Priority",
+    feedbackPriorityLow: "Low",
+    feedbackPriorityMedium: "Medium",
+    feedbackPriorityHigh: "High",
+    feedbackPriorityUrgent: "Urgent",
+    feedbackScreenshotLabel: "Screenshot (optional)",
+    feedbackScreenshotHint: "PNG, JPG, or WEBP · Up to 5 MB",
+    feedbackScreenshotTypeError: "Choose a PNG, JPG, or WEBP image.",
+    feedbackScreenshotSizeError: "The image must be 5 MB or smaller.",
+    feedbackSearchLabel: "Search",
+    feedbackSearchPlaceholder: "Search subject or message",
+    feedbackFilterAllCategories: "All categories",
+    feedbackStatusLabel: "Status",
+    feedbackFilterAllStatuses: "All statuses",
+    feedbackStatusPending: "Pending",
+    feedbackStatusReviewing: "Reviewing",
+    feedbackStatusResolved: "Resolved",
+    feedbackStatusRejected: "Rejected",
+    feedbackHistoryLoading: "Loading feedback history...",
+    feedbackHistoryError: "Could not load feedback history. Please try again.",
+    feedbackHistoryEmpty: "You have not submitted any feedback yet.",
+    feedbackHistoryNoResults: "No feedback matches your search.",
+    feedbackDateLabel: "Submitted",
+    feedbackReplyLabel: "Administrator reply",
+    feedbackReplyDateLabel: "Replied",
+    feedbackNoReply: "No reply yet.",
+    feedbackNotifications: "Notifications",
+    feedbackNotificationMarkAll: "Mark all as read",
+    feedbackNotificationMarkRead: "Mark as read",
+    feedbackNotificationLoading: "Loading notifications...",
+    feedbackNotificationError: "Could not load notifications. Please try again.",
+    feedbackNotificationEmpty: "You don't have any notifications yet.",
+    feedbackNotificationReplyTitle: "An administrator replied to your feedback",
+    feedbackNotificationOpenFeedback: "Open feedback",
+    feedbackNotificationReadError: "Could not update the notification.",
+    feedbackBackToHistory: "Back to my feedback",
+    feedbackAttachmentOpen: "View screenshot",
+    feedbackAttachmentLoading: "Opening screenshot...",
+    feedbackAttachmentError: "Could not open the screenshot.",
+    feedbackEmailWarning: "Your feedback was saved, but the administrator email notification could not be sent.",
+    feedbackSubmitLoading: "Submitting...",
     settingsButton: "Settings",
     settingsEyebrow: "PREFERENCES",
     settingsTitle: "Settings",
@@ -1605,6 +1847,70 @@ const translations = {
     adminUserLabel: "Administrator",
     normalUserDetails: "Regular user · View only",
     adminUserDetails: "Administrator account",
+    adminFeedbackNav: "Manage feedback",
+    adminFeedbackBrand: "Feedback Admin",
+    adminFeedbackSubtitle: "Feedback management center",
+    adminFeedbackNavLabel: "Feedback management navigation",
+    adminFeedbackOverview: "Overview",
+    adminFeedbackQueue: "Feedback",
+    adminFeedbackReturn: "Return to calculator",
+    adminFeedbackStatsLabel: "Feedback statistics",
+    adminFeedbackTotal: "Total feedback",
+    adminFeedbackUrgent: "Urgent feedback",
+    adminFeedbackRecentActivity: "Recent admin activity",
+    adminFeedbackActivityDescription: "Status and reply audit trail",
+    adminFeedbackViewQueue: "View feedback",
+    adminFeedbackQueueDescription: "Search and manage user feedback",
+    adminFeedbackRefresh: "Refresh",
+    adminFeedbackSearchPlaceholder: "Search subject or message",
+    adminFeedbackAllPriorities: "All priorities",
+    adminFeedbackAllStatuses: "All statuses",
+    adminFeedbackSort: "Sort",
+    adminFeedbackNewest: "Newest first",
+    adminFeedbackOldest: "Oldest first",
+    adminFeedbackPaginationLabel: "Feedback pages",
+    adminFeedbackPrevious: "Previous",
+    adminFeedbackNext: "Next",
+    adminFeedbackPageStatus: "Page {page}/{pages}",
+    adminFeedbackLoading: "Loading feedback...",
+    adminFeedbackError: "Could not load feedback. Please try again.",
+    adminFeedbackDenied: "Your administrator session is invalid or unauthorized.",
+    adminFeedbackEmpty: "There is no feedback yet.",
+    adminFeedbackNoResults: "No feedback matches these filters.",
+    adminFeedbackNoActivity: "There is no administrator activity yet.",
+    adminFeedbackActivityLoading: "Loading activity...",
+    adminFeedbackActivityError: "Could not load the activity log.",
+    adminFeedbackActivityStatusChanged: "Status changed",
+    adminFeedbackActivityReplyChanged: "Reply sent or updated",
+    adminFeedbackActivityBothChanged: "Status and reply updated",
+    adminFeedbackActivityStatus: "Status: {status}",
+    adminFeedbackActivityReply: "Administrator reply updated",
+    adminFeedbackOpen: "View details",
+    adminFeedbackBackToQueue: "Back to feedback",
+    adminFeedbackDetails: "Feedback details",
+    adminFeedbackSubmitter: "Submitted by",
+    adminFeedbackEmailUnavailable: "Email unavailable",
+    adminFeedbackCurrentReply: "Current administrator reply",
+    adminFeedbackNoReply: "No reply yet.",
+    adminFeedbackChangeStatus: "Change status",
+    adminFeedbackSaveStatus: "Save status",
+    adminFeedbackReplyHeading: "Reply to user",
+    adminFeedbackReplyPlaceholder: "Write an administrator reply...",
+    adminFeedbackReplyStatusLabel: "Status after replying",
+    adminFeedbackReplyHistory: "Reply history",
+    adminFeedbackReplyHistoryLoading: "Loading reply history...",
+    adminFeedbackReplyHistoryError: "Could not load reply history.",
+    adminFeedbackReplyHistoryEmpty: "There is no reply history yet.",
+    adminFeedbackSendReply: "Send reply",
+    adminFeedbackStatusSaved: "Feedback status updated.",
+    adminFeedbackReplySaved: "Reply saved and action recorded.",
+    adminFeedbackActionError: "Could not save this change. Please try again.",
+    adminFeedbackConfirmTitle: "Confirm action",
+    adminFeedbackConfirmMessage: "Are you sure you want to continue?",
+    adminFeedbackConfirmStatus: "Change the status to {status}?",
+    adminFeedbackConfirmReply: "Send this reply to the user?",
+    adminFeedbackConfirmReplyWithStatus: "Send this reply and change the status to {status}?",
+    adminFeedbackCancel: "Cancel",
     userProfileMenuLabel: "User profile",
     userProfileButtonLabel: "{role} profile",
     toolTabList: "Calculator functions",
@@ -1871,18 +2177,74 @@ const translations = {
     languageSelect: "选择语言",
     aboutButton: "关于应用",
     feedbackButton: "向管理员反馈",
-    feedbackTitle: "向管理员发送反馈",
-    feedbackDescription: "您的反馈将通过电子邮件发送到管理员的 Gmail。",
-    feedbackNameLabel: "姓名（选填）",
-    feedbackEmailLabel: "电子邮件（选填）",
-    feedbackMessageLabel: "反馈内容",
-    feedbackSend: "发送反馈",
-    feedbackCancel: "取消",
-    feedbackSending: "正在发送反馈...",
-    feedbackSuccess: "反馈已发送给管理员。",
-    feedbackError: "无法发送反馈，请稍后重试。",
-    feedbackRateLimited: "反馈提交次数过多，请稍后重试。",
-    feedbackUnavailable: "反馈服务尚未配置，请联系管理员。",
+    feedbackTitle: "反馈与建议",
+    feedbackDescription: "与我们的团队分享您的反馈或建议。",
+    feedbackMessageLabel: "详细内容",
+    feedbackSend: "提交反馈",
+    feedbackSending: "正在提交反馈...",
+    feedbackSuccess: "反馈提交成功，感谢您的意见！",
+    feedbackError: "无法提交反馈，请重试。",
+    feedbackRateLimited: "请求过多，请稍后重试。",
+    feedbackUnavailable: "无法连接到反馈服务。",
+    feedbackSignInDescription: "登录后即可提交反馈并查看您的记录。",
+    feedbackAuthEmailLabel: "电子邮件",
+    feedbackAuthPasswordLabel: "密码",
+    feedbackSignIn: "登录",
+    feedbackSignInLoading: "正在登录...",
+    feedbackSignInError: "登录失败，请检查电子邮件和密码。",
+    feedbackSignOut: "退出登录",
+    feedbackNewTab: "提交新反馈",
+    feedbackHistoryTab: "我的反馈",
+    feedbackSections: "反馈栏目",
+    feedbackSubjectLabel: "主题",
+    feedbackRequiredText: "请填写此字段。",
+    feedbackCategoryLabel: "类别",
+    feedbackSelectOption: "请选择",
+    feedbackCategoryBug: "问题报告",
+    feedbackCategorySuggestion: "建议",
+    feedbackCategoryImprovement: "改进",
+    feedbackCategoryOther: "其他",
+    feedbackPriorityLabel: "优先级",
+    feedbackPriorityLow: "低",
+    feedbackPriorityMedium: "中",
+    feedbackPriorityHigh: "高",
+    feedbackPriorityUrgent: "紧急",
+    feedbackScreenshotLabel: "截图（可选）",
+    feedbackScreenshotHint: "PNG、JPG 或 WEBP · 最大 5 MB",
+    feedbackScreenshotTypeError: "请选择 PNG、JPG 或 WEBP 图片。",
+    feedbackScreenshotSizeError: "图片大小不能超过 5 MB。",
+    feedbackSearchLabel: "搜索",
+    feedbackSearchPlaceholder: "搜索主题或内容",
+    feedbackFilterAllCategories: "所有类别",
+    feedbackStatusLabel: "状态",
+    feedbackFilterAllStatuses: "所有状态",
+    feedbackStatusPending: "待处理",
+    feedbackStatusReviewing: "审核中",
+    feedbackStatusResolved: "已解决",
+    feedbackStatusRejected: "已拒绝",
+    feedbackHistoryLoading: "正在加载反馈记录...",
+    feedbackHistoryError: "无法加载反馈记录，请重试。",
+    feedbackHistoryEmpty: "您还没有提交反馈。",
+    feedbackHistoryNoResults: "没有符合搜索条件的反馈。",
+    feedbackDateLabel: "提交时间",
+    feedbackReplyLabel: "管理员回复",
+    feedbackReplyDateLabel: "回复时间",
+    feedbackNoReply: "尚无回复。",
+    feedbackNotifications: "通知",
+    feedbackNotificationMarkAll: "全部标记为已读",
+    feedbackNotificationMarkRead: "标记为已读",
+    feedbackNotificationLoading: "正在加载通知...",
+    feedbackNotificationError: "无法加载通知，请重试。",
+    feedbackNotificationEmpty: "目前还没有通知。",
+    feedbackNotificationReplyTitle: "管理员回复了您的反馈",
+    feedbackNotificationOpenFeedback: "打开反馈",
+    feedbackNotificationReadError: "无法更新通知。",
+    feedbackBackToHistory: "返回我的反馈",
+    feedbackAttachmentOpen: "查看截图",
+    feedbackAttachmentLoading: "正在打开截图...",
+    feedbackAttachmentError: "无法打开截图。",
+    feedbackEmailWarning: "反馈已保存，但无法发送管理员邮件通知。",
+    feedbackSubmitLoading: "正在提交...",
     settingsButton: "设置",
     settingsEyebrow: "偏好设置",
     settingsTitle: "设置",
@@ -1902,6 +2264,70 @@ const translations = {
     adminUserLabel: "管理员",
     normalUserDetails: "普通用户 · 仅查看",
     adminUserDetails: "管理员账户",
+    adminFeedbackNav: "管理反馈",
+    adminFeedbackBrand: "反馈管理",
+    adminFeedbackSubtitle: "反馈管理中心",
+    adminFeedbackNavLabel: "反馈管理导航",
+    adminFeedbackOverview: "总览",
+    adminFeedbackQueue: "反馈列表",
+    adminFeedbackReturn: "返回计算器",
+    adminFeedbackStatsLabel: "反馈统计",
+    adminFeedbackTotal: "反馈总数",
+    adminFeedbackUrgent: "紧急反馈",
+    adminFeedbackRecentActivity: "近期管理员活动",
+    adminFeedbackActivityDescription: "状态与回复审计记录",
+    adminFeedbackViewQueue: "查看反馈",
+    adminFeedbackQueueDescription: "搜索并管理用户反馈",
+    adminFeedbackRefresh: "刷新",
+    adminFeedbackSearchPlaceholder: "搜索主题或内容",
+    adminFeedbackAllPriorities: "所有优先级",
+    adminFeedbackAllStatuses: "所有状态",
+    adminFeedbackSort: "排序",
+    adminFeedbackNewest: "最新优先",
+    adminFeedbackOldest: "最早优先",
+    adminFeedbackPaginationLabel: "反馈分页",
+    adminFeedbackPrevious: "上一页",
+    adminFeedbackNext: "下一页",
+    adminFeedbackPageStatus: "第 {page}/{pages} 页",
+    adminFeedbackLoading: "正在加载反馈...",
+    adminFeedbackError: "无法加载反馈，请重试。",
+    adminFeedbackDenied: "管理员会话无效或无权访问。",
+    adminFeedbackEmpty: "目前还没有反馈。",
+    adminFeedbackNoResults: "没有符合这些筛选条件的反馈。",
+    adminFeedbackNoActivity: "目前还没有管理员活动。",
+    adminFeedbackActivityLoading: "正在加载活动记录...",
+    adminFeedbackActivityError: "无法加载活动记录。",
+    adminFeedbackActivityStatusChanged: "状态已更改",
+    adminFeedbackActivityReplyChanged: "回复已发送或更新",
+    adminFeedbackActivityBothChanged: "状态和回复已更新",
+    adminFeedbackActivityStatus: "状态：{status}",
+    adminFeedbackActivityReply: "管理员回复已更新",
+    adminFeedbackOpen: "查看详情",
+    adminFeedbackBackToQueue: "返回反馈列表",
+    adminFeedbackDetails: "反馈详情",
+    adminFeedbackSubmitter: "提交者",
+    adminFeedbackEmailUnavailable: "无法获取电子邮件",
+    adminFeedbackCurrentReply: "当前管理员回复",
+    adminFeedbackNoReply: "尚无回复。",
+    adminFeedbackChangeStatus: "更改状态",
+    adminFeedbackSaveStatus: "保存状态",
+    adminFeedbackReplyHeading: "回复用户",
+    adminFeedbackReplyPlaceholder: "输入管理员回复...",
+    adminFeedbackReplyStatusLabel: "回复后的状态",
+    adminFeedbackReplyHistory: "回复历史",
+    adminFeedbackReplyHistoryLoading: "正在加载回复历史...",
+    adminFeedbackReplyHistoryError: "无法加载回复历史。",
+    adminFeedbackReplyHistoryEmpty: "目前还没有回复历史。",
+    adminFeedbackSendReply: "发送回复",
+    adminFeedbackStatusSaved: "反馈状态已更新。",
+    adminFeedbackReplySaved: "回复已保存并记录操作。",
+    adminFeedbackActionError: "无法保存更改，请重试。",
+    adminFeedbackConfirmTitle: "确认操作",
+    adminFeedbackConfirmMessage: "确定要继续吗？",
+    adminFeedbackConfirmStatus: "要将状态更改为“{status}”吗？",
+    adminFeedbackConfirmReply: "确定要向用户发送此回复吗？",
+    adminFeedbackConfirmReplyWithStatus: "确定要发送此回复并将状态改为“{status}”吗？",
+    adminFeedbackCancel: "取消",
     userProfileMenuLabel: "用户资料",
     userProfileButtonLabel: "{role}资料",
     toolTabList: "计算功能",
@@ -2612,6 +3038,9 @@ async function loadCompanyConditionsDocument() {
 
 function setCurrentUserRole(role) {
   currentUserRole = role;
+  if (role !== "admin" && !adminFeedbackDashboard.hidden) {
+    closeAdminFeedbackDashboard();
+  }
   updateSidebarUserProfile(role);
   if (role === "admin" && companyConditionsDocumentLoaded && !companyConditionsDocument) {
     ensureCompanyConditionsDocument();
@@ -2632,6 +3061,7 @@ function updateSidebarUserProfile(role) {
   const details = translate(detailsKey);
   const avatar = isAdmin ? "A" : "U";
 
+  sidebarAdminFeedbackButton.hidden = !isAdmin;
   sidebarAdminLogoutButton.hidden = !isAdmin;
   sidebarUserButton.dataset.i18nAriaLabel = "userProfileButtonLabel";
   sidebarUserButton.setAttribute("aria-label", translate("userProfileButtonLabel", { role: translate(roleKey) }));
@@ -2743,7 +3173,11 @@ async function initializeUserAccess() {
     adminNewPassword.focus();
     return;
   }
-  if (await restoreAdminSession()) return;
+  if (await restoreAdminSession()) {
+    void loadFeedbackNotifications({ silent: true });
+    return;
+  }
+  void loadFeedbackNotifications({ silent: true });
   roleDialog.showModal();
 }
 
@@ -3122,9 +3556,27 @@ function setLanguage(language) {
   updateDiscount();
   updateTarget();
   updateProfitLoss();
+  renderFeedbackNotifications();
   if (inventoryCatalogEntries.length) renderInventoryCatalog();
   renderCompanyConditions();
   renderWheel();
+  if (feedbackDialog.open && !feedbackWorkspace.hidden) {
+    renderFeedbackHistory();
+    if (feedbackActiveView === "detail" && feedbackSelectedSubmission) {
+      renderFeedbackDetail(feedbackSelectedSubmission);
+    }
+  }
+  if (!adminFeedbackDashboard.hidden) {
+    if (adminFeedbackDashboardView === "overview") {
+      void loadAdminFeedbackOverview();
+    } else if (adminFeedbackDashboardView === "list") {
+      adminFeedbackTitle.textContent = translate("adminFeedbackQueue");
+      renderAdminFeedbackRows();
+    } else if (adminFeedbackSelectedRecord) {
+      adminFeedbackTitle.textContent = adminFeedbackSelectedRecord.subject;
+      renderAdminFeedbackDetail();
+    }
+  }
 }
 
 function updateThemeButton() {
@@ -3723,54 +4175,1444 @@ function getInventorySupabaseSettings() {
   return { projectUrl, publishableKey };
 }
 
-async function submitAdminFeedback(event) {
+function setFeedbackStatus(element, messageKey, kind) {
+  element.className = `feedback-status${kind ? ` is-${kind}` : ""}`;
+  element.textContent = messageKey ? translate(messageKey) : "";
+}
+
+function readFeedbackAuthSession() {
+  if (feedbackAuthSession) return feedbackAuthSession;
+  try {
+    feedbackAuthSession = JSON.parse(
+      sessionStorage.getItem(feedbackSessionStorageKey) || "null"
+    );
+  } catch (error) {
+    console.error("Could not read the feedback sign-in session.", error);
+    try {
+      sessionStorage.removeItem(feedbackSessionStorageKey);
+    } catch (storageError) {
+      console.error("Could not remove the invalid feedback session.", storageError);
+    }
+    return null;
+  }
+  return feedbackAuthSession;
+}
+
+function saveFeedbackAuthSession(session) {
+  feedbackAuthSession = {
+    ...session,
+    expires_at: Date.now() + Number(session.expires_in || 3600) * 1000
+  };
+  try {
+    sessionStorage.setItem(feedbackSessionStorageKey, JSON.stringify(feedbackAuthSession));
+  } catch (error) {
+    console.error("Could not persist the feedback sign-in session.", error);
+  }
+}
+
+function clearFeedbackAuthSession() {
+  feedbackAuthSession = null;
+  try {
+    sessionStorage.removeItem(feedbackSessionStorageKey);
+  } catch (error) {
+    console.error("Could not clear the feedback sign-in session.", error);
+  }
+}
+
+async function refreshFeedbackAuthSession() {
+  if (!feedbackAuthSession || !feedbackAuthSession.refresh_token) {
+    throw new Error("No feedback refresh token is available");
+  }
+  const refreshed = await requestSupabaseAuth("token?grant_type=refresh_token", {
+    method: "POST",
+    body: { refresh_token: feedbackAuthSession.refresh_token }
+  });
+  if (!refreshed.user || refreshed.user.id !== feedbackAuthSession.user.id) {
+    clearFeedbackAuthSession();
+    throw new Error("The refreshed feedback session user changed");
+  }
+  saveFeedbackAuthSession(refreshed);
+  return feedbackAuthSession;
+}
+
+async function getFeedbackAuthContext() {
+  if (currentUserRole === "admin" && adminSession && adminSession.user) {
+    return {
+      accessToken: await getAdminAccessToken(),
+      userId: adminSession.user.id,
+      email: adminSession.user.email || "",
+      isAdminSession: true
+    };
+  }
+
+  const session = readFeedbackAuthSession();
+  if (!session || !session.access_token || !session.user || !session.user.id) {
+    throw new Error("Feedback sign-in is required");
+  }
+  if (Number(session.expires_at) <= Date.now() + 60000) {
+    feedbackAuthSession = session;
+    await refreshFeedbackAuthSession();
+  }
+  return {
+    accessToken: feedbackAuthSession.access_token,
+    userId: feedbackAuthSession.user.id,
+    email: feedbackAuthSession.user.email || "",
+    isAdminSession: false
+  };
+}
+
+function showFeedbackAuthPanel() {
+  feedbackAuthPanel.hidden = false;
+  feedbackWorkspace.hidden = true;
+  document.getElementById("feedbackAuthEmail").focus();
+}
+
+function showFeedbackWorkspace(context) {
+  feedbackAuthPanel.hidden = true;
+  feedbackWorkspace.hidden = false;
+  document.getElementById("feedbackAccountLabel").textContent = context.email;
+  document.getElementById("feedbackSignOut").hidden = context.isAdminSession;
+  setFeedbackView("submit");
+  void loadFeedbackNotifications({ silent: true, force: true });
+}
+
+async function openFeedbackWorkspace() {
+  setFeedbackStatus(feedbackStatus, "", "");
+  setFeedbackStatus(feedbackAuthStatus, "", "");
+  try {
+    const context = await getFeedbackAuthContext();
+    showFeedbackWorkspace(context);
+  } catch (_error) {
+    showFeedbackAuthPanel();
+  }
+}
+
+async function submitFeedbackSignIn(event) {
   event.preventDefault();
+  if (!feedbackAuthForm.reportValidity()) return;
+
+  const submitButton = document.getElementById("feedbackSignIn");
+  submitButton.disabled = true;
+  submitButton.textContent = translate("feedbackSignInLoading");
+  setFeedbackStatus(feedbackAuthStatus, "", "");
+  try {
+    const email = document.getElementById("feedbackAuthEmail").value.trim();
+    const password = document.getElementById("feedbackAuthPassword").value;
+    const session = await requestSupabaseAuth("token?grant_type=password", {
+      method: "POST",
+      body: { email, password }
+    });
+    if (!session.user || !session.user.id || !session.access_token || !session.refresh_token) {
+      throw new Error("Supabase returned an incomplete user session");
+    }
+    saveFeedbackAuthSession(session);
+    feedbackAuthForm.reset();
+    showFeedbackWorkspace(await getFeedbackAuthContext());
+    document.getElementById("feedbackSubject").focus();
+  } catch (error) {
+    console.error("Feedback user sign-in failed.", error);
+    setFeedbackStatus(feedbackAuthStatus, "feedbackSignInError", "error");
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = translate("feedbackSignIn");
+  }
+}
+
+async function signOutFeedbackUser() {
+  const context = await getFeedbackAuthContext().catch((error) => {
+    console.error("Could not prepare feedback sign-out.", error);
+    return null;
+  });
+  clearFeedbackAuthSession();
+  feedbackSubmissions = [];
+  feedbackSelectedSubmission = null;
+  feedbackHistoryRequestId += 1;
+  feedbackNotificationRequestId += 1;
+  feedbackNotificationRows = [];
+  feedbackNotificationUnreadCount = 0;
+  updateFeedbackNotificationBell();
+  renderFeedbackNotifications();
+  setFeedbackNotificationStatus("", "");
+  feedbackIsLoading = false;
+  feedbackList.replaceChildren();
+  feedbackForm.reset();
+  document.getElementById("feedbackSearch").value = "";
+  document.getElementById("feedbackCategoryFilter").value = "";
+  document.getElementById("feedbackStatusFilter").value = "";
+  updateFeedbackCharacterCount();
+  showFeedbackAuthPanel();
+  if (!context || context.isAdminSession) return;
+
+  try {
+    await requestSupabaseAuth("logout", {
+      method: "POST",
+      accessToken: context.accessToken
+    });
+  } catch (error) {
+    console.error("Could not revoke the feedback user session.", error);
+  }
+}
+
+function setFeedbackView(view) {
+  feedbackActiveView = view;
+  feedbackSubmitView.hidden = view !== "submit";
+  feedbackHistoryView.hidden = view !== "history";
+  feedbackDetailView.hidden = view !== "detail";
+  const historySelected = view === "history" || view === "detail";
+  document.getElementById("feedbackSubmitTab").classList.toggle("is-active", !historySelected);
+  document.getElementById("feedbackHistoryTab").classList.toggle("is-active", historySelected);
+  document.getElementById("feedbackSubmitTab").setAttribute("aria-selected", String(!historySelected));
+  document.getElementById("feedbackHistoryTab").setAttribute("aria-selected", String(historySelected));
+  if (view === "history") void loadFeedbackHistory();
+}
+
+async function feedbackApiRequest(path, context, options) {
   const settings = getInventorySupabaseSettings();
-  if (!settings) {
-    feedbackStatus.className = "feedback-status is-error";
-    feedbackStatus.textContent = translate("feedbackUnavailable");
+  if (!settings) throw new Error("Supabase is not configured");
+  const headers = {
+    apikey: settings.publishableKey,
+    Authorization: `Bearer ${context.accessToken}`
+  };
+  const isBinaryBody = options.body instanceof Blob;
+  if (isBinaryBody) {
+    headers["Content-Type"] = options.body.type || "application/octet-stream";
+  } else if (options.body !== undefined && !(options.body instanceof FormData)) {
+    headers["Content-Type"] = "application/json";
+  }
+  if (options.prefer) headers.Prefer = options.prefer;
+  if (options.upsert !== undefined) headers["x-upsert"] = String(options.upsert);
+  const response = await fetch(`${settings.projectUrl}${path}`, {
+    method: options.method || "GET",
+    headers,
+    body: isBinaryBody || options.body instanceof FormData
+      ? options.body
+      : options.body === undefined
+        ? undefined
+        : JSON.stringify(options.body)
+  });
+  if (!response.ok) {
+    throw new Error(`Feedback request failed with HTTP ${response.status}: ${await response.text()}`);
+  }
+  if (response.status === 204) return null;
+  const responseText = await response.text();
+  return responseText ? JSON.parse(responseText) : null;
+}
+
+function hasFeedbackNotificationSession() {
+  if (currentUserRole === "admin" && adminSession && adminSession.user) return true;
+  const session = readFeedbackAuthSession();
+  return Boolean(session && session.access_token && session.user && session.user.id);
+}
+
+function updateFeedbackNotificationBell() {
+  const unreadCount = Math.max(0, feedbackNotificationUnreadCount);
+  feedbackNotificationCount.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+  feedbackNotificationCount.hidden = unreadCount === 0;
+  feedbackNotificationButton.classList.toggle("has-unread", unreadCount > 0);
+  feedbackNotificationMarkAll.hidden = unreadCount === 0;
+}
+
+function setFeedbackNotificationStatus(messageKey, kind) {
+  feedbackNotificationStatus.textContent = messageKey ? translate(messageKey) : "";
+  feedbackNotificationStatus.className = `feedback-notification-status${kind ? ` is-${kind}` : ""}`;
+}
+
+function positionFeedbackNotificationDropdown() {
+  const buttonRect = feedbackNotificationButton.getBoundingClientRect();
+  const dropdownWidth = Math.min(380, Math.max(0, window.innerWidth - 24));
+  const dropdownHeight = Math.min(window.innerHeight * 0.7, 500);
+  const maxRight = Math.max(12, window.innerWidth - dropdownWidth - 12);
+  const right = Math.min(
+    Math.max(12, window.innerWidth - buttonRect.right),
+    maxRight
+  );
+  const top = Math.max(12, Math.min(buttonRect.bottom + 8, window.innerHeight - dropdownHeight - 12));
+  feedbackNotificationDropdown.style.right = `${right}px`;
+  feedbackNotificationDropdown.style.top = `${top}px`;
+}
+
+function renderFeedbackNotifications() {
+  feedbackNotificationList.replaceChildren();
+  feedbackNotificationRows.forEach((notification) => {
+    const entry = document.createElement("article");
+    entry.className = `feedback-notification-entry${notification.is_read ? "" : " is-unread"}`;
+    entry.setAttribute("role", "listitem");
+
+    const openButton = document.createElement("button");
+    openButton.className = "feedback-notification-open";
+    openButton.type = "button";
+    const title = document.createElement("strong");
+    title.textContent = notification.title === "Admin replied to your feedback"
+      ? translate("feedbackNotificationReplyTitle")
+      : notification.title;
+    const message = document.createElement("span");
+    message.className = "feedback-notification-message";
+    message.textContent = notification.message;
+    const date = document.createElement("time");
+    date.className = "feedback-notification-date";
+    date.dateTime = notification.created_at;
+    date.textContent = getFeedbackDate(notification.created_at);
+    const action = document.createElement("span");
+    action.className = "feedback-notification-action";
+    action.textContent = translate("feedbackNotificationOpenFeedback");
+    openButton.setAttribute(
+      "aria-label",
+      `${translate("feedbackNotificationOpenFeedback")}: ${title.textContent}`
+    );
+    openButton.append(title, message, date, action);
+    openButton.addEventListener("click", () => {
+      void openFeedbackFromNotification(notification);
+    });
+    entry.append(openButton);
+
+    if (!notification.is_read) {
+      const markReadButton = document.createElement("button");
+      markReadButton.className = "feedback-notification-mark-read";
+      markReadButton.type = "button";
+      markReadButton.textContent = translate("feedbackNotificationMarkRead");
+      markReadButton.addEventListener("click", () => {
+        void markFeedbackNotificationRead(notification.id);
+      });
+      entry.append(markReadButton);
+    }
+    feedbackNotificationList.append(entry);
+  });
+}
+
+async function loadFeedbackNotifications(options = {}) {
+  if (feedbackNotificationLoadPromise) {
+    await feedbackNotificationLoadPromise;
+    if (!options.force) return;
+  }
+  if (!hasFeedbackNotificationSession()) {
+    feedbackNotificationRows = [];
+    feedbackNotificationUnreadCount = 0;
+    updateFeedbackNotificationBell();
+    renderFeedbackNotifications();
+    setFeedbackNotificationStatus("", "");
     return;
   }
 
-  sendFeedbackButton.disabled = true;
-  feedbackStatus.className = "feedback-status";
-  feedbackStatus.textContent = translate("feedbackSending");
+  const requestId = ++feedbackNotificationRequestId;
+  if (!options.silent) {
+    setFeedbackNotificationStatus("feedbackNotificationLoading", "");
+  }
+  const loadPromise = (async () => {
+    try {
+      const context = await getFeedbackAuthContext();
+      const query = new URLSearchParams({
+        select: "id,title,message,feedback_id,is_read,created_at",
+        order: "is_read.asc,created_at.desc",
+        limit: "50"
+      });
+      const [notifications, unreadCount] = await Promise.all([
+        feedbackApiRequest(
+          `/rest/v1/feedback_notifications?${query.toString()}`,
+          context,
+          {}
+        ),
+        feedbackApiRequest(
+          "/rest/v1/rpc/unread_feedback_notification_count",
+          context,
+          { method: "POST", body: {} }
+        )
+      ]);
+      const parsedUnreadCount = Number(unreadCount);
+      if (!Array.isArray(notifications)
+        || !Number.isSafeInteger(parsedUnreadCount)
+        || parsedUnreadCount < 0) {
+        throw new Error("Supabase returned an invalid feedback notification response");
+      }
+      if (requestId !== feedbackNotificationRequestId) return;
+      feedbackNotificationRows = notifications;
+      feedbackNotificationUnreadCount = parsedUnreadCount;
+      updateFeedbackNotificationBell();
+      renderFeedbackNotifications();
+      setFeedbackNotificationStatus("", "");
+      if (!feedbackNotificationRows.length) {
+        setFeedbackNotificationStatus("feedbackNotificationEmpty", "");
+      }
+    } catch (error) {
+      if (requestId !== feedbackNotificationRequestId) return;
+      console.error("Could not load feedback notifications.", error);
+      if (!options.silent || !feedbackNotificationDropdown.hidden) {
+        setFeedbackNotificationStatus("feedbackNotificationError", "error");
+      }
+    }
+  })();
+  feedbackNotificationLoadPromise = loadPromise;
   try {
-    const response = await fetch(`${settings.projectUrl}/functions/v1/send-feedback`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: settings.publishableKey,
-        Authorization: `Bearer ${settings.publishableKey}`
-      },
-      body: JSON.stringify({
-        name: document.getElementById("feedbackName").value.trim(),
-        email: document.getElementById("feedbackEmail").value.trim(),
-        message: document.getElementById("feedbackMessage").value.trim(),
-        website: document.getElementById("feedbackWebsite").value.trim()
-      })
+    await loadPromise;
+  } finally {
+    if (feedbackNotificationLoadPromise === loadPromise) {
+      feedbackNotificationLoadPromise = null;
+    }
+  }
+}
+
+async function toggleFeedbackNotificationDropdown() {
+  if (!feedbackNotificationDropdown.hidden) {
+    feedbackNotificationDropdown.hidden = true;
+    feedbackNotificationButton.setAttribute("aria-expanded", "false");
+    return;
+  }
+  if (!hasFeedbackNotificationSession()) {
+    if (!feedbackDialog.open) feedbackDialog.showModal();
+    await openFeedbackWorkspace();
+    return;
+  }
+  positionFeedbackNotificationDropdown();
+  feedbackNotificationDropdown.hidden = false;
+  feedbackNotificationButton.setAttribute("aria-expanded", "true");
+  await loadFeedbackNotifications();
+}
+
+async function markFeedbackNotificationRead(notificationId, markAll = false) {
+  try {
+    const context = await getFeedbackAuthContext();
+    const filters = new URLSearchParams({ user_id: `eq.${context.userId}` });
+    if (markAll) {
+      filters.set("is_read", "eq.false");
+    } else {
+      filters.set("id", `eq.${notificationId}`);
+    }
+    await feedbackApiRequest(
+      `/rest/v1/feedback_notifications?${filters.toString()}`,
+      context,
+      { method: "PATCH", body: { is_read: true }, prefer: "return=minimal" }
+    );
+    await loadFeedbackNotifications({ silent: true, force: true });
+  } catch (error) {
+    console.error("Could not mark feedback notification as read.", error);
+    setFeedbackNotificationStatus("feedbackNotificationReadError", "error");
+  }
+}
+
+async function openFeedbackFromNotification(notification) {
+  try {
+    await markFeedbackNotificationRead(notification.id);
+    feedbackNotificationDropdown.hidden = true;
+    feedbackNotificationButton.setAttribute("aria-expanded", "false");
+    if (!feedbackDialog.open) feedbackDialog.showModal();
+    await openFeedbackWorkspace();
+    if (feedbackWorkspace.hidden) return;
+
+    const context = await getFeedbackAuthContext();
+    const query = new URLSearchParams({
+      select: "id,subject,category,priority,message,status,admin_reply,replied_at,created_at,attachment_path",
+      id: `eq.${notification.feedback_id}`,
+      user_id: `eq.${context.userId}`,
+      limit: "1"
     });
-    if (response.status === 429) {
-      feedbackStatus.className = "feedback-status is-error";
-      feedbackStatus.textContent = translate("feedbackRateLimited");
+    const rows = await feedbackApiRequest(
+      `/rest/v1/feedback_submissions?${query.toString()}`,
+      context,
+      {}
+    );
+    if (!Array.isArray(rows) || !rows.length) {
+      throw new Error("The related feedback could not be found for the signed-in user");
+    }
+    feedbackSelectedSubmission = rows[0];
+    renderFeedbackDetail(feedbackSelectedSubmission);
+    setFeedbackView("detail");
+  } catch (error) {
+    console.error("Could not open feedback from its notification.", error);
+    if (!feedbackWorkspace.hidden) {
+      setFeedbackView("history");
+      feedbackHistoryStatus.textContent = translate("feedbackHistoryError");
+      feedbackHistoryStatus.className = "feedback-status is-error";
+    }
+  }
+}
+
+async function notifyFeedbackAdministrator(submission, context) {
+  const settings = getInventorySupabaseSettings();
+  if (!settings) throw new Error("Supabase is not configured");
+  const response = await fetch(`${settings.projectUrl}/functions/v1/send-feedback`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: settings.publishableKey,
+      Authorization: `Bearer ${context.accessToken}`
+    },
+    body: JSON.stringify({
+      name: context.email || "Authenticated user",
+      email: context.email,
+      subject: submission.subject,
+      category: submission.category,
+      priority: submission.priority,
+      message: submission.message,
+      website: ""
+    })
+  });
+  if (!response.ok) {
+    throw new Error(`Feedback notification failed with HTTP ${response.status}`);
+  }
+}
+
+function getFeedbackDate(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const locale = { km: "km-KH", en: "en-US", zh: "zh-CN" }[currentLanguage];
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short"
+  }).format(date);
+}
+
+function getFeedbackStatusLabel(status) {
+  const translationKeys = {
+    pending: "feedbackStatusPending",
+    reviewing: "feedbackStatusReviewing",
+    resolved: "feedbackStatusResolved",
+    rejected: "feedbackStatusRejected"
+  };
+  return translationKeys[status] ? translate(translationKeys[status]) : status;
+}
+
+function getFeedbackCategoryLabel(category) {
+  const translationKeys = {
+    "Bug Report": "feedbackCategoryBug",
+    Suggestion: "feedbackCategorySuggestion",
+    Improvement: "feedbackCategoryImprovement",
+    Other: "feedbackCategoryOther"
+  };
+  return translationKeys[category] ? translate(translationKeys[category]) : category;
+}
+
+function createFeedbackStatusBadge(status) {
+  const badge = document.createElement("span");
+  badge.className = `feedback-status-badge is-${status}`;
+  badge.textContent = getFeedbackStatusLabel(status);
+  return badge;
+}
+
+function renderFeedbackHistory() {
+  feedbackList.replaceChildren();
+  feedbackHistoryStatus.className = "feedback-status";
+  if (feedbackIsLoading) return;
+
+  const search = document.getElementById("feedbackSearch").value.trim().toLocaleLowerCase();
+  const category = document.getElementById("feedbackCategoryFilter").value;
+  const status = document.getElementById("feedbackStatusFilter").value;
+  const visibleSubmissions = feedbackSubmissions.filter((submission) => {
+    const searchableText = `${submission.subject} ${submission.message}`.toLocaleLowerCase();
+    return (!search || searchableText.includes(search))
+      && (!category || submission.category === category)
+      && (!status || submission.status === status);
+  });
+
+  if (!feedbackSubmissions.length) {
+    feedbackHistoryStatus.textContent = translate("feedbackHistoryEmpty");
+    return;
+  }
+  if (!visibleSubmissions.length) {
+    feedbackHistoryStatus.textContent = translate("feedbackHistoryNoResults");
+    return;
+  }
+  feedbackHistoryStatus.textContent = "";
+
+  visibleSubmissions.forEach((submission) => {
+    const entry = document.createElement("article");
+    entry.className = "feedback-entry";
+    entry.setAttribute("role", "listitem");
+    const openButton = document.createElement("button");
+    openButton.className = "feedback-entry-button";
+    openButton.type = "button";
+
+    const heading = document.createElement("span");
+    heading.className = "feedback-entry-heading";
+    const subject = document.createElement("strong");
+    subject.textContent = submission.subject;
+    heading.append(subject, createFeedbackStatusBadge(submission.status));
+
+    const summary = document.createElement("span");
+    summary.className = "feedback-entry-summary";
+    summary.textContent = submission.message;
+    const meta = document.createElement("span");
+    meta.className = "feedback-entry-meta";
+    meta.textContent = `${getFeedbackCategoryLabel(submission.category)} · ${getFeedbackDate(submission.created_at)}`;
+    openButton.append(heading, summary, meta);
+    openButton.addEventListener("click", () => {
+      renderFeedbackDetail(submission);
+      setFeedbackView("detail");
+    });
+    entry.append(openButton);
+    feedbackList.append(entry);
+  });
+}
+
+async function loadFeedbackHistory() {
+  const requestId = ++feedbackHistoryRequestId;
+  feedbackIsLoading = true;
+  feedbackHistoryStatus.textContent = translate("feedbackHistoryLoading");
+  feedbackHistoryStatus.className = "feedback-status";
+  feedbackList.replaceChildren();
+  try {
+    const context = await getFeedbackAuthContext();
+    const query = new URLSearchParams({
+      select: "id,subject,category,priority,message,status,admin_reply,replied_at,created_at,attachment_path",
+      user_id: `eq.${context.userId}`,
+      order: "created_at.desc"
+    });
+    const data = await feedbackApiRequest(
+      `/rest/v1/feedback_submissions?${query.toString()}`,
+      context,
+      {}
+    );
+    if (requestId !== feedbackHistoryRequestId) return;
+    feedbackSubmissions = Array.isArray(data) ? data : [];
+  } catch (error) {
+    if (requestId !== feedbackHistoryRequestId) return;
+    console.error("Could not load the user's feedback history.", error);
+    feedbackHistoryStatus.textContent = translate("feedbackHistoryError");
+    feedbackHistoryStatus.className = "feedback-status is-error";
+    feedbackIsLoading = false;
+    return;
+  }
+  if (requestId !== feedbackHistoryRequestId) return;
+  feedbackIsLoading = false;
+  renderFeedbackHistory();
+}
+
+function appendFeedbackDetailField(container, labelKey, value) {
+  const field = document.createElement("div");
+  field.className = "feedback-detail-field";
+  const label = document.createElement("span");
+  label.className = "feedback-detail-label";
+  label.textContent = translate(labelKey);
+  const content = document.createElement("span");
+  content.className = "feedback-detail-value";
+  content.textContent = value;
+  field.append(label, content);
+  container.append(field);
+}
+
+async function setFeedbackAttachmentLink(link, path) {
+  try {
+    const context = await getFeedbackAuthContext();
+    const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+    const result = await feedbackApiRequest(
+      `/storage/v1/object/sign/feedback-attachments/${encodedPath}`,
+      context,
+      { method: "POST", body: { expiresIn: 300 } }
+    );
+    if (!result || !result.signedURL) throw new Error("Storage did not return a signed URL");
+    const signedPath = result.signedURL.replace(/^\/+/, "").replace(/^storage\/v1\//, "");
+    const settings = getInventorySupabaseSettings();
+    link.href = `${settings.projectUrl}/storage/v1/${signedPath}`;
+    link.textContent = translate("feedbackAttachmentOpen");
+    link.removeAttribute("aria-disabled");
+  } catch (error) {
+    console.error("Could not create a signed feedback attachment URL.", error);
+    link.textContent = translate("feedbackAttachmentError");
+  }
+}
+
+function renderFeedbackDetail(submission) {
+  feedbackDetailContent.replaceChildren();
+  const card = document.createElement("article");
+  card.className = "feedback-detail-card";
+  const heading = document.createElement("div");
+  heading.className = "feedback-detail-heading";
+  const title = document.createElement("h3");
+  title.textContent = submission.subject;
+  heading.append(title, createFeedbackStatusBadge(submission.status));
+  card.append(heading);
+
+  const metadata = document.createElement("div");
+  metadata.className = "feedback-detail-metadata";
+  appendFeedbackDetailField(metadata, "feedbackDateLabel", getFeedbackDate(submission.created_at));
+  appendFeedbackDetailField(metadata, "feedbackCategoryLabel", getFeedbackCategoryLabel(submission.category));
+  appendFeedbackDetailField(metadata, "feedbackPriorityLabel", translate(`feedbackPriority${submission.priority}`));
+  card.append(metadata);
+
+  const messageLabel = document.createElement("h4");
+  messageLabel.className = "feedback-detail-label";
+  messageLabel.textContent = translate("feedbackMessageLabel");
+  const message = document.createElement("p");
+  message.className = "feedback-detail-message";
+  message.textContent = submission.message;
+  card.append(messageLabel, message);
+
+  if (submission.attachment_path) {
+    const attachment = document.createElement("a");
+    attachment.className = "feedback-attachment-link";
+    attachment.textContent = translate("feedbackAttachmentLoading");
+    attachment.setAttribute("aria-disabled", "true");
+    attachment.target = "_blank";
+    attachment.rel = "noopener noreferrer";
+    card.append(attachment);
+    void setFeedbackAttachmentLink(attachment, submission.attachment_path);
+  }
+
+  const reply = document.createElement("section");
+  reply.className = "feedback-admin-reply";
+  const replyTitle = document.createElement("h4");
+  replyTitle.textContent = translate("feedbackReplyLabel");
+  const replyText = document.createElement("p");
+  replyText.textContent = submission.admin_reply || translate("feedbackNoReply");
+  reply.append(replyTitle, replyText);
+  if (submission.replied_at) {
+    const replyDate = document.createElement("small");
+    replyDate.textContent = `${translate("feedbackReplyDateLabel")}: ${getFeedbackDate(submission.replied_at)}`;
+    reply.append(replyDate);
+  }
+  card.append(reply);
+  feedbackDetailContent.append(card);
+}
+
+function closeAdminFeedbackDashboard() {
+  if (adminFeedbackDashboard.hidden) return;
+  adminFeedbackDashboard.hidden = true;
+  calculatorLayout.classList.remove("admin-dashboard-active");
+  if (adminFeedbackDashboardReturnState) {
+    adminFeedbackDashboardReturnState.forEach(({ panel, hidden }) => {
+      panel.hidden = hidden;
+    });
+  }
+  adminFeedbackDashboardReturnState = null;
+  adminFeedbackRequestId += 1;
+  adminFeedbackRows = [];
+  adminFeedbackSelectedRecord = null;
+  adminFeedbackTotalCount = 0;
+  adminFeedbackCurrentPage = 1;
+  adminFeedbackPendingAction = null;
+  adminFeedbackActionInProgress = false;
+  window.clearTimeout(adminFeedbackSearchTimer);
+  if (adminFeedbackConfirmDialog.open) adminFeedbackConfirmDialog.close();
+  adminFeedbackSearch.value = "";
+  adminFeedbackCategory.value = "";
+  adminFeedbackPriority.value = "";
+  adminFeedbackStatus.value = "";
+  adminFeedbackSort.value = "newest";
+  adminFeedbackRecordList.replaceChildren();
+  adminFeedbackActivityList.replaceChildren();
+  adminFeedbackDetailContent.replaceChildren();
+  adminFeedbackIdentity.textContent = "";
+}
+
+function showAdminFeedbackView(view) {
+  adminFeedbackDashboardView = view;
+  adminFeedbackOverviewView.hidden = view !== "overview";
+  adminFeedbackListView.hidden = view !== "list";
+  adminFeedbackDetailView.hidden = view !== "detail";
+  document.querySelectorAll("[data-admin-feedback-view]").forEach((button) => {
+    const active = button.dataset.adminFeedbackView === view
+      || (view === "detail" && button.dataset.adminFeedbackView === "list");
+    button.classList.toggle("is-active", active);
+    if (active) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+
+  if (view === "overview") {
+    adminFeedbackTitle.textContent = translate("adminFeedbackOverview");
+    void loadAdminFeedbackOverview();
+  } else if (view === "list") {
+    adminFeedbackTitle.textContent = translate("adminFeedbackQueue");
+    void loadAdminFeedbackPage();
+  } else if (view === "detail" && adminFeedbackSelectedRecord) {
+    adminFeedbackTitle.textContent = adminFeedbackSelectedRecord.subject;
+    renderAdminFeedbackDetail();
+  }
+}
+
+async function getAdminDashboardContext() {
+  if (currentUserRole !== "admin" || !adminSession) {
+    const error = new Error("Administrator sign-in is required");
+    error.code = "not_admin";
+    throw error;
+  }
+  const expectedUserId = adminSession.user && adminSession.user.id;
+  const accessToken = await getAdminAccessToken();
+  const verifiedUser = await requestSupabaseAuth("user", { accessToken });
+  if (
+    !verifiedUser ||
+    verifiedUser.id !== expectedUserId ||
+    verifiedUser.app_metadata?.role !== "admin"
+  ) {
+    const error = new Error("The authenticated account is not an administrator");
+    error.code = "not_admin";
+    throw error;
+  }
+  saveAdminSession({ ...adminSession, user: verifiedUser });
+  return { accessToken, userId: verifiedUser.id, email: verifiedUser.email || "" };
+}
+
+function handleAdminFeedbackRequestError(error, statusElement) {
+  const message = String(error && error.message || "");
+  const accessDenied = error?.code === "not_admin" || /\b(401|403)\b|not an administrator/i.test(message);
+  if (accessDenied) {
+    clearAdminSession();
+    setCurrentUserRole("viewer");
+    roleStatus.textContent = translate("adminFeedbackDenied");
+    if (!roleDialog.open) roleDialog.showModal();
+    return;
+  }
+  console.error("Could not load or update the administrator feedback dashboard.", error);
+  statusElement.className = "admin-feedback-status is-error";
+  statusElement.textContent = translate("adminFeedbackError");
+}
+
+async function openAdminFeedbackDashboard() {
+  setSidebarUserMenuOpen(false);
+  if (currentUserRole !== "admin" || !adminSession) {
+    roleStatus.textContent = translate("adminFeedbackDenied");
+    if (!roleDialog.open) roleDialog.showModal();
+    return;
+  }
+
+  if (!adminFeedbackDashboardReturnState) {
+    adminFeedbackDashboardReturnState = Array.from(
+      document.querySelectorAll(".tool-panel")
+    )
+      .filter((panel) => panel !== adminFeedbackDashboard)
+      .map((panel) => ({ panel, hidden: panel.hidden }));
+  }
+  adminFeedbackDashboardReturnState.forEach(({ panel }) => {
+    panel.hidden = true;
+  });
+  adminFeedbackDashboard.hidden = false;
+  calculatorLayout.classList.add("admin-dashboard-active");
+  adminFeedbackIdentity.textContent = adminSession.user?.email || "";
+  showAdminFeedbackView("overview");
+}
+
+function showAdminFeedbackStatus(element, messageKey, kind) {
+  element.className = `admin-feedback-status${kind ? ` is-${kind}` : ""}`;
+  element.textContent = messageKey ? translate(messageKey) : "";
+}
+
+function setAdminFeedbackStat(id, value) {
+  document.getElementById(id).textContent = new Intl.NumberFormat(
+    { km: "km-KH", en: "en-US", zh: "zh-CN" }[currentLanguage]
+  ).format(Number(value) || 0);
+}
+
+function renderAdminFeedbackActivity(rows) {
+  adminFeedbackActivityList.replaceChildren();
+  if (!rows.length) {
+    showAdminFeedbackStatus(adminFeedbackActivityStatus, "adminFeedbackNoActivity");
+    return;
+  }
+  showAdminFeedbackStatus(adminFeedbackActivityStatus, "");
+  rows.forEach((row) => {
+    const entry = document.createElement("article");
+    entry.className = "admin-feedback-activity-entry";
+    const content = document.createElement("div");
+    content.className = "admin-feedback-activity-copy";
+    const action = document.createElement("strong");
+    const actionKey = {
+      status_changed: "adminFeedbackActivityStatusChanged",
+      reply_changed: "adminFeedbackActivityReplyChanged",
+      status_and_reply_changed: "adminFeedbackActivityBothChanged"
+    }[row.action] || "adminFeedbackActivityStatusChanged";
+    action.textContent = translate(actionKey);
+    const details = document.createElement("p");
+    if (row.status_before !== row.status_after) {
+      details.textContent = translate("adminFeedbackActivityStatus", {
+        status: `${getFeedbackStatusLabel(row.status_before)} → ${getFeedbackStatusLabel(row.status_after)}`
+      });
+    } else {
+      details.textContent = translate("adminFeedbackActivityReply");
+    }
+    content.append(action, details);
+    const date = document.createElement("time");
+    date.dateTime = row.created_at;
+    date.textContent = getFeedbackDate(row.created_at);
+    entry.append(content, date);
+    adminFeedbackActivityList.append(entry);
+  });
+}
+
+async function loadAdminFeedbackOverview() {
+  const requestId = ++adminFeedbackRequestId;
+  showAdminFeedbackStatus(adminFeedbackOverviewStatus, "adminFeedbackLoading");
+  showAdminFeedbackStatus(adminFeedbackActivityStatus, "adminFeedbackActivityLoading");
+  adminFeedbackActivityList.replaceChildren();
+  try {
+    const context = await getAdminDashboardContext();
+    adminFeedbackIdentity.textContent = context.email;
+    const [overviewResult, activityResult] = await Promise.allSettled([
+      feedbackApiRequest("/rest/v1/rpc/admin_feedback_overview", context, {
+        method: "POST",
+        body: {}
+      }),
+      feedbackApiRequest(
+        "/rest/v1/feedback_admin_audit_log?select=id,feedback_id,action,status_before,status_after,reply_changed,created_at&order=created_at.desc&limit=8",
+        context,
+        {}
+      )
+    ]);
+    if (requestId !== adminFeedbackRequestId || adminFeedbackDashboard.hidden) return;
+    if (overviewResult.status === "rejected") throw overviewResult.reason;
+
+    const overview = Array.isArray(overviewResult.value)
+      ? overviewResult.value[0]
+      : overviewResult.value;
+    if (!overview) throw new Error("The feedback overview response was empty");
+    setAdminFeedbackStat("adminFeedbackTotal", overview.total_feedback);
+    setAdminFeedbackStat("adminFeedbackPending", overview.pending_count);
+    setAdminFeedbackStat("adminFeedbackReviewing", overview.reviewing_count);
+    setAdminFeedbackStat("adminFeedbackResolved", overview.resolved_count);
+    setAdminFeedbackStat("adminFeedbackRejected", overview.rejected_count);
+    setAdminFeedbackStat("adminFeedbackUrgent", overview.urgent_count);
+    showAdminFeedbackStatus(adminFeedbackOverviewStatus, "");
+
+    if (activityResult.status === "fulfilled") {
+      renderAdminFeedbackActivity(Array.isArray(activityResult.value) ? activityResult.value : []);
+    } else {
+      console.error("Could not load the feedback audit history.", activityResult.reason);
+      showAdminFeedbackStatus(adminFeedbackActivityStatus, "adminFeedbackActivityError", "error");
+    }
+  } catch (error) {
+    if (requestId !== adminFeedbackRequestId || adminFeedbackDashboard.hidden) return;
+    handleAdminFeedbackRequestError(error, adminFeedbackOverviewStatus);
+  }
+}
+
+function renderAdminFeedbackRows() {
+  adminFeedbackRecordList.replaceChildren();
+  const pageCount = Math.max(1, Math.ceil(adminFeedbackTotalCount / adminFeedbackPageSize));
+  adminFeedbackPagination.hidden = adminFeedbackTotalCount <= adminFeedbackPageSize;
+  adminFeedbackPageStatus.textContent = translate("adminFeedbackPageStatus", {
+    page: String(adminFeedbackCurrentPage),
+    pages: String(pageCount)
+  });
+  document.getElementById("adminFeedbackPrevious").disabled = adminFeedbackCurrentPage <= 1;
+  document.getElementById("adminFeedbackNext").disabled = adminFeedbackCurrentPage >= pageCount;
+
+  if (!adminFeedbackRows.length) {
+    const hasFilters = Boolean(
+      adminFeedbackSearch.value.trim() ||
+      adminFeedbackCategory.value ||
+      adminFeedbackPriority.value ||
+      adminFeedbackStatus.value
+    );
+    showAdminFeedbackStatus(
+      adminFeedbackListStatus,
+      hasFilters ? "adminFeedbackNoResults" : "adminFeedbackEmpty"
+    );
+    return;
+  }
+
+  showAdminFeedbackStatus(adminFeedbackListStatus, "");
+  adminFeedbackRows.forEach((row) => {
+    const entry = document.createElement("article");
+    entry.className = "admin-feedback-record";
+    entry.setAttribute("role", "listitem");
+    const openButton = document.createElement("button");
+    openButton.type = "button";
+    openButton.className = "admin-feedback-record-open";
+    openButton.dataset.adminFeedbackOpen = row.id;
+
+    const heading = document.createElement("span");
+    heading.className = "admin-feedback-record-heading";
+    const subject = document.createElement("strong");
+    subject.textContent = row.subject;
+    const badges = document.createElement("span");
+    badges.className = "admin-feedback-record-badges";
+    badges.append(createFeedbackStatusBadge(row.status));
+    const priority = document.createElement("span");
+    priority.className = `admin-feedback-priority is-${String(row.priority).toLowerCase()}`;
+    priority.textContent = translate(`feedbackPriority${row.priority}`);
+    badges.append(priority);
+    heading.append(subject, badges);
+
+    const message = document.createElement("span");
+    message.className = "admin-feedback-record-message";
+    message.textContent = row.message;
+    const metadata = document.createElement("span");
+    metadata.className = "admin-feedback-record-meta";
+    const email = row.submitter_email || translate("adminFeedbackEmailUnavailable");
+    metadata.textContent = [
+      email,
+      getFeedbackCategoryLabel(row.category),
+      getFeedbackDate(row.created_at)
+    ].join(" · ");
+    openButton.append(heading, message, metadata);
+    entry.append(openButton);
+    adminFeedbackRecordList.append(entry);
+  });
+}
+
+async function loadAdminFeedbackPage() {
+  const requestId = ++adminFeedbackRequestId;
+  adminFeedbackCurrentPage = Math.max(1, adminFeedbackCurrentPage);
+  adminFeedbackRows = [];
+  adminFeedbackRecordList.replaceChildren();
+  adminFeedbackPagination.hidden = true;
+  showAdminFeedbackStatus(adminFeedbackListStatus, "adminFeedbackLoading");
+  try {
+    const context = await getAdminDashboardContext();
+    adminFeedbackIdentity.textContent = context.email;
+    const result = await feedbackApiRequest("/rest/v1/rpc/admin_feedback_page", context, {
+      method: "POST",
+      body: {
+        p_search: adminFeedbackSearch.value.trim(),
+        p_category: adminFeedbackCategory.value || null,
+        p_priority: adminFeedbackPriority.value || null,
+        p_status: adminFeedbackStatus.value || null,
+        p_sort: adminFeedbackSort.value,
+        p_page: adminFeedbackCurrentPage,
+        p_page_size: adminFeedbackPageSize
+      }
+    });
+    if (requestId !== adminFeedbackRequestId || adminFeedbackDashboard.hidden) return;
+    adminFeedbackRows = Array.isArray(result) ? result : [];
+    adminFeedbackTotalCount = adminFeedbackRows.length
+      ? Number(adminFeedbackRows[0].total_count) || 0
+      : 0;
+    renderAdminFeedbackRows();
+  } catch (error) {
+    if (requestId !== adminFeedbackRequestId || adminFeedbackDashboard.hidden) return;
+    handleAdminFeedbackRequestError(error, adminFeedbackListStatus);
+  }
+}
+
+async function setAdminFeedbackAttachmentLink(link, path) {
+  try {
+    const context = await getAdminDashboardContext();
+    const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+    const result = await feedbackApiRequest(
+      `/storage/v1/object/sign/feedback-attachments/${encodedPath}`,
+      context,
+      { method: "POST", body: { expiresIn: 300 } }
+    );
+    if (!result || !result.signedURL) throw new Error("Storage did not return a signed URL");
+    const signedPath = result.signedURL.replace(/^\/+/, "").replace(/^storage\/v1\//, "");
+    const settings = getInventorySupabaseSettings();
+    link.href = `${settings.projectUrl}/storage/v1/${signedPath}`;
+    link.textContent = translate("feedbackAttachmentOpen");
+    link.removeAttribute("aria-disabled");
+  } catch (error) {
+    console.error("Could not create the administrator feedback attachment URL.", error);
+    link.textContent = translate("feedbackAttachmentError");
+  }
+}
+
+function appendAdminFeedbackField(container, labelKey, value) {
+  const field = document.createElement("div");
+  field.className = "admin-feedback-detail-field";
+  const label = document.createElement("span");
+  label.className = "admin-feedback-detail-label";
+  label.textContent = translate(labelKey);
+  const content = document.createElement("span");
+  content.className = "admin-feedback-detail-value";
+  content.textContent = value;
+  field.append(label, content);
+  container.append(field);
+}
+
+function renderAdminFeedbackDetail() {
+  const record = adminFeedbackSelectedRecord;
+  if (!record) return;
+  adminFeedbackDetailContent.replaceChildren();
+  const card = document.createElement("article");
+  card.className = "admin-feedback-detail-card";
+
+  const heading = document.createElement("div");
+  heading.className = "admin-feedback-detail-heading";
+  const title = document.createElement("h2");
+  title.textContent = record.subject;
+  const badges = document.createElement("div");
+  badges.className = "admin-feedback-record-badges";
+  badges.append(createFeedbackStatusBadge(record.status));
+  const priorityBadge = document.createElement("span");
+  priorityBadge.className = `admin-feedback-priority is-${String(record.priority).toLowerCase()}`;
+  priorityBadge.textContent = translate(`feedbackPriority${record.priority}`);
+  badges.append(priorityBadge);
+  heading.append(title, badges);
+
+  const metadata = document.createElement("div");
+  metadata.className = "admin-feedback-detail-metadata";
+  appendAdminFeedbackField(
+    metadata,
+    "adminFeedbackSubmitter",
+    record.submitter_email || translate("adminFeedbackEmailUnavailable")
+  );
+  appendAdminFeedbackField(metadata, "feedbackDateLabel", getFeedbackDate(record.created_at));
+  appendAdminFeedbackField(metadata, "feedbackCategoryLabel", getFeedbackCategoryLabel(record.category));
+  card.append(heading, metadata);
+
+  const messagePanel = document.createElement("section");
+  messagePanel.className = "admin-feedback-message-panel";
+  const messageTitle = document.createElement("h3");
+  messageTitle.textContent = translate("feedbackMessageLabel");
+  const message = document.createElement("p");
+  message.textContent = record.message;
+  messagePanel.append(messageTitle, message);
+  card.append(messagePanel);
+
+  if (record.attachment_path) {
+    const attachment = document.createElement("a");
+    attachment.className = "feedback-attachment-link";
+    attachment.textContent = translate("feedbackAttachmentLoading");
+    attachment.setAttribute("aria-disabled", "true");
+    attachment.target = "_blank";
+    attachment.rel = "noopener noreferrer";
+    card.append(attachment);
+    void setAdminFeedbackAttachmentLink(attachment, record.attachment_path);
+  }
+
+  const currentReply = document.createElement("section");
+  currentReply.className = "feedback-admin-reply";
+  const currentReplyTitle = document.createElement("h3");
+  currentReplyTitle.textContent = translate("adminFeedbackCurrentReply");
+  const currentReplyText = document.createElement("p");
+  currentReplyText.textContent = record.admin_reply || translate("adminFeedbackNoReply");
+  currentReply.append(currentReplyTitle, currentReplyText);
+  if (record.replied_at) {
+    const replyDate = document.createElement("small");
+    replyDate.textContent = `${translate("feedbackReplyDateLabel")}: ${getFeedbackDate(record.replied_at)}`;
+    currentReply.append(replyDate);
+  }
+  card.append(currentReply);
+
+  const replyHistory = document.createElement("section");
+  replyHistory.className = "admin-feedback-reply-history";
+  const replyHistoryHeading = document.createElement("h3");
+  replyHistoryHeading.textContent = translate("adminFeedbackReplyHistory");
+  const replyHistoryStatus = document.createElement("p");
+  replyHistoryStatus.className = "admin-feedback-reply-history-status";
+  replyHistoryStatus.textContent = translate("adminFeedbackReplyHistoryLoading");
+  const replyHistoryList = document.createElement("div");
+  replyHistoryList.className = "admin-feedback-reply-history-list";
+  replyHistory.append(replyHistoryHeading, replyHistoryStatus, replyHistoryList);
+  card.append(replyHistory);
+
+  const actions = document.createElement("div");
+  actions.className = "admin-feedback-actions-grid";
+  const statusForm = document.createElement("form");
+  statusForm.className = "admin-feedback-action-card";
+  const statusLabel = document.createElement("label");
+  statusLabel.className = "field";
+  const statusLabelText = document.createElement("span");
+  statusLabelText.textContent = translate("adminFeedbackChangeStatus");
+  const statusSelect = document.createElement("select");
+  statusSelect.required = true;
+  ["pending", "reviewing", "resolved", "rejected"].forEach((status) => {
+    const option = document.createElement("option");
+    option.value = status;
+    option.textContent = getFeedbackStatusLabel(status);
+    statusSelect.append(option);
+  });
+  statusSelect.value = record.status;
+  statusLabel.append(statusLabelText, statusSelect);
+  const statusButton = document.createElement("button");
+  statusButton.className = "primary-button";
+  statusButton.type = "submit";
+  statusButton.textContent = translate("adminFeedbackSaveStatus");
+  statusButton.disabled = true;
+  statusSelect.addEventListener("change", () => {
+    statusButton.disabled = statusSelect.value === record.status || adminFeedbackActionInProgress;
+  });
+  statusForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (statusSelect.value !== record.status) {
+      queueAdminFeedbackAction({ type: "status", value: statusSelect.value });
+    }
+  });
+  statusForm.append(statusLabel, statusButton);
+
+  const replyForm = document.createElement("form");
+  replyForm.className = "admin-feedback-action-card";
+  const replyLabel = document.createElement("label");
+  replyLabel.className = "field";
+  const replyLabelText = document.createElement("span");
+  replyLabelText.textContent = translate("adminFeedbackReplyHeading");
+  const replyInput = document.createElement("textarea");
+  replyInput.rows = 5;
+  replyInput.maxLength = 4000;
+  replyInput.required = true;
+  replyInput.placeholder = translate("adminFeedbackReplyPlaceholder");
+  replyInput.value = record.admin_reply || "";
+  replyLabel.append(replyLabelText, replyInput);
+  const replyStatusLabel = document.createElement("label");
+  replyStatusLabel.className = "field";
+  const replyStatusLabelText = document.createElement("span");
+  replyStatusLabelText.textContent = translate("adminFeedbackReplyStatusLabel");
+  const replyStatusSelect = document.createElement("select");
+  replyStatusSelect.required = true;
+  ["pending", "reviewing", "resolved", "rejected"].forEach((status) => {
+    const option = document.createElement("option");
+    option.value = status;
+    option.textContent = getFeedbackStatusLabel(status);
+    replyStatusSelect.append(option);
+  });
+  replyStatusSelect.value = record.status;
+  replyStatusLabel.append(replyStatusLabelText, replyStatusSelect);
+  const replyButton = document.createElement("button");
+  replyButton.className = "primary-button";
+  replyButton.type = "submit";
+  replyButton.textContent = translate("adminFeedbackSendReply");
+  replyButton.disabled = !replyInput.value.trim() || adminFeedbackActionInProgress;
+  replyInput.addEventListener("input", () => {
+    replyButton.disabled = !replyInput.value.trim()
+      || replyInput.value.trim() === (record.admin_reply || "")
+      || adminFeedbackActionInProgress;
+  });
+  replyForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const reply = replyInput.value.trim();
+    if (reply && reply !== (record.admin_reply || "")) {
+      queueAdminFeedbackAction({
+        type: "reply",
+        value: reply,
+        status: replyStatusSelect.value
+      });
+    }
+  });
+  replyForm.append(replyLabel, replyStatusLabel, replyButton);
+  actions.append(statusForm, replyForm);
+  card.append(actions);
+  adminFeedbackDetailContent.append(card);
+  void loadAdminFeedbackReplyHistory(record, replyHistoryStatus, replyHistoryList);
+}
+
+async function loadAdminFeedbackReplyHistory(record, statusElement, listElement) {
+  try {
+    const context = await getAdminDashboardContext();
+    const query = new URLSearchParams({
+      select: "id,reply,replied_at",
+      feedback_id: `eq.${record.id}`,
+      order: "replied_at.desc"
+    });
+    const rows = await feedbackApiRequest(
+      `/rest/v1/feedback_reply_history?${query.toString()}`,
+      context,
+      {}
+    );
+    if (!listElement.isConnected || adminFeedbackSelectedRecord?.id !== record.id) return;
+    listElement.replaceChildren();
+    if (!Array.isArray(rows)) {
+      throw new Error("Supabase returned an invalid feedback reply history response");
+    }
+    if (!rows.length) {
+      statusElement.textContent = translate("adminFeedbackReplyHistoryEmpty");
       return;
     }
-    if (response.status === 503) {
-      feedbackStatus.className = "feedback-status is-error";
-      feedbackStatus.textContent = translate("feedbackUnavailable");
-      return;
+
+    rows.forEach((reply) => {
+      const entry = document.createElement("article");
+      entry.className = "admin-feedback-reply-history-entry";
+      const text = document.createElement("p");
+      text.textContent = reply.reply;
+      const date = document.createElement("time");
+      date.dateTime = reply.replied_at;
+      date.textContent = `${translate("feedbackReplyDateLabel")}: ${getFeedbackDate(reply.replied_at)}`;
+      entry.append(text, date);
+      listElement.append(entry);
+    });
+    statusElement.textContent = "";
+  } catch (error) {
+    console.error("Could not load administrator feedback reply history.", error);
+    if (listElement.isConnected && adminFeedbackSelectedRecord?.id === record.id) {
+      statusElement.textContent = translate("adminFeedbackReplyHistoryError");
+      statusElement.classList.add("is-error");
     }
-    if (!response.ok) {
-      throw new Error(`Feedback endpoint returned HTTP ${response.status}`);
+  }
+}
+
+function openAdminFeedbackRecord(id) {
+  const record = adminFeedbackRows.find((candidate) => candidate.id === id);
+  if (!record) return;
+  adminFeedbackSelectedRecord = record;
+  showAdminFeedbackStatus(adminFeedbackDetailStatus, "");
+  showAdminFeedbackView("detail");
+}
+
+function queueAdminFeedbackAction(action) {
+  if (!adminFeedbackSelectedRecord || adminFeedbackActionInProgress) return;
+  adminFeedbackPendingAction = action;
+  adminFeedbackConfirmMessage.textContent = action.type === "reply"
+    ? translate(
+      action.status !== adminFeedbackSelectedRecord.status
+        ? "adminFeedbackConfirmReplyWithStatus"
+        : "adminFeedbackConfirmReply",
+      action.status !== adminFeedbackSelectedRecord.status
+        ? { status: getFeedbackStatusLabel(action.status) }
+        : {}
+    )
+    : translate("adminFeedbackConfirmStatus", {
+      status: getFeedbackStatusLabel(action.value)
+    });
+  adminFeedbackConfirmDialog.showModal();
+}
+
+async function applyAdminFeedbackAction(action) {
+  if (!adminFeedbackSelectedRecord || adminFeedbackActionInProgress) return;
+  const record = adminFeedbackSelectedRecord;
+  adminFeedbackActionInProgress = true;
+  adminFeedbackConfirmAccept.disabled = true;
+  showAdminFeedbackStatus(adminFeedbackDetailStatus, "adminFeedbackLoading");
+  try {
+    const context = await getAdminDashboardContext();
+    const update = action.type === "status"
+      ? { status: action.value }
+      : {
+        admin_reply: action.value,
+        ...(action.status && action.status !== record.status ? { status: action.status } : {})
+      };
+    const query = new URLSearchParams({
+      id: `eq.${record.id}`,
+      select: "id,subject,category,message,priority,status,admin_reply,replied_at,created_at,updated_at,attachment_path"
+    });
+    const refreshedRows = await feedbackApiRequest(
+      `/rest/v1/feedback_submissions?${query.toString()}`,
+      context,
+      { method: "PATCH", body: update, prefer: "return=representation" }
+    );
+    if (!Array.isArray(refreshedRows) || !refreshedRows.length) {
+      throw new Error("The updated feedback could not be reloaded");
+    }
+    adminFeedbackSelectedRecord = {
+      ...refreshedRows[0],
+      submitter_email: record.submitter_email
+    };
+    renderAdminFeedbackDetail();
+    await loadAdminFeedbackPage();
+    await loadAdminFeedbackOverview();
+    showAdminFeedbackStatus(
+      adminFeedbackDetailStatus,
+      action.type === "status" ? "adminFeedbackStatusSaved" : "adminFeedbackReplySaved",
+      "success"
+    );
+  } catch (error) {
+    handleAdminFeedbackRequestError(error, adminFeedbackDetailStatus);
+    if (!adminFeedbackDashboard.hidden) {
+      showAdminFeedbackStatus(adminFeedbackDetailStatus, "adminFeedbackActionError", "error");
+    }
+  } finally {
+    adminFeedbackActionInProgress = false;
+    adminFeedbackConfirmAccept.disabled = false;
+    if (adminFeedbackSelectedRecord && adminFeedbackDashboardView === "detail") {
+      renderAdminFeedbackDetail();
+    }
+  }
+}
+
+function updateFeedbackCharacterCount() {
+  document.getElementById("feedbackCharacterCount").textContent =
+    `${feedbackMessage.value.length} / 4000`;
+}
+
+function validateFeedbackScreenshot(file) {
+  if (!file) return "";
+  if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+    return "feedbackScreenshotTypeError";
+  }
+  if (file.size > 5 * 1024 * 1024) return "feedbackScreenshotSizeError";
+  return "";
+}
+
+async function uploadFeedbackScreenshot(file, path, context) {
+  const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+  return feedbackApiRequest(
+    `/storage/v1/object/feedback-attachments/${encodedPath}`,
+    context,
+    { method: "POST", body: file, upsert: false }
+  );
+}
+
+async function removeFeedbackScreenshot(path, context) {
+  const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+  return feedbackApiRequest(
+    `/storage/v1/object/feedback-attachments/${encodedPath}`,
+    context,
+    { method: "DELETE" }
+  );
+}
+
+async function submitAdminFeedback(event) {
+  event.preventDefault();
+  if (feedbackIsSubmitting || !feedbackForm.reportValidity()) return;
+
+  const subjectInput = document.getElementById("feedbackSubject");
+  if (!subjectInput.value.trim()) {
+    subjectInput.setCustomValidity(translate("feedbackRequiredText"));
+    subjectInput.reportValidity();
+    subjectInput.setCustomValidity("");
+    return;
+  }
+  if (!feedbackMessage.value.trim()) {
+    feedbackMessage.setCustomValidity(translate("feedbackRequiredText"));
+    feedbackMessage.reportValidity();
+    feedbackMessage.setCustomValidity("");
+    return;
+  }
+
+  const file = feedbackScreenshot.files[0] || null;
+  const fileError = validateFeedbackScreenshot(file);
+  if (fileError) {
+    setFeedbackStatus(feedbackStatus, fileError, "error");
+    return;
+  }
+
+  feedbackIsSubmitting = true;
+  sendFeedbackButton.disabled = true;
+  setFeedbackStatus(feedbackStatus, "feedbackSubmitLoading", "");
+  let uploadedPath = "";
+  let context;
+  let emailNotificationFailed = false;
+  try {
+    context = await getFeedbackAuthContext();
+    if (!window.crypto || typeof window.crypto.randomUUID !== "function") {
+      throw new Error("Secure random UUID generation is not available");
+    }
+    const submissionId = window.crypto.randomUUID();
+    let attachmentPath = null;
+    if (file) {
+      const extension = file.type === "image/jpeg" ? "jpg" : file.type.slice("image/".length);
+      attachmentPath = `${context.userId}/${submissionId}/screenshot.${extension}`;
+      uploadedPath = attachmentPath;
+      await uploadFeedbackScreenshot(file, attachmentPath, context);
+    }
+
+    const submission = {
+      id: submissionId,
+      subject: document.getElementById("feedbackSubject").value.trim(),
+      category: document.getElementById("feedbackCategory").value,
+      priority: document.getElementById("feedbackPriority").value,
+      message: feedbackMessage.value.trim(),
+      attachment_path: attachmentPath
+    };
+    await feedbackApiRequest(
+      "/rest/v1/feedback_submissions",
+      context,
+      {
+        method: "POST",
+        prefer: "return=minimal",
+        body: [submission]
+      }
+    );
+    uploadedPath = "";
+    try {
+      await notifyFeedbackAdministrator(submission, context);
+    } catch (error) {
+      console.error("Feedback was saved, but its administrator notification failed.", error);
+      emailNotificationFailed = true;
     }
     feedbackForm.reset();
-    feedbackStatus.className = "feedback-status is-success";
-    feedbackStatus.textContent = translate("feedbackSuccess");
+    updateFeedbackCharacterCount();
+    setFeedbackStatus(
+      feedbackStatus,
+      emailNotificationFailed ? "feedbackEmailWarning" : "feedbackSuccess",
+      emailNotificationFailed ? "warning" : "success"
+    );
+    if (feedbackActiveView === "history") void loadFeedbackHistory();
   } catch (error) {
-    console.error("Could not send feedback to the administrator.", error);
-    feedbackStatus.className = "feedback-status is-error";
-    feedbackStatus.textContent = translate("feedbackError");
+    console.error("Could not submit feedback.", error);
+    if (uploadedPath && context) {
+      try {
+        await removeFeedbackScreenshot(uploadedPath, context);
+      } catch (cleanupError) {
+        console.error("Could not remove an unlinked feedback screenshot.", cleanupError);
+      }
+    }
+    setFeedbackStatus(feedbackStatus, "feedbackError", "error");
   } finally {
+    feedbackIsSubmitting = false;
     sendFeedbackButton.disabled = false;
   }
 }
@@ -4411,9 +6253,74 @@ sidebarCollapseToggle.addEventListener("click", () => {
 sidebarUserButton.addEventListener("click", () => {
   setSidebarUserMenuOpen(sidebarUserMenu.hidden);
 });
+sidebarAdminFeedbackButton.addEventListener("click", () => {
+  void openAdminFeedbackDashboard();
+});
 sidebarAdminLogoutButton.addEventListener("click", () => {
   setSidebarUserMenuOpen(false);
   void signOutAdmin();
+});
+document.querySelectorAll("[data-admin-feedback-view]").forEach((button) => {
+  button.addEventListener("click", () => {
+    showAdminFeedbackView(button.dataset.adminFeedbackView);
+  });
+});
+document.getElementById("adminFeedbackReturn").addEventListener("click", closeAdminFeedbackDashboard);
+document.getElementById("adminFeedbackRefresh").addEventListener("click", () => {
+  adminFeedbackCurrentPage = 1;
+  void loadAdminFeedbackPage();
+});
+adminFeedbackSearch.addEventListener("input", () => {
+  window.clearTimeout(adminFeedbackSearchTimer);
+  adminFeedbackCurrentPage = 1;
+  adminFeedbackSearchTimer = window.setTimeout(() => {
+    void loadAdminFeedbackPage();
+  }, 250);
+});
+[adminFeedbackCategory, adminFeedbackPriority, adminFeedbackStatus, adminFeedbackSort].forEach((filter) => {
+  filter.addEventListener("change", () => {
+    adminFeedbackCurrentPage = 1;
+    void loadAdminFeedbackPage();
+  });
+});
+document.getElementById("adminFeedbackPrevious").addEventListener("click", () => {
+  if (adminFeedbackCurrentPage <= 1) return;
+  adminFeedbackCurrentPage -= 1;
+  void loadAdminFeedbackPage();
+});
+document.getElementById("adminFeedbackNext").addEventListener("click", () => {
+  const pageCount = Math.max(1, Math.ceil(adminFeedbackTotalCount / adminFeedbackPageSize));
+  if (adminFeedbackCurrentPage >= pageCount) return;
+  adminFeedbackCurrentPage += 1;
+  void loadAdminFeedbackPage();
+});
+adminFeedbackRecordList.addEventListener("click", (event) => {
+  const button = event.target instanceof Element
+    ? event.target.closest("[data-admin-feedback-open]")
+    : null;
+  if (button) openAdminFeedbackRecord(button.dataset.adminFeedbackOpen);
+});
+document.getElementById("adminFeedbackDetailBack").addEventListener("click", () => {
+  showAdminFeedbackView("list");
+});
+document.getElementById("adminFeedbackConfirmCancel").addEventListener("click", () => {
+  adminFeedbackPendingAction = null;
+  adminFeedbackConfirmDialog.close();
+});
+document.getElementById("adminFeedbackConfirmAccept").addEventListener("click", () => {
+  const action = adminFeedbackPendingAction;
+  adminFeedbackPendingAction = null;
+  adminFeedbackConfirmDialog.close();
+  if (action) void applyAdminFeedbackAction(action);
+});
+adminFeedbackConfirmDialog.addEventListener("cancel", () => {
+  adminFeedbackPendingAction = null;
+});
+adminFeedbackConfirmDialog.addEventListener("click", (event) => {
+  if (event.target === adminFeedbackConfirmDialog) {
+    adminFeedbackPendingAction = null;
+    adminFeedbackConfirmDialog.close();
+  }
 });
 document.addEventListener("click", (event) => {
   if (event.target instanceof Node && !sidebarUserSection.contains(event.target)) {
@@ -4759,18 +6666,68 @@ document.getElementById("aboutButton").addEventListener("click", () => {
   aboutDialog.showModal();
 });
 document.getElementById("feedbackButton").addEventListener("click", () => {
-  feedbackStatus.className = "feedback-status";
-  feedbackStatus.textContent = "";
   feedbackDialog.showModal();
-  document.getElementById("feedbackName").focus();
+  void openFeedbackWorkspace();
 });
 document.getElementById("closeFeedback").addEventListener("click", () => {
   feedbackDialog.close();
 });
-document.getElementById("cancelFeedback").addEventListener("click", () => {
-  feedbackDialog.close();
-});
+feedbackAuthForm.addEventListener("submit", submitFeedbackSignIn);
 feedbackForm.addEventListener("submit", submitAdminFeedback);
+document.getElementById("feedbackSignOut").addEventListener("click", () => {
+  void signOutFeedbackUser();
+});
+document.getElementById("feedbackSubmitTab").addEventListener("click", () => {
+  setFeedbackView("submit");
+});
+document.getElementById("feedbackHistoryTab").addEventListener("click", () => {
+  setFeedbackView("history");
+});
+feedbackNotificationButton.addEventListener("click", () => {
+  void toggleFeedbackNotificationDropdown();
+});
+feedbackNotificationMarkAll.addEventListener("click", () => {
+  void markFeedbackNotificationRead(null, true);
+});
+document.addEventListener("click", (event) => {
+  if (!feedbackNotificationContainer.contains(event.target)) {
+    feedbackNotificationDropdown.hidden = true;
+    feedbackNotificationButton.setAttribute("aria-expanded", "false");
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !feedbackNotificationDropdown.hidden) {
+    feedbackNotificationDropdown.hidden = true;
+    feedbackNotificationButton.setAttribute("aria-expanded", "false");
+    feedbackNotificationButton.focus();
+  }
+});
+window.addEventListener("resize", () => {
+  if (!feedbackNotificationDropdown.hidden) positionFeedbackNotificationDropdown();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && hasFeedbackNotificationSession()) {
+    void loadFeedbackNotifications({ silent: true });
+  }
+});
+window.addEventListener("focus", () => {
+  if (hasFeedbackNotificationSession()) void loadFeedbackNotifications({ silent: true });
+});
+window.setInterval(() => {
+  if (document.visibilityState === "visible" && hasFeedbackNotificationSession()) {
+    void loadFeedbackNotifications({ silent: true });
+  }
+}, 60000);
+document.getElementById("feedbackDetailBack").addEventListener("click", () => {
+  setFeedbackView("history");
+});
+document.getElementById("feedbackSearch").addEventListener("input", renderFeedbackHistory);
+document.getElementById("feedbackCategoryFilter").addEventListener("change", renderFeedbackHistory);
+document.getElementById("feedbackStatusFilter").addEventListener("change", renderFeedbackHistory);
+feedbackMessage.addEventListener("input", updateFeedbackCharacterCount);
+document.getElementById("feedbackSubject").addEventListener("input", (event) => {
+  event.currentTarget.setCustomValidity("");
+});
 feedbackDialog.addEventListener("click", (event) => {
   if (event.target === feedbackDialog) feedbackDialog.close();
 });

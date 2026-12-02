@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="Dragon Calculator">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="preload" href="fonts/NotoSansKhmer-Khmer.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=feedback-v2">
+  <link rel="stylesheet" href="styles.css?v=feedback-ui-polish-v1">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dragon Calculator">
   <meta property="og:title" content="Dragon Calculator | កម្មវិធីគណនាតម្លៃ និងការលក់">
@@ -56,6 +56,25 @@
           <small class="brand-tagline" data-i18n="brandTagline">ភាពអាចទៅរួច</small>
         </span>
       </span>
+      <div class="brand-actions">
+        <div class="feedback-notifications" id="feedbackNotificationContainer">
+          <button class="feedback-notification-bell" id="feedbackNotificationButton" type="button" aria-label="ការជូនដំណឹង" data-i18n-aria-label="feedbackNotifications" aria-expanded="false" aria-controls="feedbackNotificationDropdown">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+              <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M10 21h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+            </svg>
+            <span class="feedback-notification-count" id="feedbackNotificationCount" hidden></span>
+          </button>
+          <section class="feedback-notification-dropdown" id="feedbackNotificationDropdown" aria-label="ការជូនដំណឹង" data-i18n-aria-label="feedbackNotifications" hidden>
+            <header class="feedback-notification-header">
+              <h2 data-i18n="feedbackNotifications">ការជូនដំណឹង</h2>
+              <button class="feedback-notification-mark-all" id="feedbackNotificationMarkAll" type="button" data-i18n="feedbackNotificationMarkAll" hidden>សម្គាល់ថាបានអានទាំងអស់</button>
+            </header>
+            <p class="feedback-notification-status" id="feedbackNotificationStatus" role="status" aria-live="polite"></p>
+            <div class="feedback-notification-list" id="feedbackNotificationList" role="list"></div>
+          </section>
+        </div>
+      </div>
       <button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-expanded="false" aria-controls="functionToolbar" aria-label="បើកម៉ឺនុយ" data-i18n-aria-label="openMenu">
         <span aria-hidden="true">☰</span>
       </button>
@@ -186,12 +205,141 @@
               <small id="sidebarUserMenuDetails" data-i18n="normalUserDetails">អ្នកប្រើធម្មតា · មើលតែប៉ុណ្ណោះ</small>
             </span>
           </div>
+          <button class="sidebar-user-menu-action" id="sidebarAdminFeedbackButton" type="button" data-i18n="adminFeedbackNav" hidden>
+            គ្រប់គ្រងមតិត្រឡប់
+          </button>
           <button class="sidebar-user-menu-action" id="sidebarAdminLogoutButton" type="button" data-i18n="adminLogout" hidden>
             ចាកចេញពី Admin
           </button>
         </div>
       </div>
     </div>
+
+    <section class="tool-panel feedback-admin-dashboard" id="adminFeedbackDashboard" aria-labelledby="adminFeedbackTitle" hidden>
+      <div class="admin-feedback-layout">
+        <aside class="admin-feedback-sidebar">
+          <div class="admin-feedback-brand">
+            <span class="admin-feedback-brand-icon" aria-hidden="true">✉</span>
+            <div>
+              <strong data-i18n="adminFeedbackBrand">Feedback Admin</strong>
+              <small data-i18n="adminFeedbackSubtitle">មជ្ឈមណ្ឌលគ្រប់គ្រងមតិ</small>
+            </div>
+          </div>
+          <nav class="admin-feedback-nav" aria-label="Admin feedback navigation" data-i18n-aria-label="adminFeedbackNavLabel">
+            <button type="button" class="admin-feedback-nav-item is-active" data-admin-feedback-view="overview" aria-current="page">
+              <span aria-hidden="true">▦</span><span data-i18n="adminFeedbackOverview">ទិដ្ឋភាពទូទៅ</span>
+            </button>
+            <button type="button" class="admin-feedback-nav-item" data-admin-feedback-view="list">
+              <span aria-hidden="true">☷</span><span data-i18n="adminFeedbackQueue">បញ្ជីមតិ</span>
+            </button>
+          </nav>
+          <button class="admin-feedback-back-link" id="adminFeedbackReturn" type="button">
+            <span aria-hidden="true">←</span><span data-i18n="adminFeedbackReturn">ត្រឡប់ទៅកម្មវិធី</span>
+          </button>
+        </aside>
+
+        <div class="admin-feedback-main">
+          <header class="admin-feedback-topbar">
+            <div>
+              <span class="admin-feedback-eyebrow" data-i18n="adminFeedbackBrand">Feedback Admin</span>
+              <h1 id="adminFeedbackTitle" data-i18n="adminFeedbackOverview">ទិដ្ឋភាពទូទៅ</h1>
+            </div>
+            <span class="admin-feedback-identity" id="adminFeedbackIdentity"></span>
+          </header>
+
+          <section class="admin-feedback-view" id="adminFeedbackOverviewView">
+            <p class="admin-feedback-status" id="adminFeedbackOverviewStatus" role="status" aria-live="polite"></p>
+            <div class="admin-feedback-stats" aria-label="Feedback totals" data-i18n-aria-label="adminFeedbackStatsLabel">
+              <article class="admin-feedback-stat"><span data-i18n="adminFeedbackTotal">សរុបមតិ</span><strong id="adminFeedbackTotal">—</strong></article>
+              <article class="admin-feedback-stat is-pending"><span data-i18n="feedbackStatusPending">កំពុងរង់ចាំ</span><strong id="adminFeedbackPending">—</strong></article>
+              <article class="admin-feedback-stat is-reviewing"><span data-i18n="feedbackStatusReviewing">កំពុងពិនិត្យ</span><strong id="adminFeedbackReviewing">—</strong></article>
+              <article class="admin-feedback-stat is-resolved"><span data-i18n="feedbackStatusResolved">បានដោះស្រាយ</span><strong id="adminFeedbackResolved">—</strong></article>
+              <article class="admin-feedback-stat is-rejected"><span data-i18n="feedbackStatusRejected">បានបដិសេធ</span><strong id="adminFeedbackRejected">—</strong></article>
+              <article class="admin-feedback-stat is-urgent"><span data-i18n="adminFeedbackUrgent">មតិបន្ទាន់</span><strong id="adminFeedbackUrgent">—</strong></article>
+            </div>
+            <section class="admin-feedback-activity">
+              <div class="admin-feedback-section-heading">
+                <div>
+                  <h2 data-i18n="adminFeedbackRecentActivity">សកម្មភាព Admin ថ្មីៗ</h2>
+                  <p data-i18n="adminFeedbackActivityDescription">កំណត់ត្រាស្ថានភាព និងការឆ្លើយតប</p>
+                </div>
+                <button class="admin-feedback-text-button" type="button" data-admin-feedback-view="list" data-i18n="adminFeedbackViewQueue">មើលបញ្ជីមតិ</button>
+              </div>
+              <p class="admin-feedback-status" id="adminFeedbackActivityStatus" role="status" aria-live="polite"></p>
+              <div class="admin-feedback-activity-list" id="adminFeedbackActivityList"></div>
+            </section>
+          </section>
+
+          <section class="admin-feedback-view" id="adminFeedbackListView" hidden>
+            <div class="admin-feedback-section-heading admin-feedback-list-heading">
+              <div>
+                <h2 data-i18n="adminFeedbackQueue">បញ្ជីមតិ</h2>
+                <p data-i18n="adminFeedbackQueueDescription">ស្វែងរក និងគ្រប់គ្រងមតិពីអ្នកប្រើ</p>
+              </div>
+              <button class="admin-feedback-refresh" id="adminFeedbackRefresh" type="button" data-i18n="adminFeedbackRefresh">ផ្ទុកឡើងវិញ</button>
+            </div>
+            <div class="admin-feedback-filters">
+              <label class="field" for="adminFeedbackSearch">
+                <span data-i18n="feedbackSearchLabel">ស្វែងរក</span>
+                <input id="adminFeedbackSearch" type="search" data-i18n-placeholder="adminFeedbackSearchPlaceholder" placeholder="ស្វែងរកតាមប្រធានបទ ឬសារ">
+              </label>
+              <label class="field" for="adminFeedbackCategory">
+                <span data-i18n="feedbackCategoryLabel">ប្រភេទ</span>
+                <select id="adminFeedbackCategory">
+                  <option value="" data-i18n="feedbackFilterAllCategories">គ្រប់ប្រភេទ</option>
+                  <option value="Bug Report" data-i18n="feedbackCategoryBug">រាយការណ៍បញ្ហា</option>
+                  <option value="Suggestion" data-i18n="feedbackCategorySuggestion">សំណើ</option>
+                  <option value="Improvement" data-i18n="feedbackCategoryImprovement">ការកែលម្អ</option>
+                  <option value="Other" data-i18n="feedbackCategoryOther">ផ្សេងៗ</option>
+                </select>
+              </label>
+              <label class="field" for="adminFeedbackPriority">
+                <span data-i18n="feedbackPriorityLabel">អាទិភាព</span>
+                <select id="adminFeedbackPriority">
+                  <option value="" data-i18n="adminFeedbackAllPriorities">គ្រប់អាទិភាព</option>
+                  <option value="Low" data-i18n="feedbackPriorityLow">ទាប</option>
+                  <option value="Medium" data-i18n="feedbackPriorityMedium">មធ្យម</option>
+                  <option value="High" data-i18n="feedbackPriorityHigh">ខ្ពស់</option>
+                  <option value="Urgent" data-i18n="feedbackPriorityUrgent">បន្ទាន់</option>
+                </select>
+              </label>
+              <label class="field" for="adminFeedbackStatus">
+                <span data-i18n="feedbackStatusLabel">ស្ថានភាព</span>
+                <select id="adminFeedbackStatus">
+                  <option value="" data-i18n="adminFeedbackAllStatuses">គ្រប់ស្ថានភាព</option>
+                  <option value="pending" data-i18n="feedbackStatusPending">កំពុងរង់ចាំ</option>
+                  <option value="reviewing" data-i18n="feedbackStatusReviewing">កំពុងពិនិត្យ</option>
+                  <option value="resolved" data-i18n="feedbackStatusResolved">បានដោះស្រាយ</option>
+                  <option value="rejected" data-i18n="feedbackStatusRejected">បានបដិសេធ</option>
+                </select>
+              </label>
+              <label class="field" for="adminFeedbackSort">
+                <span data-i18n="adminFeedbackSort">តម្រៀប</span>
+                <select id="adminFeedbackSort">
+                  <option value="newest" data-i18n="adminFeedbackNewest">ថ្មីបំផុតមុន</option>
+                  <option value="oldest" data-i18n="adminFeedbackOldest">ចាស់បំផុតមុន</option>
+                </select>
+              </label>
+            </div>
+            <p class="admin-feedback-status" id="adminFeedbackListStatus" role="status" aria-live="polite"></p>
+            <div class="admin-feedback-record-list" id="adminFeedbackRecordList" role="list"></div>
+            <nav class="admin-feedback-pagination" id="adminFeedbackPagination" aria-label="Feedback pages" data-i18n-aria-label="adminFeedbackPaginationLabel" hidden>
+              <button class="secondary-button" id="adminFeedbackPrevious" type="button" data-i18n="adminFeedbackPrevious">មុន</button>
+              <span id="adminFeedbackPageStatus"></span>
+              <button class="secondary-button" id="adminFeedbackNext" type="button" data-i18n="adminFeedbackNext">បន្ទាប់</button>
+            </nav>
+          </section>
+
+          <section class="admin-feedback-view" id="adminFeedbackDetailView" hidden>
+            <button class="admin-feedback-back-link admin-feedback-detail-back" id="adminFeedbackDetailBack" type="button">
+              <span aria-hidden="true">←</span><span data-i18n="adminFeedbackBackToQueue">ត្រឡប់ទៅបញ្ជីមតិ</span>
+            </button>
+            <p class="admin-feedback-status" id="adminFeedbackDetailStatus" role="status" aria-live="polite"></p>
+            <div id="adminFeedbackDetailContent"></div>
+          </section>
+        </div>
+      </div>
+    </section>
 
     <section class="tool-panel calculator-dashboard" id="calculatePanel" role="tabpanel" aria-labelledby="calculateTab">
       <h2 data-i18n="calculateHeading">មុខងារគណនា</h2>
@@ -845,6 +993,21 @@
     </footer>
   </main>
 
+    <dialog class="calculator-dialog role-dialog admin-feedback-confirm-dialog" id="adminFeedbackConfirmDialog" aria-labelledby="adminFeedbackConfirmTitle">
+      <header class="calculator-dialog-header">
+        <div>
+          <h2 id="adminFeedbackConfirmTitle" data-i18n="adminFeedbackConfirmTitle">បញ្ជាក់សកម្មភាព</h2>
+        </div>
+      </header>
+      <div class="admin-feedback-confirm-content">
+        <p id="adminFeedbackConfirmMessage" data-i18n="adminFeedbackConfirmMessage">តើអ្នកប្រាកដថាចង់អនុវត្តសកម្មភាពនេះទេ?</p>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="adminFeedbackConfirmCancel" type="button" data-i18n="adminFeedbackCancel">បោះបង់</button>
+          <button class="primary-button" id="adminFeedbackConfirmAccept" type="button" data-i18n="adminFeedbackConfirmTitle">បញ្ជាក់សកម្មភាព</button>
+        </div>
+      </div>
+    </dialog>
+
     <dialog class="calculator-dialog role-dialog" id="roleDialog" aria-labelledby="roleDialogTitle">
       <header class="calculator-dialog-header">
         <div>
@@ -1064,32 +1227,118 @@
     <header class="about-header">
       <div>
         <span class="eyebrow" data-i18n="feedbackButton">មតិទៅកាន់អ្នកគ្រប់គ្រង</span>
-        <h2 id="feedbackTitle" data-i18n="feedbackTitle">ផ្ញើមតិយោបល់ទៅអ្នកគ្រប់គ្រង</h2>
-        <p data-i18n="feedbackDescription">មតិយោបល់របស់អ្នកនឹងត្រូវផ្ញើទៅអ្នកគ្រប់គ្រង។</p>
+          <h2 id="feedbackTitle" data-i18n="feedbackTitle">មតិត្រឡប់ និងសំណើ</h2>
+          <p data-i18n="feedbackDescription">ចែករំលែកមតិយោបល់ ឬសំណើរបស់អ្នកជាមួយក្រុមការងារ។</p>
       </div>
       <button class="dialog-close" id="closeFeedback" type="button" aria-label="បិទ" data-i18n-aria-label="close">×</button>
     </header>
-    <form class="feedback-form" id="feedbackForm">
-      <label class="field" for="feedbackName">
-        <span data-i18n="feedbackNameLabel">ឈ្មោះ (មិនចាំបាច់)</span>
-        <input id="feedbackName" name="name" type="text" maxlength="100" autocomplete="name">
-      </label>
-      <label class="field" for="feedbackEmail">
-        <span data-i18n="feedbackEmailLabel">អ៊ីមែល (មិនចាំបាច់)</span>
-        <input id="feedbackEmail" name="email" type="email" maxlength="254" autocomplete="email">
-      </label>
-      <label class="field" for="feedbackMessage">
-        <span data-i18n="feedbackMessageLabel">មតិយោបល់</span>
-        <textarea id="feedbackMessage" name="message" rows="6" minlength="5" maxlength="4000" required></textarea>
-      </label>
-      <div class="feedback-honeypot" aria-hidden="true">
-        <label for="feedbackWebsite">Website</label>
-        <input id="feedbackWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+      <div class="feedback-auth-panel" id="feedbackAuthPanel" hidden>
+        <p data-i18n="feedbackSignInDescription">សូមចូលគណនី ដើម្បីផ្ញើមតិ និងមើលប្រវត្តិរបស់អ្នក។</p>
+        <form class="feedback-form" id="feedbackAuthForm">
+          <label class="field" for="feedbackAuthEmail">
+            <span data-i18n="feedbackAuthEmailLabel">អ៊ីមែល</span>
+            <input id="feedbackAuthEmail" name="email" type="email" maxlength="254" autocomplete="username" required>
+          </label>
+          <label class="field" for="feedbackAuthPassword">
+            <span data-i18n="feedbackAuthPasswordLabel">ពាក្យសម្ងាត់</span>
+            <input id="feedbackAuthPassword" name="password" type="password" autocomplete="current-password" required>
+          </label>
+          <p class="feedback-status" id="feedbackAuthStatus" role="status" aria-live="polite"></p>
+          <div class="dialog-actions">
+            <button class="primary-button" id="feedbackSignIn" type="submit" data-i18n="feedbackSignIn">ចូលគណនី</button>
+          </div>
+        </form>
       </div>
-      <p class="feedback-status" id="feedbackStatus" role="status" aria-live="polite"></p>
-      <div class="dialog-actions">
-        <button class="secondary-button" id="cancelFeedback" type="button" data-i18n="feedbackCancel">បោះបង់</button>
-        <button class="primary-button" id="sendFeedback" type="submit" data-i18n="feedbackSend">ផ្ញើមតិ</button>
+      <div class="feedback-workspace" id="feedbackWorkspace" hidden>
+        <div class="feedback-account-bar">
+          <span id="feedbackAccountLabel"></span>
+          <button class="secondary-button" id="feedbackSignOut" type="button" data-i18n="feedbackSignOut">ចាកចេញ</button>
+        </div>
+        <nav class="feedback-tabs" aria-label="Feedback sections" data-i18n-aria-label="feedbackSections">
+          <button class="feedback-tab is-active" id="feedbackSubmitTab" type="button" aria-controls="feedbackSubmitView" aria-selected="true" data-i18n="feedbackNewTab">ផ្ញើមតិថ្មី</button>
+          <button class="feedback-tab" id="feedbackHistoryTab" type="button" aria-controls="feedbackHistoryView" aria-selected="false" data-i18n="feedbackHistoryTab">មតិរបស់ខ្ញុំ</button>
+        </nav>
+        <section class="feedback-view" id="feedbackSubmitView">
+          <form class="feedback-form" id="feedbackForm">
+            <label class="field" for="feedbackSubject">
+              <span data-i18n="feedbackSubjectLabel">ប្រធានបទ</span>
+              <input id="feedbackSubject" name="subject" type="text" maxlength="200" required>
+            </label>
+            <div class="feedback-field-grid">
+              <label class="field" for="feedbackCategory">
+                <span data-i18n="feedbackCategoryLabel">ប្រភេទ</span>
+                <select id="feedbackCategory" name="category" required>
+                  <option value="" data-i18n="feedbackSelectOption">ជ្រើសរើស</option>
+                  <option value="Bug Report" data-i18n="feedbackCategoryBug">រាយការណ៍បញ្ហា</option>
+                  <option value="Suggestion" data-i18n="feedbackCategorySuggestion">សំណើ</option>
+                  <option value="Improvement" data-i18n="feedbackCategoryImprovement">ការកែលម្អ</option>
+                  <option value="Other" data-i18n="feedbackCategoryOther">ផ្សេងៗ</option>
+                </select>
+              </label>
+              <label class="field" for="feedbackPriority">
+                <span data-i18n="feedbackPriorityLabel">អាទិភាព</span>
+                <select id="feedbackPriority" name="priority" required>
+                  <option value="" data-i18n="feedbackSelectOption">ជ្រើសរើស</option>
+                  <option value="Low" data-i18n="feedbackPriorityLow">ទាប</option>
+                  <option value="Medium" data-i18n="feedbackPriorityMedium">មធ្យម</option>
+                  <option value="High" data-i18n="feedbackPriorityHigh">ខ្ពស់</option>
+                  <option value="Urgent" data-i18n="feedbackPriorityUrgent">បន្ទាន់</option>
+                </select>
+              </label>
+            </div>
+            <label class="field" for="feedbackMessage">
+              <span data-i18n="feedbackMessageLabel">សារលម្អិត</span>
+              <textarea id="feedbackMessage" name="message" rows="5" minlength="1" maxlength="4000" required></textarea>
+              <small class="feedback-character-count" id="feedbackCharacterCount">0 / 4000</small>
+            </label>
+            <label class="field" for="feedbackScreenshot">
+              <span data-i18n="feedbackScreenshotLabel">រូបថតអេក្រង់ (ជាជម្រើស)</span>
+              <input id="feedbackScreenshot" name="screenshot" type="file" accept="image/png,image/jpeg,image/webp">
+              <small data-i18n="feedbackScreenshotHint">PNG, JPG ឬ WEBP · រហូតដល់ 5 MB</small>
+            </label>
+            <p class="feedback-status" id="feedbackStatus" role="status" aria-live="polite"></p>
+            <div class="dialog-actions">
+              <button class="primary-button" id="sendFeedback" type="submit" data-i18n="feedbackSend">បញ្ជូនមតិ</button>
+            </div>
+          </form>
+        </section>
+        <section class="feedback-view" id="feedbackHistoryView" hidden>
+          <div class="feedback-filters">
+            <label class="field" for="feedbackSearch">
+              <span data-i18n="feedbackSearchLabel">ស្វែងរក</span>
+              <input id="feedbackSearch" type="search" data-i18n-placeholder="feedbackSearchPlaceholder" placeholder="ស្វែងរកតាមប្រធានបទ ឬសារ">
+            </label>
+            <label class="field" for="feedbackCategoryFilter">
+              <span data-i18n="feedbackCategoryLabel">ប្រភេទ</span>
+              <select id="feedbackCategoryFilter">
+                <option value="" data-i18n="feedbackFilterAllCategories">គ្រប់ប្រភេទ</option>
+                <option value="Bug Report" data-i18n="feedbackCategoryBug">រាយការណ៍បញ្ហា</option>
+                <option value="Suggestion" data-i18n="feedbackCategorySuggestion">សំណើ</option>
+                <option value="Improvement" data-i18n="feedbackCategoryImprovement">ការកែលម្អ</option>
+                <option value="Other" data-i18n="feedbackCategoryOther">ផ្សេងៗ</option>
+              </select>
+            </label>
+            <label class="field" for="feedbackStatusFilter">
+              <span data-i18n="feedbackStatusLabel">ស្ថានភាព</span>
+              <select id="feedbackStatusFilter">
+                <option value="" data-i18n="feedbackFilterAllStatuses">គ្រប់ស្ថានភាព</option>
+                <option value="pending" data-i18n="feedbackStatusPending">កំពុងរង់ចាំ</option>
+                <option value="reviewing" data-i18n="feedbackStatusReviewing">កំពុងពិនិត្យ</option>
+                <option value="resolved" data-i18n="feedbackStatusResolved">បានដោះស្រាយ</option>
+                <option value="rejected" data-i18n="feedbackStatusRejected">បដិសេធ</option>
+              </select>
+            </label>
+          </div>
+          <p class="feedback-status" id="feedbackHistoryStatus" role="status" aria-live="polite"></p>
+          <div class="feedback-list" id="feedbackList" role="list"></div>
+        </section>
+        <section class="feedback-view" id="feedbackDetailView" hidden>
+          <button class="feedback-back-button" id="feedbackDetailBack" type="button">
+            <span aria-hidden="true">←</span>
+            <span data-i18n="feedbackBackToHistory">ត្រឡប់ទៅមតិរបស់ខ្ញុំ</span>
+          </button>
+          <div id="feedbackDetailContent"></div>
+        </section>
       </div>
     </form>
   </dialog>
@@ -1108,6 +1357,6 @@
   </dialog>
 
   <script src="supabase-config.js?v=admin-password-setup-v1" defer></script>
-  <script src="script.js?v=feedback-v2" defer></script>
+  <script src="script.js?v=feedback-notifications-v1" defer></script>
 </body>
 </html>

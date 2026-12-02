@@ -100,10 +100,26 @@ Deno.serve(async (request) => {
     return jsonResponse({ error: "Invalid JSON request." }, 400);
   }
 
-  const allowedFields = new Set(["name", "email", "message", "website"]);
+  const allowedFields = new Set([
+    "name",
+    "email",
+    "message",
+    "website",
+    "subject",
+    "category",
+    "priority",
+  ]);
   if (
     Object.keys(payload).some((key) => !allowedFields.has(key)) ||
-    ["name", "email", "message", "website"].some((key) =>
+    [
+      "name",
+      "email",
+      "message",
+      "website",
+      "subject",
+      "category",
+      "priority",
+    ].some((key) =>
       payload[key] !== undefined && typeof payload[key] !== "string"
     )
   ) {
@@ -117,10 +133,27 @@ Deno.serve(async (request) => {
   const website = typeof payload.website === "string"
     ? payload.website.trim()
     : "";
+  const subject = typeof payload.subject === "string"
+    ? payload.subject.trim()
+    : "";
+  const category = typeof payload.category === "string"
+    ? payload.category.trim()
+    : "";
+  const priority = typeof payload.priority === "string"
+    ? payload.priority.trim()
+    : "";
   if (website) return jsonResponse({ error: "Invalid submission." }, 400);
   if (
-    name.length > 100 || email.length > 254 || message.length < 5 ||
+    name.length > 100 || email.length > 254 || subject.length > 200 ||
+    message.length < 1 ||
     message.length > 4000
+  ) {
+    return jsonResponse({ error: "Please check the feedback fields." }, 400);
+  }
+  if (
+    (category &&
+      !["Bug Report", "Suggestion", "Improvement", "Other"].includes(category)) ||
+    (priority && !["Low", "Medium", "High", "Urgent"].includes(priority))
   ) {
     return jsonResponse({ error: "Please check the feedback fields." }, 400);
   }
@@ -140,9 +173,13 @@ Deno.serve(async (request) => {
   }
 
   const safeName = name.replace(/[\r\n]+/g, " ").slice(0, 100) || "Anonymous";
+  const safeSubject = subject.replace(/[\r\n]+/g, " ").slice(0, 200);
   const text = [
     `Feedback from: ${safeName}`,
     `Reply email: ${email || "Not provided"}`,
+    `Subject: ${safeSubject || "Not provided"}`,
+    `Category: ${category || "Not provided"}`,
+    `Priority: ${priority || "Not provided"}`,
     "",
     message,
   ].join("\n");
@@ -157,7 +194,7 @@ Deno.serve(async (request) => {
       body: JSON.stringify({
         from: sender,
         to: [recipient],
-        subject: "Dragon Calculator feedback",
+        subject: `Dragon Calculator feedback: ${safeSubject || "New submission"}`,
         reply_to: email || undefined,
         text,
       }),

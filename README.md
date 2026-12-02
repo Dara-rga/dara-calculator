@@ -40,3 +40,31 @@
 ការស្វែងរកកូដប្រើ `product-catalog.json` ដែលផ្ទុកព័ត៌មានពី `File/Quantity On Hand Report (67).xlsx`។ កូដទាំង 49,190 ជួរនៅក្នុង Report (68) មានព័ត៌មានត្រូវគ្នា ហើយបានបញ្ចូលកូដប្លែកទាំង 49,189 ក្នុង catalog (មានកូដស្ទួនមួយជួរ)។ អាចស្វែងរក Barcode និងកូដស្តុកដែលមានអក្សរ ឬសញ្ញាផ្សេងៗបាន ដោយបញ្ចូលដៃរហូតដល់ 50 តួអក្សរ។ សម្រាប់ Barcode លេខសុទ្ធ អាចវាយ 6 ខ្ទង់ចុងក្រោយដើម្បីបង្ហាញជម្រើសផលិតផលដែលមានកូដពេញ ហើយជ្រើសរើសផលិតផលត្រឹមត្រូវ។ មុខងារ `ស្វែងរកកូតឥវ៉ាន់` បង្ហាញកូដទាំងអស់ក្នុង Catalog ជាតារាងមាន Description, Category និង Brand; អាចស្វែងរក និងបើកមើលតាមទំព័រ។ ប្រសិនបើកូដលេខ 8–14 ខ្ទង់មិនមានក្នុង catalog ប្រព័ន្ធនឹងស្វែងរកបន្ថែមតាម Open Food Facts។ ឯកសារ Excel ដើមមិនត្រូវបានបង្ហោះទៅ repository ទេ។
 
 ការស្កេន Barcode តាមកាមេរ៉ាប្រើ [html5-qrcode](https://github.com/mebjas/html5-qrcode) (Apache-2.0) ហើយត្រូវការគេហទំព័រ HTTPS និងការអនុញ្ញាត Camera ពី browser។ បើមិនអាចប្រើកាមេរ៉ា អ្នកអាចបញ្ចូល Barcode ឬកូដដោយដៃបាន។
+
+## ផ្ញើមតិទៅកាន់អ្នកគ្រប់គ្រង
+
+មុខងារនេះផ្ញើមតិពី Sidebar តាម Supabase Edge Function ទៅអ៊ីមែល Gmail របស់អ្នកគ្រប់គ្រង ដោយប្រើ Resend។ មុនបើកប្រើ៖
+
+1. បង្កើតគណនី Resend និង verify domain/sender email ដែលនឹងប្រើក្នុង `FEEDBACK_FROM_EMAIL`។
+2. ក្នុង Supabase Dashboard បើក **Edge Functions → Secrets** ហើយកំណត់ `RESEND_API_KEY`, `FEEDBACK_RECIPIENT_EMAIL` (Gmail ដែលទទួលមតិ), `FEEDBACK_FROM_EMAIL` (sender ដែលបាន verify នៅ Resend) និង `FEEDBACK_ALLOWED_ORIGIN` (origin គេហទំព័រ ដូចជា `https://dara-rga.github.io`; កុំដាក់ path)។
+3. ដំឡើង និង login Supabase CLI រួច deploy function `send-feedback` ពីឫស repository៖
+
+   ```powershell
+   supabase login
+   supabase link --project-ref YOUR_PROJECT_REF
+   supabase functions deploy send-feedback
+   ```
+
+Function អនុញ្ញាតតែ origin ដែលបានកំណត់, កំណត់ទំហំ និងទម្រង់ទិន្នន័យ, មាន honeypot និងកម្រិតសំណើ។ `RESEND_API_KEY` និងព័ត៌មាន secret ផ្សេងៗត្រូវរក្សាទុកក្នុង Supabase Secrets ប៉ុណ្ណោះ; កុំដាក់ក្នុង `supabase-config.js` ឬ source code។
+
+## Feedback & Suggestion System
+
+មុខងារ Feedback ប្រើគណនី Supabase Auth អ៊ីមែល/ពាក្យសម្ងាត់ដែលមានស្រាប់។ Admin ត្រូវបង្កើត ឬអញ្ជើញគណនីអ្នកប្រើក្នុង **Authentication → Users**; មិនមាន public sign-up ទេ។ អ្នកប្រើអាចបញ្ជូនមតិ មើលប្រវត្តិរបស់ខ្លួន និងអានការឆ្លើយតបពី Admin។
+
+តារាង `feedback_submissions` ត្រូវបានបង្កើតដោយ migration `supabase/migrations/20261201213800_create_feedback_submissions.sql`។ បន្ទាប់ពីបានពិនិត្យ SQL រួច ដំណើរការ migration `supabase/migrations/20261201214100_feedback_attachments_and_user_defaults.sql` ក្នុង Supabase SQL Editor ដើម្បីកំណត់ `user_id` ដោយ `auth.uid()` និងបង្កើត private Storage bucket `feedback-attachments` ជាមួយ policies សម្រាប់រូបភាព។ អ្នកប្រើមិនអាចកំណត់ `user_id`, status ឬ Admin reply ពី browser បានទេ។ Admin permissions ប្រើ `app_metadata.role = 'admin'`.
+
+Screenshot គាំទ្រ PNG, JPG និង WEBP រហូតដល់ 5 MB។ Bucket ជា private; កុំដាក់ `service_role` ឬ Supabase secret key ក្នុង frontend។ ការជូនដំណឹងទៅអ៊ីមែល Admin បន្តប្រើ Edge Function `send-feedback` និង Resend ដែលបានកំណត់ខាងលើ។
+
+ផ្ទាំង **Feedback Admin** អនុញ្ញាតឱ្យ Admin ដែលបានចូលដោយគណនី `app_metadata.role = 'admin'` មើល ស្វែងរក ត្រង និងគ្រប់គ្រងមតិ។ មុនបើកប្រើ សូមពិនិត្យ និងដំណើរការ `supabase/migrations/20261201222300_feedback_admin_dashboard.sql` ក្នុង Supabase SQL Editor។ RPC សម្រាប់ទិន្នន័យ Admin ផ្ទៀងផ្ទាត់តួនាទីនៅ database, កំណត់សិទ្ធិ update ត្រឹម status/reply និងកត់ត្រាការផ្លាស់ប្តូរទាំងនេះក្នុង audit log។
+
+មុខងារជូនដំណឹង និងប្រវត្តិចម្លើយប្រើ migration `supabase/migrations/20261201224500_feedback_notifications_and_reply_history.sql`។ សូមពិនិត្យ SQL ហើយដំណើរការ migration នេះបន្ទាប់ពី migration Admin ខាងលើបានអនុវត្តរួច។ Trigger នៅ database កត់ត្រាចម្លើយ Admin និងបង្កើត notification ក្នុង transaction តែមួយ; RLS អនុញ្ញាតឱ្យអ្នកប្រើមើល និងសម្គាល់ថាបានអានតែ notification របស់ខ្លួន។ កម្មវិធីពិនិត្យ notification តាមចន្លោះ 60 វិនាទី ពេល tab សកម្ម និងផ្ទុកឡើងវិញពេលត្រឡប់មក tab ឬបើកបញ្ជី; មិនពឹងលើ Supabase Realtime ទេ។ ការឆ្លើយតបដែលមាន `replied_at` មុន migration ត្រូវបានបញ្ចូលទៅប្រវត្តិចម្លើយ ប៉ុន្តែមិនបង្កើត notification ចាស់ៗឡើងវិញទេ។
