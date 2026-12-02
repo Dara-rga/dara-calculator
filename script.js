@@ -5,15 +5,16 @@ const feedbackDialog = document.getElementById("feedbackDialog");
 const feedbackForm = document.getElementById("feedbackForm");
 const feedbackStatus = document.getElementById("feedbackStatus");
 const sendFeedbackButton = document.getElementById("sendFeedback");
-const feedbackAuthPanel = document.getElementById("feedbackAuthPanel");
-const feedbackAuthForm = document.getElementById("feedbackAuthForm");
-const feedbackAuthStatus = document.getElementById("feedbackAuthStatus");
 const feedbackWorkspace = document.getElementById("feedbackWorkspace");
+const feedbackAccountBar = document.querySelector(".feedback-account-bar");
+const feedbackTabs = document.querySelector(".feedback-tabs");
 const feedbackHistoryView = document.getElementById("feedbackHistoryView");
 const feedbackSubmitView = document.getElementById("feedbackSubmitView");
 const feedbackDetailView = document.getElementById("feedbackDetailView");
+const feedbackName = document.getElementById("feedbackName");
 const feedbackMessage = document.getElementById("feedbackMessage");
 const feedbackScreenshot = document.getElementById("feedbackScreenshot");
+const feedbackWebsite = document.getElementById("feedbackWebsite");
 const feedbackHistoryStatus = document.getElementById("feedbackHistoryStatus");
 const feedbackList = document.getElementById("feedbackList");
 const feedbackDetailContent = document.getElementById("feedbackDetailContent");
@@ -1344,7 +1345,9 @@ const translations = {
     aboutButton: "អំពីកម្មវិធី",
     feedbackButton: "មតិទៅកាន់អ្នកគ្រប់គ្រង",
     feedbackTitle: "មតិត្រឡប់ និងសំណើ",
-    feedbackDescription: "ចែករំលែកមតិយោបល់ ឬសំណើរបស់អ្នកជាមួយក្រុមការងារ។",
+    feedbackDescription: "ចែករំលែកមតិយោបល់ ឬសំណើបានដោយមិនចាំបាច់ចូលគណនី។",
+    feedbackNameLabel: "ឈ្មោះ",
+    feedbackGuestHelp: "មិនចាំបាច់មានអ៊ីមែល ឬពាក្យសម្ងាត់ទេ។",
     feedbackMessageLabel: "សារលម្អិត",
     feedbackSend: "បញ្ជូនមតិ",
     feedbackSending: "កំពុងបញ្ជូនមតិ...",
@@ -1352,12 +1355,6 @@ const translations = {
     feedbackError: "មិនអាចបញ្ជូនមតិបានទេ។ សូមព្យាយាមម្ដងទៀត។",
     feedbackRateLimited: "បានបញ្ជូនសំណើច្រើនពេក។ សូមព្យាយាមម្ដងទៀតនៅពេលក្រោយ។",
     feedbackUnavailable: "មិនអាចភ្ជាប់ទៅសេវាមតិត្រឡប់បានទេ។",
-    feedbackSignInDescription: "សូមចូលគណនី ដើម្បីផ្ញើមតិ និងមើលប្រវត្តិរបស់អ្នក។",
-    feedbackAuthEmailLabel: "អ៊ីមែល",
-    feedbackAuthPasswordLabel: "ពាក្យសម្ងាត់",
-    feedbackSignIn: "ចូលគណនី",
-    feedbackSignInLoading: "កំពុងចូលគណនី...",
-    feedbackSignInError: "ចូលគណនីមិនបានទេ។ សូមពិនិត្យអ៊ីមែល និងពាក្យសម្ងាត់។",
     feedbackSignOut: "ចាកចេញ",
     feedbackNewTab: "ផ្ញើមតិថ្មី",
     feedbackHistoryTab: "មតិរបស់ខ្ញុំ",
@@ -1472,7 +1469,7 @@ const translations = {
     adminFeedbackBackToQueue: "ត្រឡប់ទៅបញ្ជីមតិ",
     adminFeedbackDetails: "ព័ត៌មានមតិត្រឡប់",
     adminFeedbackSubmitter: "អ្នកផ្ញើ",
-    adminFeedbackEmailUnavailable: "មិនមានអ៊ីមែល",
+    adminFeedbackEmailUnavailable: "មិនមានឈ្មោះអ្នកផ្ញើ",
     adminFeedbackCurrentReply: "ចម្លើយ Admin បច្ចុប្បន្ន",
     adminFeedbackNoReply: "មិនទាន់មានចម្លើយទេ។",
     adminFeedbackChangeStatus: "ប្តូរស្ថានភាព",
@@ -1761,7 +1758,9 @@ const translations = {
     aboutButton: "About",
     feedbackButton: "Send feedback",
     feedbackTitle: "Feedback & Suggestions",
-    feedbackDescription: "Share your feedback or ideas with our team.",
+    feedbackDescription: "Share your feedback or ideas without signing in.",
+    feedbackNameLabel: "Name",
+    feedbackGuestHelp: "No email address or password is needed.",
     feedbackMessageLabel: "Message",
     feedbackSend: "Submit feedback",
     feedbackSending: "Submitting feedback...",
@@ -1769,12 +1768,6 @@ const translations = {
     feedbackError: "Could not submit feedback. Please try again.",
     feedbackRateLimited: "Too many requests. Please try again later.",
     feedbackUnavailable: "Could not connect to the feedback service.",
-    feedbackSignInDescription: "Sign in to submit feedback and view your history.",
-    feedbackAuthEmailLabel: "Email",
-    feedbackAuthPasswordLabel: "Password",
-    feedbackSignIn: "Sign in",
-    feedbackSignInLoading: "Signing in...",
-    feedbackSignInError: "Sign-in failed. Check your email and password.",
     feedbackSignOut: "Sign out",
     feedbackNewTab: "New feedback",
     feedbackHistoryTab: "My feedback",
@@ -1889,7 +1882,7 @@ const translations = {
     adminFeedbackBackToQueue: "Back to feedback",
     adminFeedbackDetails: "Feedback details",
     adminFeedbackSubmitter: "Submitted by",
-    adminFeedbackEmailUnavailable: "Email unavailable",
+    adminFeedbackEmailUnavailable: "Name unavailable",
     adminFeedbackCurrentReply: "Current administrator reply",
     adminFeedbackNoReply: "No reply yet.",
     adminFeedbackChangeStatus: "Change status",
@@ -2178,7 +2171,9 @@ const translations = {
     aboutButton: "关于应用",
     feedbackButton: "向管理员反馈",
     feedbackTitle: "反馈与建议",
-    feedbackDescription: "与我们的团队分享您的反馈或建议。",
+    feedbackDescription: "无需登录即可与我们的团队分享反馈或建议。",
+    feedbackNameLabel: "姓名",
+    feedbackGuestHelp: "无需填写电子邮件或密码。",
     feedbackMessageLabel: "详细内容",
     feedbackSend: "提交反馈",
     feedbackSending: "正在提交反馈...",
@@ -2186,12 +2181,6 @@ const translations = {
     feedbackError: "无法提交反馈，请重试。",
     feedbackRateLimited: "请求过多，请稍后重试。",
     feedbackUnavailable: "无法连接到反馈服务。",
-    feedbackSignInDescription: "登录后即可提交反馈并查看您的记录。",
-    feedbackAuthEmailLabel: "电子邮件",
-    feedbackAuthPasswordLabel: "密码",
-    feedbackSignIn: "登录",
-    feedbackSignInLoading: "正在登录...",
-    feedbackSignInError: "登录失败，请检查电子邮件和密码。",
     feedbackSignOut: "退出登录",
     feedbackNewTab: "提交新反馈",
     feedbackHistoryTab: "我的反馈",
@@ -2306,7 +2295,7 @@ const translations = {
     adminFeedbackBackToQueue: "返回反馈列表",
     adminFeedbackDetails: "反馈详情",
     adminFeedbackSubmitter: "提交者",
-    adminFeedbackEmailUnavailable: "无法获取电子邮件",
+    adminFeedbackEmailUnavailable: "未提供姓名",
     adminFeedbackCurrentReply: "当前管理员回复",
     adminFeedbackNoReply: "尚无回复。",
     adminFeedbackChangeStatus: "更改状态",
@@ -4261,61 +4250,21 @@ async function getFeedbackAuthContext() {
   };
 }
 
-function showFeedbackAuthPanel() {
-  feedbackAuthPanel.hidden = false;
-  feedbackWorkspace.hidden = true;
-  document.getElementById("feedbackAuthEmail").focus();
-}
-
 function showFeedbackWorkspace(context) {
-  feedbackAuthPanel.hidden = true;
   feedbackWorkspace.hidden = false;
-  document.getElementById("feedbackAccountLabel").textContent = context.email;
-  document.getElementById("feedbackSignOut").hidden = context.isAdminSession;
+  feedbackAccountBar.hidden = !context;
+  feedbackTabs.hidden = !context;
+  document.getElementById("feedbackHistoryTab").hidden = !context;
+  document.getElementById("feedbackAccountLabel").textContent = context ? context.email : "";
+  document.getElementById("feedbackSignOut").hidden = !context || context.isAdminSession;
   setFeedbackView("submit");
   void loadFeedbackNotifications({ silent: true, force: true });
 }
 
 async function openFeedbackWorkspace() {
   setFeedbackStatus(feedbackStatus, "", "");
-  setFeedbackStatus(feedbackAuthStatus, "", "");
-  try {
-    const context = await getFeedbackAuthContext();
-    showFeedbackWorkspace(context);
-  } catch (_error) {
-    showFeedbackAuthPanel();
-  }
-}
-
-async function submitFeedbackSignIn(event) {
-  event.preventDefault();
-  if (!feedbackAuthForm.reportValidity()) return;
-
-  const submitButton = document.getElementById("feedbackSignIn");
-  submitButton.disabled = true;
-  submitButton.textContent = translate("feedbackSignInLoading");
-  setFeedbackStatus(feedbackAuthStatus, "", "");
-  try {
-    const email = document.getElementById("feedbackAuthEmail").value.trim();
-    const password = document.getElementById("feedbackAuthPassword").value;
-    const session = await requestSupabaseAuth("token?grant_type=password", {
-      method: "POST",
-      body: { email, password }
-    });
-    if (!session.user || !session.user.id || !session.access_token || !session.refresh_token) {
-      throw new Error("Supabase returned an incomplete user session");
-    }
-    saveFeedbackAuthSession(session);
-    feedbackAuthForm.reset();
-    showFeedbackWorkspace(await getFeedbackAuthContext());
-    document.getElementById("feedbackSubject").focus();
-  } catch (error) {
-    console.error("Feedback user sign-in failed.", error);
-    setFeedbackStatus(feedbackAuthStatus, "feedbackSignInError", "error");
-  } finally {
-    submitButton.disabled = false;
-    submitButton.textContent = translate("feedbackSignIn");
-  }
+  const context = await getFeedbackAuthContext().catch(() => null);
+  showFeedbackWorkspace(context);
 }
 
 async function signOutFeedbackUser() {
@@ -4340,7 +4289,7 @@ async function signOutFeedbackUser() {
   document.getElementById("feedbackCategoryFilter").value = "";
   document.getElementById("feedbackStatusFilter").value = "";
   updateFeedbackCharacterCount();
-  showFeedbackAuthPanel();
+  showFeedbackWorkspace(null);
   if (!context || context.isAdminSession) return;
 
   try {
@@ -4636,7 +4585,7 @@ async function notifyFeedbackAdministrator(submission, context) {
       Authorization: `Bearer ${context.accessToken}`
     },
     body: JSON.stringify({
-      name: context.email || "Authenticated user",
+      name: submission.submitter_name,
       email: context.email,
       subject: submission.subject,
       category: submission.category,
@@ -4648,6 +4597,33 @@ async function notifyFeedbackAdministrator(submission, context) {
   if (!response.ok) {
     throw new Error(`Feedback notification failed with HTTP ${response.status}`);
   }
+}
+
+async function submitPublicFeedback(submission, file) {
+  const settings = getInventorySupabaseSettings();
+  if (!settings) throw new Error("Supabase is not configured");
+  const body = new FormData();
+  body.set("name", submission.submitter_name);
+  body.set("subject", submission.subject);
+  body.set("category", submission.category);
+  body.set("priority", submission.priority);
+  body.set("message", submission.message);
+  body.set("website", feedbackWebsite.value);
+  if (file) body.set("screenshot", file, file.name);
+
+  const response = await fetch(`${settings.projectUrl}/functions/v1/send-feedback`, {
+    method: "POST",
+    headers: { apikey: settings.publishableKey },
+    body
+  });
+  if (!response.ok) {
+    throw new Error(`Public feedback request failed with HTTP ${response.status}`);
+  }
+  const result = await response.json();
+  if (!result || result.ok !== true || typeof result.email_sent !== "boolean") {
+    throw new Error("The feedback service returned an invalid response");
+  }
+  return result;
 }
 
 function getFeedbackDate(value) {
@@ -5124,9 +5100,9 @@ function renderAdminFeedbackRows() {
     message.textContent = row.message;
     const metadata = document.createElement("span");
     metadata.className = "admin-feedback-record-meta";
-    const email = row.submitter_email || translate("adminFeedbackEmailUnavailable");
+    const submitter = getAdminFeedbackSubmitter(row);
     metadata.textContent = [
-      email,
+      submitter,
       getFeedbackCategoryLabel(row.category),
       getFeedbackDate(row.created_at)
     ].join(" · ");
@@ -5134,6 +5110,13 @@ function renderAdminFeedbackRows() {
     entry.append(openButton);
     adminFeedbackRecordList.append(entry);
   });
+}
+
+function getAdminFeedbackSubmitter(record) {
+  const name = String(record.submitter_name || "").trim();
+  const email = String(record.submitter_email || "").trim();
+  if (name && email) return `${name} (${email})`;
+  return name || email || translate("adminFeedbackEmailUnavailable");
 }
 
 async function loadAdminFeedbackPage() {
@@ -5229,7 +5212,7 @@ function renderAdminFeedbackDetail() {
   appendAdminFeedbackField(
     metadata,
     "adminFeedbackSubmitter",
-    record.submitter_email || translate("adminFeedbackEmailUnavailable")
+    getAdminFeedbackSubmitter(record)
   );
   appendAdminFeedbackField(metadata, "feedbackDateLabel", getFeedbackDate(record.created_at));
   appendAdminFeedbackField(metadata, "feedbackCategoryLabel", getFeedbackCategoryLabel(record.category));
@@ -5468,7 +5451,8 @@ async function applyAdminFeedbackAction(action) {
     }
     adminFeedbackSelectedRecord = {
       ...refreshedRows[0],
-      submitter_email: record.submitter_email
+      submitter_email: record.submitter_email,
+      submitter_name: record.submitter_name
     };
     renderAdminFeedbackDetail();
     await loadAdminFeedbackPage();
@@ -5524,11 +5508,18 @@ async function removeFeedbackScreenshot(path, context) {
   );
 }
 
-async function submitAdminFeedback(event) {
+async function submitFeedback(event) {
   event.preventDefault();
   if (feedbackIsSubmitting || !feedbackForm.reportValidity()) return;
 
+  const nameInput = feedbackName;
   const subjectInput = document.getElementById("feedbackSubject");
+  if (!nameInput.value.trim()) {
+    nameInput.setCustomValidity(translate("feedbackRequiredText"));
+    nameInput.reportValidity();
+    nameInput.setCustomValidity("");
+    return;
+  }
   if (!subjectInput.value.trim()) {
     subjectInput.setCustomValidity(translate("feedbackRequiredText"));
     subjectInput.reportValidity();
@@ -5556,43 +5547,44 @@ async function submitAdminFeedback(event) {
   let context;
   let emailNotificationFailed = false;
   try {
-    context = await getFeedbackAuthContext();
-    if (!window.crypto || typeof window.crypto.randomUUID !== "function") {
-      throw new Error("Secure random UUID generation is not available");
-    }
-    const submissionId = window.crypto.randomUUID();
-    let attachmentPath = null;
-    if (file) {
-      const extension = file.type === "image/jpeg" ? "jpg" : file.type.slice("image/".length);
-      attachmentPath = `${context.userId}/${submissionId}/screenshot.${extension}`;
-      uploadedPath = attachmentPath;
-      await uploadFeedbackScreenshot(file, attachmentPath, context);
-    }
-
     const submission = {
-      id: submissionId,
+      submitter_name: nameInput.value.trim(),
       subject: document.getElementById("feedbackSubject").value.trim(),
       category: document.getElementById("feedbackCategory").value,
       priority: document.getElementById("feedbackPriority").value,
-      message: feedbackMessage.value.trim(),
-      attachment_path: attachmentPath
+      message: feedbackMessage.value.trim()
     };
-    await feedbackApiRequest(
-      "/rest/v1/feedback_submissions",
-      context,
-      {
+
+    context = await getFeedbackAuthContext().catch(() => null);
+    if (context) {
+      if (!window.crypto || typeof window.crypto.randomUUID !== "function") {
+        throw new Error("Secure random UUID generation is not available");
+      }
+      submission.id = window.crypto.randomUUID();
+      submission.attachment_path = null;
+      if (file) {
+        const extension = file.type === "image/jpeg" ? "jpg" : file.type.slice("image/".length);
+        submission.attachment_path = `${context.userId}/${submission.id}/screenshot.${extension}`;
+        uploadedPath = submission.attachment_path;
+        await uploadFeedbackScreenshot(file, submission.attachment_path, context);
+      }
+      await feedbackApiRequest("/rest/v1/feedback_submissions", context, {
         method: "POST",
         prefer: "return=minimal",
         body: [submission]
+      });
+      uploadedPath = "";
+      try {
+        await notifyFeedbackAdministrator(submission, context);
+      } catch (error) {
+        console.error("Feedback was saved, but its administrator notification failed.", error);
+        emailNotificationFailed = true;
       }
-    );
-    uploadedPath = "";
-    try {
-      await notifyFeedbackAdministrator(submission, context);
-    } catch (error) {
-      console.error("Feedback was saved, but its administrator notification failed.", error);
-      emailNotificationFailed = true;
+    } else {
+      const result = await submitPublicFeedback(submission, file);
+      emailNotificationFailed = !result.email_sent;
     }
+
     feedbackForm.reset();
     updateFeedbackCharacterCount();
     setFeedbackStatus(
@@ -5610,7 +5602,10 @@ async function submitAdminFeedback(event) {
         console.error("Could not remove an unlinked feedback screenshot.", cleanupError);
       }
     }
-    setFeedbackStatus(feedbackStatus, "feedbackError", "error");
+    const statusKey = error instanceof Error && error.message.includes("HTTP 429")
+      ? "feedbackRateLimited"
+      : "feedbackError";
+    setFeedbackStatus(feedbackStatus, statusKey, "error");
   } finally {
     feedbackIsSubmitting = false;
     sendFeedbackButton.disabled = false;
@@ -6672,8 +6667,7 @@ document.getElementById("feedbackButton").addEventListener("click", () => {
 document.getElementById("closeFeedback").addEventListener("click", () => {
   feedbackDialog.close();
 });
-feedbackAuthForm.addEventListener("submit", submitFeedbackSignIn);
-feedbackForm.addEventListener("submit", submitAdminFeedback);
+feedbackForm.addEventListener("submit", submitFeedback);
 document.getElementById("feedbackSignOut").addEventListener("click", () => {
   void signOutFeedbackUser();
 });

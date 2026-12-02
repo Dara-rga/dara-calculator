@@ -12,6 +12,9 @@ const corsHeaders = {
 };
 const requestWindowMs = 15 * 60 * 1000;
 const requestLimit = 5;
+const maxScreenshotBytes = 5 * 1024 * 1024;
+const maxJsonBytes = 16_000;
+const maxMultipartBytes = maxScreenshotBytes + 64 * 1024;
 const requestCounts = new Map<string, { count: number; resetAt: number }>();
 
 function jsonResponse(
@@ -54,6 +57,170 @@ function isRateLimited(request: Request) {
   return existing.count > requestLimit;
 }
 
+function getEncodedStoragePath(path: string) {
+  return path.split("/").map(encodeURIComponent).join("/");
+}
+
+async function hasValidAuthSession(request: Request) {
+  const projectUrl = Deno.env.get("SUPABASE_URL")?.trim().replace(/\/+$/, "");
+  const publicKey = Deno.env.get("SUPABASE_ANON_KEY")?.trim();
+  const authorization = request.headers.get("authorization");
+  if (!projectUrl || !publicKey || !authorization?.startsWith("Bearer ")) {
+    return false;
+  }
+  try {
+    const response = await fetch(`${projectUrl}/auth/v1/user`, {
+      headers: { apikey: publicKey, Authorization: authorization },
+    });
+    return response.ok;
+  } catch (error) {
+    console.error("Could not validate the feedback user session.", error);
+    return false;
+  }
+}
+
+async function savePublicFeedback(
+  submission: {
+    name: string;
+    subject: string;
+    category: string;
+    priority: string;
+    message: string;
+  },
+  screenshot: File | null,
+) {
+  const projectUrl = Deno.env.get("SUPABASE_URL")?.trim().replace(/\/+$/, "");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")?.trim();
+  if (!projectUrl || !serviceRoleKey) {
+    throw new Error("Supabase service credentials are not configured");
+  }
+
+  const id = crypto.randomUUID();
+  const headers = {
+    apikey: serviceRoleKey,
+    Authorization: `Bearer ${serviceRoleKey}`,
+  };
+  let attachmentPath: string | null = null;
+
+  try {
+    if (screenshot) {
+      const extension = screenshot.type === "image/jpeg"
+        ? "jpg"
+        : screenshot.type.slice("image/".length);
+      attachmentPath = `guest/${id}/screenshot.${extension}`;
+      const uploadResponse = await fetch(
+        `${projectUrl}/storage/v1/object/feedback-attachments/${getEncodedStoragePath(attachmentPath)}`,
+        {
+          method: "POST",
+          headers: {
+            ...headers,
+            "Content-Type": screenshot.type,
+            "x-upsert": "false",
+          },
+          body: await screenshot.arrayBuffer(),
+        },
+      );
+      if (!uploadResponse.ok) {
+        throw new Error(`Could not store public feedback screenshot: ${uploadResponse.status}`);
+      }
+    }
+
+    const insertResponse = await fetch(
+      `${projectUrl}/rest/v1/feedback_submissions`,
+      {
+        method: "POST",
+        headers: {
+          ...headers,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal",
+        },
+        body: JSON.stringify([{
+          id,
+          user_id: null,
+          submitter_name: submission.name,
+          subject: submission.subject,
+          category: submission.category,
+          priority: submission.priority,
+          message: submission.message,
+          attachment_path: attachmentPath,
+        }]),
+      },
+    );
+    if (!insertResponse.ok) {
+      throw new Error(`Could not save public feedback: ${insertResponse.status}`);
+    }
+  } catch (error) {
+    if (attachmentPath) {
+      try {
+        const deleteResponse = await fetch(
+          `${projectUrl}/storage/v1/object/feedback-attachments/${getEncodedStoragePath(attachmentPath)}`,
+          { method: "DELETE", headers },
+        );
+        if (!deleteResponse.ok) {
+          console.error("Could not remove an unlinked public feedback screenshot.");
+        }
+      } catch (cleanupError) {
+        console.error("Could not remove an unlinked public feedback screenshot.", cleanupError);
+      }
+    }
+    throw error;
+  }
+
+  return id;
+}
+
+async function sendFeedbackEmail(
+  name: string,
+  email: string,
+  subject: string,
+  category: string,
+  priority: string,
+  message: string,
+) {
+  const apiKey = Deno.env.get("RESEND_API_KEY");
+  const recipient = Deno.env.get("FEEDBACK_RECIPIENT_EMAIL");
+  const sender = Deno.env.get("FEEDBACK_FROM_EMAIL");
+  if (!apiKey || !recipient || !sender) {
+    console.error("Feedback email secrets are not configured.");
+    return false;
+  }
+
+  const safeName = name.replace(/[\r\n]+/g, " ").slice(0, 100) || "Anonymous";
+  const safeSubject = subject.replace(/[\r\n]+/g, " ").slice(0, 200);
+  const text = [
+    `Feedback from: ${safeName}`,
+    `Reply email: ${email || "Not provided"}`,
+    `Subject: ${safeSubject || "Not provided"}`,
+    `Category: ${category || "Not provided"}`,
+    `Priority: ${priority || "Not provided"}`,
+    "",
+    message,
+  ].join("\n");
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: sender,
+        to: [recipient],
+        subject: `Dragon Calculator feedback: ${safeSubject || "New submission"}`,
+        reply_to: email || undefined,
+        text,
+      }),
+    });
+    if (!response.ok) {
+      console.error(`Email provider rejected feedback with HTTP ${response.status}.`);
+    }
+    return response.ok;
+  } catch (error) {
+    console.error("Could not reach the email provider.", error);
+    return false;
+  }
+}
+
 Deno.serve(async (request) => {
   const origin = request.headers.get("origin");
   if (origin && !allowedOrigins.includes(origin)) {
@@ -67,37 +234,72 @@ Deno.serve(async (request) => {
       Allow: "POST, OPTIONS",
     });
   }
-  if (
-    !request.headers.get("content-type")?.toLowerCase().includes(
-      "application/json",
-    )
-  ) {
-    return jsonResponse({ error: "Expected a JSON request." }, 415);
-  }
   if (isRateLimited(request)) {
     return jsonResponse({ error: "Too many requests." }, 429, {
       "Retry-After": "900",
     });
   }
 
+  const contentType = request.headers.get("content-type")?.toLowerCase() || "";
+  const isPublicSubmission = contentType.startsWith("multipart/form-data;");
+  if (!isPublicSubmission && !contentType.includes("application/json")) {
+    return jsonResponse({ error: "Expected a JSON or multipart request." }, 415);
+  }
+
+  const maxRequestBytes = isPublicSubmission ? maxMultipartBytes : maxJsonBytes;
   const contentLength = Number(request.headers.get("content-length") || 0);
-  if (contentLength > 16000) {
+  if (Number.isFinite(contentLength) && contentLength > maxRequestBytes) {
     return jsonResponse({ error: "Request is too large." }, 413);
   }
 
   let payload: Record<string, unknown>;
+  let screenshot: File | null = null;
   try {
-    const rawBody = await request.text();
-    if (new TextEncoder().encode(rawBody).length > 16000) {
+    const rawBody = new Uint8Array(await request.arrayBuffer());
+    if (rawBody.byteLength > maxRequestBytes) {
       return jsonResponse({ error: "Request is too large." }, 413);
     }
-    const parsed: unknown = JSON.parse(rawBody);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return jsonResponse({ error: "Invalid request." }, 400);
+
+    if (isPublicSubmission) {
+      const formData = await new Response(rawBody, {
+        headers: { "Content-Type": contentType },
+      }).formData();
+      const allowedFields = new Set([
+        "name",
+        "message",
+        "website",
+        "subject",
+        "category",
+        "priority",
+        "screenshot",
+      ]);
+      payload = {};
+      const seenFields = new Set<string>();
+      for (const [key, value] of formData.entries()) {
+        if (!allowedFields.has(key) || seenFields.has(key)) {
+          return jsonResponse({ error: "Invalid feedback fields." }, 400);
+        }
+        seenFields.add(key);
+        if (key === "screenshot") {
+          if (!(value instanceof File)) {
+            return jsonResponse({ error: "Invalid screenshot." }, 400);
+          }
+          screenshot = value;
+        } else if (typeof value === "string") {
+          payload[key] = value;
+        } else {
+          return jsonResponse({ error: "Invalid feedback fields." }, 400);
+        }
+      }
+    } else {
+      const parsed: unknown = JSON.parse(new TextDecoder().decode(rawBody));
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return jsonResponse({ error: "Invalid request." }, 400);
+      }
+      payload = parsed as Record<string, unknown>;
     }
-    payload = parsed as Record<string, unknown>;
   } catch {
-    return jsonResponse({ error: "Invalid JSON request." }, 400);
+    return jsonResponse({ error: "Invalid feedback request." }, 400);
   }
 
   const allowedFields = new Set([
@@ -109,8 +311,8 @@ Deno.serve(async (request) => {
     "category",
     "priority",
   ]);
-  if (
-    Object.keys(payload).some((key) => !allowedFields.has(key)) ||
+  if ((!isPublicSubmission &&
+      Object.keys(payload).some((key) => !allowedFields.has(key))) ||
     [
       "name",
       "email",
@@ -142,6 +344,12 @@ Deno.serve(async (request) => {
   const priority = typeof payload.priority === "string"
     ? payload.priority.trim()
     : "";
+  if (
+    isPublicSubmission &&
+    (!name || !subject || !category || !priority)
+  ) {
+    return jsonResponse({ error: "Please complete all required feedback fields." }, 400);
+  }
   if (website) return jsonResponse({ error: "Invalid submission." }, 400);
   if (
     name.length > 100 || email.length > 254 || subject.length > 200 ||
@@ -164,50 +372,49 @@ Deno.serve(async (request) => {
     );
   }
 
-  const apiKey = Deno.env.get("RESEND_API_KEY");
-  const recipient = Deno.env.get("FEEDBACK_RECIPIENT_EMAIL");
-  const sender = Deno.env.get("FEEDBACK_FROM_EMAIL");
-  if (!apiKey || !recipient || !sender) {
-    console.error("Feedback email secrets are not configured.");
-    return jsonResponse({ error: "Feedback delivery is not configured." }, 503);
+  if (screenshot && (
+    !["image/png", "image/jpeg", "image/webp"].includes(screenshot.type) ||
+    screenshot.size < 1 ||
+    screenshot.size > maxScreenshotBytes
+  )) {
+    return jsonResponse({ error: "Please check the screenshot file." }, 400);
   }
 
-  const safeName = name.replace(/[\r\n]+/g, " ").slice(0, 100) || "Anonymous";
-  const safeSubject = subject.replace(/[\r\n]+/g, " ").slice(0, 200);
-  const text = [
-    `Feedback from: ${safeName}`,
-    `Reply email: ${email || "Not provided"}`,
-    `Subject: ${safeSubject || "Not provided"}`,
-    `Category: ${category || "Not provided"}`,
-    `Priority: ${priority || "Not provided"}`,
-    "",
-    message,
-  ].join("\n");
-  let emailResponse: Response;
-  try {
-    emailResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: sender,
-        to: [recipient],
-        subject: `Dragon Calculator feedback: ${safeSubject || "New submission"}`,
-        reply_to: email || undefined,
-        text,
-      }),
-    });
-  } catch (error) {
-    console.error("Could not reach the email provider.", error);
-    return jsonResponse({ error: "Could not deliver feedback." }, 502);
-  }
-
-  if (!emailResponse.ok) {
-    console.error(
-      `Email provider rejected feedback with HTTP ${emailResponse.status}.`,
+  if (isPublicSubmission) {
+    let submissionId: string;
+    try {
+      submissionId = await savePublicFeedback(
+        { name, subject, category, priority, message },
+        screenshot,
+      );
+    } catch (error) {
+      console.error("Could not save public feedback.", error);
+      return jsonResponse({ error: "Could not save feedback." }, 503);
+    }
+    const emailSent = await sendFeedbackEmail(
+      name,
+      "",
+      subject,
+      category,
+      priority,
+      message,
     );
+    return jsonResponse({ ok: true, submission_id: submissionId, email_sent: emailSent });
+  }
+
+  if (!await hasValidAuthSession(request)) {
+    return jsonResponse({ error: "Authentication is required for this request." }, 401);
+  }
+
+  const emailSent = await sendFeedbackEmail(
+    name,
+    email,
+    subject,
+    category,
+    priority,
+    message,
+  );
+  if (!emailSent) {
     return jsonResponse({ error: "Could not deliver feedback." }, 502);
   }
   return jsonResponse({ ok: true });

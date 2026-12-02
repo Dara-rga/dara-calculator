@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="Dragon Calculator">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="preload" href="fonts/NotoSansKhmer-Khmer.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=feedback-ui-polish-v1">
+  <link rel="stylesheet" href="styles.css?v=feedback-guest-v2">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dragon Calculator">
   <meta property="og:title" content="Dragon Calculator | កម្មវិធីគណនាតម្លៃ និងការលក់">
@@ -1232,34 +1232,22 @@
       </div>
       <button class="dialog-close" id="closeFeedback" type="button" aria-label="បិទ" data-i18n-aria-label="close">×</button>
     </header>
-      <div class="feedback-auth-panel" id="feedbackAuthPanel" hidden>
-        <p data-i18n="feedbackSignInDescription">សូមចូលគណនី ដើម្បីផ្ញើមតិ និងមើលប្រវត្តិរបស់អ្នក។</p>
-        <form class="feedback-form" id="feedbackAuthForm">
-          <label class="field" for="feedbackAuthEmail">
-            <span data-i18n="feedbackAuthEmailLabel">អ៊ីមែល</span>
-            <input id="feedbackAuthEmail" name="email" type="email" maxlength="254" autocomplete="username" required>
-          </label>
-          <label class="field" for="feedbackAuthPassword">
-            <span data-i18n="feedbackAuthPasswordLabel">ពាក្យសម្ងាត់</span>
-            <input id="feedbackAuthPassword" name="password" type="password" autocomplete="current-password" required>
-          </label>
-          <p class="feedback-status" id="feedbackAuthStatus" role="status" aria-live="polite"></p>
-          <div class="dialog-actions">
-            <button class="primary-button" id="feedbackSignIn" type="submit" data-i18n="feedbackSignIn">ចូលគណនី</button>
-          </div>
-        </form>
-      </div>
       <div class="feedback-workspace" id="feedbackWorkspace" hidden>
-        <div class="feedback-account-bar">
+        <div class="feedback-account-bar" hidden>
           <span id="feedbackAccountLabel"></span>
           <button class="secondary-button" id="feedbackSignOut" type="button" data-i18n="feedbackSignOut">ចាកចេញ</button>
         </div>
-        <nav class="feedback-tabs" aria-label="Feedback sections" data-i18n-aria-label="feedbackSections">
+        <nav class="feedback-tabs" aria-label="Feedback sections" data-i18n-aria-label="feedbackSections" hidden>
           <button class="feedback-tab is-active" id="feedbackSubmitTab" type="button" aria-controls="feedbackSubmitView" aria-selected="true" data-i18n="feedbackNewTab">ផ្ញើមតិថ្មី</button>
           <button class="feedback-tab" id="feedbackHistoryTab" type="button" aria-controls="feedbackHistoryView" aria-selected="false" data-i18n="feedbackHistoryTab">មតិរបស់ខ្ញុំ</button>
         </nav>
         <section class="feedback-view" id="feedbackSubmitView">
           <form class="feedback-form" id="feedbackForm">
+            <label class="field" for="feedbackName">
+              <span data-i18n="feedbackNameLabel">ឈ្មោះ</span>
+              <input id="feedbackName" name="name" type="text" maxlength="100" autocomplete="name" required>
+              <small data-i18n="feedbackGuestHelp">មិនចាំបាច់មានអ៊ីមែល ឬពាក្យសម្ងាត់ទេ។</small>
+            </label>
             <label class="field" for="feedbackSubject">
               <span data-i18n="feedbackSubjectLabel">ប្រធានបទ</span>
               <input id="feedbackSubject" name="subject" type="text" maxlength="200" required>
@@ -1296,6 +1284,10 @@
               <input id="feedbackScreenshot" name="screenshot" type="file" accept="image/png,image/jpeg,image/webp">
               <small data-i18n="feedbackScreenshotHint">PNG, JPG ឬ WEBP · រហូតដល់ 5 MB</small>
             </label>
+            <div class="feedback-honeypot" aria-hidden="true">
+              <label for="feedbackWebsite">Website</label>
+              <input id="feedbackWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
             <p class="feedback-status" id="feedbackStatus" role="status" aria-live="polite"></p>
             <div class="dialog-actions">
               <button class="primary-button" id="sendFeedback" type="submit" data-i18n="feedbackSend">បញ្ជូនមតិ</button>
@@ -1357,6 +1349,6 @@
   </dialog>
 
   <script src="supabase-config.js?v=admin-password-setup-v1" defer></script>
-  <script src="script.js?v=feedback-notifications-v1" defer></script>
+  <script src="script.js?v=feedback-guest-v1" defer></script>
 </body>
 </html>

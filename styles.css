@@ -3924,16 +3924,6 @@ body {
   max-height: min(90dvh, 820px);
 }
 
-.feedback-auth-panel { padding: 0 24px 24px; }
-.feedback-auth-panel > p {
-  margin: 0;
-  padding: 18px 0 0;
-  color: var(--muted);
-}
-
-.feedback-auth-panel .feedback-form { gap: 14px; padding: 14px 0 0; }
-.feedback-auth-panel .field input { min-height: 48px; font-size: 0.95rem; }
-.feedback-auth-panel .dialog-actions > button { min-height: 48px; padding: 9px 20px; }
 .feedback-workspace { padding: 0 24px 24px; }
 .feedback-account-bar {
   display: flex;
@@ -3944,6 +3934,8 @@ body {
   color: var(--muted);
   font-size: 0.84rem;
 }
+.feedback-account-bar[hidden],
+.feedback-tabs[hidden] { display: none; }
 
 .feedback-account-bar span {
   min-width: 0;
@@ -3970,7 +3962,54 @@ body {
 .feedback-view { padding-top: 14px; }
 .feedback-form { padding: 8px 0 0; }
 .feedback-form .field textarea { min-height: 120px; }
-.feedback-form input[type="file"] { padding: 9px; font-size: 0.84rem; }
+.feedback-form .field select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 42px 0 13px;
+  appearance: none;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  background-color: var(--surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23526177' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  font: 500 0.9rem/1.4 "Noto Sans Khmer", system-ui, sans-serif;
+  cursor: pointer;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.feedback-form .field select:hover { border-color: #a9bacb; }
+.feedback-form .field select:focus-visible,
+.feedback-form input[type="file"]:focus-visible {
+  border-color: var(--teal);
+  outline: 3px solid rgba(15, 135, 144, 0.2);
+  outline-offset: 2px;
+}
+.feedback-form input[type="file"] {
+  width: 100%;
+  min-height: 58px;
+  padding: 9px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+  background: var(--canvas);
+  font: 500 0.84rem/1.4 "Noto Sans Khmer", system-ui, sans-serif;
+  cursor: pointer;
+}
+.feedback-form input[type="file"]::file-selector-button {
+  min-height: 36px;
+  margin-inline-end: 12px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 9px;
+  color: #fff;
+  background: var(--teal-dark);
+  font: 650 0.82rem/1.3 "Noto Sans Khmer", system-ui, sans-serif;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+.feedback-form input[type="file"]::file-selector-button:hover { background: var(--teal); }
+.feedback-form .dialog-actions button { width: 100%; min-height: 50px; border-radius: 14px; }
 .feedback-form .field > small { color: var(--muted); font-size: 0.76rem; }
 .feedback-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .feedback-character-count { align-self: flex-end; }
@@ -4074,6 +4113,17 @@ body {
 :root[data-theme="dark"] .feedback-tab.is-active,
 :root[data-theme="dark"] .feedback-back-button,
 :root[data-theme="dark"] .feedback-attachment-link { color: #73d5d1; }
+:root[data-theme="dark"] .feedback-form .field select {
+  border-color: var(--line);
+  color: var(--ink);
+  background-color: #202d3c;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23bdc9d8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"] .feedback-form input[type="file"] {
+  border-color: var(--line);
+  color: var(--ink);
+  background: #172331;
+}
 :root[data-theme="dark"] .feedback-entry-button:hover { background: rgba(70, 181, 179, 0.08); }
 :root[data-theme="dark"] .feedback-status-badge { color: #c9d5e0; background: #344654; }
 :root[data-theme="dark"] .feedback-status-badge.is-pending { color: #f0d27c; background: #493d1e; }
@@ -4085,7 +4135,6 @@ body {
 
 @media (max-width: 600px) {
   .feedback-workspace { padding: 0 16px 18px; }
-  .feedback-auth-panel { padding-right: 16px; padding-left: 16px; }
   .feedback-field-grid,
   .feedback-filters,
   .feedback-detail-metadata { grid-template-columns: minmax(0, 1fr); }
