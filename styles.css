@@ -4382,8 +4382,47 @@ body {
 .admin-feedback-actions-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .admin-feedback-action-card { display: grid; align-content: start; gap: 12px; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
 .admin-feedback-action-card .field { min-width: 0; }
+.admin-feedback-action-card .field select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 38px 10px 12px;
+  appearance: none;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 17px) 50%,
+    calc(100% - 12px) 50%;
+  background-repeat: no-repeat;
+  background-size: 5px 5px, 5px 5px;
+  font: 500 0.9rem/1.4 "Noto Sans Khmer", system-ui, sans-serif;
+  cursor: pointer;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.admin-feedback-action-card .field select:focus-visible {
+  border-color: var(--teal);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(15, 135, 144, 0.12);
+}
 .admin-feedback-action-card textarea { min-height: 115px; }
-.admin-feedback-action-card > button { justify-self: start; }
+.admin-feedback-action-card > .primary-button {
+  width: min(100%, 210px);
+  min-height: 46px;
+  justify-self: start;
+  padding: 10px 16px;
+  box-shadow: 0 6px 16px rgba(15, 135, 144, 0.16);
+}
+.admin-feedback-action-card > .primary-button:disabled {
+  opacity: 1;
+  border-color: var(--line);
+  color: var(--muted);
+  background: var(--canvas);
+  box-shadow: none;
+}
 .admin-feedback-confirm-dialog { width: min(460px, calc(100vw - 32px)); }
 .admin-feedback-confirm-content { display: grid; gap: 18px; padding: 4px 24px 24px; }
 .admin-feedback-confirm-content p { margin: 0; color: var(--ink); line-height: 1.6; }
@@ -4404,6 +4443,11 @@ body {
 :root[data-theme="dark"] .admin-feedback-priority.is-high,
 :root[data-theme="dark"] .admin-feedback-priority.is-urgent { color: #ffb19b; background: #49302c; }
 :root[data-theme="dark"] .admin-feedback-detail-field { background: rgba(255, 255, 255, 0.04); }
+:root[data-theme="dark"] .admin-feedback-action-card > .primary-button:disabled {
+  border-color: var(--line);
+  color: var(--muted);
+  background: var(--surface-raised, #253241);
+}
 
 @media (max-width: 1100px) {
   .admin-feedback-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -4442,6 +4486,7 @@ body {
   .admin-feedback-record-heading { align-items: flex-start; flex-direction: column; gap: 7px; }
   .admin-feedback-detail-metadata { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .admin-feedback-actions-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-feedback-action-card > .primary-button { width: 100%; }
   .admin-feedback-activity-entry { align-items: flex-start; flex-direction: column; gap: 5px; }
   .admin-feedback-confirm-content { padding-right: 16px; padding-left: 16px; }
 }
