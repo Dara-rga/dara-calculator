@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" role="img" aria-labelledby="title">
+  <title id="title">Original pastel baby care bottle illustration</title>
+  <defs>
+    <linearGradient id="glass" x1="0" x2="1">
+      <stop offset="0" stop-color="#fff" />
+      <stop offset=".48" stop-color="#f8dfe6" />
+      <stop offset="1" stop-color="#fff" />
+    </linearGradient>
+    <linearGradient id="cap" x1="0" x2="1">
+      <stop offset="0" stop-color="#8ebbd2" />
+      <stop offset="1" stop-color="#bddbe9" />
+    </linearGradient>
+  </defs>
+  <ellipse cx="120" cy="276" rx="76" ry="13" fill="#8099a8" opacity=".14" />
+  <rect x="83" y="24" width="74" height="40" rx="12" fill="url(#cap)" />
+  <rect x="72" y="57" width="96" height="27" rx="8" fill="#fff" stroke="#d7e5eb" stroke-width="4" />
+  <path d="M66 79c0-9 7-16 16-16h76c9 0 16 7 16 16v150c0 20-16 36-36 36h-36c-20 0-36-16-36-36z" fill="url(#glass)" stroke="#fff" stroke-width="9" />
+  <rect x="82" y="133" width="76" height="58" rx="18" fill="#fff" opacity=".84" />
+  <circle cx="120" cy="151" r="10" fill="#eab8c5" />
+  <path d="M102 169h36" stroke="#8eb5c8" stroke-linecap="round" stroke-width="6" />
+  <path d="M96 181h48" stroke="#d6e8ee" stroke-linecap="round" stroke-width="5" />
+  <path d="M88 98c-4 35-5 80-1 116" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="8" opacity=".85" />
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 260" role="img" aria-labelledby="title">
+  <title id="title">Original pastel baby wipes package illustration</title>
+  <ellipse cx="150" cy="235" rx="108" ry="12" fill="#829aa8" opacity=".14" />
+  <path d="M52 86c0-18 15-33 33-33h130c18 0 33 15 33 33v107c0 20-16 36-36 36H88c-20 0-36-16-36-36z" fill="#d9edf5" stroke="#fff" stroke-width="9" />
+  <path d="M65 98c0-12 10-22 22-22h126c12 0 22 10 22 22v82c0 15-12 27-27 27H92c-15 0-27-12-27-27z" fill="#f7e6ea" />
+  <path d="M117 54c4-26 57-36 70 0" fill="#fff" stroke="#d5e5ea" stroke-width="6" />
+  <rect x="118" y="46" width="67" height="18" rx="9" fill="#9fc6d7" />
+  <circle cx="150" cy="119" r="24" fill="#fff" opacity=".86" />
+  <path d="M150 103c-10 11-11 20 0 28 11-8 10-17 0-28z" fill="#df9eae" />
+  <path d="M102 160h96" stroke="#fff" stroke-linecap="round" stroke-width="7" />
+  <path d="M120 177h60" stroke="#fff" stroke-linecap="round" stroke-width="5" opacity=".8" />
+</svg>

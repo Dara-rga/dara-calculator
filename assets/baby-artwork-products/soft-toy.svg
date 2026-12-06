@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 290" role="img" aria-labelledby="title">
+  <title id="title">Original pastel soft toy illustration</title>
+  <ellipse cx="130" cy="269" rx="79" ry="12" fill="#829aa8" opacity=".14" />
+  <circle cx="74" cy="78" r="30" fill="#efc7b9" />
+  <circle cx="186" cy="78" r="30" fill="#efc7b9" />
+  <circle cx="130" cy="107" r="70" fill="#f4d8c8" />
+  <ellipse cx="130" cy="225" rx="68" ry="49" fill="#f4d8c8" />
+  <ellipse cx="81" cy="197" rx="27" ry="43" fill="#f4d8c8" transform="rotate(32 81 197)" />
+  <ellipse cx="179" cy="197" rx="27" ry="43" fill="#f4d8c8" transform="rotate(-32 179 197)" />
+  <ellipse cx="130" cy="126" rx="31" ry="24" fill="#fff0e8" />
+  <circle cx="108" cy="105" r="5" fill="#635a58" />
+  <circle cx="152" cy="105" r="5" fill="#635a58" />
+  <path d="M125 124q5-7 10 0-5 8-10 0z" fill="#bd8790" />
+  <path d="M130 131q-8 9-15 0m15 0q8 9 15 0" fill="none" stroke="#bd8790" stroke-linecap="round" stroke-width="3" />
+  <circle cx="94" cy="124" r="8" fill="#e8a9ae" opacity=".68" />
+  <circle cx="166" cy="124" r="8" fill="#e8a9ae" opacity=".68" />
+  <path d="M111 185q19 15 38 0" fill="none" stroke="#d9a997" stroke-linecap="round" stroke-width="5" />
+</svg>

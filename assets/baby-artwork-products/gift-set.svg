@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 270" role="img" aria-labelledby="title">
+  <title id="title">Original pastel baby care gift set illustration</title>
+  <ellipse cx="151" cy="242" rx="111" ry="13" fill="#829aa8" opacity=".14" />
+  <rect x="49" y="116" width="202" height="113" rx="18" fill="#e6d9ef" stroke="#fff" stroke-width="8" />
+  <path d="M49 142h202" stroke="#fff" stroke-width="8" />
+  <rect x="133" y="116" width="34" height="113" fill="#f4cbd4" />
+  <rect x="126" y="105" width="48" height="29" rx="10" fill="#e8aebb" />
+  <path d="M150 109c-8-27-39-29-39-9 0 13 19 14 39 9zm0 0c8-27 39-29 39-9 0 13-19 14-39 9z" fill="none" stroke="#d78da2" stroke-linecap="round" stroke-width="8" />
+  <rect x="81" y="63" width="45" height="53" rx="12" fill="#b9dbe8" stroke="#fff" stroke-width="6" />
+  <rect x="89" y="53" width="29" height="17" rx="6" fill="#8ebbd2" />
+  <rect x="172" y="75" width="47" height="41" rx="12" fill="#f4d4c7" stroke="#fff" stroke-width="6" />
+  <circle cx="195" cy="96" r="8" fill="#fff2e8" />
+  <path d="M70 172h36m88 0h37" stroke="#fff" stroke-linecap="round" stroke-width="7" opacity=".8" />
+</svg>

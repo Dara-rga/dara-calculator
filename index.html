@@ -17,6 +17,7 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png?v=dragon-logo-v1">
   <link rel="preload" href="fonts/NotoSansKhmer-Khmer.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=goal-lottie-entry-animation-v1">
+  <link rel="stylesheet" href="baby-artwork-studio.css?v=baby-artwork-studio-v8">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dragon Calculator">
   <meta property="og:title" content="Dragon Calculator | កម្មវិធីគណនាតម្លៃ និងការលក់">
@@ -157,6 +158,10 @@
             <button class="sidebar-submenu-item" type="button" data-app-target="openExpGuideApp">
               <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
               <span data-i18n="expGuideTitle">របៀបយកថ្ងៃ EXP</span>
+            </button>
+            <button class="sidebar-submenu-item" type="button" data-app-target="openBabyArtworkStudio">
+              <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
+              <span data-i18n="artworkStudioNav">ស្ទូឌីយោរចនា Artwork</span>
             </button>
           </div>
         </div>
@@ -541,7 +546,290 @@
           </span>
           <span class="app-choice-arrow" aria-hidden="true">›</span>
         </button>
+        <button class="app-choice" id="openBabyArtworkStudio" type="button" aria-controls="babyArtworkStudioView" aria-expanded="false">
+          <span class="app-choice-icon baby-studio-choice-icon" aria-hidden="true">✦</span>
+          <span class="app-choice-copy">
+            <strong data-i18n="babyStudioTitle">Baby Artwork Studio</strong>
+            <small data-i18n="babyStudioSubtitle">រចនារូបផ្សព្វផ្សាយផលិតផលទារក ជាមួយ Template ពណ៌ទន់ៗ។</small>
+          </span>
+          <span class="app-choice-arrow" aria-hidden="true">›</span>
+        </button>
       </div>
+
+      <div class="app-view" id="babyArtworkStudioView" hidden>
+        <button class="app-back-button" type="button" data-app-back data-i18n="backToApps">ត្រឡប់ទៅជម្រើសមុខងារ</button>
+        <section class="baby-studio" aria-labelledby="babyStudioTitle">
+          <header class="baby-studio-toolbar">
+            <div class="baby-studio-title-group">
+              <span class="baby-studio-brand-mark" aria-hidden="true">✦</span>
+              <div>
+                <h2 id="babyStudioTitle" tabindex="-1" data-i18n="babyStudioTitle">Baby Artwork Studio</h2>
+                <p data-i18n="babyStudioSubtitle">រចនារូបផ្សព្វផ្សាយផលិតផលទារក ជាមួយ Template ពណ៌ទន់ៗ។</p>
+              </div>
+            </div>
+            <div class="baby-studio-toolbar-actions" role="group" aria-label="Studio actions" data-i18n-aria-label="babyStudioActions">
+              <button class="baby-studio-button baby-studio-icon-button" id="babyStudioUndo" type="button" disabled aria-label="Undo" data-i18n-aria-label="babyStudioUndo">
+                <span aria-hidden="true">↶</span>
+              </button>
+              <button class="baby-studio-button baby-studio-icon-button" id="babyStudioRedo" type="button" disabled aria-label="Redo" data-i18n-aria-label="babyStudioRedo">
+                <span aria-hidden="true">↷</span>
+              </button>
+              <button class="baby-studio-button" id="babyStudioResetTemplate" type="button" data-editor-i18n="resetTemplate">Reset template</button>
+              <button class="baby-studio-button baby-studio-preview-button" id="babyStudioPreview" type="button">
+                <span aria-hidden="true">◉</span><span data-i18n="babyStudioPreview">មើលជាមុន</span>
+              </button>
+              <button class="baby-studio-button baby-studio-download-button" id="babyStudioDownload" type="button">
+                <span aria-hidden="true">↓</span><span data-i18n="babyStudioDownload">Download Artwork</span>
+              </button>
+            </div>
+          </header>
+
+          <div class="baby-studio-layout">
+            <aside class="baby-studio-panel baby-studio-library" aria-labelledby="babyStudioTemplates">
+              <div class="baby-studio-panel-heading">
+                <div>
+                  <h3 id="babyStudioTemplates" data-i18n="babyStudioTemplates">បណ្ណាល័យ Template</h3>
+                  <p data-i18n="babyStudioTemplatesDescription">ជ្រើសរើសរចនាប្លង់សម្រាប់ចាប់ផ្ដើម</p>
+                </div>
+                <span class="baby-studio-count" id="babyStudioTemplateCount">21</span>
+              </div>
+              <label class="baby-studio-search">
+                <span class="sr-only" data-i18n="babyStudioSearchLabel">ស្វែងរក Template</span>
+                <span class="baby-studio-search-icon" aria-hidden="true">⌕</span>
+                <input id="babyStudioTemplateSearch" type="search" autocomplete="off" data-i18n-placeholder="babyStudioSearchPlaceholder" placeholder="ស្វែងរកតាមឈ្មោះ ឬប្រភេទ">
+              </label>
+              <ul class="baby-studio-categories" aria-label="Template categories" data-i18n-aria-label="babyStudioCategories">
+                <li><button class="is-selected" type="button" data-template-category="all" aria-pressed="true"><span aria-hidden="true">✦</span><span data-i18n="babyStudioCategoryAll">ទាំងអស់</span></button></li>
+                <li><button type="button" data-template-category="discount-sale" aria-pressed="false"><span aria-hidden="true">％</span><span data-i18n="babyStudioCategoryDiscount">បញ្ចុះតម្លៃ</span></button></li>
+                <li><button type="button" data-template-category="buy-one-get-one" aria-pressed="false"><span aria-hidden="true">＋</span><span data-i18n="babyStudioCategoryBogo">ទិញ ១ ថែម ១</span></button></li>
+                <li><button type="button" data-template-category="special-offer" aria-pressed="false"><span aria-hidden="true">✧</span><span data-i18n="babyStudioCategorySpecialOffer">ការផ្តល់ជូនពិសេស</span></button></li>
+                <li><button type="button" data-template-category="new-arrival" aria-pressed="false"><span aria-hidden="true">✦</span><span data-i18n="babyStudioCategoryNewArrival">ទំនិញថ្មី</span></button></li>
+                <li><button type="button" data-template-category="clearance-sale" aria-pressed="false"><span aria-hidden="true">▱</span><span data-i18n="babyStudioCategoryClearance">បញ្ចុះតម្លៃស្តុកចុងក្រោយ</span></button></li>
+                <li><button type="button" data-template-category="flash-sale" aria-pressed="false"><span aria-hidden="true">ϟ</span><span data-i18n="babyStudioCategoryFlash">ប្រូម៉ូសិនរយៈពេលខ្លី</span></button></li>
+                <li><button type="button" data-template-category="special-bundle" aria-pressed="false"><span aria-hidden="true">▦</span><span data-i18n="babyStudioCategoryBundle">ឈុតផលិតផលពិសេស</span></button></li>
+              </ul>
+              <div class="baby-studio-template-list" id="babyStudioTemplateList" role="list" aria-label="Available templates" data-i18n-aria-label="babyStudioTemplates"></div>
+              <p class="baby-studio-empty-state" id="babyStudioEmptyState" data-i18n="babyStudioNoTemplates" hidden>រកមិនឃើញ Template ដែលត្រូវគ្នាទេ។</p>
+              <button class="baby-studio-use-template" id="babyStudioUseTemplate" type="button" data-i18n="babyStudioUseTemplate">ប្រើ Template នេះ</button>
+              <p class="baby-studio-template-status" id="babyStudioTemplateStatus" role="status" aria-live="polite"></p>
+            </aside>
+
+            <section class="baby-studio-panel baby-studio-workspace" aria-labelledby="babyStudioWorkspace">
+              <header class="baby-studio-workspace-heading">
+                <div>
+                  <h3 id="babyStudioWorkspace" data-i18n="babyStudioWorkspace">ផ្ទាំងរចនា</h3>
+                  <p data-i18n="babyStudioCanvasLabel">មើលជាមុនលើផ្ទាំង Canvas</p>
+                </div>
+                <span class="baby-studio-canvas-size">1080 × 1350 px</span>
+              </header>
+              <div class="baby-studio-zoom-controls" role="group" aria-label="Canvas zoom" data-editor-i18n-aria="canvasZoom">
+                <button class="baby-studio-button baby-studio-icon-button" id="babyStudioZoomOut" type="button" aria-label="Zoom out" data-editor-i18n-aria="zoomOut">−</button>
+                <output id="babyStudioZoomValue" aria-live="polite">100%</output>
+                <button class="baby-studio-button baby-studio-icon-button" id="babyStudioZoomIn" type="button" aria-label="Zoom in" data-editor-i18n-aria="zoomIn">+</button>
+              </div>
+              <div class="baby-studio-canvas-area">
+                <div class="baby-studio-canvas-zoom" id="babyStudioCanvasZoom">
+                  <article class="baby-studio-poster" id="babyStudioPoster" data-layout="discount-skyburst" role="group" aria-label="Baby Care Week promotion artwork">
+                  <span class="baby-studio-poster-decoration baby-studio-poster-decoration-one" aria-hidden="true"></span>
+                  <span class="baby-studio-poster-decoration baby-studio-poster-decoration-two" aria-hidden="true"></span>
+                    <div class="baby-studio-canvas-elements" id="babyStudioCanvasElements"></div>
+                  </article>
+                </div>
+              </div>
+              <p class="baby-studio-note" role="note" data-i18n="babyStudioActionsComingSoon">Preview and PNG, JPG, and PDF export are ready.</p>
+            </section>
+
+            <aside class="baby-studio-panel baby-studio-properties" aria-labelledby="babyStudioProperties">
+              <div class="baby-studio-panel-heading">
+                <div>
+                  <h3 id="babyStudioProperties" data-i18n="babyStudioProperties">ការកំណត់រចនា</h3>
+                  <p data-i18n="babyStudioPropertiesDescription">ព័ត៌មានសម្រាប់ Template បច្ចុប្បន្ន</p>
+                </div>
+                <span class="baby-studio-settings-icon" aria-hidden="true">☷</span>
+              </div>
+
+              <div class="baby-studio-setting-group">
+                <h4 data-i18n="babyStudioTemplateSetting">Template</h4>
+                <div class="baby-studio-value-field">
+                  <span id="babyStudioCurrentTemplate">Soft Sky Savings</span><span aria-hidden="true">✓</span>
+                </div>
+              </div>
+
+              <div class="baby-studio-setting-group">
+                <h4 data-i18n="babyStudioCanvasSetting">ទំហំផ្ទាំង</h4>
+                <div class="baby-studio-size-options" role="group" aria-label="Canvas ratio" data-i18n-aria-label="babyStudioCanvasSetting">
+                  <button type="button" data-canvas-ratio="1:1" aria-pressed="false">1:1 <small data-i18n="babyStudioSquare">ការ៉េ</small></button>
+                  <button class="is-selected" type="button" data-canvas-ratio="4:5" aria-pressed="true">4:5 <small data-i18n="babyStudioPortrait">បញ្ឈរ</small></button>
+                  <button type="button" data-canvas-ratio="9:16" aria-pressed="false">9:16 <small data-i18n="babyStudioStory">Story</small></button>
+                  <button type="button" data-canvas-ratio="16:9" aria-pressed="false">16:9 <small data-i18n="babyStudioLandscape">Landscape</small></button>
+                  <button type="button" data-canvas-ratio="custom" aria-pressed="false" data-editor-i18n="customCanvas">Custom</button>
+                </div>
+                <div class="baby-studio-custom-dimensions" id="babyStudioCustomDimensions" hidden>
+                  <label class="baby-studio-field" for="babyStudioCustomWidth">
+                    <span data-editor-i18n="customCanvasWidth">Width (100–4096 px)</span>
+                    <input id="babyStudioCustomWidth" type="number" min="100" max="4096" step="1" value="1080" inputmode="numeric">
+                  </label>
+                  <label class="baby-studio-field" for="babyStudioCustomHeight">
+                    <span data-editor-i18n="customCanvasHeight">Height (100–4096 px)</span>
+                    <input id="babyStudioCustomHeight" type="number" min="100" max="4096" step="1" value="1350" inputmode="numeric">
+                  </label>
+                  <button class="baby-studio-button" id="babyStudioApplyCustomDimensions" type="button" data-editor-i18n="applyCustomCanvas">Apply dimensions</button>
+                </div>
+              </div>
+
+              <div class="baby-studio-setting-group">
+                <h4 data-i18n="babyStudioBackgroundSetting">ផ្ទៃខាងក្រោយ</h4>
+                <div class="baby-studio-color-swatches" role="group" aria-label="Background colors" data-i18n-aria-label="babyStudioPalette">
+                  <button class="is-selected" type="button" data-background-color="#dcedf8" aria-label="Baby blue" data-i18n-aria-label="babyStudioBlue" aria-pressed="true"><i class="swatch-blue"></i></button>
+                  <button type="button" data-background-color="#f7e0e6" aria-label="Pastel pink" data-i18n-aria-label="babyStudioPink" aria-pressed="false"><i class="swatch-pink"></i></button>
+                  <button type="button" data-background-color="#fff3dc" aria-label="Cream" data-i18n-aria-label="babyStudioCream" aria-pressed="false"><i class="swatch-cream"></i></button>
+                  <button type="button" data-background-color="#ffffff" aria-label="White" data-i18n-aria-label="babyStudioWhite" aria-pressed="false"><i class="swatch-white"></i></button>
+                </div>
+              </div>
+
+              <div class="baby-studio-setting-group baby-studio-edit-fields">
+                <h4 data-i18n="babyStudioTextSetting">អត្ថបទ</h4>
+                <div class="baby-studio-text-fields" id="babyStudioTextFields"></div>
+              </div>
+
+              <div class="baby-studio-setting-group baby-studio-design-fields">
+                <h4 data-i18n="babyStudioDesignSetting">រចនាប័ទ្ម</h4>
+                <p class="baby-studio-selection-name" id="babyStudioSelectedElementName" data-editor-i18n="emptySelection">Select a canvas element to adjust its text, style, or position.</p>
+                <label class="baby-studio-field" for="babyStudioSelectedText">
+                  <span data-editor-i18n="selectedText">Selected element text</span>
+                  <input id="babyStudioSelectedText" type="text" maxlength="160" disabled>
+                </label>
+                <label class="baby-studio-field baby-studio-color-field" for="babyStudioBackgroundColor">
+                  <span data-i18n="babyStudioBackgroundSetting">ផ្ទៃខាងក្រោយ</span>
+                  <input id="babyStudioBackgroundColor" type="color" value="#dcedf8">
+                </label>
+                <label class="baby-studio-field baby-studio-color-field" for="babyStudioAccentColor">
+                  <span data-i18n="babyStudioAccentSetting">ពណ៌សម្គាល់</span>
+                  <input id="babyStudioAccentColor" type="color" value="#e6aebc">
+                </label>
+                <label class="baby-studio-field baby-studio-color-field" for="babyStudioTextColor">
+                  <span data-i18n="babyStudioTextColorSetting">ពណ៌អត្ថបទ</span>
+                  <input id="babyStudioTextColor" type="color" value="#405e73">
+                </label>
+                <div class="baby-studio-field">
+                  <span data-editor-i18n="fontSize">Selected font size</span>
+                  <input id="babyStudioElementFontSize" type="range" min="14" max="120" value="72">
+                  <output id="babyStudioElementFontSizeValue">72 px</output>
+                </div>
+                <label class="baby-studio-field" for="babyStudioElementColor">
+                  <span data-editor-i18n="selectedTextColor">Selected text color</span>
+                  <input id="babyStudioElementColor" type="color" value="#405e73">
+                </label>
+                <label class="baby-studio-field" for="babyStudioFontFamily">
+                  <span data-editor-i18n="fontFamily">Font family</span>
+                  <select id="babyStudioFontFamily">
+                    <option value="khmer" data-editor-i18n="fontKhmer">Khmer friendly</option>
+                    <option value="english" data-editor-i18n="fontEnglish">English serif</option>
+                  </select>
+                </label>
+                <label class="baby-studio-field" for="babyStudioTextAlignment">
+                  <span data-editor-i18n="textAlignment">Text alignment</span>
+                  <select id="babyStudioTextAlignment">
+                    <option value="left" data-editor-i18n="alignLeft">Left</option>
+                    <option value="center" data-editor-i18n="alignCenter">Center</option>
+                    <option value="right" data-editor-i18n="alignRight">Right</option>
+                  </select>
+                </label>
+                <label class="baby-studio-toggle" for="babyStudioDecorationsToggle">
+                  <span data-editor-i18n="showDecorations">Show decorations</span>
+                  <input id="babyStudioDecorationsToggle" type="checkbox" checked>
+                </label>
+                <div class="baby-studio-field baby-studio-position-fields">
+                  <label for="babyStudioElementX"><span data-editor-i18n="positionX">X position (%)</span><input id="babyStudioElementX" type="number" min="0" max="100" step="1" value="10"></label>
+                  <label for="babyStudioElementY"><span data-editor-i18n="positionY">Y position (%)</span><input id="babyStudioElementY" type="number" min="0" max="100" step="1" value="10"></label>
+                  <label for="babyStudioElementWidth"><span data-editor-i18n="elementWidth">Width (%)</span><input id="babyStudioElementWidth" type="number" min="3" max="100" step="1" value="80"></label>
+                  <label for="babyStudioElementHeight"><span data-editor-i18n="elementHeight">Height (%)</span><input id="babyStudioElementHeight" type="number" min="2" max="100" step="1" value="8"></label>
+                </div>
+                <label class="baby-studio-field" for="babyStudioProductSelect">
+                  <span data-i18n="babyStudioProductImageLabel">រូបផលិតផលគំរូ</span>
+                  <select id="babyStudioProductSelect">
+                    <option value="" data-editor-i18n="chooseSampleImage">Choose sample image</option>
+                    <option value="assets/baby-artwork-products/baby-bottle.svg" data-i18n="babyStudioProductBottle">ដបថែទាំទារក</option>
+                    <option value="assets/baby-artwork-products/baby-wipes.svg" data-i18n="babyStudioProductWipes">កញ្ចប់កន្សែងសើម</option>
+                    <option value="assets/baby-artwork-products/soft-toy.svg" data-i18n="babyStudioProductToy">ប្រដាប់លេងទន់</option>
+                    <option value="assets/baby-artwork-products/gift-set.svg" data-i18n="babyStudioProductSet">ឈុតថែទាំទារក</option>
+                  </select>
+                </label>
+                <div class="baby-studio-image-tools">
+                  <input class="sr-only" id="babyStudioImageUpload" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp">
+                  <button class="baby-studio-button" id="babyStudioUploadButton" type="button" data-editor-i18n="uploadImage">Upload / replace image</button>
+                  <small data-editor-i18n="uploadHelp">PNG, JPEG or WebP · up to 10 MB each</small>
+                  <div>
+                    <button class="baby-studio-button" id="babyStudioDuplicateElement" type="button" disabled data-editor-i18n="duplicateElement">Duplicate element</button>
+                    <button class="baby-studio-button" id="babyStudioDeleteElement" type="button" disabled data-editor-i18n="deleteElement">Delete selected</button>
+                    <button class="baby-studio-button" id="babyStudioRemoveImage" type="button" disabled data-editor-i18n="removeImage">Remove selected image</button>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </div>
+
+      <dialog class="baby-studio-preview-dialog" id="babyStudioPreviewDialog" aria-labelledby="babyStudioPreviewTitle">
+        <header>
+          <h2 id="babyStudioPreviewTitle" data-editor-i18n="previewTitle">Artwork preview</h2>
+          <div class="baby-studio-preview-actions">
+            <button class="baby-studio-button" id="babyStudioFullscreenPreview" type="button" aria-pressed="false" data-editor-i18n="fullScreenPreview">Full screen</button>
+            <button class="dialog-close" id="babyStudioClosePreview" type="button" aria-label="Close preview" data-editor-i18n-aria="closePreview">×</button>
+          </div>
+        </header>
+        <div class="baby-studio-preview-mount" id="babyStudioPreviewMount"></div>
+      </dialog>
+
+      <dialog class="baby-studio-export-dialog" id="babyStudioExportDialog" aria-labelledby="babyStudioExportTitle">
+        <header>
+          <div>
+            <h2 id="babyStudioExportTitle" data-editor-i18n="exportTitle">Export artwork</h2>
+            <p data-editor-i18n="exportDescription">Choose a file format and download your artwork.</p>
+          </div>
+          <button class="dialog-close" id="babyStudioCloseExport" type="button" aria-label="Close export settings" data-editor-i18n-aria="closeExport">×</button>
+        </header>
+        <form class="baby-studio-export-form" id="babyStudioExportForm">
+          <label class="baby-studio-field" for="babyStudioExportFilename">
+            <span data-editor-i18n="exportFilename">File name</span>
+            <input id="babyStudioExportFilename" type="text" value="baby-artwork" maxlength="100" autocomplete="off">
+          </label>
+          <label class="baby-studio-field" for="babyStudioExportFormat">
+            <span data-editor-i18n="exportFormat">File format</span>
+            <select id="babyStudioExportFormat">
+              <option value="png">PNG</option>
+              <option value="jpg">JPG</option>
+              <option value="pdf">PDF</option>
+            </select>
+          </label>
+          <div class="baby-studio-field" id="babyStudioExportQualityGroup">
+            <label for="babyStudioExportQuality"><span data-editor-i18n="exportQuality">Image quality</span></label>
+            <div class="baby-studio-export-quality">
+              <input id="babyStudioExportQuality" type="range" min="10" max="100" step="1" value="92">
+              <output id="babyStudioExportQualityValue" for="babyStudioExportQuality">92%</output>
+            </div>
+            <small class="baby-studio-export-help" data-editor-i18n="exportQualityHelp">Applies to JPG only.</small>
+          </div>
+          <label class="baby-studio-toggle baby-studio-export-transparent" id="babyStudioExportTransparentGroup" for="babyStudioExportTransparent">
+            <span data-editor-i18n="exportTransparent">Transparent background (PNG)</span>
+            <input id="babyStudioExportTransparent" type="checkbox">
+          </label>
+          <div class="baby-studio-export-canvas-size">
+            <span data-editor-i18n="exportCanvasSize">Canvas size</span>
+            <output id="babyStudioExportCanvasSize">1080 × 1350 px</output>
+          </div>
+          <div class="baby-studio-export-progress" id="babyStudioExportProgress" role="status" aria-live="polite" hidden>
+            <progress id="babyStudioExportProgressBar" max="100" value="0"></progress>
+            <span id="babyStudioExportProgressText"></span>
+          </div>
+          <p class="baby-studio-export-error" id="babyStudioExportError" role="alert" hidden></p>
+          <footer>
+            <button class="baby-studio-button" id="babyStudioCancelExport" type="button" data-editor-i18n="cancelExport">Cancel</button>
+            <button class="baby-studio-button baby-studio-download-button" id="babyStudioStartExport" type="submit" data-editor-i18n="downloadArtwork">Download Artwork</button>
+          </footer>
+        </form>
+      </dialog>
 
       <div class="app-view" id="luckyWheelView" hidden>
         <button class="app-back-button" type="button" data-app-back data-i18n="backToApps">ត្រឡប់ទៅជម្រើសមុខងារ</button>
@@ -1525,6 +1813,11 @@
 
   <script src="supabase-config.js?v=admin-password-setup-v1" defer></script>
   <script src="vendor/lottie.min.js" defer></script>
-  <script src="script.js?v=goal-lottie-entry-animation-v2" defer></script>
+  <script src="vendor/html2canvas.min.js?v=html2canvas-1.4.1" defer></script>
+  <script src="baby-artwork-export.js?v=baby-artwork-export-v5" defer></script>
+  <script src="baby-artwork-templates.js?v=baby-artwork-library-v1" defer></script>
+  <script src="baby-artwork-canvas.js?v=baby-artwork-canvas-v4" defer></script>
+  <script src="script.js?v=goal-lottie-entry-animation-v5" defer></script>
+  <script src="baby-artwork-studio.js?v=baby-artwork-editor-v7" defer></script>
 </body>
 </html>

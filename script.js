@@ -93,6 +93,7 @@ const sidebarCalculatorItems = document.querySelectorAll(".sidebar-submenu-item[
 const appsTab = document.getElementById("appsTab");
 const appsSubmenu = document.getElementById("appsSubmenu");
 const sidebarAppItems = document.querySelectorAll(".sidebar-submenu-item[data-app-target]");
+const babyArtworkStudioMenuItem = document.querySelector('[data-app-target="openBabyArtworkStudio"]');
 const calculatePanel = document.getElementById("calculatePanel");
 const calculatorCards = document.querySelectorAll(".calculator-card");
 const calculatorOptions = document.querySelectorAll(".calculator-option");
@@ -110,6 +111,7 @@ const openStockAppButton = document.getElementById("openStockApp");
 const openLotteryAppButton = document.getElementById("openLotteryApp");
 const openExpGuideAppButton = document.getElementById("openExpGuideApp");
 const openInventoryCatalogAppButton = document.getElementById("openInventoryCatalogApp");
+const openBabyArtworkStudioButton = document.getElementById("openBabyArtworkStudio");
 const luckyWheelView = document.getElementById("luckyWheelView");
 const stockSupervisorView = document.getElementById("stockSupervisorView");
 const lotteryAppView = document.getElementById("lotteryAppView");
@@ -120,6 +122,7 @@ const openIncomingExpButton = document.getElementById("openIncomingExp");
 const incomingExpView = document.getElementById("incomingExpView");
 const inventoryReportsView = document.getElementById("inventoryReportsView");
 const inventoryCatalogView = document.getElementById("inventoryCatalogView");
+const babyArtworkStudioView = document.getElementById("babyArtworkStudioView");
 const stockAlertsView = document.getElementById("stockAlertsView");
 const inventoryReportsButton = document.getElementById("inventoryReportsButton");
 const inventoryMenuGroup = document.querySelector(".inventory-menu-group");
@@ -1429,7 +1432,7 @@ const translations = {
     creatorName: "មួយនាទីក៏មានតម្លៃ",
     welcome: "ស្វាគមន៍",
     welcomeMessage: "សូមស្វាគមន៍មកកាន់ Dragon Calculator!",
-    introCredit: "អ្នកបង្កើត · Dragon Calculator",
+    introCredit: "Dragon Calculator · ចលនាទន្សាយដោយ Brian Karungani · LottieFiles",
     skipIntro: "ចូលប្រើម៉ាស៊ីនគិតលេខ",
     mainLabel: "កម្មវិធីគណនាតម្លៃ និងការលក់",
     copyrightNotice: "© 2026 តោះ · Dragon Calculator",
@@ -1614,6 +1617,84 @@ const translations = {
     appsHeading: "កម្មវិធីផ្សេងៗ",
     appsDescription: "ជ្រើសរើសកម្មវិធីដែលអ្នកចង់ប្រើ",
     backToApps: "ត្រឡប់ទៅជម្រើសមុខងារ",
+    artworkStudioNav: "ស្ទូឌីយោរចនា Artwork",
+    babyStudioTitle: "Baby Artwork Studio",
+    babyStudioSubtitle: "បង្កើតរូបផ្សព្វផ្សាយផលិតផលទារក ជាមួយប្លង់ និងពណ៌ទន់ៗ។",
+    babyStudioActions: "សកម្មភាព Studio",
+    babyStudioUndo: "ត្រឡប់ក្រោយ",
+    babyStudioRedo: "ធ្វើឡើងវិញ",
+    babyStudioPreview: "មើលជាមុន",
+    babyStudioDownload: "ទាញយក Artwork",
+    babyStudioTemplates: "បណ្ណាល័យ Template",
+    babyStudioTemplatesDescription: "ជ្រើសរើសរចនាប្លង់សម្រាប់ចាប់ផ្ដើម",
+    babyStudioSearchLabel: "ស្វែងរក Template",
+    babyStudioSearchPlaceholder: "ស្វែងរកតាមឈ្មោះ ឬប្រភេទ",
+    babyStudioCategoryAll: "ទាំងអស់",
+    babyStudioCategoryDiscount: "បញ្ចុះតម្លៃ",
+    babyStudioCategoryBogo: "ទិញ ១ ថែម ១",
+    babyStudioCategorySpecialOffer: "ការផ្តល់ជូនពិសេស",
+    babyStudioCategoryNewArrival: "ទំនិញថ្មី",
+    babyStudioCategoryClearance: "បញ្ចុះតម្លៃស្តុកចុងក្រោយ",
+    babyStudioCategoryFlash: "ប្រូម៉ូសិនរយៈពេលខ្លី",
+    babyStudioCategoryBundle: "ឈុតផលិតផលពិសេស",
+    babyStudioNoTemplates: "រកមិនឃើញ Template ដែលត្រូវគ្នាទេ។",
+    babyStudioUseTemplate: "ប្រើ Template នេះ",
+    babyStudioTemplateApplied: "បានបើក Template សម្រាប់កែសម្រួល។",
+    babyStudioCategories: "ប្រភេទ Template",
+    babyStudioCategoryFeatured: "ពេញនិយម",
+    babyStudioCategoryNewborn: "ទារកទើបកើត",
+    babyStudioCategoryMilestones: "ព្រឹត្តិការណ៍សំខាន់ៗ",
+    babyStudioCategoryPromotions: "ប្រូម៉ូសិន",
+    babyStudioTemplateOne: "Baby Care Week",
+    babyStudioTemplateTwo: "Little One Arrival",
+    babyStudioTemplateThree: "Tiny Treasures",
+    babyStudioTemplateSelected: "បានជ្រើសរើស",
+    babyStudioTemplateNew: "ទើបបន្ថែមថ្មី",
+    babyStudioTemplateCategory: "ប្រូម៉ូសិនផលិតផល",
+    babyStudioWorkspace: "ផ្ទាំងរចនា",
+    babyStudioCanvasLabel: "មើលជាមុនលើផ្ទាំង Canvas",
+    babyStudioPosterAccessible: "រូបផ្សព្វផ្សាយប្រូម៉ូសិន Baby Care Week",
+    babyStudioPosterEyebrow: "BABY CARE WEEK",
+    babyStudioPosterTitle: "Little bundles. Big smiles.",
+    babyStudioPosterDescription: "របស់ចាំបាច់សម្រាប់កូនតូចរបស់អ្នក",
+    babyStudioPosterOffer: "BUY 1 · GET 1",
+    babyStudioPosterFooter: "រីករាយជាមួយពេលវេលាតូចៗ",
+    babyStudioProperties: "ការកំណត់រចនា",
+    babyStudioPropertiesDescription: "ព័ត៌មានសម្រាប់ Template បច្ចុប្បន្ន",
+    babyStudioTemplateSetting: "Template",
+    babyStudioCanvasSetting: "ទំហំផ្ទាំង",
+    babyStudioPortrait: "បញ្ឈរ",
+    babyStudioSquare: "ការ៉េ",
+    babyStudioStory: "Story",
+    babyStudioLandscape: "ផ្ដេក",
+    babyStudioBackgroundSetting: "ផ្ទៃខាងក្រោយ",
+    babyStudioPalette: "ក្ដារពណ៌ផ្ទៃខាងក្រោយ",
+    babyStudioBlue: "ខៀវទារក",
+    babyStudioPink: "ផ្កាឈូកស្រាល",
+    babyStudioCream: "ពណ៌ក្រែម",
+    babyStudioWhite: "ស",
+    babyStudioTextSetting: "អត្ថបទ",
+    babyStudioEyebrowLabel: "ស្លាកខាងលើ",
+    babyStudioHeadlineLabel: "ចំណងជើង",
+    babyStudioDescriptionLabel: "អត្ថបទពិពណ៌នា",
+    babyStudioHeadlineValue: "Little bundles...",
+    babyStudioOfferLabel: "ប្រូម៉ូសិន",
+    babyStudioFooterLabel: "អត្ថបទខាងក្រោម",
+    babyStudioDesignSetting: "រចនាប័ទ្ម",
+    babyStudioAccentSetting: "ពណ៌សម្គាល់",
+    babyStudioTextColorSetting: "ពណ៌អត្ថបទ",
+    babyStudioProductImageLabel: "រូបផលិតផលគំរូ",
+    babyStudioProductBottle: "ដបថែទាំទារក",
+    babyStudioProductWipes: "កញ្ចប់កន្សែងសើម",
+    babyStudioProductToy: "ប្រដាប់លេងទន់",
+    babyStudioProductSet: "ឈុតថែទាំទារក",
+    babyStudioHeadlineSizeLabel: "ទំហំចំណងជើង",
+    babyStudioDecorationsLabel: "បង្ហាញគ្រឿងតុបតែង",
+    babyStudioLayers: "ស្រទាប់រូបភាព",
+    babyStudioLayerBackground: "ផ្ទៃខាងក្រោយ",
+    babyStudioLayerTitle: "ចំណងជើង",
+    babyStudioLayerOffer: "ស្លាកប្រូម៉ូសិន",
+    babyStudioActionsComingSoon: "អាចមើលជាមុន និងនាំចេញជា PNG, JPG ឬ PDF បាន។",
     stockWithdrawalsEyebrow: "ស្តុក",
     stockWithdrawalsTitle: "កំណត់ត្រាដកឥវ៉ាន់",
     stockWithdrawalsMenuTitle: "កត់ត្រាដកឥវ៉ាន់",
@@ -1980,7 +2061,7 @@ const translations = {
     creatorName: "មួយនាទីក៏មានតម្លៃ",
     welcome: "Welcome",
     welcomeMessage: "Welcome to Dragon Calculator!",
-    introCredit: "Created by មួយនាទីក៏មានតម្លៃ · Dragon Calculator",
+    introCredit: "Created by មួយនាទីក៏មានតម្លៃ · Dragon Calculator · Bunny by Brian Karungani · LottieFiles",
     skipIntro: "Open the calculator",
     mainLabel: "Sales and discount calculator",
     copyrightNotice: "© 2026 តោះ · Dragon Calculator",
@@ -2165,6 +2246,84 @@ const translations = {
     appsHeading: "Other apps",
     appsDescription: "Choose an app to use.",
     backToApps: "Back to app choices",
+    artworkStudioNav: "Artwork Studio",
+    babyStudioTitle: "Baby Artwork Studio",
+    babyStudioSubtitle: "Create baby product promotions with soft, ready-made designs.",
+    babyStudioActions: "Studio actions",
+    babyStudioUndo: "Undo",
+    babyStudioRedo: "Redo",
+    babyStudioPreview: "Preview",
+    babyStudioDownload: "Download Artwork",
+    babyStudioTemplates: "Template library",
+    babyStudioTemplatesDescription: "Choose a layout to start with",
+    babyStudioSearchLabel: "Search templates",
+    babyStudioSearchPlaceholder: "Search by template name or category",
+    babyStudioCategoryAll: "All",
+    babyStudioCategoryDiscount: "Discount Sale",
+    babyStudioCategoryBogo: "Buy 1 Get 1 Free",
+    babyStudioCategorySpecialOffer: "Special Offer",
+    babyStudioCategoryNewArrival: "New Arrival",
+    babyStudioCategoryClearance: "Clearance Sale",
+    babyStudioCategoryFlash: "Flash Sale",
+    babyStudioCategoryBundle: "Special Bundle",
+    babyStudioNoTemplates: "No templates match your search.",
+    babyStudioUseTemplate: "Use This Template",
+    babyStudioTemplateApplied: "Template loaded into the editor.",
+    babyStudioCategories: "Template categories",
+    babyStudioCategoryFeatured: "Featured",
+    babyStudioCategoryNewborn: "Newborn",
+    babyStudioCategoryMilestones: "Milestones",
+    babyStudioCategoryPromotions: "Promotions",
+    babyStudioTemplateOne: "Baby Care Week",
+    babyStudioTemplateTwo: "Little One Arrival",
+    babyStudioTemplateThree: "Tiny Treasures",
+    babyStudioTemplateSelected: "Selected",
+    babyStudioTemplateNew: "New",
+    babyStudioTemplateCategory: "Product promotion",
+    babyStudioWorkspace: "Design canvas",
+    babyStudioCanvasLabel: "Artwork preview",
+    babyStudioPosterAccessible: "Baby Care Week promotional artwork",
+    babyStudioPosterEyebrow: "BABY CARE WEEK",
+    babyStudioPosterTitle: "Little bundles. Big smiles.",
+    babyStudioPosterDescription: "Everyday essentials for your little one",
+    babyStudioPosterOffer: "BUY 1 · GET 1",
+    babyStudioPosterFooter: "Celebrate the little moments",
+    babyStudioProperties: "Design properties",
+    babyStudioPropertiesDescription: "Settings for the current template",
+    babyStudioTemplateSetting: "Template",
+    babyStudioCanvasSetting: "Canvas size",
+    babyStudioPortrait: "Portrait",
+    babyStudioSquare: "Square",
+    babyStudioStory: "Story",
+    babyStudioLandscape: "Landscape",
+    babyStudioBackgroundSetting: "Background",
+    babyStudioPalette: "Background color palette",
+    babyStudioBlue: "Baby blue",
+    babyStudioPink: "Pastel pink",
+    babyStudioCream: "Cream",
+    babyStudioWhite: "White",
+    babyStudioTextSetting: "Text",
+    babyStudioEyebrowLabel: "Top label",
+    babyStudioHeadlineLabel: "Headline",
+    babyStudioDescriptionLabel: "Description",
+    babyStudioHeadlineValue: "Little bundles...",
+    babyStudioOfferLabel: "Promotion",
+    babyStudioFooterLabel: "Footer text",
+    babyStudioDesignSetting: "Design",
+    babyStudioAccentSetting: "Accent color",
+    babyStudioTextColorSetting: "Text color",
+    babyStudioProductImageLabel: "Sample product image",
+    babyStudioProductBottle: "Baby care bottle",
+    babyStudioProductWipes: "Baby wipes pack",
+    babyStudioProductToy: "Soft toy",
+    babyStudioProductSet: "Baby care gift set",
+    babyStudioHeadlineSizeLabel: "Headline size",
+    babyStudioDecorationsLabel: "Show decorations",
+    babyStudioLayers: "Layers",
+    babyStudioLayerBackground: "Background",
+    babyStudioLayerTitle: "Headline",
+    babyStudioLayerOffer: "Promotion badge",
+    babyStudioActionsComingSoon: "Preview and PNG, JPG, and PDF export are ready.",
     stockWithdrawalsEyebrow: "INVENTORY",
     stockWithdrawalsTitle: "Stock withdrawal log",
     stockWithdrawalsMenuTitle: "Stock withdrawal log",
@@ -2531,7 +2690,7 @@ const translations = {
     creatorName: "មួយនាទីក៏មានតម្លៃ",
     welcome: "欢迎",
     welcomeMessage: "欢迎来到龙计算器！",
-    introCredit: "由 មួយនាទីក៏មានតម្លៃ 创建 · 龙计算器",
+    introCredit: "由 មួយនាទីក៏មានតម្លៃ 创建 · 龙计算器 · 动画：Brian Karungani · LottieFiles",
     skipIntro: "进入计算器",
     mainLabel: "销售与折扣计算器",
     copyrightNotice: "© 2026 មួយនាទីក៏មានតម្លៃ · 龙计算器",
@@ -2716,6 +2875,84 @@ const translations = {
     appsHeading: "其他应用",
     appsDescription: "选择要使用的应用。",
     backToApps: "返回应用选项",
+    artworkStudioNav: "Artwork Studio",
+    babyStudioTitle: "Baby Artwork Studio",
+    babyStudioSubtitle: "使用柔和配色和模板制作婴儿用品促销图片。",
+    babyStudioActions: "工作室操作",
+    babyStudioUndo: "撤销",
+    babyStudioRedo: "重做",
+    babyStudioPreview: "预览",
+    babyStudioDownload: "下载作品",
+    babyStudioTemplates: "模板库",
+    babyStudioTemplatesDescription: "选择一个布局开始设计",
+    babyStudioSearchLabel: "搜索模板",
+    babyStudioSearchPlaceholder: "按模板名称或类别搜索",
+    babyStudioCategoryAll: "全部",
+    babyStudioCategoryDiscount: "折扣促销",
+    babyStudioCategoryBogo: "买一送一",
+    babyStudioCategorySpecialOffer: "特别优惠",
+    babyStudioCategoryNewArrival: "新品上市",
+    babyStudioCategoryClearance: "清仓特卖",
+    babyStudioCategoryFlash: "限时抢购",
+    babyStudioCategoryBundle: "超值组合",
+    babyStudioNoTemplates: "没有找到符合搜索条件的模板。",
+    babyStudioUseTemplate: "使用此模板",
+    babyStudioTemplateApplied: "模板已载入编辑器。",
+    babyStudioCategories: "模板类别",
+    babyStudioCategoryFeatured: "精选",
+    babyStudioCategoryNewborn: "新生儿",
+    babyStudioCategoryMilestones: "成长纪念",
+    babyStudioCategoryPromotions: "促销",
+    babyStudioTemplateOne: "Baby Care Week",
+    babyStudioTemplateTwo: "Little One Arrival",
+    babyStudioTemplateThree: "Tiny Treasures",
+    babyStudioTemplateSelected: "已选择",
+    babyStudioTemplateNew: "新增",
+    babyStudioTemplateCategory: "商品促销",
+    babyStudioWorkspace: "设计画布",
+    babyStudioCanvasLabel: "作品预览",
+    babyStudioPosterAccessible: "Baby Care Week 促销海报",
+    babyStudioPosterEyebrow: "BABY CARE WEEK",
+    babyStudioPosterTitle: "Little bundles. Big smiles.",
+    babyStudioPosterDescription: "为您的小宝贝准备的日常用品",
+    babyStudioPosterOffer: "买一送一",
+    babyStudioPosterFooter: "珍藏每一个小小的时刻",
+    babyStudioProperties: "设计属性",
+    babyStudioPropertiesDescription: "当前模板的设置",
+    babyStudioTemplateSetting: "模板",
+    babyStudioCanvasSetting: "画布尺寸",
+    babyStudioPortrait: "竖版",
+    babyStudioSquare: "正方形",
+    babyStudioStory: "限时动态",
+    babyStudioLandscape: "横版",
+    babyStudioBackgroundSetting: "背景",
+    babyStudioPalette: "背景颜色",
+    babyStudioBlue: "婴儿蓝",
+    babyStudioPink: "淡粉色",
+    babyStudioCream: "奶油色",
+    babyStudioWhite: "白色",
+    babyStudioTextSetting: "文字",
+    babyStudioEyebrowLabel: "顶部标签",
+    babyStudioHeadlineLabel: "标题",
+    babyStudioDescriptionLabel: "说明文字",
+    babyStudioHeadlineValue: "Little bundles...",
+    babyStudioOfferLabel: "促销",
+    babyStudioFooterLabel: "底部文字",
+    babyStudioDesignSetting: "设计",
+    babyStudioAccentSetting: "强调色",
+    babyStudioTextColorSetting: "文字颜色",
+    babyStudioProductImageLabel: "示例商品图片",
+    babyStudioProductBottle: "婴儿护理瓶",
+    babyStudioProductWipes: "婴儿湿巾包装",
+    babyStudioProductToy: "毛绒玩具",
+    babyStudioProductSet: "婴儿护理礼盒",
+    babyStudioHeadlineSizeLabel: "标题大小",
+    babyStudioDecorationsLabel: "显示装饰元素",
+    babyStudioLayers: "图层",
+    babyStudioLayerBackground: "背景",
+    babyStudioLayerTitle: "标题",
+    babyStudioLayerOffer: "促销标签",
+    babyStudioActionsComingSoon: "现可预览并导出为 PNG、JPG 或 PDF。",
     stockWithdrawalsEyebrow: "库存",
     stockWithdrawalsTitle: "库存出库记录",
     stockWithdrawalsMenuTitle: "库存出库记录",
@@ -4180,6 +4417,9 @@ function setLanguage(language) {
       renderAdminFeedbackDetail();
     }
   }
+  window.dispatchEvent(new CustomEvent("baby-artwork-language-change", {
+    detail: { language }
+  }));
 }
 
 function updateThemeButton() {
@@ -4688,6 +4928,7 @@ function showAppChoices() {
   expGuideView.hidden = true;
   inventoryReportsView.hidden = true;
   inventoryCatalogView.hidden = true;
+  babyArtworkStudioView.hidden = true;
   stockAlertsView.hidden = true;
   showStockFeatureChoices();
   openWheelAppButton.setAttribute("aria-expanded", "false");
@@ -4695,6 +4936,7 @@ function showAppChoices() {
   openLotteryAppButton.setAttribute("aria-expanded", "false");
   openExpGuideAppButton.setAttribute("aria-expanded", "false");
   openInventoryCatalogAppButton.setAttribute("aria-expanded", "false");
+  openBabyArtworkStudioButton.setAttribute("aria-expanded", "false");
   inventoryReportsButton.setAttribute("aria-expanded", "false");
   inventorySubmenu.hidden = true;
   sidebarAppItems.forEach((item) => {
@@ -4717,6 +4959,7 @@ function showAppView(view, selectedButton) {
   expGuideView.hidden = view !== expGuideView;
   inventoryReportsView.hidden = view !== inventoryReportsView;
   inventoryCatalogView.hidden = view !== inventoryCatalogView;
+  babyArtworkStudioView.hidden = view !== babyArtworkStudioView;
   stockAlertsView.hidden = view !== stockAlertsView;
   animateEntrance(view);
   openWheelAppButton.setAttribute("aria-expanded", String(selectedButton === openWheelAppButton));
@@ -4724,6 +4967,7 @@ function showAppView(view, selectedButton) {
   openLotteryAppButton.setAttribute("aria-expanded", String(selectedButton === openLotteryAppButton));
   openExpGuideAppButton.setAttribute("aria-expanded", String(selectedButton === openExpGuideAppButton));
   openInventoryCatalogAppButton.setAttribute("aria-expanded", String(selectedButton === openInventoryCatalogAppButton));
+  openBabyArtworkStudioButton.setAttribute("aria-expanded", String(selectedButton === openBabyArtworkStudioButton));
   sidebarAppItems.forEach((item) => {
     const selected = item.dataset.appTarget === selectedButton.id;
     item.classList.toggle("active", selected);
@@ -8280,6 +8524,12 @@ function playUserEntryAnimation() {
   clearTimeout(userEntryFallbackTimer);
   intro.classList.remove("dismissed", "leaving");
   intro.classList.add("entering-user");
+  const fadeDurationMs = 240;
+  const playbackDurationMs = 1000 - fadeDurationMs;
+  const animationDurationSeconds = introAnimation.getDuration(false);
+  introAnimation.setSpeed(
+    animationDurationSeconds > 0 ? animationDurationSeconds * 1000 / playbackDurationMs : 2
+  );
 
   let animationFinished = false;
   const handleAnimationFailure = () => {
@@ -8296,11 +8546,11 @@ function playUserEntryAnimation() {
     window.setTimeout(() => {
       intro.classList.remove("leaving", "entering-user");
       intro.classList.add("dismissed");
-    }, 420);
+    }, fadeDurationMs);
   };
   introAnimation.addEventListener("complete", finishUserEntryAnimation);
   introAnimation.addEventListener("data_failed", handleAnimationFailure);
-  userEntryFallbackTimer = window.setTimeout(finishUserEntryAnimation, 8000);
+  userEntryFallbackTimer = window.setTimeout(finishUserEntryAnimation, playbackDurationMs);
   try {
     introAnimation.goToAndPlay(0, true);
   } catch (error) {
@@ -8550,6 +8800,11 @@ openExpGuideAppButton.addEventListener("click", () => showAppView(expGuideView, 
 openInventoryCatalogAppButton.addEventListener("click", () => {
   openInventoryCatalog(inventoryCatalogMenuItem);
 });
+openBabyArtworkStudioButton.addEventListener("click", () => {
+  selectTool(appsTab);
+  showAppView(babyArtworkStudioView, openBabyArtworkStudioButton);
+  babyArtworkStudioView.querySelector("h2").focus();
+});
 sidebarAppItems.forEach((item) => {
   item.addEventListener("click", () => {
     document.getElementById(item.dataset.appTarget).click();
@@ -8719,6 +8974,11 @@ document.querySelectorAll("[data-app-back]").forEach((button) => {
     if (button.closest("#expGuideView")) selectedButton = openExpGuideAppButton;
     if (button.closest("#inventoryReportsView")) selectedButton = inventoryReportsButton;
     if (button.closest("#stockAlertsView")) selectedButton = inventoryReportsButton;
+    if (button.closest("#babyArtworkStudioView")) {
+      selectedButton = window.matchMedia("(min-width: 761px)").matches
+        ? babyArtworkStudioMenuItem
+        : openBabyArtworkStudioButton;
+    }
     if (button.closest("#inventoryCatalogView")) {
       selectedButton = window.matchMedia("(min-width: 761px)").matches
         ? inventoryReportsButton

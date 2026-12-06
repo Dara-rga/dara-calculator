@@ -15,6 +15,14 @@
 
 កែ `index.html`, `styles.css` ឬ `script.js` រួច push ការផ្លាស់ប្តូរទៅ branch `main`។ GitHub Actions នឹងបង្ហោះកំណែថ្មីដោយស្វ័យប្រវត្តិ។
 
+## Animation ស្វាគមន៍
+
+Animation ពេលជ្រើសរើស «អ្នកប្រើធម្មតា» ប្រើ Simplified Bunny របស់ Brian Karungani ពី [LottieFiles](https://lottiefiles.com/free-animation/simplified-bunny-JYO98YZrPZ)។ វាត្រូវបានបង្ហាញដោយ Lottie SVG renderer នៅ 60 fps និងលេងឲ្យចប់ក្នុងប្រហែល 760 ms បន្ទាប់មក fade-out 240 ms។ ឯកសារ animation និងរូបភាពដែលវាត្រូវការស្ថិតនៅ `featured-entry-animation.json` និង `assets/regular-user-welcome/images/`; លក្ខខណ្ឌ Lottie Simple License ស្ថិតនៅ `assets/regular-user-welcome/LICENSE.txt`។
+
+## Baby Artwork Studio
+
+មុខងារ **Baby Artwork Studio** ស្ថិតនៅក្នុងម៉ឺនុយ **កម្មវិធីផ្សេងៗ**។ វាមាន Template រចនាដើម ២១ សម្រាប់ប្រភេទប្រូម៉ូសិន ៧ ប្រភេទ, ការស្វែងរក និងតម្រង, ការកែអត្ថបទ និងរូបភាពភ្លាមៗ, ការប្ដូរពណ៌/ពុម្ពអក្សរ/ទីតាំង, Preview ពេញអេក្រង់, Undo/Redo, Reset, Duplicate និង Delete។ ទំហំផ្ទាំងមាន Square 1080×1080, Portrait 1080×1350, Story 1080×1920, Landscape 1920×1080 និង Custom ចាប់ពី 100 ដល់ 4096 px ក្នុងមួយជ្រុង។ ការពង្រីកមាន 50%, 75%, 100%, 125% និង 150% ហើយមិនប្ដូរទំហំផ្ទាំងពិតទេ។ រូបភាពដែលបង្ហោះអាចជា PNG, JPEG ឬ WebP មិនលើស 10 MB ក្នុងមួយរូប។ ទិន្នន័យ Template ស្ថិតនៅក្នុង `baby-artwork-templates.js`; សមាសភាគ Canvas ស្ថិតនៅក្នុង `baby-artwork-canvas.js`; ការគ្រប់គ្រង និងកែសម្រួលស្ថិតនៅក្នុង `baby-artwork-studio.js`; ប្រព័ន្ធនាំចេញស្ថិតនៅក្នុង `baby-artwork-export.js`។ អាចនាំចេញជា PNG (រួមទាំងផ្ទៃខាងក្រោយថ្លា), JPG (គុណភាពអាចកំណត់) និង PDF មួយទំព័រ ដោយរក្សាទំហំផ្ទាំងពេញលេញ។ ការនាំចេញដំណើរការនៅក្នុង browser; PDF ដាក់ Artwork ដែលបាន Render ជារូបភាព ដើម្បីរក្សារូបរាងអក្សរខ្មែរ។ html2canvas និងអាជ្ញាបណ្ណរបស់វាស្ថិតនៅក្នុង `vendor/`។ រូបផលិតផលគំរូជារូប SVG ដើមក្នុង `assets/baby-artwork-products/`។
+
 ## ការកំណត់ Supabase និងសិទ្ធិអ្នកប្រើ
 
 មុខងារ «ព័ត៌មានឥវ៉ាន់» ប្រើ Supabase ដើម្បីឱ្យអ្នកប្រើទាំងអស់អាចមើល និងបន្ថែមកំណត់ត្រាក្នុងបញ្ជីរួមបាន។
