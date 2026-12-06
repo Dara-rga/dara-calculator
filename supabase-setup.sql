@@ -15,6 +15,7 @@ alter table public.inventory_reports enable row level security;
 grant usage on schema public to anon, authenticated;
 grant select, insert on table public.inventory_reports to anon, authenticated;
 revoke update, delete on table public.inventory_reports from anon, authenticated;
+grant update, delete on table public.inventory_reports to authenticated;
 
 create policy "Anyone can read inventory reports"
   on public.inventory_reports for select
@@ -25,6 +26,17 @@ create policy "Anyone can add inventory reports"
   on public.inventory_reports for insert
   to anon, authenticated
   with check (true);
+
+create policy "Admins can update inventory reports"
+  on public.inventory_reports for update
+  to authenticated
+  using (auth.jwt() -> 'app_metadata' ->> 'role' = 'admin')
+  with check (auth.jwt() -> 'app_metadata' ->> 'role' = 'admin');
+
+create policy "Admins can delete inventory reports"
+  on public.inventory_reports for delete
+  to authenticated
+  using (auth.jwt() -> 'app_metadata' ->> 'role' = 'admin');
 
 create table if not exists public.company_conditions_document (
   id smallint primary key check (id = 1),

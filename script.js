@@ -42,6 +42,7 @@ const sidebarUserMenuAvatar = document.getElementById("sidebarUserMenuAvatar");
 const sidebarUserMenuName = document.getElementById("sidebarUserMenuName");
 const sidebarUserMenuDetails = document.getElementById("sidebarUserMenuDetails");
 const sidebarAdminFeedbackButton = document.getElementById("sidebarAdminFeedbackButton");
+const sidebarAdminPasswordButton = document.getElementById("sidebarAdminPasswordButton");
 const sidebarAdminLogoutButton = document.getElementById("sidebarAdminLogoutButton");
 const adminFeedbackDashboard = document.getElementById("adminFeedbackDashboard");
 const adminFeedbackIdentity = document.getElementById("adminFeedbackIdentity");
@@ -109,6 +110,7 @@ const openIncomingExpButton = document.getElementById("openIncomingExp");
 const incomingExpView = document.getElementById("incomingExpView");
 const inventoryReportsView = document.getElementById("inventoryReportsView");
 const inventoryCatalogView = document.getElementById("inventoryCatalogView");
+const stockAlertsView = document.getElementById("stockAlertsView");
 const inventoryReportsButton = document.getElementById("inventoryReportsButton");
 const inventoryMenuGroup = document.querySelector(".inventory-menu-group");
 const inventorySubmenu = document.getElementById("inventorySubmenu");
@@ -117,11 +119,26 @@ const inventoryReportsMenuItem = document.querySelector('[data-inventory-target=
 const inventoryCatalogMenuItem = document.querySelector('[data-inventory-target="catalog"]');
 const inventoryCatalogSearch = document.getElementById("inventoryCatalogSearch");
 const inventoryCatalogStatus = document.getElementById("inventoryCatalogStatus");
+const inventoryCatalogSyncStatus = document.getElementById("inventoryCatalogSyncStatus");
 const inventoryCatalogRows = document.getElementById("inventoryCatalogRows");
 const inventoryCatalogPageStatus = document.getElementById("inventoryCatalogPageStatus");
 const inventoryCatalogPreviousButton = document.getElementById("inventoryCatalogPrevious");
 const inventoryCatalogNextButton = document.getElementById("inventoryCatalogNext");
+const addInventoryCatalogEntryButton = document.getElementById("addInventoryCatalogEntry");
+const inventoryCatalogActionsHeader = document.querySelector(".inventory-catalog-table thead th:last-child");
+const inventoryCatalogEditor = document.getElementById("inventoryCatalogEditor");
+const inventoryCatalogEditorForm = document.getElementById("inventoryCatalogEditorForm");
+const inventoryCatalogEditorTitle = document.getElementById("inventoryCatalogEditorTitle");
+const inventoryCatalogEditorCode = document.getElementById("inventoryCatalogEditorCode");
+const inventoryCatalogEditorDescription = document.getElementById("inventoryCatalogEditorDescription");
+const inventoryCatalogEditorCategory = document.getElementById("inventoryCatalogEditorCategory");
+const inventoryCatalogEditorBrand = document.getElementById("inventoryCatalogEditorBrand");
+const inventoryCatalogEditorStatus = document.getElementById("inventoryCatalogEditorStatus");
+const saveInventoryCatalogEntryButton = document.getElementById("saveInventoryCatalogEntry");
 const inventoryReportForm = document.getElementById("inventoryReportForm");
+const inventoryReportsActionsHeader = document.getElementById("inventoryReportsActionsHeader");
+const saveInventoryReportButton = document.getElementById("saveInventoryReport");
+const cancelInventoryReportEditButton = document.getElementById("cancelInventoryReportEdit");
 const inventoryBarcode = document.getElementById("inventoryBarcode");
 const inventoryBarcodeSuggestions = document.getElementById("inventoryBarcodeSuggestions");
 const inventoryDescription = document.getElementById("inventoryDescription");
@@ -133,13 +150,70 @@ const inventorySolution = document.getElementById("inventorySolution");
 const inventoryStatus = document.getElementById("inventoryStatus");
 const inventoryReportsRows = document.getElementById("inventoryReportsRows");
 const inventorySearch = document.getElementById("inventorySearch");
+const stockAlertsStatus = document.getElementById("stockAlertsStatus");
+const stockAlertSummary = document.getElementById("stockAlertSummary");
+const stockAlertList = document.getElementById("stockAlertList");
+const stockWithdrawalStatus = document.getElementById("stockWithdrawalStatus");
+const stockWithdrawalForm = document.getElementById("stockWithdrawalForm");
+const stockWithdrawalType = document.getElementById("stockWithdrawalType");
+const stockWithdrawalBarcode = document.getElementById("stockWithdrawalBarcode");
+const stockWithdrawalDescription = document.getElementById("stockWithdrawalDescription");
+const stockWithdrawalQuantity = document.getElementById("stockWithdrawalQuantity");
+const stockWithdrawalNote = document.getElementById("stockWithdrawalNote");
+const saveStockWithdrawalButton = document.getElementById("saveStockWithdrawal");
+const cancelStockWithdrawalEditButton = document.getElementById("cancelStockWithdrawalEdit");
+const stockWithdrawalSearch = document.getElementById("stockWithdrawalSearch");
+const stockWithdrawalTypeFilter = document.getElementById("stockWithdrawalTypeFilter");
+const stockWithdrawalSummary = document.getElementById("stockWithdrawalSummary");
+const stockWithdrawalList = document.getElementById("stockWithdrawalList");
+const stockExpiryNoticeDays = document.getElementById("stockExpiryNoticeDays");
+const stockExpiryNoticeStatus = document.getElementById("stockExpiryNoticeStatus");
+const stockAdminEditor = document.getElementById("stockAdminEditor");
+const stockAdminStatus = document.getElementById("stockAdminStatus");
+const stockInventoryForm = document.getElementById("stockInventoryForm");
+const stockProductSelect = document.getElementById("stockProductSelect");
+const stockBarcode = document.getElementById("stockBarcode");
+const stockProductName = document.getElementById("stockProductName");
+const stockProductCategory = document.getElementById("stockProductCategory");
+const stockProductBrand = document.getElementById("stockProductBrand");
+const stockMinimumQuantity = document.getElementById("stockMinimumQuantity");
+const stockBatchQuantity = document.getElementById("stockBatchQuantity");
+const stockExpiryDate = document.getElementById("stockExpiryDate");
+const saveStockBatchButton = document.getElementById("saveStockBatch");
+const cancelStockBatchEditButton = document.getElementById("cancelStockBatchEdit");
+const stockAdminList = document.getElementById("stockAdminList");
 const scanInventoryBarcodeButton = document.getElementById("scanInventoryBarcode");
 const inventoryScannerDialog = document.getElementById("inventoryScannerDialog");
 const inventoryScannerStatus = document.getElementById("inventoryScannerStatus");
 const inventorySupabaseConfig = window.inventorySupabaseConfig || {};
 const inventoryStorageKey = "inventory_reports";
+const stockInventoryStorageKey = "stock_inventory_document";
+const stockWithdrawalsStorageKey = "stock_inventory_withdrawals";
+const inventoryCatalogStorageKey = "inventory_product_catalog";
+const stockExpiryNoticeStorageKey = "dragon-calculator-stock-expiry-notice-days-v1";
+const defaultStockExpiryNoticeDays = 7;
 let inventoryReports = [];
+let inventoryReportBeingEdited = null;
+let inventoryReportSaveInProgress = false;
+let stockInventoryDocument = { items: [] };
+let stockInventoryDocumentLoaded = false;
+let stockInventoryLoadPromise = null;
+let stockInventorySaveInProgress = false;
+let stockInventoryStatusKey = "stockAlertsLoading";
+let stockWithdrawals = [];
+let stockWithdrawalsStatusKey = "";
+let stockWithdrawalSaveInProgress = false;
+let stockWithdrawalBeingEdited = null;
+let stockAdminStatusKey = "";
+let stockExpiryNoticeStatusKey = "";
+let stockBatchBeingEdited = null;
 let inventoryProductCatalogPromise;
+let inventoryCatalogOverridesPromise = null;
+let inventoryCatalogOverrides = new Map();
+let inventoryCatalogOverridesLoadError = false;
+let inventoryCatalogSyncErrorKey = "inventoryCatalogSyncError";
+let inventoryCatalogEntryBeingEdited = null;
+let inventoryCatalogSaveInProgress = false;
 let inventoryCatalogEntries = [];
 let inventoryCatalogPage = 0;
 const inventoryCatalogPageSize = 100;
@@ -174,9 +248,17 @@ const adminNewPassword = document.getElementById("adminNewPassword");
 const adminConfirmPassword = document.getElementById("adminConfirmPassword");
 const adminPasswordSetupStatus = document.getElementById("adminPasswordSetupStatus");
 const adminPasswordSetupSubmit = document.getElementById("adminPasswordSetupSubmit");
+const adminPasswordChangeDialog = document.getElementById("adminPasswordChangeDialog");
+const adminPasswordChangeForm = document.getElementById("adminPasswordChangeForm");
+const adminCurrentPassword = document.getElementById("adminCurrentPassword");
+const adminChangedPassword = document.getElementById("adminChangedPassword");
+const adminConfirmChangedPassword = document.getElementById("adminConfirmChangedPassword");
+const adminPasswordChangeStatus = document.getElementById("adminPasswordChangeStatus");
+const adminPasswordChangeSubmit = document.getElementById("adminPasswordChangeSubmit");
 const adminLoginForm = document.getElementById("adminLoginForm");
 const adminUsername = document.getElementById("adminUsername");
 const adminPassword = document.getElementById("adminPassword");
+const adminPasswordToggle = document.getElementById("adminPasswordToggle");
 const adminLoginStatus = document.getElementById("adminLoginStatus");
 const adminLoginSubmit = document.getElementById("adminLoginSubmit");
 const addCompanyConditionButton = document.getElementById("addCompanyConditionButton");
@@ -254,7 +336,7 @@ const companyConditions = [
   ["Enfagrow USA", "5", null],
   ["Enfamil USA", "5", null],
   ["En-Lac", "11.5", 10],
-  ["France Bebe", "4.5", 3, "alert"],
+  ["France Bebe (ប្រភេទធម្មតា) ", "4.5", 3, "alert"],
   ["France Bebe Premium", "4.5", 3],
   ["France Bebe Bio", "4.5", 3, "alert"],
   ["France Lait", "4.5", 3],
@@ -317,8 +399,8 @@ const companyFreshMilkConditions = [
   ["Ensure (USA)", "3ខែឡើង", "មិនប្តូរ", "warning"],
   ["fortilia", "2.5ខែឡើង", "ដូរមុន Expire 1ខែ"],
   ["Abbot (Ensure, Glucerna, Pediasure)", "2.5ខែឡើង", "ដូរមុន Expire 1ខែ"],
-  ["Enfagrow", "3ខែឡើង", "មិនប្តូរ", "warning"],
-  ["Enfagrow USA", "6ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Enfagrow (ទឹកដោះគោថៃ) ", "3ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Enfagrow USA (ទឹកដោះគោអាមេរិក) ", "6ខែឡើង", "មិនប្តូរ", "warning"],
   ["Guigoz", "3ខែឡើង", "មិនប្តូរ", "warning"],
   ["Gud", "4.5ខែឡើង", "ដូរមុន Expire 3ខែ"],
   ["Indomilk", "2.5ខែឡើង", "ដូរមុន Expire 1ខែ", "success"],
@@ -329,8 +411,8 @@ const companyFreshMilkConditions = [
   ["Magnolia", "3.5ខែឡើង", "ដូរមុន Expire 2ខែ"],
   ["Matilia", "4ខែឡើង", "មិនប្តូរ"],
   ["Nestle (Milo)", "3ខែឡើង", "មិនប្តូរ", "warning"],
-  ["Nestle", "4ខែឡើង", "មិនប្តូរ", "warning"],
-  ["Nestle", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Nestle (គោឆៅ)", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Nestle (នាងចម)", "4ខែឡើង", "មិនប្តូរ", "warning"],
   ["Nestle Lactogent", "2.5ខែឡើង", "ដូរមុន Expire 1ខែ"],
   ["Pediasure (USA)", "3ខែឡើង", "មិនប្តូរ", "warning"],
   ["Pediasure (Singapore)", "2.5ខែឡើង", "ដូរមុន Expire 1ខែ"],
@@ -355,7 +437,7 @@ const companyFreshMilkConditions = [
   ["Oatly", "4.5ខែឡើង", "ប្តូរ 3ខែ", "alert"],
   ["Meadow Fresh", "4.5ខែឡើង", "ប្តូរ 3ខែ", "alert"],
   ["Ultra Milk", "4ខែឡើង", "មិនប្តូរ", "alert"],
-  ["KIN A2", "40ខែឡើង", "ប្តូរ 6ខែ", "alert"],
+  ["KIN A2", "40ថ្ងៃឡើង", "ប្តូរ 5ថ្ងៃ", "alert"],
   ["PURE HARVEST", "5ខែឡើង", "មិនប្តូរ", "alert"],
   ["THAI-DENMARK", "3ខែឡើង", "មិនប្តូរ", "warning"]
 ];
@@ -382,14 +464,14 @@ const companyBabyDiaperConditions = [
   ["Cori Cori", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
   ["Little One", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
   ["Mamy Poko", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
-  ["Smart Angel", "១ឆ្នាំឡើង", "ប្តូរ"],
+  ["Smart Angel", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
   ["Merries", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
   ["MOBY", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
   ["Nomeo", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
   ["Pampers Nappy USA", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
   ["Pampers Japan", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
   ["Poki Poki", "១ឆ្នាំឡើង", "ប្តូរមុន Expire ៦ខែ"],
-  ["Unidry", "១ឆ្នាំឡើង", "ប្តូរ"],
+  ["Unidry", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
   ["Whoopee", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
   ["K-Free", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ", "alert"],
   ["Yuniku", "៥.៥ខែឡើង", "ប្តូរមុន Expire ៣ខែ"]
@@ -476,8 +558,8 @@ const companyFoodYogurtConditions = [
   ["Milkana", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
   ["Elle & Vire", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
   ["Bubs", "៤.៥ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
-  ["Well & Good", "៦ខែឡើង", "មិនប្តូរ"],
-  ["Yabon", "៤.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
+  ["Well & Good", "៦ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Yabon", "៤.៥ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
   ["Ella's", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
   ["Home & Kids", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
   ["Piccolo", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
@@ -485,7 +567,7 @@ const companyFoodYogurtConditions = [
   ["Happy Baby", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
   ["Happi Sippi", "២.៥ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
   ["cheeki monki", "៣.៥ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
-  ["Blédina", "២ខែឡើង", "ប្តូរ"],
+  ["Bledina", "២ខែឡើង", "មិនប្តូរ", "warning"],
   ["Little Bio", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
   ["Dutchie", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
   ["France Bebe Bio", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
@@ -512,7 +594,7 @@ const companyFoodPorridgeConditions = [
   ["Bledina", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
   ["France Bebe Bio", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
   ["Babychan", "៦ខែឡើង", "មិនប្តូរ", "alert"],
-  ["Babywum", "៦ខែឡើង", "មិនប្តូរ", "alert"],
+  ["Babyyum", "៦ខែឡើង", "មិនប្តូរ", "alert"],
   ["Baby Bio", "4ខែឡើង", "មិនប្តូរ", "warning"],
   ["USA Product New", "២ខែឡើង", "មិនប្តូរ", "warning"],
   ["Japan Product", "៦ខែឡើង", "មិនប្តូរ", "warning"],
@@ -625,8 +707,8 @@ const companyFoodGeneralConditions = [
 ];
 const companySnackConditions = [
   ["BABY FARM", "6ខែឡើង", "មិនប្តូរ"],
-  ["Bebest (Korean Products [Imported Vietnam.])", "3ខែឡើង", "មិនប្តូរ"],
-  ["Kwang Cheon Kim (Korean Products Imported Vietnam.)", "6ខែឡើង", "មិនប្តូរ"],
+  ["Bebest(Korean Products Imported Vietnam.)", "3ខែឡើង", "មិនប្តូរ"],
+  ["Kwang Cheon Kim(Korean Products Imported Vietnam.)", "6ខែឡើង", "មិនប្តូរ"],
   ["Tip Top", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
   ["DRAGONFLY", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
   ["DDM", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ", "alert"],
@@ -638,8 +720,8 @@ const companySnackConditions = [
   ["Little Bio", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
   ["Promina", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
   ["Promina (puff)", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
-  ["Bebest (Prime Products)", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
-  ["HATAI", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["Bebest(Prime Products)", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
+  ["HAITAI", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
   ["kin's", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
   ["Barilla", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
   ["KOKIRI", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
@@ -669,7 +751,7 @@ const companySnackConditions = [
   ["Happy Baby", "4ខែឡើង", "មិនប្តូរ", "warning"],
   ["LyLy Snack", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
   ["Honilac", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
-  ["Kellogg's", "5ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Kellogg’s", "5ខែឡើង", "មិនប្តូរ", "warning"],
   ["Kraft", "4ខែឡើង", "មិនប្តូរ", "warning"],
   ["Milna", "4ខែឡើង", "មិនប្តូរ", "warning"],
   ["Mister Potato", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
@@ -718,7 +800,7 @@ const companySnackConditions = [
   ["WF", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
   ["HELLO BEE BEE", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
   ["Big Sheet", "4ខែឡើង", "មិនប្តូរ", "warning"],
-  ["Koike", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Koriko", "4ខែឡើង", "មិនប្តូរ", "warning"],
   ["PaPang", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
   ["Genji", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
   ["Jinju", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
@@ -737,13 +819,13 @@ const companySnackConditions = [
   ["EIWA", "4ខែឡើង", "មិនប្តូរ"],
   ["Enaak", "4.5ខែឡើង", "ប្តូរមុន Expire 3ខែ"],
   ["GINBIS", "4ខែឡើង", "មិនប្តូរ", "warning"],
-  ["HATAI (Baby Mart)", "4ខែឡើង", "មិនប្តូរ", "warning"],
+  ["HAITAI (Baby Mart)", "4ខែឡើង", "មិនប្តូរ", "warning"],
   ["MACDA", "4ខែឡើង", "មិនប្តូរ", "warning"],
   ["Matsunaga", "4ខែឡើង", "មិនប្តូរ", "warning"],
   ["POST", "4ខែឡើង", "មិនប្តូរ", "warning"],
   ["KP green Food", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ", "alert"],
   ["Babychan", "6ខែឡើង", "មិនប្តូរ", "alert"],
-  ["Babywum", "6ខែឡើង", "មិនប្តូរ", "alert"],
+  ["Babyyum", "6ខែឡើង", "មិនប្តូរ", "alert"],
   ["Cheeki monki", "3.5ខែឡើង", "ប្តូរមុន Expire 2ខែ"],
   ["Love Earth", "2.5ខែឡើង", "ប្តូរមុន Expire 1ខែ"],
   ["DeeFruit", "7.5ខែឡើង", "ប្តូរ 6ខែ", "alert"],
@@ -771,7 +853,7 @@ const companyCandyConditions = [
   ["USA Product New", "5ខែឡើង", "មិនប្តូរ", "warning"],
   ["Japan Product", "3ខែឡើង", "មិនប្តូរ", "warning"],
   ["DeeFruit", "7.5ខែឡើង", "ប្តូរ 6ខែ", "alert"],
-  ["Babyum", "6ខែឡើង", "មិនប្តូរ", "alert"],
+  ["Babyyum", "6ខែឡើង", "មិនប្តូរ", "alert"],
   ["ORIHiro", "4ខែឡើង", "មិនប្តូរ", "warning"],
   ["RIBON", "4ខែឡើង", "មិនប្តូរ", "warning"],
   ["YUKIGUNI AGURI", "4ខែឡើង", "មិនប្តូរ", "warning"],
@@ -1183,13 +1265,13 @@ const companyWaterConditions = [
   ["Fiji Water", "៤.៥ខែឡើង", "ប្តូរមុន Expire ៣ខែ"],
   ["V-Active", "៤.៥ខែឡើង", "ប្តូរមុន Expire ៣ខែ"],
   ["Elan", "៤.៥ខែឡើង", "ប្តូរមុន Expire ៣ខែ"],
-  ["Kaia", "៤.៥ខែឡើង", "ប្តូរមុន Expire ៣ខែ"],
+  ["Kaiia", "៤.៥ខែឡើង", "ប្តូរមុន Expire ៣ខែ"],
   ["Vital", "៤.៥ខែឡើង", "ប្តូរមុន Expire ៣ខែ"],
   ["Vittel", "១២ខែឡើង", "មិនប្តូរ", "warning"],
   ["Volvic", "១២ខែឡើង", "មិនប្តូរ", "warning"],
-  ["Volvic (ខ្មែរ)", "១២ខែឡើង", "មិនប្តូរ"],
-  ["Wakodo Water (កូន155795)", "១២ខែឡើង", "មិនប្តូរ", "warning"],
-  ["Wakodo Water (កូន141750)", "២.៥ខែឡើង", "ប្តូរមុន Expire ១ខែ"],
+  ["Volvic (កេស)", "១២ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Wakodo Water (កូដ155795)", "១២ខែឡើង", "មិនប្តូរ", "warning"],
+  ["Wakodo Water (កូដ141750)", "២.៥ខែឡើង", "ប្តូរមុន Expire ១ខែ"],
   ["Water Love", "១២ខែឡើង", "មិនប្តូរ", "warning"],
   ["Pure Water", "៧.៥ខែឡើង", "ប្តូរមុន Expire ៦ខែ"],
   ["Pierval", "១២ខែឡើង", "មិនប្តូរ", "warning"]
@@ -1269,10 +1351,10 @@ const companyVitaminConditions = [
   ["PEDIAKIDS", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ"]
 ];
 const companyBalmConditions = [
-  ["DTECH", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ", "alert"],
+  ["D'TECH", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ", "alert"],
   ["naga balm", "7.5ខែឡើង", "ប្តូរមុន Expire 6ខែ", "alert"],
   ["Aktive Balm", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
-  ["Alcohol De Menthe", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
+  ["Alcool De Menthe", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
   ["Double Dragon", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
   ["Hysan", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"],
   ["Kwang Long", "16ខែឡើង", "មិនប្តូរ", "warning"],
@@ -1425,8 +1507,18 @@ const translations = {
     showMenu: "បង្ហាញម៉ឺនុយ",
     normalUserLabel: "អ្នកប្រើធម្មតា",
     adminUserLabel: "អ្នកគ្រប់គ្រង",
-    normalUserDetails: "អ្នកប្រើធម្មតា · មើលតែប៉ុណ្ណោះ",
+    normalUserDetails: "សិទ្ធិអ្នកប្រើធម្មតា",
     adminUserDetails: "គណនី Admin",
+    adminPasswordChangeButton: "ប្តូរពាក្យសម្ងាត់",
+    adminPasswordChangeTitle: "ប្តូរពាក្យសម្ងាត់",
+    adminCurrentPasswordLabel: "ពាក្យសម្ងាត់បច្ចុប្បន្ន",
+    adminPasswordChangeCancel: "បោះបង់",
+    adminPasswordChangeSave: "រក្សាទុកពាក្យសម្ងាត់",
+    adminPasswordChangeSaving: "កំពុងប្តូរពាក្យសម្ងាត់...",
+    adminPasswordChangeSuccess: "បានប្តូរពាក្យសម្ងាត់ដោយជោគជ័យ។",
+    adminPasswordChangeMismatch: "ពាក្យសម្ងាត់ថ្មីទាំងពីរមិនដូចគ្នាទេ។",
+    adminPasswordChangeFailed: "មិនអាចប្តូរពាក្យសម្ងាត់បានទេ។ សូមពិនិត្យពាក្យសម្ងាត់បច្ចុប្បន្ន និងការតភ្ជាប់។",
+    adminPasswordChangeNotAuthorized: "សូមចូលជា Admin ម្តងទៀត មុនពេលប្តូរពាក្យសម្ងាត់។",
     adminFeedbackNav: "គ្រប់គ្រងមតិត្រឡប់",
     adminFeedbackBrand: "Feedback Admin",
     adminFeedbackSubtitle: "មជ្ឈមណ្ឌលគ្រប់គ្រងមតិ",
@@ -1510,6 +1602,102 @@ const translations = {
     appsHeading: "កម្មវិធីផ្សេងៗ",
     appsDescription: "ជ្រើសរើសកម្មវិធីដែលអ្នកចង់ប្រើ",
     backToApps: "ត្រឡប់ទៅជម្រើសមុខងារ",
+    stockWithdrawalsEyebrow: "ស្តុក",
+    stockWithdrawalsTitle: "កំណត់ត្រាដកឥវ៉ាន់",
+    stockWithdrawalsMenuTitle: "កត់ត្រាដកឥវ៉ាន់",
+    stockWithdrawalsDescription: "User ធម្មតាអាចបន្ថែមកំណត់ត្រា ហើយ Admin អាចដាក់ស្ថានភាពត្រួតពិនិត្យ។ កំណត់ត្រានេះមិនកែចំនួនស្តុកស្វ័យប្រវត្តិទេ។",
+    stockWithdrawalTypeLabel: "មូលហេតុដកឥវ៉ាន់",
+    stockWithdrawalTypePlaceholder: "ជ្រើសរើសមូលហេតុ",
+    stockWithdrawalDamaged: "ឥវ៉ាន់ខូច",
+    stockWithdrawalExpired: "ផុតកំណត់ EXP",
+    stockWithdrawalPromotion: "Promotion / Overseas",
+    stockWithdrawalOther: "មូលហេតុផ្សេងទៀត",
+    stockWithdrawalQuantityLabel: "ចំនួនដក",
+    stockWithdrawalNoteLabel: "ចំណាំបន្ថែម",
+    stockWithdrawalSave: "រក្សាទុកកំណត់ត្រា",
+    stockWithdrawalReviewLabel: "ស្ថានភាពត្រួតពិនិត្យ",
+    stockWithdrawalPending: "មិនទាន់បានត្រួតពិនិត្យ",
+    stockWithdrawalReviewed: "បានត្រួតពិនិត្យរួច",
+    stockWithdrawalReviewSaving: "កំពុងរក្សាទុកស្ថានភាពត្រួតពិនិត្យ...",
+    stockWithdrawalReviewSaved: "បានធ្វើបច្ចុប្បន្នភាពស្ថានភាពត្រួតពិនិត្យ។",
+    stockWithdrawalReviewSaveError: "មិនអាចធ្វើបច្ចុប្បន្នភាពស្ថានភាពត្រួតពិនិត្យបានទេ។",
+    stockWithdrawalSearchLabel: "ស្វែងរក Barcode ឬ Description",
+    stockWithdrawalSearchPlaceholder: "បញ្ចូល Barcode ឬឈ្មោះផលិតផល",
+    stockWithdrawalFilterLabel: "ត្រងតាមប្រភេទ",
+    stockWithdrawalAllTypes: "គ្រប់ប្រភេទ",
+    stockWithdrawalRecordMeta: "Barcode {barcode} · ចំនួន {quantity} · កត់ត្រា {date}",
+    stockWithdrawalsLoading: "កំពុងផ្ទុកកំណត់ត្រាដកឥវ៉ាន់...",
+    stockWithdrawalsLoadError: "មិនអាចផ្ទុកកំណត់ត្រាបានទេ។ សូមព្យាយាមម្ដងទៀត។",
+    stockWithdrawalsMigrationRequired: "មិនទាន់បង្កើតតារាងកំណត់ត្រាដកឥវ៉ាន់ទេ។ សូម Admin ដំណើរការ migration ថ្មី។",
+    stockWithdrawalsConfigMissing: "មិនទាន់កំណត់ការភ្ជាប់ Supabase សម្រាប់កំណត់ត្រាដកឥវ៉ាន់ទេ។",
+    stockWithdrawalsNoRecords: "មិនទាន់មានកំណត់ត្រាដកឥវ៉ាន់ទេ។",
+    stockWithdrawalsNoMatches: "រកមិនឃើញកំណត់ត្រាដែលត្រូវនឹងការស្វែងរកទេ។",
+    stockWithdrawalsSummary: "កំណត់ត្រា {count}",
+    stockWithdrawalLoading: "កំពុងរក្សាទុកកំណត់ត្រា...",
+    stockWithdrawalSaved: "បានរក្សាទុកកំណត់ត្រាដកឥវ៉ាន់។",
+    stockWithdrawalSaveError: "មិនអាចរក្សាទុកកំណត់ត្រាបានទេ។ សូមព្យាយាមម្ដងទៀត។",
+    stockWithdrawalInvalid: "សូមពិនិត្យ Barcode, Description, ប្រភេទ និងចំនួន។",
+    stockWithdrawalUpdate: "រក្សាទុកការកែប្រែ",
+    stockWithdrawalCancelEdit: "បោះបង់ការកែ",
+    stockWithdrawalEdit: "កែ",
+    stockWithdrawalDelete: "លុប",
+    stockWithdrawalUpdating: "កំពុងរក្សាទុកការកែប្រែ...",
+    stockWithdrawalUpdated: "បានកែប្រែកំណត់ត្រា។",
+    stockWithdrawalUpdateError: "មិនអាចកែប្រែកំណត់ត្រាបានទេ។ សូមព្យាយាមម្ដងទៀត។",
+    stockWithdrawalDeleting: "កំពុងលុបកំណត់ត្រា...",
+    stockWithdrawalDeleted: "បានលុបកំណត់ត្រា។",
+    stockWithdrawalDeleteError: "មិនអាចលុបកំណត់ត្រាបានទេ។ សូមព្យាយាមម្ដងទៀត។",
+    stockWithdrawalDeleteConfirm: "តើប្រាកដថាចង់លុបកំណត់ត្រារបស់ {name} (Barcode {barcode}) ឬទេ?",
+    stockAlertsEyebrow: "ស្តុក",
+    stockAlertsTitle: "ការព្រមានស្តុក",
+    stockAlertsMenuTitle: "កត់ត្រាដកឥវ៉ាន់",
+    stockAlertsDescription: "ពិនិត្យស្តុកទាប និងទំនិញជិតផុតកំណត់។",
+    stockAlertsRefresh: "ធ្វើបច្ចុប្បន្នភាព",
+    stockAlertsLoading: "កំពុងផ្ទុកទិន្នន័យស្តុក...",
+    stockAlertsLoadError: "មិនអាចផ្ទុកទិន្នន័យស្តុកបានទេ។ សូមព្យាយាមម្ដងទៀត។",
+    stockAlertsMigrationRequired: "មិនទាន់បង្កើតតារាងស្តុកក្នុង Supabase ទេ។ សូម Admin ដំណើរការ migration ស្តុកជាមុន។",
+    stockAlertsConfigMissing: "មិនទាន់កំណត់ការភ្ជាប់ Supabase សម្រាប់ទិន្នន័យស្តុកទេ។",
+    stockAlertsNoData: "មិនទាន់មានទិន្នន័យផលិតផលស្តុកទេ។",
+    stockAlertsNoAlerts: "មិនមានស្តុកទាប ឬទំនិញជិតផុតកំណត់ទេ។",
+    stockAlertsSummary: "ស្តុកទាប {lowCount} មុខ · ជិត/ផុតកំណត់ {expiryCount} lot",
+    stockAlertsLowStock: "ស្តុកទាប",
+    stockAlertsExpiring: "ជិតផុតកំណត់",
+    stockAlertsLowStockItem: "{name} ({barcode}) — ស្តុកអាចលក់បាន {quantity}, កម្រិតអប្បបរមា {minimum}។",
+    stockAlertsExpiringItem: "{name} ({barcode}) — lot ចំនួន {quantity}, ផុតកំណត់ {date}: {status}។",
+    stockAlertsExpired: "ផុតកំណត់ហើយ",
+    stockAlertsToday: "ផុតកំណត់ថ្ងៃនេះ",
+    stockAlertsDaysLeft: "នៅសល់ {days} ថ្ងៃ",
+    stockExpiryNoticeLabel: "ជូនដំណឹងមុនផុតកំណត់ (ថ្ងៃ)",
+    stockExpiryNoticeHelp: "ការកំណត់នេះត្រូវបានរក្សាទុកក្នុងឧបករណ៍នេះ។",
+    stockExpiryNoticeSaved: "បានរក្សាទុកថ្ងៃជូនដំណឹងមុនផុតកំណត់។",
+    stockExpiryNoticeInvalid: "សូមបញ្ចូលចំនួនថ្ងៃពី 0 ដល់ 365។",
+    stockExpiryNoticeStorageError: "មិនអាចរក្សាទុកការកំណត់ក្នុងឧបករណ៍នេះបានទេ។",
+    stockDuplicateProductBarcode: "Barcode នេះមានក្នុងបញ្ជីរួចហើយ។ សូមជ្រើសរើសផលិតផលនោះពីបញ្ជី។",
+    stockAdminEyebrow: "Admin",
+    stockAdminTitle: "គ្រប់គ្រងទិន្នន័យស្តុក",
+    stockAdminDescription: "បញ្ចូលផលិតផល ចំនួនស្តុក និងថ្ងៃផុតកំណត់តាម lot។",
+    stockAdminLoading: "កំពុងរក្សាទុកទិន្នន័យស្តុក...",
+    stockAdminSaveSuccess: "បានរក្សាទុកទិន្នន័យស្តុក។",
+    stockAdminSaveError: "មិនអាចរក្សាទុកទិន្នន័យស្តុកបានទេ។ សូមព្យាយាមម្ដងទៀត។",
+    stockAdminDeleteSuccess: "បានលុប lot ចេញពីទិន្នន័យស្តុក។",
+    stockAdminDeleteError: "មិនអាចលុប lot បានទេ។ សូមព្យាយាមម្ដងទៀត។",
+    stockProductSelectLabel: "ជ្រើសរើសផលិតផល",
+    stockNewProductOption: "ផលិតផលថ្មី",
+    stockBarcodeLabel: "Barcode",
+    stockProductNameLabel: "ឈ្មោះផលិតផល",
+    stockProductCategoryLabel: "ប្រភេទ",
+    stockProductBrandLabel: "Brand",
+    stockMinimumQuantityLabel: "កម្រិតស្តុកអប្បបរមា",
+    stockBatchQuantityLabel: "ចំនួនក្នុង lot នេះ",
+    stockExpiryDateLabel: "ថ្ងៃផុតកំណត់",
+    stockAddBatch: "រក្សាទុក lot",
+    stockUpdateBatch: "រក្សាទុកការកែប្រែ",
+    stockCancelEdit: "បោះបង់ការកែ",
+    stockAdminNoBatches: "មិនទាន់មានផលិតផល ឬ lot ក្នុងបញ្ជីស្តុកទេ។",
+    stockAdminBatchMeta: "ចំនួន {quantity} · ផុតកំណត់ {date}",
+    stockEditBatch: "កែ lot",
+    stockDeleteBatch: "លុប lot",
+    stockDeleteConfirm: "តើអ្នកប្រាកដថាចង់លុប lot របស់ {name} ដែលផុតកំណត់ {date} មែនទេ?",
     inventoryNavTitle: "ព័ត៌មានឥវ៉ាន់",
     inventoryTitle: "មតិត្រឡប់ឥវ៉ាន់",
     inventoryEyebrow: "បញ្ជីរួម",
@@ -1527,6 +1715,22 @@ const translations = {
     inventoryCatalogPageStatus: "ទំព័រ {page}/{pages}",
     inventoryCatalogPrevious: "មុន",
     inventoryCatalogNext: "បន្ទាប់",
+    inventoryCatalogAdd: "បន្ថែមកូតថ្មី",
+    inventoryCatalogActions: "សកម្មភាព",
+    inventoryCatalogEdit: "កែប្រែ",
+    inventoryCatalogDelete: "លុបកូត",
+    inventoryCatalogDescriptionField: "Description",
+    inventoryCatalogSave: "រក្សាទុក",
+    inventoryCatalogCancel: "បោះបង់",
+    inventoryCatalogSaveSuccess: "បានរក្សាទុកព័ត៌មានកូតដោយជោគជ័យ។",
+    inventoryCatalogSaveError: "មិនអាចរក្សាទុកបានទេ។ សូមពិនិត្យសិទ្ធិ Admin និងការភ្ជាប់ Supabase។",
+    inventoryCatalogSyncError: "មិនអាចផ្ទុកការកែប្រែ Catalog បានទេ។ សូមពិនិត្យ migration និងការភ្ជាប់ Supabase។",
+    inventoryCatalogMigrationRequired: "Supabase មិនទាន់មានតារាង Catalog ទេ។ សូមដំណើរការ supabase/migrations/20261205023000_admin_product_catalog_edits.sql ក្នុង SQL Editor រួចផ្ទុកទំព័រឡើងវិញ។",
+    inventoryCatalogDuplicate: "កូតនេះមានក្នុង Catalog រួចហើយ។",
+    inventoryCatalogDeleteConfirm: "តើអ្នកប្រាកដថាចង់លុបកូត {code} ចេញពី Catalog មែនទេ?",
+    inventoryCatalogDeleteSuccess: "បានលុបកូតចេញពី Catalog ហើយ។",
+    inventoryCatalogDeleteError: "មិនអាចលុបកូតបានទេ។ សូមព្យាយាមម្ដងទៀត។",
+    inventoryCatalogDeleteMigrationRequired: "សូមដំណើរការ supabase/migrations/20261205030500_admin_product_catalog_soft_delete.sql ក្នុង Supabase SQL Editor រួចផ្ទុកទំព័រឡើងវិញ ដើម្បីបើកមុខងារលុបកូត។",
     inventoryBarcode: "Barcode",
     inventoryProductDescription: "Description",
     inventoryCategory: "Category",
@@ -1558,6 +1762,20 @@ const translations = {
     inventoryListTitle: "បញ្ជីមតិត្រឡប់ឥវ៉ាន់",
     inventorySearch: "ស្វែងរកក្នុងបញ្ជី",
     inventoryCreatedAt: "ថ្ងៃរក្សាទុក",
+    inventoryActions: "សកម្មភាព",
+    inventoryEdit: "កែប្រែ",
+    inventoryDelete: "លុប",
+    inventoryUpdate: "រក្សាទុកការកែប្រែ",
+    inventoryCancelEdit: "បោះបង់ការកែ",
+    inventoryEditing: "កំពុងកែប្រែរបាយការណ៍។",
+    inventoryDeleting: "កំពុងលុបរបាយការណ៍...",
+    inventoryAdminPermissionError: "Supabase បដិសេធសិទ្ធិ Admin។ សូមចូលជាអ្នក Admin ហើយដំណើរការ migration 20261205033000_admin_inventory_reports_edits.sql។",
+    inventoryUpdated: "បានកែប្រែរបាយការណ៍ដោយជោគជ័យ។",
+    inventoryUpdateError: "មិនអាចកែប្រែរបាយការណ៍បានទេ។ សូមពិនិត្យសិទ្ធិ Admin និងការភ្ជាប់។",
+    inventoryUpdatedRefreshError: "បានកែប្រែរួច ប៉ុន្តែមិនអាចធ្វើបច្ចុប្បន្នភាពបញ្ជីបានទេ។",
+    inventoryDeleteConfirm: "តើអ្នកប្រាកដថាចង់លុបរបាយការណ៍របស់ {description} (Barcode {barcode}) មែនទេ?",
+    inventoryDeleted: "បានលុបរបាយការណ៍ចេញពីបញ្ជីហើយ។",
+    inventoryDeleteError: "មិនអាចលុបរបាយការណ៍បានទេ។ សូមពិនិត្យសិទ្ធិ Admin និងព្យាយាមម្ដងទៀត។",
     inventoryNoReports: "មិនទាន់មានទិន្នន័យក្នុងបញ្ជីទេ។",
     inventoryNoSearchResults: "រកមិនឃើញលទ្ធផលដែលត្រូវគ្នាទេ។",
     inventoryConfigMissing: "មិនទាន់ភ្ជាប់ Supabase ទេ។ សូមកំណត់ Project URL និង publishable key តាមការណែនាំក្នុង README។",
@@ -1640,10 +1858,12 @@ const translations = {
     companyCategoryNoData: "មិនទាន់មានទិន្នន័យសម្រាប់ប្រភេទនេះទេ។",
     roleDialogTitle: "ជ្រើសរើសប្រភេទអ្នកប្រើ",
     roleDialogDescription: "ជ្រើសរើសសិទ្ធិដែលត្រូវប្រើលើគេហទំព័រ",
-    regularUserChoice: "អ្នកប្រើធម្មតា · មើលតែប៉ុណ្ណោះ",
+    regularUserChoice: "អ្នកប្រើធម្មតា",
     adminUserChoice: "អ្នកគ្រប់គ្រង",
     adminUsernameLabel: "ឈ្មោះអ្នកប្រើ",
     adminPasswordLabel: "ពាក្យសម្ងាត់",
+    showPassword: "បង្ហាញពាក្យសម្ងាត់",
+    hidePassword: "លាក់ពាក្យសម្ងាត់",
     adminLogin: "ចូលជា Admin",
     roleBack: "ត្រឡប់ក្រោយ",
     adminLoginChecking: "កំពុងផ្ទៀងផ្ទាត់គណនី...",
@@ -1838,8 +2058,18 @@ const translations = {
     showMenu: "Show menu",
     normalUserLabel: "Regular user",
     adminUserLabel: "Administrator",
-    normalUserDetails: "Regular user · View only",
+    normalUserDetails: "Regular user access",
     adminUserDetails: "Administrator account",
+    adminPasswordChangeButton: "Change Password",
+    adminPasswordChangeTitle: "Change Password",
+    adminCurrentPasswordLabel: "Current Password",
+    adminPasswordChangeCancel: "Cancel",
+    adminPasswordChangeSave: "Save Password",
+    adminPasswordChangeSaving: "Changing password...",
+    adminPasswordChangeSuccess: "Password changed successfully.",
+    adminPasswordChangeMismatch: "The new passwords do not match.",
+    adminPasswordChangeFailed: "Could not change the password. Check your current password and connection.",
+    adminPasswordChangeNotAuthorized: "Sign in as Admin again before changing the password.",
     adminFeedbackNav: "Manage feedback",
     adminFeedbackBrand: "Feedback Admin",
     adminFeedbackSubtitle: "Feedback management center",
@@ -1923,6 +2153,102 @@ const translations = {
     appsHeading: "Other apps",
     appsDescription: "Choose an app to use.",
     backToApps: "Back to app choices",
+    stockWithdrawalsEyebrow: "INVENTORY",
+    stockWithdrawalsTitle: "Stock withdrawal log",
+    stockWithdrawalsMenuTitle: "Stock withdrawal log",
+    stockWithdrawalsDescription: "Regular users can add records; admins can set their review status. This log does not change stock quantities.",
+    stockWithdrawalTypeLabel: "Reason for withdrawal",
+    stockWithdrawalTypePlaceholder: "Select a reason",
+    stockWithdrawalDamaged: "Damaged goods",
+    stockWithdrawalExpired: "Expired",
+    stockWithdrawalPromotion: "Promotion / Overseas",
+    stockWithdrawalOther: "Other reason",
+    stockWithdrawalQuantityLabel: "Quantity removed",
+    stockWithdrawalNoteLabel: "Additional note",
+    stockWithdrawalSave: "Save record",
+    stockWithdrawalReviewLabel: "Review status",
+    stockWithdrawalPending: "Not reviewed",
+    stockWithdrawalReviewed: "Reviewed",
+    stockWithdrawalReviewSaving: "Saving review status...",
+    stockWithdrawalReviewSaved: "Review status updated.",
+    stockWithdrawalReviewSaveError: "Could not update the review status.",
+    stockWithdrawalSearchLabel: "Search barcode or description",
+    stockWithdrawalSearchPlaceholder: "Enter barcode or product name",
+    stockWithdrawalFilterLabel: "Filter by type",
+    stockWithdrawalAllTypes: "All types",
+    stockWithdrawalRecordMeta: "Barcode {barcode} · Quantity {quantity} · Recorded {date}",
+    stockWithdrawalsLoading: "Loading withdrawal records...",
+    stockWithdrawalsLoadError: "Could not load withdrawal records. Please try again.",
+    stockWithdrawalsMigrationRequired: "The withdrawal log table is missing. Ask an admin to apply the new migration.",
+    stockWithdrawalsConfigMissing: "Supabase withdrawal records are not configured.",
+    stockWithdrawalsNoRecords: "There are no withdrawal records yet.",
+    stockWithdrawalsNoMatches: "No records match your search.",
+    stockWithdrawalsSummary: "{count} records",
+    stockWithdrawalLoading: "Saving withdrawal record...",
+    stockWithdrawalSaved: "Withdrawal record saved.",
+    stockWithdrawalSaveError: "Could not save the withdrawal record. Please try again.",
+    stockWithdrawalInvalid: "Check the barcode, description, type, and quantity.",
+    stockWithdrawalUpdate: "Save changes",
+    stockWithdrawalCancelEdit: "Cancel edit",
+    stockWithdrawalEdit: "Edit",
+    stockWithdrawalDelete: "Delete",
+    stockWithdrawalUpdating: "Saving changes...",
+    stockWithdrawalUpdated: "Withdrawal record updated.",
+    stockWithdrawalUpdateError: "Could not update the withdrawal record. Please try again.",
+    stockWithdrawalDeleting: "Deleting withdrawal record...",
+    stockWithdrawalDeleted: "Withdrawal record deleted.",
+    stockWithdrawalDeleteError: "Could not delete the withdrawal record. Please try again.",
+    stockWithdrawalDeleteConfirm: "Delete the withdrawal record for {name} (barcode {barcode})?",
+    stockAlertsEyebrow: "INVENTORY",
+    stockAlertsTitle: "Stock alerts",
+    stockAlertsMenuTitle: "Stock withdrawal log",
+    stockAlertsDescription: "Check low stock and products approaching their expiry dates.",
+    stockAlertsRefresh: "Refresh",
+    stockAlertsLoading: "Loading stock data...",
+    stockAlertsLoadError: "Could not load stock data. Please try again.",
+    stockAlertsMigrationRequired: "The stock table is missing in Supabase. Ask an admin to apply the stock migration.",
+    stockAlertsConfigMissing: "Supabase stock data is not configured.",
+    stockAlertsNoData: "No stock products have been entered yet.",
+    stockAlertsNoAlerts: "There are no low-stock or upcoming-expiry alerts.",
+    stockAlertsSummary: "{lowCount} low-stock products · {expiryCount} expiring/expired batches",
+    stockAlertsLowStock: "Low stock",
+    stockAlertsExpiring: "Expiring soon",
+    stockAlertsLowStockItem: "{name} ({barcode}) — available {quantity}, minimum {minimum}.",
+    stockAlertsExpiringItem: "{name} ({barcode}) — batch quantity {quantity}, expires {date}: {status}.",
+    stockAlertsExpired: "already expired",
+    stockAlertsToday: "expires today",
+    stockAlertsDaysLeft: "{days} days left",
+    stockExpiryNoticeLabel: "Notify before expiry (days)",
+    stockExpiryNoticeHelp: "This setting is saved on this device.",
+    stockExpiryNoticeSaved: "Expiry notice period saved.",
+    stockExpiryNoticeInvalid: "Enter a number of days from 0 to 365.",
+    stockExpiryNoticeStorageError: "Could not save this setting on the current device.",
+    stockDuplicateProductBarcode: "This barcode already exists. Select that product from the list.",
+    stockAdminEyebrow: "ADMIN",
+    stockAdminTitle: "Manage stock data",
+    stockAdminDescription: "Add products, stock quantities, and expiry dates by batch.",
+    stockAdminLoading: "Saving stock data...",
+    stockAdminSaveSuccess: "Stock data saved.",
+    stockAdminSaveError: "Could not save stock data. Please try again.",
+    stockAdminDeleteSuccess: "Stock batch deleted.",
+    stockAdminDeleteError: "Could not delete the stock batch. Please try again.",
+    stockProductSelectLabel: "Select a product",
+    stockNewProductOption: "New product",
+    stockBarcodeLabel: "Barcode",
+    stockProductNameLabel: "Product name",
+    stockProductCategoryLabel: "Category",
+    stockProductBrandLabel: "Brand",
+    stockMinimumQuantityLabel: "Minimum stock level",
+    stockBatchQuantityLabel: "Quantity in this batch",
+    stockExpiryDateLabel: "Expiry date",
+    stockAddBatch: "Save batch",
+    stockUpdateBatch: "Save changes",
+    stockCancelEdit: "Cancel edit",
+    stockAdminNoBatches: "No stock products or batches have been added.",
+    stockAdminBatchMeta: "Quantity {quantity} · expires {date}",
+    stockEditBatch: "Edit batch",
+    stockDeleteBatch: "Delete batch",
+    stockDeleteConfirm: "Delete the batch for {name} expiring on {date}?",
     inventoryNavTitle: "Inventory",
     inventoryTitle: "Item Feedback",
     inventoryEyebrow: "SHARED LIST",
@@ -1940,6 +2266,22 @@ const translations = {
     inventoryCatalogPageStatus: "Page {page} of {pages}",
     inventoryCatalogPrevious: "Previous",
     inventoryCatalogNext: "Next",
+    inventoryCatalogAdd: "Add product code",
+    inventoryCatalogActions: "Actions",
+    inventoryCatalogEdit: "Edit",
+    inventoryCatalogDelete: "Delete code",
+    inventoryCatalogDescriptionField: "Description",
+    inventoryCatalogSave: "Save",
+    inventoryCatalogCancel: "Cancel",
+    inventoryCatalogSaveSuccess: "Product code saved successfully.",
+    inventoryCatalogSaveError: "Could not save this code. Check administrator access and the Supabase connection.",
+    inventoryCatalogSyncError: "Could not load catalog changes. Check the Supabase migration and connection.",
+    inventoryCatalogMigrationRequired: "The Supabase catalog table is missing. Run supabase/migrations/20261205023000_admin_product_catalog_edits.sql in the SQL Editor, then reload the page.",
+    inventoryCatalogDuplicate: "This code already exists in the catalog.",
+    inventoryCatalogDeleteConfirm: "Are you sure you want to delete code {code} from the catalog?",
+    inventoryCatalogDeleteSuccess: "Product code deleted from the catalog.",
+    inventoryCatalogDeleteError: "Could not delete the product code. Please try again.",
+    inventoryCatalogDeleteMigrationRequired: "Run supabase/migrations/20261205030500_admin_product_catalog_soft_delete.sql in the Supabase SQL Editor, then reload to enable code deletion.",
     inventoryBarcode: "Barcode",
     inventoryProductDescription: "Description",
     inventoryCategory: "Category",
@@ -1971,6 +2313,20 @@ const translations = {
     inventoryListTitle: "Item feedback list",
     inventorySearch: "Search the list",
     inventoryCreatedAt: "Saved at",
+    inventoryActions: "Actions",
+    inventoryEdit: "Edit",
+    inventoryDelete: "Delete",
+    inventoryUpdate: "Save changes",
+    inventoryCancelEdit: "Cancel edit",
+    inventoryEditing: "Editing report.",
+    inventoryDeleting: "Deleting report...",
+    inventoryAdminPermissionError: "Supabase denied Admin access. Sign in as Admin and apply migration 20261205033000_admin_inventory_reports_edits.sql.",
+    inventoryUpdated: "Report updated successfully.",
+    inventoryUpdateError: "Could not update the report. Check administrator access and the connection.",
+    inventoryUpdatedRefreshError: "The report was updated, but the list could not be refreshed.",
+    inventoryDeleteConfirm: "Are you sure you want to delete the report for {description} (Barcode {barcode})?",
+    inventoryDeleted: "Report deleted from the list.",
+    inventoryDeleteError: "Could not delete the report. Check administrator access and try again.",
     inventoryNoReports: "There are no reports in the list yet.",
     inventoryNoSearchResults: "No matching reports found.",
     inventoryConfigMissing: "Supabase is not connected. Set the Project URL and publishable key as described in README.",
@@ -2053,10 +2409,12 @@ const translations = {
     companyCategoryNoData: "No data has been added for this category yet.",
     roleDialogTitle: "Choose your user type",
     roleDialogDescription: "Select how you want to use this website.",
-    regularUserChoice: "Regular user · View only",
+    regularUserChoice: "Regular user",
     adminUserChoice: "Administrator",
     adminUsernameLabel: "Username",
     adminPasswordLabel: "Password",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
     adminLogin: "Sign in as Admin",
     roleBack: "Back",
     adminLoginChecking: "Verifying account...",
@@ -2251,8 +2609,18 @@ const translations = {
     showMenu: "显示菜单",
     normalUserLabel: "普通用户",
     adminUserLabel: "管理员",
-    normalUserDetails: "普通用户 · 仅查看",
+    normalUserDetails: "普通用户权限",
     adminUserDetails: "管理员账户",
+    adminPasswordChangeButton: "更改密码",
+    adminPasswordChangeTitle: "更改密码",
+    adminCurrentPasswordLabel: "当前密码",
+    adminPasswordChangeCancel: "取消",
+    adminPasswordChangeSave: "保存密码",
+    adminPasswordChangeSaving: "正在更改密码……",
+    adminPasswordChangeSuccess: "密码已成功更改。",
+    adminPasswordChangeMismatch: "两次输入的新密码不一致。",
+    adminPasswordChangeFailed: "无法更改密码。请检查当前密码和网络连接。",
+    adminPasswordChangeNotAuthorized: "请重新以管理员身份登录后再更改密码。",
     adminFeedbackNav: "管理反馈",
     adminFeedbackBrand: "反馈管理",
     adminFeedbackSubtitle: "反馈管理中心",
@@ -2336,6 +2704,102 @@ const translations = {
     appsHeading: "其他应用",
     appsDescription: "选择要使用的应用。",
     backToApps: "返回应用选项",
+    stockWithdrawalsEyebrow: "库存",
+    stockWithdrawalsTitle: "库存出库记录",
+    stockWithdrawalsMenuTitle: "库存出库记录",
+    stockWithdrawalsDescription: "普通用户可以添加记录，管理员可以设置检查状态。此记录不会自动更改库存数量。",
+    stockWithdrawalTypeLabel: "出库原因",
+    stockWithdrawalTypePlaceholder: "选择原因",
+    stockWithdrawalDamaged: "商品损坏",
+    stockWithdrawalExpired: "已过期",
+    stockWithdrawalPromotion: "促销 / 海外推广",
+    stockWithdrawalOther: "其他原因",
+    stockWithdrawalQuantityLabel: "出库数量",
+    stockWithdrawalNoteLabel: "补充备注",
+    stockWithdrawalSave: "保存记录",
+    stockWithdrawalReviewLabel: "检查状态",
+    stockWithdrawalPending: "尚未检查",
+    stockWithdrawalReviewed: "已检查",
+    stockWithdrawalReviewSaving: "正在保存检查状态……",
+    stockWithdrawalReviewSaved: "检查状态已更新。",
+    stockWithdrawalReviewSaveError: "无法更新检查状态。",
+    stockWithdrawalSearchLabel: "搜索条码或描述",
+    stockWithdrawalSearchPlaceholder: "输入条码或商品名称",
+    stockWithdrawalFilterLabel: "按类型筛选",
+    stockWithdrawalAllTypes: "全部类型",
+    stockWithdrawalRecordMeta: "条码 {barcode} · 数量 {quantity} · 记录时间 {date}",
+    stockWithdrawalsLoading: "正在加载出库记录……",
+    stockWithdrawalsLoadError: "无法加载出库记录，请重试。",
+    stockWithdrawalsMigrationRequired: "缺少出库记录表，请管理员应用新的数据库迁移。",
+    stockWithdrawalsConfigMissing: "尚未配置出库记录的 Supabase 连接。",
+    stockWithdrawalsNoRecords: "尚无出库记录。",
+    stockWithdrawalsNoMatches: "没有符合搜索条件的记录。",
+    stockWithdrawalsSummary: "{count} 条记录",
+    stockWithdrawalLoading: "正在保存出库记录……",
+    stockWithdrawalSaved: "出库记录已保存。",
+    stockWithdrawalSaveError: "无法保存出库记录，请重试。",
+    stockWithdrawalInvalid: "请检查条码、描述、类型和数量。",
+    stockWithdrawalUpdate: "保存更改",
+    stockWithdrawalCancelEdit: "取消编辑",
+    stockWithdrawalEdit: "编辑",
+    stockWithdrawalDelete: "删除",
+    stockWithdrawalUpdating: "正在保存更改……",
+    stockWithdrawalUpdated: "出库记录已更新。",
+    stockWithdrawalUpdateError: "无法更新出库记录，请重试。",
+    stockWithdrawalDeleting: "正在删除出库记录……",
+    stockWithdrawalDeleted: "出库记录已删除。",
+    stockWithdrawalDeleteError: "无法删除出库记录，请重试。",
+    stockWithdrawalDeleteConfirm: "确定删除 {name}（条码 {barcode}）的出库记录吗？",
+    stockAlertsEyebrow: "库存",
+    stockAlertsTitle: "库存提醒",
+    stockAlertsMenuTitle: "库存出库记录",
+    stockAlertsDescription: "查看库存不足和即将到期的商品。",
+    stockAlertsRefresh: "刷新",
+    stockAlertsLoading: "正在加载库存数据……",
+    stockAlertsLoadError: "无法加载库存数据，请重试。",
+    stockAlertsMigrationRequired: "Supabase 中缺少库存表，请让管理员先应用库存迁移。",
+    stockAlertsConfigMissing: "尚未配置库存数据的 Supabase 连接。",
+    stockAlertsNoData: "尚未录入库存商品。",
+    stockAlertsNoAlerts: "目前没有库存不足或即将到期的提醒。",
+    stockAlertsSummary: "库存不足 {lowCount} 种 · 即将/已经到期 {expiryCount} 批",
+    stockAlertsLowStock: "库存不足",
+    stockAlertsExpiring: "即将到期",
+    stockAlertsLowStockItem: "{name}（{barcode}）— 可用库存 {quantity}，最低库存 {minimum}。",
+    stockAlertsExpiringItem: "{name}（{barcode}）— 批次数量 {quantity}，到期日 {date}：{status}。",
+    stockAlertsExpired: "已过期",
+    stockAlertsToday: "今天到期",
+    stockAlertsDaysLeft: "剩余 {days} 天",
+    stockExpiryNoticeLabel: "到期前提醒（天）",
+    stockExpiryNoticeHelp: "此设置保存在当前设备中。",
+    stockExpiryNoticeSaved: "已保存到期提醒天数。",
+    stockExpiryNoticeInvalid: "请输入 0 到 365 天。",
+    stockExpiryNoticeStorageError: "无法在当前设备保存此设置。",
+    stockDuplicateProductBarcode: "此条码已存在，请从列表中选择该商品。",
+    stockAdminEyebrow: "管理员",
+    stockAdminTitle: "管理库存数据",
+    stockAdminDescription: "添加商品、库存数量以及每批次的到期日期。",
+    stockAdminLoading: "正在保存库存数据……",
+    stockAdminSaveSuccess: "库存数据已保存。",
+    stockAdminSaveError: "无法保存库存数据，请重试。",
+    stockAdminDeleteSuccess: "库存批次已删除。",
+    stockAdminDeleteError: "无法删除库存批次，请重试。",
+    stockProductSelectLabel: "选择商品",
+    stockNewProductOption: "新商品",
+    stockBarcodeLabel: "条码",
+    stockProductNameLabel: "商品名称",
+    stockProductCategoryLabel: "类别",
+    stockProductBrandLabel: "品牌",
+    stockMinimumQuantityLabel: "最低库存量",
+    stockBatchQuantityLabel: "此批次数量",
+    stockExpiryDateLabel: "到期日期",
+    stockAddBatch: "保存批次",
+    stockUpdateBatch: "保存更改",
+    stockCancelEdit: "取消编辑",
+    stockAdminNoBatches: "尚未添加库存商品或批次。",
+    stockAdminBatchMeta: "数量 {quantity} · 到期日 {date}",
+    stockEditBatch: "编辑批次",
+    stockDeleteBatch: "删除批次",
+    stockDeleteConfirm: "确定删除 {name} 于 {date} 到期的批次吗？",
     inventoryNavTitle: "商品信息",
     inventoryTitle: "商品反馈",
     inventoryEyebrow: "共享列表",
@@ -2353,6 +2817,22 @@ const translations = {
     inventoryCatalogPageStatus: "第 {page} / {pages} 页",
     inventoryCatalogPrevious: "上一页",
     inventoryCatalogNext: "下一页",
+    inventoryCatalogAdd: "添加商品代码",
+    inventoryCatalogActions: "操作",
+    inventoryCatalogEdit: "编辑",
+    inventoryCatalogDelete: "删除代码",
+    inventoryCatalogDescriptionField: "商品描述",
+    inventoryCatalogSave: "保存",
+    inventoryCatalogCancel: "取消",
+    inventoryCatalogSaveSuccess: "商品代码已成功保存。",
+    inventoryCatalogSaveError: "无法保存此代码。请检查管理员权限和 Supabase 连接。",
+    inventoryCatalogSyncError: "无法加载 Catalog 更改。请检查 Supabase 迁移和连接。",
+    inventoryCatalogMigrationRequired: "Supabase 中缺少 Catalog 表。请在 SQL Editor 中运行 supabase/migrations/20261205023000_admin_product_catalog_edits.sql，然后重新加载页面。",
+    inventoryCatalogDuplicate: "Catalog 中已存在此代码。",
+    inventoryCatalogDeleteConfirm: "确定要从 Catalog 中删除代码 {code} 吗？",
+    inventoryCatalogDeleteSuccess: "商品代码已从 Catalog 中删除。",
+    inventoryCatalogDeleteError: "无法删除商品代码，请重试。",
+    inventoryCatalogDeleteMigrationRequired: "请在 Supabase SQL Editor 中运行 supabase/migrations/20261205030500_admin_product_catalog_soft_delete.sql，然后重新加载页面以启用删除代码。",
     inventoryBarcode: "条码",
     inventoryProductDescription: "商品描述",
     inventoryCategory: "类别",
@@ -2384,6 +2864,18 @@ const translations = {
     inventoryListTitle: "商品反馈列表",
     inventorySearch: "搜索列表",
     inventoryCreatedAt: "保存时间",
+    inventoryActions: "操作",
+    inventoryEdit: "编辑",
+    inventoryDelete: "删除",
+    inventoryUpdate: "保存更改",
+    inventoryCancelEdit: "取消编辑",
+    inventoryEditing: "正在编辑记录。",
+    inventoryUpdated: "记录已成功更新。",
+    inventoryUpdateError: "无法更新记录。请检查管理员权限和网络连接。",
+    inventoryUpdatedRefreshError: "记录已更新，但无法刷新列表。",
+    inventoryDeleteConfirm: "确定要删除 {description}（条码 {barcode}）的记录吗？",
+    inventoryDeleted: "记录已从列表中删除。",
+    inventoryDeleteError: "无法删除记录。请检查管理员权限后重试。",
     inventoryNoReports: "列表中还没有记录。",
     inventoryNoSearchResults: "没有找到匹配的记录。",
     inventoryConfigMissing: "尚未连接 Supabase。请按照 README 中的说明设置 Project URL 和 publishable key。",
@@ -2466,10 +2958,12 @@ const translations = {
     companyCategoryNoData: "此类别暂无数据。",
     roleDialogTitle: "选择用户类型",
     roleDialogDescription: "请选择您使用此网站的方式。",
-    regularUserChoice: "普通用户 · 仅查看",
+    regularUserChoice: "普通用户",
     adminUserChoice: "管理员",
     adminUsernameLabel: "用户名",
     adminPasswordLabel: "密码",
+    showPassword: "显示密码",
+    hidePassword: "隐藏密码",
     adminLogin: "以管理员身份登录",
     roleBack: "返回",
     adminLoginChecking: "正在验证账户……",
@@ -2583,6 +3077,14 @@ function translate(key, values) {
     });
   }
   return text;
+}
+
+function updateAdminPasswordToggle() {
+  const isVisible = adminPassword.type === "text";
+  const labelKey = isVisible ? "hidePassword" : "showPassword";
+  adminPasswordToggle.textContent = translate(labelKey);
+  adminPasswordToggle.setAttribute("aria-label", translate(labelKey));
+  adminPasswordToggle.setAttribute("aria-pressed", String(isVisible));
 }
 
 function newCompanyConditionId() {
@@ -3036,7 +3538,22 @@ function setCurrentUserRole(role) {
   }
   addCompanyConditionButton.hidden = role !== "admin";
   addCompanyConditionButton.disabled = role === "admin" && !companyConditionsDocumentLoaded;
+  stockAdminEditor.hidden = role !== "admin";
+  stockWithdrawalForm.hidden = false;
+  addInventoryCatalogEntryButton.hidden = role !== "admin" || inventoryCatalogOverridesLoadError;
+  inventoryCatalogActionsHeader.hidden = role !== "admin" || inventoryCatalogOverridesLoadError;
+  if (role !== "admin" && inventoryCatalogEditor.open) inventoryCatalogEditor.close();
+  inventoryReportsActionsHeader.hidden = role !== "admin";
+  if (role !== "admin" && inventoryReportBeingEdited) resetInventoryReportForm();
+  if (role !== "admin") {
+    resetStockInventoryForm();
+    resetStockWithdrawalForm();
+  }
   renderCompanyConditions();
+  renderInventoryReports();
+  renderStockWithdrawals();
+  if (inventoryCatalogEntries.length) renderInventoryCatalog();
+  renderStockInventoryAdminList();
 }
 
 function updateSidebarUserProfile(role) {
@@ -3051,6 +3568,7 @@ function updateSidebarUserProfile(role) {
   const avatar = isAdmin ? "A" : "U";
 
   sidebarAdminFeedbackButton.hidden = !isAdmin;
+  sidebarAdminPasswordButton.hidden = !isAdmin;
   sidebarAdminLogoutButton.hidden = !isAdmin;
   sidebarUserButton.dataset.i18nAriaLabel = "userProfileButtonLabel";
   sidebarUserButton.setAttribute("aria-label", translate("userProfileButtonLabel", { role: translate(roleKey) }));
@@ -3227,6 +3745,63 @@ async function submitAdminPasswordSetup(event) {
     adminPasswordSetupStatus.textContent = translate("adminPasswordSetupFailed");
   } finally {
     adminPasswordSetupSubmit.disabled = false;
+  }
+}
+
+async function submitAdminPasswordChange(event) {
+  event.preventDefault();
+  if (!adminPasswordChangeForm.reportValidity()) return;
+  adminPasswordChangeStatus.classList.remove("is-success");
+  if (adminChangedPassword.value !== adminConfirmChangedPassword.value) {
+    adminPasswordChangeStatus.textContent = translate("adminPasswordChangeMismatch");
+    return;
+  }
+  if (currentUserRole !== "admin" || !adminSession || !adminSession.user) {
+    adminPasswordChangeStatus.textContent = translate("adminPasswordChangeNotAuthorized");
+    return;
+  }
+
+  adminPasswordChangeSubmit.disabled = true;
+  adminPasswordChangeStatus.textContent = translate("adminPasswordChangeSaving");
+  try {
+    const email = String(inventorySupabaseConfig.adminEmail || "").trim();
+    if (!email) throw new Error("The administrator email is not configured");
+    const verifiedSession = await requestSupabaseAuth("token?grant_type=password", {
+      method: "POST",
+      body: { email, password: adminCurrentPassword.value }
+    });
+    if (
+      !verifiedSession.user
+      || verifiedSession.user.app_metadata?.role !== "admin"
+      || verifiedSession.user.id !== adminSession.user.id
+    ) {
+      adminPasswordChangeStatus.textContent = translate("adminPasswordChangeNotAuthorized");
+      return;
+    }
+
+    const user = await requestSupabaseAuth("user", {
+      method: "PUT",
+      accessToken: verifiedSession.access_token,
+      body: { password: adminChangedPassword.value }
+    });
+    if (!user || user.app_metadata?.role !== "admin" || user.id !== verifiedSession.user.id) {
+      adminPasswordChangeStatus.textContent = translate("adminPasswordChangeFailed");
+      return;
+    }
+
+    saveAdminSession({
+      ...verifiedSession,
+      user,
+      expires_at: Date.now() + Number(verifiedSession.expires_in || 3600) * 1000
+    });
+    adminPasswordChangeForm.reset();
+    adminPasswordChangeStatus.classList.add("is-success");
+    adminPasswordChangeStatus.textContent = translate("adminPasswordChangeSuccess");
+  } catch (error) {
+    console.error("Could not change the administrator password.", error);
+    adminPasswordChangeStatus.textContent = translate("adminPasswordChangeFailed");
+  } finally {
+    adminPasswordChangeSubmit.disabled = false;
   }
 }
 
@@ -3524,6 +4099,7 @@ function setLanguage(language) {
   document.querySelectorAll("[data-i18n]").forEach((element) => {
     element.textContent = translate(element.dataset.i18n);
   });
+  updateAdminPasswordToggle();
   document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
     element.setAttribute("placeholder", translate(element.dataset.i18nPlaceholder));
   });
@@ -3545,7 +4121,33 @@ function setLanguage(language) {
   updateDiscount();
   updateTarget();
   updateProfitLoss();
+  stockAlertsStatus.textContent = stockInventoryStatusKey ? translate(stockInventoryStatusKey) : "";
+  stockWithdrawalStatus.textContent = stockWithdrawalsStatusKey
+    ? translate(stockWithdrawalsStatusKey)
+    : "";
+  saveStockWithdrawalButton.textContent = translate(
+    stockWithdrawalBeingEdited ? "stockWithdrawalUpdate" : "stockWithdrawalSave"
+  );
+  cancelStockWithdrawalEditButton.hidden = !stockWithdrawalBeingEdited;
+  stockAdminStatus.textContent = stockAdminStatusKey ? translate(stockAdminStatusKey) : "";
+  stockExpiryNoticeStatus.textContent = stockExpiryNoticeStatusKey
+    ? translate(stockExpiryNoticeStatusKey)
+    : "";
+  saveStockBatchButton.textContent = translate(
+    stockBatchBeingEdited ? "stockUpdateBatch" : "stockAddBatch"
+  );
+  cancelStockBatchEditButton.hidden = !stockBatchBeingEdited;
+  renderStockAlerts();
+  renderStockWithdrawals();
+  renderStockProductOptions();
+  renderStockInventoryAdminList();
   renderFeedbackNotifications();
+  saveInventoryReportButton.textContent = translate(
+    inventoryReportBeingEdited ? "inventoryUpdate" : "inventorySave"
+  );
+  cancelInventoryReportEditButton.hidden = !inventoryReportBeingEdited;
+  if (inventoryReportBeingEdited) inventoryStatus.textContent = translate("inventoryEditing");
+  renderInventoryReports();
   if (inventoryCatalogEntries.length) renderInventoryCatalog();
   renderCompanyConditions();
   renderWheel();
@@ -4074,6 +4676,7 @@ function showAppChoices() {
   expGuideView.hidden = true;
   inventoryReportsView.hidden = true;
   inventoryCatalogView.hidden = true;
+  stockAlertsView.hidden = true;
   showStockFeatureChoices();
   openWheelAppButton.setAttribute("aria-expanded", "false");
   openStockAppButton.setAttribute("aria-expanded", "false");
@@ -4102,6 +4705,7 @@ function showAppView(view, selectedButton) {
   expGuideView.hidden = view !== expGuideView;
   inventoryReportsView.hidden = view !== inventoryReportsView;
   inventoryCatalogView.hidden = view !== inventoryCatalogView;
+  stockAlertsView.hidden = view !== stockAlertsView;
   animateEntrance(view);
   openWheelAppButton.setAttribute("aria-expanded", String(selectedButton === openWheelAppButton));
   openStockAppButton.setAttribute("aria-expanded", String(selectedButton === openStockAppButton));
@@ -4138,6 +4742,13 @@ function openInventoryCatalog(selectedButton) {
   inventoryCatalogSearch.focus();
 }
 
+function openStockAlerts(selectedButton) {
+  selectTool(appsTab);
+  showAppView(stockAlertsView, selectedButton);
+  void loadStockWithdrawals();
+  stockAlertsView.querySelector("h3").focus();
+}
+
 function showStockFeatureChoices() {
   stockSupervisorOverview.hidden = false;
   stockFeaturePicker.hidden = false;
@@ -4162,6 +4773,1035 @@ function getInventorySupabaseSettings() {
   ).trim();
   if (!projectUrl || !publishableKey || !projectUrl.startsWith("https://")) return null;
   return { projectUrl, publishableKey };
+}
+
+function setStockInventoryStatus(key) {
+  stockInventoryStatusKey = key;
+  stockAlertsStatus.textContent = key ? translate(key) : "";
+}
+
+function setStockWithdrawalsStatus(key) {
+  stockWithdrawalsStatusKey = key;
+  stockWithdrawalStatus.textContent = key ? translate(key) : "";
+}
+
+function normalizeStockWithdrawal(row) {
+  const reasonKeys = {
+    damaged: "stockWithdrawalDamaged",
+    expired: "stockWithdrawalExpired",
+    promotion: "stockWithdrawalPromotion",
+    other: "stockWithdrawalOther"
+  };
+  const id = typeof row.id === "string" ? row.id : "";
+  const withdrawalType = typeof row.withdrawal_type === "string" ? row.withdrawal_type : "";
+  const barcode = typeof row.barcode === "string" ? row.barcode.trim() : "";
+  const description = typeof row.description === "string" ? row.description.trim() : "";
+  const note = typeof row.note === "string" ? row.note.trim() : "";
+  const reviewStatus = typeof row.review_status === "string" ? row.review_status : "";
+  const quantity = Number(row.quantity);
+  const createdAt = typeof row.created_at === "string" ? row.created_at : "";
+  if (
+    !id || !reasonKeys[withdrawalType]
+    || !["pending", "verified"].includes(reviewStatus)
+    || !barcode || barcode.length > 50
+    || !description || description.length > 250
+    || note.length > 500
+    || !Number.isFinite(quantity) || quantity <= 0
+    || !createdAt || Number.isNaN(Date.parse(createdAt))
+  ) {
+    throw new Error("Supabase returned an invalid stock withdrawal record");
+  }
+  return { id, withdrawalType, barcode, description, quantity, note, reviewStatus, createdAt };
+}
+
+function renderStockWithdrawals() {
+  stockWithdrawalList.replaceChildren();
+  const query = stockWithdrawalSearch.value.trim().toLocaleLowerCase();
+  const selectedType = stockWithdrawalTypeFilter.value;
+  const matchingRecords = stockWithdrawals.filter((record) => {
+    if (selectedType && record.withdrawalType !== selectedType) return false;
+    return !query || `${record.barcode} ${record.description} ${record.note}`
+      .toLocaleLowerCase().includes(query);
+  });
+  stockWithdrawalSummary.textContent = translate("stockWithdrawalsSummary", {
+    count: formatStockQuantity(matchingRecords.length)
+  });
+  if (!matchingRecords.length) {
+    const empty = document.createElement("p");
+    empty.className = "stock-alert-empty";
+    empty.setAttribute("role", "listitem");
+    empty.textContent = stockWithdrawals.length
+      ? translate("stockWithdrawalsNoMatches")
+      : translate("stockWithdrawalsNoRecords");
+    stockWithdrawalList.append(empty);
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  matchingRecords.forEach((record) => {
+    const item = document.createElement("article");
+    item.className = "stock-alert-item stock-withdrawal-item";
+    item.setAttribute("role", "listitem");
+    const badge = document.createElement("span");
+    badge.className = "stock-alert-badge";
+    badge.textContent = translate(`stockWithdrawal${record.withdrawalType[0].toUpperCase()}${record.withdrawalType.slice(1)}`);
+    const details = document.createElement("div");
+    details.className = "stock-withdrawal-details";
+    const name = document.createElement("strong");
+    name.textContent = record.description;
+    const metadata = document.createElement("p");
+    metadata.textContent = translate("stockWithdrawalRecordMeta", {
+      barcode: record.barcode,
+      quantity: formatStockQuantity(record.quantity),
+      date: new Intl.DateTimeFormat(getStockLocale(), {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      }).format(new Date(record.createdAt))
+    });
+    details.append(name, metadata);
+    if (record.note) {
+      const note = document.createElement("p");
+      note.textContent = record.note;
+      details.append(note);
+    }
+    const reviewBadge = document.createElement("span");
+    reviewBadge.className = `stock-withdrawal-review-badge is-${record.reviewStatus}`;
+    reviewBadge.textContent = translate(
+      record.reviewStatus === "verified" ? "stockWithdrawalReviewed" : "stockWithdrawalPending"
+    );
+    details.append(reviewBadge);
+    item.append(badge, details);
+    if (currentUserRole === "admin") {
+      const actions = document.createElement("div");
+      actions.className = "stock-withdrawal-actions";
+      const reviewControl = document.createElement("label");
+      reviewControl.className = "stock-withdrawal-review-control";
+      const reviewLabel = document.createElement("span");
+      reviewLabel.textContent = translate("stockWithdrawalReviewLabel");
+      const reviewSelect = document.createElement("select");
+      reviewSelect.dataset.stockWithdrawalReview = "true";
+      reviewSelect.dataset.stockWithdrawalId = record.id;
+      reviewSelect.setAttribute(
+        "aria-label",
+        `${translate("stockWithdrawalReviewLabel")}: ${record.description}`
+      );
+      [
+        ["pending", "stockWithdrawalPending"],
+        ["verified", "stockWithdrawalReviewed"]
+      ].forEach(([value, labelKey]) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = translate(labelKey);
+        reviewSelect.append(option);
+      });
+      reviewSelect.value = record.reviewStatus;
+      reviewControl.append(reviewLabel, reviewSelect);
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.className = "secondary-button";
+      editButton.dataset.stockWithdrawalAction = "edit";
+      editButton.dataset.stockWithdrawalId = record.id;
+      editButton.textContent = translate("stockWithdrawalEdit");
+      editButton.setAttribute("aria-label", `${translate("stockWithdrawalEdit")}: ${record.description}`);
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "secondary-button stock-delete-button";
+      deleteButton.dataset.stockWithdrawalAction = "delete";
+      deleteButton.dataset.stockWithdrawalId = record.id;
+      deleteButton.textContent = translate("stockWithdrawalDelete");
+      deleteButton.setAttribute("aria-label", `${translate("stockWithdrawalDelete")}: ${record.description}`);
+      actions.append(reviewControl, editButton, deleteButton);
+      item.append(actions);
+    }
+    fragment.append(item);
+  });
+  stockWithdrawalList.replaceChildren(fragment);
+}
+
+function resetStockWithdrawalForm() {
+  stockWithdrawalForm.reset();
+  stockWithdrawalBeingEdited = null;
+  saveStockWithdrawalButton.textContent = translate("stockWithdrawalSave");
+  cancelStockWithdrawalEditButton.hidden = true;
+  setStockWithdrawalsStatus("");
+}
+
+function editStockWithdrawal(id) {
+  if (currentUserRole !== "admin") return;
+  const record = stockWithdrawals.find((item) => item.id === id);
+  if (!record) return;
+  stockWithdrawalBeingEdited = record.id;
+  stockWithdrawalType.value = record.withdrawalType;
+  stockWithdrawalBarcode.value = record.barcode;
+  stockWithdrawalDescription.value = record.description;
+  stockWithdrawalQuantity.value = String(record.quantity);
+  stockWithdrawalNote.value = record.note;
+  saveStockWithdrawalButton.textContent = translate("stockWithdrawalUpdate");
+  cancelStockWithdrawalEditButton.hidden = false;
+  setStockWithdrawalsStatus("");
+  stockWithdrawalType.focus();
+}
+
+async function loadStockWithdrawals() {
+  const settings = getInventorySupabaseSettings();
+  if (!settings) {
+    setStockWithdrawalsStatus("stockWithdrawalsConfigMissing");
+    return false;
+  }
+  setStockWithdrawalsStatus("stockWithdrawalsLoading");
+  try {
+    const url = new URL(`${settings.projectUrl}/rest/v1/${stockWithdrawalsStorageKey}`);
+    url.searchParams.set("select", "id,withdrawal_type,barcode,description,quantity,note,review_status,created_at");
+    url.searchParams.set("order", "created_at.desc");
+    const loadedRecords = [];
+    for (let offset = 0; ; offset += 1000) {
+      const response = await fetch(url, {
+        cache: "no-store",
+        headers: {
+          apikey: settings.publishableKey,
+          "Range-Unit": "items",
+          Range: `${offset}-${offset + 999}`
+        }
+      });
+      if (!response.ok) {
+        throw new Error(`Supabase stock withdrawal request failed: ${response.status} ${await response.text()}`);
+      }
+      const page = await response.json();
+      if (!Array.isArray(page)) throw new Error("Supabase returned an invalid stock withdrawal list");
+      loadedRecords.push(...page.map(normalizeStockWithdrawal));
+      if (page.length < 1000) break;
+    }
+    stockWithdrawals = loadedRecords;
+    setStockWithdrawalsStatus("");
+    renderStockWithdrawals();
+    return true;
+  } catch (error) {
+    console.error("Could not load stock withdrawal records.", error);
+    setStockWithdrawalsStatus(
+      error instanceof Error && error.message.includes("PGRST205")
+        ? "stockWithdrawalsMigrationRequired"
+        : "stockWithdrawalsLoadError"
+    );
+    return false;
+  }
+}
+
+async function saveStockWithdrawal(event) {
+  event.preventDefault();
+  if (!stockWithdrawalForm.reportValidity() || stockWithdrawalSaveInProgress) return;
+  const isAdmin = currentUserRole === "admin";
+  if ((isAdmin && (!adminSession || !adminSession.user)) || (stockWithdrawalBeingEdited && !isAdmin)) {
+    setStockWithdrawalsStatus("stockWithdrawalSaveError");
+    return;
+  }
+
+  const withdrawalType = stockWithdrawalType.value;
+  const barcode = stockWithdrawalBarcode.value.trim();
+  const description = stockWithdrawalDescription.value.trim();
+  const quantity = Number(stockWithdrawalQuantity.value);
+  const note = stockWithdrawalNote.value.trim();
+  if (
+    !["damaged", "expired", "promotion", "other"].includes(withdrawalType)
+    || !barcode || barcode.length > 50
+    || !description || description.length > 250
+    || !Number.isFinite(quantity) || quantity <= 0
+    || note.length > 500
+  ) {
+    setStockWithdrawalsStatus("stockWithdrawalInvalid");
+    return;
+  }
+
+  const settings = getInventorySupabaseSettings();
+  if (!settings) {
+    setStockWithdrawalsStatus("stockWithdrawalsConfigMissing");
+    return;
+  }
+  const editingId = stockWithdrawalBeingEdited;
+  stockWithdrawalSaveInProgress = true;
+  saveStockWithdrawalButton.disabled = true;
+  setStockWithdrawalsStatus(editingId ? "stockWithdrawalUpdating" : "stockWithdrawalLoading");
+  try {
+    const accessToken = isAdmin ? await getAdminAccessToken() : null;
+    const url = new URL(`${settings.projectUrl}/rest/v1/${stockWithdrawalsStorageKey}`);
+    const payload = {
+      withdrawal_type: withdrawalType,
+      barcode,
+      description,
+      quantity,
+      note: note || null
+    };
+    if (editingId) {
+      url.searchParams.set("id", `eq.${editingId}`);
+    }
+    const headers = {
+      apikey: settings.publishableKey,
+      "Content-Type": "application/json",
+      Prefer: "return=representation"
+    };
+    if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+    const response = await fetch(url, {
+      method: editingId ? "PATCH" : "POST",
+      headers,
+      body: JSON.stringify(editingId
+        ? { ...payload, updated_at: new Date().toISOString(), updated_by: adminSession.user.id }
+        : isAdmin ? { ...payload, created_by: adminSession.user.id } : payload)
+    });
+    if (!response.ok) {
+      throw new Error(`Supabase stock withdrawal save failed: ${response.status} ${await response.text()}`);
+    }
+    const savedRows = await response.json();
+    if (!Array.isArray(savedRows) || savedRows.length !== 1) {
+      throw new Error("Supabase did not return the saved stock withdrawal record");
+    }
+    const savedRecord = normalizeStockWithdrawal(savedRows[0]);
+    if (editingId) {
+      stockWithdrawals = stockWithdrawals.map((record) =>
+        record.id === savedRecord.id ? savedRecord : record
+      );
+    } else {
+      stockWithdrawals.unshift(savedRecord);
+    }
+    resetStockWithdrawalForm();
+    renderStockWithdrawals();
+    setStockWithdrawalsStatus(editingId ? "stockWithdrawalUpdated" : "stockWithdrawalSaved");
+  } catch (error) {
+    console.error("Could not save stock withdrawal record.", error);
+    const missingTable = error instanceof Error && /PGRST205|Could not find the table/i.test(error.message);
+    setStockWithdrawalsStatus(missingTable
+      ? "stockWithdrawalsMigrationRequired"
+      : editingId ? "stockWithdrawalUpdateError" : "stockWithdrawalSaveError");
+  } finally {
+    stockWithdrawalSaveInProgress = false;
+    saveStockWithdrawalButton.disabled = false;
+  }
+}
+
+async function updateStockWithdrawalReviewStatus(id, reviewStatus, select) {
+  if (
+    currentUserRole !== "admin" || !adminSession || !adminSession.user
+    || stockWithdrawalSaveInProgress
+    || !["pending", "verified"].includes(reviewStatus)
+  ) return;
+  const record = stockWithdrawals.find((item) => item.id === id);
+  if (!record || record.reviewStatus === reviewStatus) return;
+  const settings = getInventorySupabaseSettings();
+  if (!settings) {
+    renderStockWithdrawals();
+    setStockWithdrawalsStatus("stockWithdrawalsConfigMissing");
+    return;
+  }
+
+  stockWithdrawalSaveInProgress = true;
+  saveStockWithdrawalButton.disabled = true;
+  if (select) select.disabled = true;
+  setStockWithdrawalsStatus("stockWithdrawalReviewSaving");
+  try {
+    const accessToken = await getAdminAccessToken();
+    const url = new URL(`${settings.projectUrl}/rest/v1/${stockWithdrawalsStorageKey}`);
+    url.searchParams.set("id", `eq.${record.id}`);
+    const response = await fetch(url, {
+      method: "PATCH",
+      headers: {
+        apikey: settings.publishableKey,
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+        Prefer: "return=representation"
+      },
+      body: JSON.stringify({
+        review_status: reviewStatus,
+        updated_at: new Date().toISOString(),
+        updated_by: adminSession.user.id
+      })
+    });
+    if (!response.ok) {
+      throw new Error(`Supabase stock withdrawal review update failed: ${response.status} ${await response.text()}`);
+    }
+    const updatedRows = await response.json();
+    if (!Array.isArray(updatedRows) || updatedRows.length !== 1) {
+      throw new Error("Supabase did not return the updated stock withdrawal record");
+    }
+    const updatedRecord = normalizeStockWithdrawal(updatedRows[0]);
+    stockWithdrawals = stockWithdrawals.map((item) =>
+      item.id === updatedRecord.id ? updatedRecord : item
+    );
+    renderStockWithdrawals();
+    setStockWithdrawalsStatus("stockWithdrawalReviewSaved");
+  } catch (error) {
+    console.error("Could not update stock withdrawal review status.", error);
+    renderStockWithdrawals();
+    setStockWithdrawalsStatus("stockWithdrawalReviewSaveError");
+  } finally {
+    stockWithdrawalSaveInProgress = false;
+    saveStockWithdrawalButton.disabled = false;
+  }
+}
+
+async function deleteStockWithdrawal(id) {
+  if (currentUserRole !== "admin" || stockWithdrawalSaveInProgress) return;
+  const record = stockWithdrawals.find((item) => item.id === id);
+  if (!record) return;
+  if (!window.confirm(translate("stockWithdrawalDeleteConfirm", {
+    name: record.description,
+    barcode: record.barcode
+  }))) return;
+  const settings = getInventorySupabaseSettings();
+  if (!settings) {
+    setStockWithdrawalsStatus("stockWithdrawalsConfigMissing");
+    return;
+  }
+
+  stockWithdrawalSaveInProgress = true;
+  saveStockWithdrawalButton.disabled = true;
+  setStockWithdrawalsStatus("stockWithdrawalDeleting");
+  try {
+    const accessToken = await getAdminAccessToken();
+    const url = new URL(`${settings.projectUrl}/rest/v1/${stockWithdrawalsStorageKey}`);
+    url.searchParams.set("id", `eq.${record.id}`);
+    const response = await fetch(url, {
+      method: "DELETE",
+      headers: {
+        apikey: settings.publishableKey,
+        Authorization: `Bearer ${accessToken}`,
+        Prefer: "return=representation"
+      }
+    });
+    if (!response.ok) {
+      throw new Error(`Supabase stock withdrawal delete failed: ${response.status} ${await response.text()}`);
+    }
+    const deletedRows = await response.json();
+    if (!Array.isArray(deletedRows) || deletedRows.length !== 1) {
+      throw new Error("Supabase did not return the deleted stock withdrawal record");
+    }
+    stockWithdrawals = stockWithdrawals.filter((item) => item.id !== record.id);
+    if (stockWithdrawalBeingEdited === record.id) resetStockWithdrawalForm();
+    renderStockWithdrawals();
+    setStockWithdrawalsStatus("stockWithdrawalDeleted");
+  } catch (error) {
+    console.error("Could not delete stock withdrawal record.", error);
+    setStockWithdrawalsStatus("stockWithdrawalDeleteError");
+  } finally {
+    stockWithdrawalSaveInProgress = false;
+    saveStockWithdrawalButton.disabled = false;
+  }
+}
+
+function setStockAdminStatus(key) {
+  stockAdminStatusKey = key;
+  stockAdminStatus.textContent = key ? translate(key) : "";
+  stockAdminStatus.setAttribute("aria-busy", String(key === "stockAdminLoading"));
+}
+
+function setStockExpiryNoticeStatus(key) {
+  stockExpiryNoticeStatusKey = key;
+  stockExpiryNoticeStatus.textContent = key ? translate(key) : "";
+}
+
+function isValidStockExpiryDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsedDate = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === value;
+}
+
+function normalizeStockInventoryDocument(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data) || !Array.isArray(data.items)) {
+    throw new Error("Supabase stock inventory data has an invalid shape");
+  }
+
+  const ids = new Set();
+  const barcodes = new Set();
+  const items = data.items.map((item) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      throw new Error("Supabase stock inventory contains an invalid product");
+    }
+    const barcode = typeof item.barcode === "string" ? item.barcode.trim() : "";
+    const description = typeof item.description === "string" ? item.description.trim() : "";
+    const category = typeof item.category === "string" ? item.category.trim() : "";
+    const brand = typeof item.brand === "string" ? item.brand.trim() : "";
+    const normalizedBarcode = barcode.toLocaleLowerCase();
+    const minimumQuantity = Number(item.minimumQuantity);
+    if (
+      typeof item.id !== "string" || !item.id || ids.has(item.id)
+      || !barcode || barcode.length > 50
+      || !description || description.length > 250
+      || category.length > 120 || brand.length > 120
+      || !Number.isFinite(minimumQuantity) || minimumQuantity < 0
+      || !Array.isArray(item.batches) || !item.batches.length
+      || barcodes.has(normalizedBarcode)
+    ) {
+      throw new Error("Supabase stock inventory contains an invalid or duplicate product");
+    }
+    ids.add(item.id);
+    barcodes.add(normalizedBarcode);
+
+    const batches = item.batches.map((batch) => {
+      const quantity = Number(batch && batch.quantity);
+      if (
+        !batch || typeof batch !== "object" || Array.isArray(batch)
+        || typeof batch.id !== "string" || !batch.id || ids.has(batch.id)
+        || !Number.isFinite(quantity) || quantity < 0
+        || !isValidStockExpiryDate(batch.expiryDate)
+      ) {
+        throw new Error("Supabase stock inventory contains an invalid batch");
+      }
+      ids.add(batch.id);
+      return { id: batch.id, quantity, expiryDate: batch.expiryDate };
+    });
+
+    return {
+      id: item.id,
+      barcode,
+      description,
+      category,
+      brand,
+      minimumQuantity,
+      batches
+    };
+  });
+  return { items };
+}
+
+function createStockRecordId() {
+  if (window.crypto && typeof window.crypto.randomUUID === "function") {
+    return window.crypto.randomUUID();
+  }
+  return `stock-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function getStockDaysUntilExpiry(expiryDate) {
+  const expiryDay = Date.parse(`${expiryDate}T00:00:00.000Z`) / 86400000;
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((expiryDay - today) / 86400000);
+}
+
+function getStockLocale() {
+  if (currentLanguage === "km") return "km-KH";
+  if (currentLanguage === "zh") return "zh-CN";
+  return "en-US";
+}
+
+function formatStockQuantity(quantity) {
+  return new Intl.NumberFormat(getStockLocale(), { maximumFractionDigits: 2 }).format(quantity);
+}
+
+function formatStockExpiryDate(expiryDate) {
+  return new Intl.DateTimeFormat(getStockLocale(), {
+    year: "numeric",
+    month: "short",
+    day: "numeric"
+  }).format(new Date(`${expiryDate}T00:00:00`));
+}
+
+function getStockExpiryNoticeWindowDays() {
+  const days = Number(stockExpiryNoticeDays.value);
+  return Number.isInteger(days) && days >= 0 && days <= 365
+    ? days
+    : defaultStockExpiryNoticeDays;
+}
+
+function createStockAlertItem(kind, label, description) {
+  const item = document.createElement("article");
+  item.className = `stock-alert-item is-${kind}`;
+  item.setAttribute("role", "listitem");
+
+  const badge = document.createElement("span");
+  badge.className = "stock-alert-badge";
+  badge.textContent = label;
+
+  const detail = document.createElement("p");
+  detail.textContent = description;
+  item.append(badge, detail);
+  return item;
+}
+
+function renderStockAlerts() {
+  stockAlertList.replaceChildren();
+  stockAlertSummary.textContent = "";
+  if (!stockInventoryDocumentLoaded) return;
+
+  const products = stockInventoryDocument.items;
+  if (!products.length) {
+    const empty = document.createElement("p");
+    empty.className = "stock-alert-empty";
+    empty.setAttribute("role", "listitem");
+    empty.textContent = translate("stockAlertsNoData");
+    stockAlertList.append(empty);
+    return;
+  }
+
+  const lowStockAlerts = [];
+  const expiringAlerts = [];
+  const noticeDays = getStockExpiryNoticeWindowDays();
+  products.forEach((product) => {
+    let availableQuantity = 0;
+    product.batches.forEach((batch) => {
+      const daysUntilExpiry = getStockDaysUntilExpiry(batch.expiryDate);
+      if (daysUntilExpiry >= 0) availableQuantity += batch.quantity;
+      if (batch.quantity > 0 && daysUntilExpiry <= noticeDays) {
+        expiringAlerts.push({ product, batch, daysUntilExpiry });
+      }
+    });
+    if (availableQuantity <= product.minimumQuantity) {
+      lowStockAlerts.push({ product, availableQuantity });
+    }
+  });
+
+  expiringAlerts.sort((first, second) => first.daysUntilExpiry - second.daysUntilExpiry);
+  stockAlertSummary.textContent = translate("stockAlertsSummary", {
+    lowCount: formatStockQuantity(lowStockAlerts.length),
+    expiryCount: formatStockQuantity(expiringAlerts.length)
+  });
+
+  const fragment = document.createDocumentFragment();
+  lowStockAlerts.forEach(({ product, availableQuantity }) => {
+    fragment.append(createStockAlertItem(
+      "low-stock",
+      translate("stockAlertsLowStock"),
+      translate("stockAlertsLowStockItem", {
+        name: product.description,
+        barcode: product.barcode,
+        quantity: formatStockQuantity(availableQuantity),
+        minimum: formatStockQuantity(product.minimumQuantity)
+      })
+    ));
+  });
+  expiringAlerts.forEach(({ product, batch, daysUntilExpiry }) => {
+    const expiryStatus = daysUntilExpiry < 0
+      ? translate("stockAlertsExpired")
+      : daysUntilExpiry === 0
+        ? translate("stockAlertsToday")
+        : translate("stockAlertsDaysLeft", { days: formatStockQuantity(daysUntilExpiry) });
+    fragment.append(createStockAlertItem(
+      "expiring",
+      translate("stockAlertsExpiring"),
+      translate("stockAlertsExpiringItem", {
+        name: product.description,
+        barcode: product.barcode,
+        quantity: formatStockQuantity(batch.quantity),
+        date: formatStockExpiryDate(batch.expiryDate),
+        status: expiryStatus
+      })
+    ));
+  });
+
+  if (!lowStockAlerts.length && !expiringAlerts.length) {
+    const empty = document.createElement("p");
+    empty.className = "stock-alert-empty";
+    empty.setAttribute("role", "listitem");
+    empty.textContent = translate("stockAlertsNoAlerts");
+    fragment.append(empty);
+  }
+  stockAlertList.replaceChildren(fragment);
+}
+
+function renderStockProductOptions() {
+  const selectedProductId = stockBatchBeingEdited
+    ? stockBatchBeingEdited.productId
+    : stockProductSelect.value;
+  const fragment = document.createDocumentFragment();
+  const newProductOption = document.createElement("option");
+  newProductOption.value = "";
+  newProductOption.textContent = translate("stockNewProductOption");
+  fragment.append(newProductOption);
+
+  stockInventoryDocument.items.forEach((product) => {
+    const option = document.createElement("option");
+    option.value = product.id;
+    option.textContent = `${product.description} (${product.barcode})`;
+    fragment.append(option);
+  });
+  stockProductSelect.replaceChildren(fragment);
+  if (stockInventoryDocument.items.some((product) => product.id === selectedProductId)) {
+    stockProductSelect.value = selectedProductId;
+  } else {
+    stockProductSelect.value = "";
+  }
+}
+
+function renderStockInventoryAdminList() {
+  stockAdminList.replaceChildren();
+  if (currentUserRole !== "admin" || !stockInventoryDocumentLoaded) return;
+  renderStockProductOptions();
+  if (!stockInventoryDocument.items.length) {
+    const empty = document.createElement("p");
+    empty.className = "stock-alert-empty";
+    empty.textContent = translate("stockAdminNoBatches");
+    stockAdminList.append(empty);
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  stockInventoryDocument.items.forEach((product) => {
+    const productCard = document.createElement("article");
+    productCard.className = "stock-admin-product";
+
+    const heading = document.createElement("div");
+    heading.className = "stock-admin-product-heading";
+    const name = document.createElement("strong");
+    name.textContent = product.description;
+    const details = document.createElement("small");
+    details.textContent = `${translate("stockBarcodeLabel")}: ${product.barcode} · `
+      + `${translate("stockMinimumQuantityLabel")}: ${formatStockQuantity(product.minimumQuantity)}`;
+    heading.append(name, details);
+    productCard.append(heading);
+
+    product.batches.forEach((batch) => {
+      const batchRow = document.createElement("div");
+      batchRow.className = "stock-admin-batch";
+      const batchDetails = document.createElement("span");
+      batchDetails.textContent = translate("stockAdminBatchMeta", {
+        quantity: formatStockQuantity(batch.quantity),
+        date: formatStockExpiryDate(batch.expiryDate)
+      });
+
+      const actions = document.createElement("div");
+      actions.className = "stock-admin-batch-actions";
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.className = "secondary-button";
+      editButton.textContent = translate("stockEditBatch");
+      editButton.setAttribute("aria-label", `${translate("stockEditBatch")}: ${product.description}`);
+      editButton.addEventListener("click", () => editStockBatch(product.id, batch.id));
+
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "secondary-button stock-delete-button";
+      deleteButton.textContent = translate("stockDeleteBatch");
+      deleteButton.setAttribute("aria-label", `${translate("stockDeleteBatch")}: ${product.description}`);
+      deleteButton.addEventListener("click", () => {
+        void deleteStockBatch(product.id, batch.id);
+      });
+      actions.append(editButton, deleteButton);
+      batchRow.append(batchDetails, actions);
+      productCard.append(batchRow);
+    });
+    fragment.append(productCard);
+  });
+  stockAdminList.replaceChildren(fragment);
+}
+
+async function loadStockInventoryDocument() {
+  if (stockInventoryLoadPromise) return stockInventoryLoadPromise;
+  const settings = getInventorySupabaseSettings();
+  if (!settings) {
+    setStockInventoryStatus("stockAlertsConfigMissing");
+    renderStockAlerts();
+    return false;
+  }
+
+  setStockInventoryStatus("stockAlertsLoading");
+  const loadPromise = (async () => {
+    try {
+      const url = new URL(`${settings.projectUrl}/rest/v1/${stockInventoryStorageKey}`);
+      url.searchParams.set("id", "eq.1");
+      url.searchParams.set("select", "data");
+      const response = await fetch(url, {
+        cache: "no-store",
+        headers: { apikey: settings.publishableKey }
+      });
+      if (!response.ok) {
+        throw new Error(`Supabase stock inventory request failed: ${response.status} ${await response.text()}`);
+      }
+      const rows = await response.json();
+      if (!Array.isArray(rows) || rows.length > 1) {
+        throw new Error("Supabase returned an invalid stock inventory document");
+      }
+      stockInventoryDocument = rows.length
+        ? normalizeStockInventoryDocument(rows[0].data)
+        : { items: [] };
+      stockInventoryDocumentLoaded = true;
+      setStockInventoryStatus("");
+      renderStockAlerts();
+      renderStockInventoryAdminList();
+      return true;
+    } catch (error) {
+      console.error("Could not load shared stock inventory.", error);
+      setStockInventoryStatus(
+        error instanceof Error && error.message.includes("PGRST205")
+          ? "stockAlertsMigrationRequired"
+          : "stockAlertsLoadError"
+      );
+      renderStockAlerts();
+      return false;
+    }
+  })();
+  stockInventoryLoadPromise = loadPromise;
+  try {
+    return await loadPromise;
+  } finally {
+    if (stockInventoryLoadPromise === loadPromise) stockInventoryLoadPromise = null;
+  }
+}
+
+function initializeStockExpiryNoticeDays() {
+  let days = defaultStockExpiryNoticeDays;
+  try {
+    const savedValue = localStorage.getItem(stockExpiryNoticeStorageKey);
+    if (savedValue !== null) {
+      const parsedDays = Number(savedValue);
+      if (Number.isInteger(parsedDays) && parsedDays >= 0 && parsedDays <= 365) {
+        days = parsedDays;
+      } else {
+        setStockExpiryNoticeStatus("stockExpiryNoticeInvalid");
+      }
+    }
+  } catch (error) {
+    console.error("Could not read the stock expiry notice setting.", error);
+    setStockExpiryNoticeStatus("stockExpiryNoticeStorageError");
+  }
+  stockExpiryNoticeDays.value = String(days);
+  renderStockAlerts();
+}
+
+function saveStockExpiryNoticeDays() {
+  const days = Number(stockExpiryNoticeDays.value);
+  if (!Number.isInteger(days) || days < 0 || days > 365) {
+    setStockExpiryNoticeStatus("stockExpiryNoticeInvalid");
+    return;
+  }
+  try {
+    localStorage.setItem(stockExpiryNoticeStorageKey, String(days));
+    setStockExpiryNoticeStatus("stockExpiryNoticeSaved");
+    renderStockAlerts();
+  } catch (error) {
+    console.error("Could not save the stock expiry notice setting.", error);
+    setStockExpiryNoticeStatus("stockExpiryNoticeStorageError");
+  }
+}
+
+function handleStockProductSelection() {
+  stockBatchBeingEdited = null;
+  cancelStockBatchEditButton.hidden = true;
+  saveStockBatchButton.textContent = translate("stockAddBatch");
+  setStockAdminStatus("");
+  const product = stockInventoryDocument.items.find((item) => item.id === stockProductSelect.value);
+  if (!product) {
+    stockBarcode.value = "";
+    stockProductName.value = "";
+    stockProductCategory.value = "";
+    stockProductBrand.value = "";
+    stockMinimumQuantity.value = "0";
+    stockBatchQuantity.value = "0";
+    stockExpiryDate.value = "";
+    return;
+  }
+  stockBarcode.value = product.barcode;
+  stockProductName.value = product.description;
+  stockProductCategory.value = product.category;
+  stockProductBrand.value = product.brand;
+  stockMinimumQuantity.value = String(product.minimumQuantity);
+  stockBatchQuantity.value = "0";
+  stockExpiryDate.value = "";
+}
+
+function editStockBatch(productId, batchId) {
+  const product = stockInventoryDocument.items.find((item) => item.id === productId);
+  const batch = product && product.batches.find((item) => item.id === batchId);
+  if (!product || !batch) throw new Error("Stock product or batch was not found");
+  stockBatchBeingEdited = { productId, batchId };
+  renderStockProductOptions();
+  stockProductSelect.value = productId;
+  stockBarcode.value = product.barcode;
+  stockProductName.value = product.description;
+  stockProductCategory.value = product.category;
+  stockProductBrand.value = product.brand;
+  stockMinimumQuantity.value = String(product.minimumQuantity);
+  stockBatchQuantity.value = String(batch.quantity);
+  stockExpiryDate.value = batch.expiryDate;
+  saveStockBatchButton.textContent = translate("stockUpdateBatch");
+  cancelStockBatchEditButton.hidden = false;
+  setStockAdminStatus("");
+  stockBarcode.focus();
+}
+
+function resetStockInventoryForm() {
+  stockInventoryForm.reset();
+  stockBatchBeingEdited = null;
+  stockProductSelect.value = "";
+  stockMinimumQuantity.value = "0";
+  stockBatchQuantity.value = "0";
+  saveStockBatchButton.textContent = translate("stockAddBatch");
+  cancelStockBatchEditButton.hidden = true;
+  setStockAdminStatus("");
+}
+
+function cloneStockInventoryDocument() {
+  return {
+    items: stockInventoryDocument.items.map((product) => ({
+      ...product,
+      batches: product.batches.map((batch) => ({ ...batch }))
+    }))
+  };
+}
+
+async function persistStockInventoryDocument(documentData) {
+  if (currentUserRole !== "admin" || !adminSession || !adminSession.user) {
+    throw new Error("Only an authenticated administrator can save stock inventory");
+  }
+  const settings = getInventorySupabaseSettings();
+  if (!settings) throw new Error("Supabase is not configured");
+  const accessToken = await getAdminAccessToken();
+  const url = new URL(`${settings.projectUrl}/rest/v1/${stockInventoryStorageKey}`);
+  url.searchParams.set("on_conflict", "id");
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      apikey: settings.publishableKey,
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+      Prefer: "resolution=merge-duplicates,return=minimal"
+    },
+    body: JSON.stringify({
+      id: 1,
+      data: documentData,
+      updated_at: new Date().toISOString(),
+      updated_by: adminSession.user.id
+    })
+  });
+  if (!response.ok) {
+    throw new Error(`Could not save stock inventory: ${response.status} ${await response.text()}`);
+  }
+}
+
+async function saveStockInventoryBatch(event) {
+  event.preventDefault();
+  if (!stockInventoryForm.reportValidity() || stockInventorySaveInProgress) return;
+  if (currentUserRole !== "admin" || !adminSession || !adminSession.user) {
+    setStockAdminStatus("stockAdminSaveError");
+    return;
+  }
+
+  const barcode = stockBarcode.value.trim();
+  const description = stockProductName.value.trim();
+  const category = stockProductCategory.value.trim();
+  const brand = stockProductBrand.value.trim();
+  const minimumQuantity = Number(stockMinimumQuantity.value);
+  const quantity = Number(stockBatchQuantity.value);
+  const expiryDate = stockExpiryDate.value;
+  if (
+    !barcode || barcode.length > 50 || !description || description.length > 250
+    || category.length > 120 || brand.length > 120
+    || !Number.isFinite(minimumQuantity) || minimumQuantity < 0
+    || !Number.isFinite(quantity) || quantity < 0
+    || !isValidStockExpiryDate(expiryDate)
+  ) {
+    setStockAdminStatus("stockAdminSaveError");
+    return;
+  }
+
+  const selectedProductId = stockBatchBeingEdited
+    ? stockBatchBeingEdited.productId
+    : stockProductSelect.value;
+  const duplicateProduct = stockInventoryDocument.items.find((product) =>
+    product.barcode.toLocaleLowerCase() === barcode.toLocaleLowerCase()
+      && product.id !== selectedProductId
+  );
+  if (duplicateProduct) {
+    setStockAdminStatus("stockDuplicateProductBarcode");
+    return;
+  }
+
+  const nextDocument = cloneStockInventoryDocument();
+  let product = selectedProductId
+    ? nextDocument.items.find((item) => item.id === selectedProductId)
+    : null;
+  if (selectedProductId && !product) {
+    setStockAdminStatus("stockAdminSaveError");
+    return;
+  }
+
+  if (!product) {
+    product = {
+      id: createStockRecordId(),
+      barcode,
+      description,
+      category,
+      brand,
+      minimumQuantity,
+      batches: []
+    };
+    nextDocument.items.push(product);
+  } else {
+    product.barcode = barcode;
+    product.description = description;
+    product.category = category;
+    product.brand = brand;
+    product.minimumQuantity = minimumQuantity;
+  }
+
+  if (stockBatchBeingEdited) {
+    const batch = product.batches.find((item) => item.id === stockBatchBeingEdited.batchId);
+    if (!batch) {
+      setStockAdminStatus("stockAdminSaveError");
+      return;
+    }
+    batch.quantity = quantity;
+    batch.expiryDate = expiryDate;
+  } else {
+    product.batches.push({
+      id: createStockRecordId(),
+      quantity,
+      expiryDate
+    });
+  }
+
+  stockInventorySaveInProgress = true;
+  saveStockBatchButton.disabled = true;
+  setStockAdminStatus("stockAdminLoading");
+  try {
+    await persistStockInventoryDocument(nextDocument);
+    stockInventoryDocument = normalizeStockInventoryDocument(nextDocument);
+    stockInventoryDocumentLoaded = true;
+    renderStockAlerts();
+    renderStockInventoryAdminList();
+    resetStockInventoryForm();
+    setStockAdminStatus("stockAdminSaveSuccess");
+  } catch (error) {
+    console.error("Could not save stock product or batch.", error);
+    setStockAdminStatus("stockAdminSaveError");
+  } finally {
+    stockInventorySaveInProgress = false;
+    saveStockBatchButton.disabled = false;
+  }
+}
+
+async function deleteStockBatch(productId, batchId) {
+  if (stockInventorySaveInProgress) return;
+  const product = stockInventoryDocument.items.find((item) => item.id === productId);
+  const batch = product && product.batches.find((item) => item.id === batchId);
+  if (!product || !batch) throw new Error("Stock product or batch was not found");
+  if (!window.confirm(translate("stockDeleteConfirm", {
+    name: product.description,
+    date: formatStockExpiryDate(batch.expiryDate)
+  }))) return;
+
+  const nextDocument = cloneStockInventoryDocument();
+  const nextProduct = nextDocument.items.find((item) => item.id === productId);
+  nextProduct.batches = nextProduct.batches.filter((item) => item.id !== batchId);
+  if (!nextProduct.batches.length) {
+    nextDocument.items = nextDocument.items.filter((item) => item.id !== productId);
+  }
+
+  stockInventorySaveInProgress = true;
+  setStockAdminStatus("stockAdminLoading");
+  try {
+    await persistStockInventoryDocument(nextDocument);
+    stockInventoryDocument = normalizeStockInventoryDocument(nextDocument);
+    if (stockBatchBeingEdited && stockBatchBeingEdited.batchId === batchId) {
+      resetStockInventoryForm();
+    }
+    setStockAdminStatus("stockAdminDeleteSuccess");
+    renderStockAlerts();
+    renderStockInventoryAdminList();
+  } catch (error) {
+    console.error("Could not delete stock batch.", error);
+    setStockAdminStatus("stockAdminDeleteError");
+  } finally {
+    stockInventorySaveInProgress = false;
+  }
 }
 
 function setFeedbackStatus(element, messageKey, kind) {
@@ -5614,6 +7254,7 @@ async function submitFeedback(event) {
 
 function renderInventoryReports() {
   const query = inventorySearch.value.trim().toLocaleLowerCase();
+  const canManageReports = currentUserRole === "admin";
   const visibleReports = inventoryReports.filter((report) =>
     [
       report.barcode,
@@ -5647,16 +7288,41 @@ function renderInventoryReports() {
       cell.textContent = String(value ?? "");
       row.appendChild(cell);
     });
+    if (canManageReports) {
+      const actionsCell = document.createElement("td");
+      const actions = document.createElement("div");
+      actions.className = "inventory-report-actions";
+      const editButton = document.createElement("button");
+      editButton.className = "secondary-button";
+      editButton.type = "button";
+      editButton.dataset.inventoryReportAction = "edit";
+      editButton.dataset.inventoryReportId = report.id;
+      editButton.setAttribute("aria-label", `${translate("inventoryEdit")}: ${report.description}`);
+      editButton.textContent = translate("inventoryEdit");
+      editButton.disabled = inventoryReportSaveInProgress;
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "company-condition-action company-condition-delete";
+      deleteButton.type = "button";
+      deleteButton.dataset.inventoryReportAction = "delete";
+      deleteButton.dataset.inventoryReportId = report.id;
+      deleteButton.setAttribute("aria-label", `${translate("inventoryDelete")}: ${report.description}`);
+      deleteButton.textContent = translate("inventoryDelete");
+      deleteButton.disabled = inventoryReportSaveInProgress;
+      actions.append(editButton, deleteButton);
+      actionsCell.append(actions);
+      row.append(actionsCell);
+    }
     fragment.appendChild(row);
   });
   if (!visibleReports.length) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
-    cell.colSpan = 8;
+    cell.colSpan = canManageReports ? 9 : 8;
     cell.textContent = translate(inventoryReports.length ? "inventoryNoSearchResults" : "inventoryNoReports");
     row.appendChild(cell);
     fragment.appendChild(row);
   }
+  inventoryReportsActionsHeader.hidden = !canManageReports;
   inventoryReportsRows.replaceChildren(fragment);
 }
 
@@ -5679,7 +7345,52 @@ function loadInventoryScannerLibrary() {
   return inventoryScannerLibraryPromise;
 }
 
-async function loadInventoryProductCatalog() {
+async function loadInventoryCatalogOverrides(forceRefresh = false) {
+  if (forceRefresh) inventoryCatalogOverridesPromise = null;
+  if (!inventoryCatalogOverridesPromise) {
+    const settings = getInventorySupabaseSettings();
+    if (!settings) throw new Error("Supabase is not configured");
+    const url = new URL(`${settings.projectUrl}/rest/v1/${inventoryCatalogStorageKey}`);
+    url.searchParams.set("select", "code,description,category,brand,is_deleted");
+    inventoryCatalogOverridesPromise = fetch(url, {
+      headers: { apikey: settings.publishableKey }
+    }).then(async (response) => {
+      if (!response.ok) {
+        throw new Error(`Could not load catalog overrides: ${response.status} ${await response.text()}`);
+      }
+      const rows = await response.json();
+      if (!Array.isArray(rows)) throw new Error("Supabase returned an invalid catalog response");
+      const overrides = new Map();
+      rows.forEach((row) => {
+        if (
+          !row || typeof row.code !== "string" || !row.code.trim()
+          || typeof row.description !== "string"
+          || typeof row.category !== "string"
+          || typeof row.brand !== "string"
+          || typeof row.is_deleted !== "boolean"
+        ) {
+          throw new Error("Supabase returned an invalid catalog entry");
+        }
+        overrides.set(row.code, {
+          description: row.description,
+          category: row.category,
+          brand: row.brand,
+          isDeleted: row.is_deleted
+        });
+      });
+      inventoryCatalogOverrides = overrides;
+      inventoryCatalogOverridesLoadError = false;
+      inventoryCatalogSyncErrorKey = "";
+      return overrides;
+    }).catch((error) => {
+      inventoryCatalogOverridesPromise = null;
+      throw error;
+    });
+  }
+  return inventoryCatalogOverridesPromise;
+}
+
+async function loadInventoryProductCatalog(refreshOverrides = false) {
   if (!inventoryProductCatalogPromise) {
     inventoryProductCatalogPromise = fetch("./product-catalog.json?v=report68-full-catalog")
       .then((response) => {
@@ -5691,11 +7402,60 @@ async function loadInventoryProductCatalog() {
         throw error;
       });
   }
-  return inventoryProductCatalogPromise;
+  const catalog = await inventoryProductCatalogPromise;
+  if (refreshOverrides || !inventoryCatalogOverridesLoadError) {
+    try {
+      await loadInventoryCatalogOverrides(refreshOverrides);
+    } catch (error) {
+      inventoryCatalogOverridesLoadError = true;
+      inventoryCatalogOverrides = new Map();
+      const errorMessage = String(error);
+      inventoryCatalogSyncErrorKey = /PGRST205|Could not find the table/i.test(errorMessage)
+        ? "inventoryCatalogMigrationRequired"
+        : /PGRST204|Could not find the .*column/i.test(errorMessage)
+          ? "inventoryCatalogDeleteMigrationRequired"
+          : "inventoryCatalogSyncError";
+      console.error("Could not load shared catalog changes.", error);
+    }
+  }
+  inventoryCatalogSyncStatus.textContent = inventoryCatalogOverridesLoadError
+    ? translate(inventoryCatalogSyncErrorKey)
+    : "";
+  const mergedCatalog = { ...catalog };
+  inventoryCatalogOverrides.forEach((entry, code) => {
+    if (entry.isDeleted) {
+      delete mergedCatalog[code];
+      return;
+    }
+    Object.defineProperty(mergedCatalog, code, {
+      value: [entry.description, entry.category, entry.brand],
+      enumerable: true,
+      configurable: true,
+      writable: true
+    });
+  });
+  return mergedCatalog;
+}
+
+function createInventoryCatalogEntries(catalog) {
+  return Object.entries(catalog).map(([code, product]) => {
+    if (!Array.isArray(product) || product.length < 3) {
+      throw new Error(`Product catalog entry is incomplete for code ${code}.`);
+    }
+    const [description, category, brand] = product;
+    return {
+      code,
+      description,
+      category,
+      brand,
+      searchText: `${code} ${description} ${category} ${brand}`.toLocaleLowerCase()
+    };
+  });
 }
 
 function renderInventoryCatalog() {
   const query = inventoryCatalogSearch.value.trim().toLocaleLowerCase();
+  const canManageCatalog = currentUserRole === "admin" && !inventoryCatalogOverridesLoadError;
   const filteredEntries = query
     ? inventoryCatalogEntries.filter((entry) => entry.searchText.includes(query))
     : inventoryCatalogEntries;
@@ -5708,7 +7468,7 @@ function renderInventoryCatalog() {
   if (!pageEntries.length) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
-    cell.colSpan = 5;
+    cell.colSpan = canManageCatalog ? 6 : 5;
     cell.textContent = translate("inventoryCatalogNoResults");
     row.append(cell);
     inventoryCatalogRows.append(row);
@@ -5723,10 +7483,39 @@ function renderInventoryCatalog() {
         cell.textContent = value;
         row.append(cell);
       });
+      if (canManageCatalog) {
+        const actionsCell = document.createElement("td");
+        const actions = document.createElement("div");
+        actions.className = "inventory-catalog-actions";
+        const editButton = document.createElement("button");
+        editButton.className = "secondary-button";
+        editButton.type = "button";
+        editButton.dataset.catalogAction = "edit";
+        editButton.dataset.catalogCode = entry.code;
+        editButton.textContent = translate("inventoryCatalogEdit");
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "company-condition-action company-condition-delete";
+        deleteButton.type = "button";
+        deleteButton.dataset.catalogAction = "delete";
+        deleteButton.dataset.catalogCode = entry.code;
+        deleteButton.setAttribute(
+          "aria-label",
+          `${translate("inventoryCatalogDelete")}: ${entry.code}`
+        );
+        deleteButton.textContent = translate("inventoryCatalogDelete");
+        actions.append(editButton, deleteButton);
+        actionsCell.append(actions);
+        row.append(actionsCell);
+      }
       inventoryCatalogRows.append(row);
     });
   }
 
+  addInventoryCatalogEntryButton.hidden = !canManageCatalog;
+  inventoryCatalogActionsHeader.hidden = !canManageCatalog;
+  inventoryCatalogSyncStatus.textContent = inventoryCatalogOverridesLoadError
+    ? translate(inventoryCatalogSyncErrorKey)
+    : "";
   inventoryCatalogStatus.textContent = translate("inventoryCatalogCount", {
     start: String(pageEntries.length ? pageStart + 1 : 0),
     end: String(pageStart + pageEntries.length),
@@ -5742,32 +7531,180 @@ function renderInventoryCatalog() {
 }
 
 async function loadInventoryCatalogView() {
-  if (inventoryCatalogEntries.length) {
-    renderInventoryCatalog();
-    return;
-  }
-
   inventoryCatalogStatus.textContent = translate("inventoryCatalogLoading");
   try {
-    const catalog = await loadInventoryProductCatalog();
-    inventoryCatalogEntries = Object.entries(catalog).map(([code, product]) => {
-      if (!Array.isArray(product) || product.length < 3) {
-        throw new Error(`Product catalog entry is incomplete for code ${code}.`);
-      }
-      const [description, category, brand] = product;
-      return {
-        code,
-        description,
-        category,
-        brand,
-        searchText: `${code} ${description} ${category} ${brand}`.toLocaleLowerCase()
-      };
-    });
+    const catalog = await loadInventoryProductCatalog(true);
+    inventoryCatalogEntries = createInventoryCatalogEntries(catalog);
     inventoryCatalogPage = 0;
     renderInventoryCatalog();
   } catch (error) {
     console.error("Could not load product catalog for the code search view.", error);
     inventoryCatalogStatus.textContent = translate("inventoryCatalogLoadError");
+  }
+}
+
+function resetInventoryCatalogEditor() {
+  inventoryCatalogEditorForm.reset();
+  inventoryCatalogEntryBeingEdited = null;
+  inventoryCatalogEditorCode.disabled = false;
+  inventoryCatalogEditorTitle.dataset.i18n = "inventoryCatalogAdd";
+  inventoryCatalogEditorTitle.textContent = translate("inventoryCatalogAdd");
+  inventoryCatalogEditorStatus.textContent = "";
+  saveInventoryCatalogEntryButton.disabled = false;
+}
+
+function openInventoryCatalogEditor(entry = null) {
+  if (
+    currentUserRole !== "admin" || inventoryCatalogOverridesLoadError
+    || !inventoryCatalogEntries.length
+  ) return;
+  resetInventoryCatalogEditor();
+  inventoryCatalogEntryBeingEdited = entry ? entry.code : null;
+  inventoryCatalogEditorTitle.dataset.i18n = entry ? "inventoryCatalogEdit" : "inventoryCatalogAdd";
+  inventoryCatalogEditorTitle.textContent = translate(inventoryCatalogEditorTitle.dataset.i18n);
+  if (entry) {
+    inventoryCatalogEditorCode.value = entry.code;
+    inventoryCatalogEditorCode.disabled = true;
+    inventoryCatalogEditorDescription.value = entry.description;
+    inventoryCatalogEditorCategory.value = entry.category;
+    inventoryCatalogEditorBrand.value = entry.brand;
+  }
+  inventoryCatalogEditor.showModal();
+  (entry ? inventoryCatalogEditorDescription : inventoryCatalogEditorCode).focus();
+}
+
+async function saveInventoryCatalogEntry(event) {
+  event.preventDefault();
+  if (!inventoryCatalogEditorForm.reportValidity() || inventoryCatalogSaveInProgress) return;
+  if (
+    currentUserRole !== "admin" || !adminSession || !adminSession.user
+    || inventoryCatalogOverridesLoadError
+  ) {
+    inventoryCatalogEditorStatus.textContent = translate("inventoryCatalogSaveError");
+    return;
+  }
+
+  const code = inventoryCatalogEntryBeingEdited || inventoryCatalogEditorCode.value.trim();
+  const description = inventoryCatalogEditorDescription.value.trim();
+  const category = inventoryCatalogEditorCategory.value.trim();
+  const brand = inventoryCatalogEditorBrand.value.trim();
+  if (!code || !description) return;
+  if (
+    !inventoryCatalogEntryBeingEdited
+    && inventoryCatalogEntries.some((entry) => entry.code.toLocaleLowerCase() === code.toLocaleLowerCase())
+  ) {
+    inventoryCatalogEditorStatus.textContent = translate("inventoryCatalogDuplicate");
+    return;
+  }
+
+  inventoryCatalogSaveInProgress = true;
+  saveInventoryCatalogEntryButton.disabled = true;
+  inventoryCatalogEditorStatus.textContent = "";
+  try {
+    const settings = getInventorySupabaseSettings();
+    if (!settings) throw new Error("Supabase is not configured");
+    const accessToken = await getAdminAccessToken();
+    const url = new URL(`${settings.projectUrl}/rest/v1/${inventoryCatalogStorageKey}`);
+    url.searchParams.set("on_conflict", "code");
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        apikey: settings.publishableKey,
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates,return=minimal"
+      },
+      body: JSON.stringify({
+        code,
+        description,
+        category,
+        brand,
+        is_deleted: false,
+        updated_at: new Date().toISOString(),
+        updated_by: adminSession.user.id
+      })
+    });
+    if (!response.ok) {
+      throw new Error(`Could not save product catalog entry: ${response.status} ${await response.text()}`);
+    }
+
+    inventoryCatalogOverrides.set(code, {
+      description,
+      category,
+      brand,
+      isDeleted: false
+    });
+    inventoryCatalogOverridesPromise = Promise.resolve(inventoryCatalogOverrides);
+    inventoryCatalogOverridesLoadError = false;
+    inventoryCatalogSyncErrorKey = "";
+    const catalog = await loadInventoryProductCatalog();
+    inventoryCatalogEntries = createInventoryCatalogEntries(catalog);
+    inventoryCatalogPage = 0;
+    inventoryCatalogEditor.close();
+    renderInventoryCatalog();
+    inventoryCatalogStatus.textContent = translate("inventoryCatalogSaveSuccess");
+  } catch (error) {
+    console.error("Could not save product catalog entry.", error);
+    inventoryCatalogEditorStatus.textContent = translate("inventoryCatalogSaveError");
+  } finally {
+    inventoryCatalogSaveInProgress = false;
+    saveInventoryCatalogEntryButton.disabled = false;
+  }
+}
+
+async function deleteInventoryCatalogEntry(entry) {
+  if (
+    inventoryCatalogSaveInProgress || currentUserRole !== "admin"
+    || !adminSession || !adminSession.user
+  ) return;
+  if (!window.confirm(translate("inventoryCatalogDeleteConfirm", { code: entry.code }))) return;
+
+  inventoryCatalogSaveInProgress = true;
+  try {
+    const settings = getInventorySupabaseSettings();
+    if (!settings) throw new Error("Supabase is not configured");
+    const accessToken = await getAdminAccessToken();
+    const url = new URL(`${settings.projectUrl}/rest/v1/${inventoryCatalogStorageKey}`);
+    url.searchParams.set("on_conflict", "code");
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        apikey: settings.publishableKey,
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates,return=minimal"
+      },
+      body: JSON.stringify({
+        code: entry.code,
+        description: entry.description,
+        category: entry.category,
+        brand: entry.brand,
+        is_deleted: true,
+        updated_at: new Date().toISOString(),
+        updated_by: adminSession.user.id
+      })
+    });
+    if (!response.ok) {
+      throw new Error(`Could not delete catalog entry: ${response.status} ${await response.text()}`);
+    }
+
+    inventoryCatalogOverrides.set(entry.code, {
+      description: entry.description,
+      category: entry.category,
+      brand: entry.brand,
+      isDeleted: true
+    });
+    inventoryCatalogOverridesPromise = Promise.resolve(inventoryCatalogOverrides);
+    const catalog = await loadInventoryProductCatalog();
+    inventoryCatalogEntries = createInventoryCatalogEntries(catalog);
+    inventoryCatalogPage = 0;
+    renderInventoryCatalog();
+    inventoryCatalogStatus.textContent = translate("inventoryCatalogDeleteSuccess");
+  } catch (error) {
+    console.error("Could not delete product catalog entry.", error);
+    inventoryCatalogStatus.textContent = translate("inventoryCatalogDeleteError");
+  } finally {
+    inventoryCatalogSaveInProgress = false;
   }
 }
 
@@ -6116,16 +8053,54 @@ function exportInventoryReports() {
   inventoryStatus.textContent = translate("inventoryExported");
 }
 
+function resetInventoryReportForm() {
+  inventoryReportForm.reset();
+  inventoryReportBeingEdited = null;
+  inventoryProductDetailsCode = "";
+  saveInventoryReportButton.textContent = translate("inventorySave");
+  cancelInventoryReportEditButton.hidden = true;
+  hideInventoryBarcodeSuggestions();
+  inventoryStatus.textContent = "";
+}
+
+function isInventoryReportAccessError(error) {
+  return error instanceof Error
+    && /(?:\b401\b|\b403\b|\b42501\b|Admin sign-in is required)/i.test(error.message);
+}
+
+function editInventoryReport(report) {
+  if (currentUserRole !== "admin" || !adminSession || !adminSession.user) return;
+  inventoryReportBeingEdited = report.id;
+  inventoryProductDetailsCode = "";
+  inventoryBarcode.value = report.barcode;
+  inventoryDescription.value = report.description;
+  inventoryCategory.value = report.category;
+  inventoryBrand.value = report.brand;
+  inventoryQuantity.value = String(report.quantity);
+  inventoryReason.value = report.reason;
+  inventorySolution.value = report.solution;
+  saveInventoryReportButton.textContent = translate("inventoryUpdate");
+  cancelInventoryReportEditButton.hidden = false;
+  inventoryStatus.textContent = translate("inventoryEditing");
+  hideInventoryBarcodeSuggestions();
+  inventoryReportForm.scrollIntoView({ behavior: "smooth", block: "start" });
+  inventoryBarcode.focus();
+}
+
 async function saveInventoryReport(event) {
   event.preventDefault();
-  if (!inventoryReportForm.reportValidity()) return;
+  if (inventoryReportSaveInProgress || !inventoryReportForm.reportValidity()) return;
+  const isEditing = Boolean(inventoryReportBeingEdited);
+  if (isEditing && (currentUserRole !== "admin" || !adminSession || !adminSession.user)) {
+    inventoryStatus.textContent = translate("inventoryUpdateError");
+    return;
+  }
   const settings = getInventorySupabaseSettings();
   if (!settings) {
     inventoryStatus.textContent = translate("inventoryConfigMissing");
     return;
   }
 
-  const submitButton = document.getElementById("saveInventoryReport");
   const report = {
     barcode: inventoryBarcode.value.trim(),
     description: inventoryDescription.value.trim(),
@@ -6142,27 +8117,105 @@ async function saveInventoryReport(event) {
     return;
   }
 
-  submitButton.disabled = true;
+  inventoryReportSaveInProgress = true;
+  saveInventoryReportButton.disabled = true;
   inventoryStatus.textContent = translate("inventorySaving");
   try {
-    const response = await fetch(`${settings.projectUrl}/rest/v1/${inventoryStorageKey}`, {
-      method: "POST",
-      headers: {
-        apikey: settings.publishableKey,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal"
-      },
+    const url = new URL(`${settings.projectUrl}/rest/v1/${inventoryStorageKey}`);
+    const headers = {
+      apikey: settings.publishableKey,
+      "Content-Type": "application/json",
+      Prefer: isEditing ? "return=representation" : "return=minimal"
+    };
+    if (isEditing) {
+      const accessToken = await getAdminAccessToken();
+      url.searchParams.set("id", `eq.${inventoryReportBeingEdited}`);
+      headers.Authorization = `Bearer ${accessToken}`;
+    }
+    const response = await fetch(url, {
+      method: isEditing ? "PATCH" : "POST",
+      headers,
       body: JSON.stringify(report)
     });
-    if (!response.ok) throw new Error(`Supabase insert failed: ${response.status} ${await response.text()}`);
-    inventoryReportForm.reset();
+    if (!response.ok) {
+      throw new Error(`Supabase report ${isEditing ? "update" : "insert"} failed: ${response.status} ${await response.text()}`);
+    }
+    if (isEditing) {
+      const updatedReports = await response.json();
+      if (!Array.isArray(updatedReports) || updatedReports.length !== 1) {
+        throw new Error("Supabase did not update the requested inventory report.");
+      }
+    }
+    resetInventoryReportForm();
     const refreshed = await loadInventoryReports();
-    inventoryStatus.textContent = translate(refreshed ? "inventorySaved" : "inventorySavedRefreshError");
+    const successKey = isEditing
+      ? (refreshed ? "inventoryUpdated" : "inventoryUpdatedRefreshError")
+      : (refreshed ? "inventorySaved" : "inventorySavedRefreshError");
+    inventoryStatus.textContent = translate(successKey);
   } catch (error) {
-    console.error("Could not save shared inventory report.", error);
-    inventoryStatus.textContent = translate("inventorySaveError");
+    console.error(`Could not ${isEditing ? "update" : "save"} shared inventory report.`, error);
+    const errorKey = isEditing && isInventoryReportAccessError(error)
+      ? "inventoryAdminPermissionError"
+      : (isEditing ? "inventoryUpdateError" : "inventorySaveError");
+    inventoryStatus.textContent = translate(errorKey);
   } finally {
-    submitButton.disabled = false;
+    inventoryReportSaveInProgress = false;
+    saveInventoryReportButton.disabled = false;
+    renderInventoryReports();
+  }
+}
+
+async function deleteInventoryReport(report) {
+  if (
+    inventoryReportSaveInProgress || currentUserRole !== "admin"
+    || !adminSession || !adminSession.user
+  ) return;
+  if (!window.confirm(translate("inventoryDeleteConfirm", {
+    description: report.description,
+    barcode: report.barcode
+  }))) return;
+  const settings = getInventorySupabaseSettings();
+  if (!settings) {
+    inventoryStatus.textContent = translate("inventoryConfigMissing");
+    return;
+  }
+
+  inventoryReportSaveInProgress = true;
+  saveInventoryReportButton.disabled = true;
+  inventoryStatus.textContent = translate("inventoryDeleting");
+  renderInventoryReports();
+  try {
+    const accessToken = await getAdminAccessToken();
+    const url = new URL(`${settings.projectUrl}/rest/v1/${inventoryStorageKey}`);
+    url.searchParams.set("id", `eq.${report.id}`);
+    const response = await fetch(url, {
+      method: "DELETE",
+      headers: {
+        apikey: settings.publishableKey,
+        Authorization: `Bearer ${accessToken}`,
+        Prefer: "return=representation"
+      }
+    });
+    if (!response.ok) {
+      throw new Error(`Supabase report delete failed: ${response.status} ${await response.text()}`);
+    }
+    const deletedReports = await response.json();
+    if (!Array.isArray(deletedReports) || deletedReports.length !== 1) {
+      throw new Error("Supabase did not delete the requested inventory report.");
+    }
+    inventoryReports = inventoryReports.filter((item) => item.id !== report.id);
+    if (inventoryReportBeingEdited === report.id) resetInventoryReportForm();
+    renderInventoryReports();
+    inventoryStatus.textContent = translate("inventoryDeleted");
+  } catch (error) {
+    console.error("Could not delete shared inventory report.", error);
+    inventoryStatus.textContent = translate(
+      isInventoryReportAccessError(error) ? "inventoryAdminPermissionError" : "inventoryDeleteError"
+    );
+  } finally {
+    inventoryReportSaveInProgress = false;
+    saveInventoryReportButton.disabled = false;
+    renderInventoryReports();
   }
 }
 
@@ -6213,8 +8266,27 @@ document.getElementById("backToRoleChoices").addEventListener("click", () => {
   roleChoices.hidden = false;
   adminLoginStatus.textContent = "";
 });
+adminPasswordToggle.addEventListener("click", () => {
+  adminPassword.type = adminPassword.type === "password" ? "text" : "password";
+  updateAdminPasswordToggle();
+});
 adminLoginForm.addEventListener("submit", submitAdminLogin);
 adminPasswordSetupForm.addEventListener("submit", submitAdminPasswordSetup);
+adminPasswordChangeForm.addEventListener("submit", submitAdminPasswordChange);
+document.getElementById("closeAdminPasswordChange").addEventListener("click", () => {
+  adminPasswordChangeDialog.close();
+});
+document.getElementById("cancelAdminPasswordChange").addEventListener("click", () => {
+  adminPasswordChangeDialog.close();
+});
+adminPasswordChangeDialog.addEventListener("close", () => {
+  adminPasswordChangeForm.reset();
+  adminPasswordChangeStatus.classList.remove("is-success");
+  adminPasswordChangeStatus.textContent = "";
+});
+adminPasswordChangeDialog.addEventListener("click", (event) => {
+  if (event.target === adminPasswordChangeDialog) adminPasswordChangeDialog.close();
+});
 addCompanyConditionButton.addEventListener("click", () => openCompanyConditionEditor());
 companyConditionsRows.addEventListener("click", (event) => {
   const actionButton = event.target.closest("button[data-condition-action]");
@@ -6250,6 +8322,14 @@ sidebarUserButton.addEventListener("click", () => {
 });
 sidebarAdminFeedbackButton.addEventListener("click", () => {
   void openAdminFeedbackDashboard();
+});
+sidebarAdminPasswordButton.addEventListener("click", () => {
+  setSidebarUserMenuOpen(false);
+  adminPasswordChangeForm.reset();
+  adminPasswordChangeStatus.classList.remove("is-success");
+  adminPasswordChangeStatus.textContent = "";
+  adminPasswordChangeDialog.showModal();
+  adminCurrentPassword.focus();
 });
 sidebarAdminLogoutButton.addEventListener("click", () => {
   setSidebarUserMenuOpen(false);
@@ -6414,13 +8494,67 @@ sidebarInventoryItems.forEach((item) => {
   item.addEventListener("click", () => {
     if (item.dataset.inventoryTarget === "reports") openInventoryReports(item);
     else if (item.dataset.inventoryTarget === "catalog") openInventoryCatalog(item);
+  else if (item.dataset.inventoryTarget === "stock-alerts") openStockAlerts(item);
   });
 });
 document.getElementById("refreshInventoryReports").addEventListener("click", loadInventoryReports);
+inventoryReportsRows.addEventListener("click", (event) => {
+  const actionButton = event.target.closest("[data-inventory-report-action]");
+  if (!actionButton || currentUserRole !== "admin" || inventoryReportSaveInProgress) return;
+  const report = inventoryReports.find((item) => item.id === actionButton.dataset.inventoryReportId);
+  if (!report) return;
+  if (actionButton.dataset.inventoryReportAction === "edit") editInventoryReport(report);
+  else if (actionButton.dataset.inventoryReportAction === "delete") void deleteInventoryReport(report);
+});
+cancelInventoryReportEditButton.addEventListener("click", resetInventoryReportForm);
+document.getElementById("stockAlertsRefresh").addEventListener("click", () => {
+  void loadStockWithdrawals();
+});
+stockWithdrawalForm.addEventListener("submit", saveStockWithdrawal);
+cancelStockWithdrawalEditButton.addEventListener("click", resetStockWithdrawalForm);
+stockWithdrawalList.addEventListener("click", (event) => {
+  const actionButton = event.target.closest("[data-stock-withdrawal-action]");
+  if (!actionButton || currentUserRole !== "admin" || stockWithdrawalSaveInProgress) return;
+  const { stockWithdrawalAction: action, stockWithdrawalId: id } = actionButton.dataset;
+  if (action === "edit") editStockWithdrawal(id);
+  else if (action === "delete") void deleteStockWithdrawal(id);
+});
+stockWithdrawalList.addEventListener("change", (event) => {
+  const reviewSelect = event.target.closest("[data-stock-withdrawal-review]");
+  if (!reviewSelect) return;
+  void updateStockWithdrawalReviewStatus(
+    reviewSelect.dataset.stockWithdrawalId,
+    reviewSelect.value,
+    reviewSelect
+  );
+});
+stockWithdrawalSearch.addEventListener("input", renderStockWithdrawals);
+stockWithdrawalTypeFilter.addEventListener("change", renderStockWithdrawals);
+stockExpiryNoticeDays.addEventListener("change", saveStockExpiryNoticeDays);
+stockProductSelect.addEventListener("change", handleStockProductSelection);
+stockInventoryForm.addEventListener("submit", saveStockInventoryBatch);
+cancelStockBatchEditButton.addEventListener("click", resetStockInventoryForm);
 inventoryCatalogSearch.addEventListener("input", () => {
   inventoryCatalogPage = 0;
   if (inventoryCatalogEntries.length) renderInventoryCatalog();
 });
+addInventoryCatalogEntryButton.addEventListener("click", () => openInventoryCatalogEditor());
+inventoryCatalogRows.addEventListener("click", (event) => {
+  const actionButton = event.target.closest("[data-catalog-action]");
+  if (!actionButton || currentUserRole !== "admin") return;
+  const entry = inventoryCatalogEntries.find((item) => item.code === actionButton.dataset.catalogCode);
+  if (!entry) return;
+  if (actionButton.dataset.catalogAction === "edit") openInventoryCatalogEditor(entry);
+  else if (actionButton.dataset.catalogAction === "delete") void deleteInventoryCatalogEntry(entry);
+});
+inventoryCatalogEditorForm.addEventListener("submit", saveInventoryCatalogEntry);
+document.getElementById("closeInventoryCatalogEditor").addEventListener("click", () => {
+  inventoryCatalogEditor.close();
+});
+document.getElementById("cancelInventoryCatalogEdit").addEventListener("click", () => {
+  inventoryCatalogEditor.close();
+});
+inventoryCatalogEditor.addEventListener("close", resetInventoryCatalogEditor);
 inventoryCatalogPreviousButton.addEventListener("click", () => {
   inventoryCatalogPage -= 1;
   renderInventoryCatalog();
@@ -6518,6 +8652,7 @@ document.querySelectorAll("[data-app-back]").forEach((button) => {
     if (button.closest("#lotteryAppView")) selectedButton = openLotteryAppButton;
     if (button.closest("#expGuideView")) selectedButton = openExpGuideAppButton;
     if (button.closest("#inventoryReportsView")) selectedButton = inventoryReportsButton;
+    if (button.closest("#stockAlertsView")) selectedButton = inventoryReportsButton;
     if (button.closest("#inventoryCatalogView")) {
       selectedButton = window.matchMedia("(min-width: 761px)").matches
         ? inventoryReportsButton
@@ -6757,7 +8892,8 @@ window.setTimeout(() => {
 
 initializeWheel();
 setLanguage("km");
-setTheme(localStorage.getItem("dragon-calculator-theme") === "dark" ? "dark" : "light");
+initializeStockExpiryNoticeDays();
+setTheme(localStorage.getItem("dragon-calculator-theme") === "light" ? "light" : "dark");
 void loadCompanyConditionsDocument();
 void initializeUserAccess();
 updateSidebarSubmenus(true);

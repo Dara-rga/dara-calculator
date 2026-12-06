@@ -8,14 +8,15 @@
   <meta name="description" content="Dragon Calculator គឺជាកម្មវិធីគណនាឥតគិតថ្លៃ ជួយគណនាតម្លៃបញ្ចុះ គោលដៅលក់ និងចំណេញ ឬខាត ងាយប្រើជាភាសាខ្មែរ។">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://dara-rga.github.io/dara-calculator/">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=dragon-1">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=dragon-logo-v1">
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png?v=dragon-logo-v1">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Dragon Calculator">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png?v=dragon-logo-v1">
   <link rel="preload" href="fonts/NotoSansKhmer-Khmer.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=feedback-admin-actions-v1">
+  <link rel="stylesheet" href="styles.css?v=stock-withdrawal-log-v5">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dragon Calculator">
   <meta property="og:title" content="Dragon Calculator | កម្មវិធីគណនាតម្លៃ និងការលក់">
@@ -92,6 +93,10 @@
           <span class="tool-tab-chevron" aria-hidden="true">⌄</span>
         </button>
         <div class="sidebar-submenu" id="inventorySubmenu" role="group" aria-labelledby="inventoryReportsButton" hidden>
+          <button class="sidebar-submenu-item" type="button" data-inventory-target="stock-alerts">
+            <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
+            <span data-i18n="stockAlertsMenuTitle">ការព្រមានស្តុក</span>
+          </button>
           <button class="sidebar-submenu-item" type="button" data-inventory-target="reports">
             <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
             <span data-i18n="inventoryTitle">មតិត្រឡប់ឥវ៉ាន់</span>
@@ -207,6 +212,9 @@
           </div>
           <button class="sidebar-user-menu-action" id="sidebarAdminFeedbackButton" type="button" data-i18n="adminFeedbackNav" hidden>
             គ្រប់គ្រងមតិត្រឡប់
+          </button>
+          <button class="sidebar-user-menu-action" id="sidebarAdminPasswordButton" type="button" data-i18n="adminPasswordChangeButton" hidden>
+            ប្តូរពាក្យសម្ងាត់
           </button>
           <button class="sidebar-user-menu-action" id="sidebarAdminLogoutButton" type="button" data-i18n="adminLogout" hidden>
             ចាកចេញពី Admin
@@ -818,6 +826,7 @@
             </label>
             <div class="inventory-form-actions">
               <button class="primary-button" id="saveInventoryReport" type="submit" data-i18n="inventorySave">រក្សាទុកព័ត៌មាន</button>
+              <button class="secondary-button" id="cancelInventoryReportEdit" type="button" data-i18n="inventoryCancelEdit" hidden>បោះបង់ការកែ</button>
               <button class="secondary-button" id="exportInventoryReports" type="button" data-i18n="inventoryExport">Export CSV</button>
             </div>
           </form>
@@ -841,6 +850,7 @@
                     <th scope="col" data-i18n="inventoryQuantity">QTY</th>
                     <th scope="col" data-i18n="inventoryReason">មូលហេតុ</th>
                     <th scope="col" data-i18n="inventorySolution">ដំណោះស្រាយ</th>
+                    <th scope="col" id="inventoryReportsActionsHeader" data-i18n="inventoryActions" hidden>សកម្មភាព</th>
                   </tr>
                 </thead>
                 <tbody id="inventoryReportsRows"></tbody>
@@ -869,7 +879,9 @@
               <input id="inventoryCatalogSearch" type="search" autocomplete="off" data-i18n-placeholder="inventoryCatalogSearchPlaceholder" placeholder="បញ្ចូលកូត ឬឈ្មោះផលិតផល">
             </label>
             <p class="inventory-status" id="inventoryCatalogStatus" role="status" aria-live="polite"></p>
+            <button class="primary-button" id="addInventoryCatalogEntry" type="button" data-i18n="inventoryCatalogAdd" hidden>បន្ថែមកូតថ្មី</button>
           </div>
+          <p class="inventory-status" id="inventoryCatalogSyncStatus" role="status" aria-live="polite"></p>
           <div class="inventory-table-wrap inventory-catalog-table-wrap" role="region" aria-label="បញ្ជីកូតឥវ៉ាន់" data-i18n-aria-label="inventoryCatalogTitle">
             <table class="inventory-table inventory-catalog-table">
               <thead>
@@ -879,6 +891,7 @@
                   <th scope="col" data-i18n="inventoryProductDescription">Description</th>
                   <th scope="col" data-i18n="inventoryCategory">Category</th>
                   <th scope="col" data-i18n="inventoryBrand">Brand</th>
+                  <th scope="col" data-i18n="inventoryCatalogActions" hidden>សកម្មភាព</th>
                 </tr>
               </thead>
               <tbody id="inventoryCatalogRows"></tbody>
@@ -890,6 +903,128 @@
             <button class="secondary-button" id="inventoryCatalogNext" type="button" data-i18n="inventoryCatalogNext">បន្ទាប់</button>
           </nav>
         </section>
+      </div>
+
+      <dialog class="calculator-dialog company-condition-editor" id="inventoryCatalogEditor" aria-labelledby="inventoryCatalogEditorTitle">
+        <header class="calculator-dialog-header">
+          <div>
+            <h2 id="inventoryCatalogEditorTitle" data-i18n="inventoryCatalogAdd">បន្ថែមកូតថ្មី</h2>
+          </div>
+          <button class="dialog-close" id="closeInventoryCatalogEditor" type="button" aria-label="បិទ" data-i18n-aria-label="close">×</button>
+        </header>
+        <form class="company-condition-editor-form" id="inventoryCatalogEditorForm">
+          <label class="field" for="inventoryCatalogEditorCode">
+            <span data-i18n="inventoryCatalogCode">កូត / Barcode</span>
+            <input id="inventoryCatalogEditorCode" type="text" maxlength="50" required>
+          </label>
+          <label class="field" for="inventoryCatalogEditorDescription">
+            <span data-i18n="inventoryCatalogDescriptionField">Description</span>
+            <input id="inventoryCatalogEditorDescription" type="text" maxlength="250" required>
+          </label>
+          <label class="field" for="inventoryCatalogEditorCategory">
+            <span data-i18n="inventoryCategory">Category</span>
+            <input id="inventoryCatalogEditorCategory" type="text" maxlength="120">
+          </label>
+          <label class="field" for="inventoryCatalogEditorBrand">
+            <span data-i18n="inventoryBrand">Brand</span>
+            <input id="inventoryCatalogEditorBrand" type="text" maxlength="120">
+          </label>
+          <p class="company-editor-status" id="inventoryCatalogEditorStatus" role="status" aria-live="polite"></p>
+          <div class="dialog-actions">
+            <button class="secondary-button" id="cancelInventoryCatalogEdit" type="button" data-i18n="inventoryCatalogCancel">បោះបង់</button>
+            <button class="primary-button" id="saveInventoryCatalogEntry" type="submit" data-i18n="inventoryCatalogSave">រក្សាទុក</button>
+          </div>
+        </form>
+      </dialog>
+
+      <div class="app-view" id="stockAlertsView" hidden>
+        <button class="app-back-button" type="button" data-app-back>
+          <span aria-hidden="true">←</span>
+          <span data-i18n="backToApps">ត្រឡប់ទៅជម្រើសមុខងារ</span>
+        </button>
+        <section class="stock-alert-panel" aria-labelledby="stockAlertsTitle">
+          <header class="stock-alert-header">
+            <div>
+              <span class="eyebrow" data-i18n="stockWithdrawalsEyebrow">ស្តុក</span>
+              <h3 id="stockAlertsTitle" tabindex="-1" data-i18n="stockWithdrawalsTitle">កំណត់ត្រាដកឥវ៉ាន់</h3>
+              <p data-i18n="stockWithdrawalsDescription">កត់ត្រាមូលហេតុ និងចំនួនឥវ៉ាន់ដែលបានដកចេញពីស្តុក។</p>
+            </div>
+            <button class="secondary-button" id="stockAlertsRefresh" type="button" data-i18n="stockAlertsRefresh">ធ្វើបច្ចុប្បន្នភាព</button>
+          </header>
+          <p class="inventory-status" id="stockWithdrawalStatus" role="status" aria-live="polite"></p>
+          <form class="stock-inventory-form stock-withdrawal-form" id="stockWithdrawalForm">
+            <label class="field" for="stockWithdrawalType">
+              <span data-i18n="stockWithdrawalTypeLabel">មូលហេតុដកឥវ៉ាន់</span>
+              <select id="stockWithdrawalType" required>
+                <option value="" data-i18n="stockWithdrawalTypePlaceholder">ជ្រើសរើសមូលហេតុ</option>
+                <option value="damaged" data-i18n="stockWithdrawalDamaged">ឥវ៉ាន់ខូច</option>
+                <option value="expired" data-i18n="stockWithdrawalExpired">ផុតកំណត់ EXP</option>
+                <option value="promotion" data-i18n="stockWithdrawalPromotion">ប្រើសម្រាប់ Promotion</option>
+                <option value="other" data-i18n="stockWithdrawalOther">មូលហេតុផ្សេងទៀត</option>
+              </select>
+            </label>
+            <label class="field" for="stockWithdrawalBarcode">
+              <span data-i18n="stockBarcodeLabel">Barcode</span>
+              <input id="stockWithdrawalBarcode" type="text" maxlength="50" required>
+            </label>
+            <label class="field" for="stockWithdrawalDescription">
+              <span data-i18n="stockProductNameLabel">ឈ្មោះផលិតផល</span>
+              <input id="stockWithdrawalDescription" type="text" maxlength="250" required>
+            </label>
+            <label class="field" for="stockWithdrawalQuantity">
+              <span data-i18n="stockWithdrawalQuantityLabel">ចំនួនដក</span>
+              <input id="stockWithdrawalQuantity" type="number" min="0.000001" step="any" inputmode="decimal" required>
+            </label>
+            <label class="field" for="stockWithdrawalNote">
+              <span data-i18n="stockWithdrawalNoteLabel">ចំណាំបន្ថែម</span>
+              <textarea id="stockWithdrawalNote" rows="2" maxlength="500"></textarea>
+            </label>
+            <div class="stock-inventory-actions">
+              <button class="primary-button" id="saveStockWithdrawal" type="submit" data-i18n="stockWithdrawalSave">រក្សាទុកកំណត់ត្រា</button>
+              <button class="secondary-button" id="cancelStockWithdrawalEdit" type="button" data-i18n="stockWithdrawalCancelEdit" hidden>បោះបង់ការកែ</button>
+            </div>
+          </form>
+          <div class="stock-withdrawal-filters">
+            <label class="field" for="stockWithdrawalSearch">
+              <span data-i18n="stockWithdrawalSearchLabel">ស្វែងរក Barcode ឬ Description</span>
+              <input id="stockWithdrawalSearch" type="search" data-i18n-placeholder="stockWithdrawalSearchPlaceholder" placeholder="បញ្ចូល Barcode ឬឈ្មោះផលិតផល">
+            </label>
+            <label class="field" for="stockWithdrawalTypeFilter">
+              <span data-i18n="stockWithdrawalFilterLabel">ត្រងតាមប្រភេទ</span>
+              <select id="stockWithdrawalTypeFilter">
+                <option value="" data-i18n="stockWithdrawalAllTypes">គ្រប់ប្រភេទ</option>
+                <option value="damaged" data-i18n="stockWithdrawalDamaged">ឥវ៉ាន់ខូច</option>
+                <option value="expired" data-i18n="stockWithdrawalExpired">ផុតកំណត់ EXP</option>
+                <option value="promotion" data-i18n="stockWithdrawalPromotion">ប្រើសម្រាប់ Promotion</option>
+                <option value="other" data-i18n="stockWithdrawalOther">មូលហេតុផ្សេងទៀត</option>
+              </select>
+            </label>
+          </div>
+          <p class="stock-alert-summary" id="stockWithdrawalSummary" aria-live="polite"></p>
+          <div class="stock-withdrawal-list" id="stockWithdrawalList" role="list"></div>
+        </section>
+
+        <div hidden>
+          <p class="inventory-status" id="stockAlertsStatus" role="status" aria-live="polite"></p>
+          <p class="stock-alert-summary" id="stockAlertSummary" aria-live="polite"></p>
+          <div class="stock-alert-list" id="stockAlertList" role="list"></div>
+          <input id="stockExpiryNoticeDays" type="number" value="7">
+          <p id="stockExpiryNoticeStatus" role="status" aria-live="polite"></p>
+          <section class="stock-admin-panel" id="stockAdminEditor" aria-labelledby="stockAdminTitle" hidden>
+            <h3 id="stockAdminTitle">Manage stock data</h3>
+            <p id="stockAdminStatus" role="status" aria-live="polite"></p>
+            <form id="stockInventoryForm">
+              <select id="stockProductSelect"><option value=""></option></select>
+              <input id="stockBarcode"><input id="stockProductName">
+              <input id="stockProductCategory"><input id="stockProductBrand">
+              <input id="stockMinimumQuantity"><input id="stockBatchQuantity">
+              <input id="stockExpiryDate" type="date">
+              <button id="saveStockBatch" type="submit"></button>
+              <button id="cancelStockBatchEdit" type="button" hidden></button>
+            </form>
+            <div id="stockAdminList"></div>
+          </section>
+        </div>
       </div>
 
       <div class="app-view" id="stockSupervisorView" hidden>
@@ -1016,7 +1151,7 @@
         </div>
       </header>
       <div id="roleChoices" class="role-choices">
-        <button class="primary-button" id="regularUserButton" type="button" data-i18n="regularUserChoice">អ្នកប្រើធម្មតា · មើលតែប៉ុណ្ណោះ</button>
+        <button class="primary-button" id="regularUserButton" type="button" data-i18n="regularUserChoice">អ្នកប្រើធម្មតា</button>
         <button class="secondary-button" id="adminUserButton" type="button" data-i18n="adminUserChoice">អ្នកគ្រប់គ្រង</button>
       </div>
       <p class="role-status" id="roleStatus" role="status" aria-live="polite"></p>
@@ -1027,7 +1162,10 @@
         </label>
         <label class="field" for="adminPassword">
           <span data-i18n="adminPasswordLabel">ពាក្យសម្ងាត់</span>
-          <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
+          <span class="password-input-wrap">
+            <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
+            <button class="password-visibility-toggle" id="adminPasswordToggle" type="button" aria-label="បង្ហាញពាក្យសម្ងាត់" aria-pressed="false" data-i18n="showPassword">បង្ហាញពាក្យសម្ងាត់</button>
+          </span>
         </label>
         <p class="admin-login-status" id="adminLoginStatus" role="status" aria-live="polite"></p>
         <div class="dialog-actions">
@@ -1047,15 +1185,43 @@
       <form id="adminPasswordSetupForm" class="admin-login-form admin-password-setup-form">
         <label class="field" for="adminNewPassword">
           <span data-i18n="adminNewPasswordLabel">ពាក្យសម្ងាត់ថ្មី</span>
-          <input id="adminNewPassword" type="password" autocomplete="new-password" minlength="8" required>
+          <input id="adminNewPassword" type="password" autocomplete="new-password" required>
         </label>
         <label class="field" for="adminConfirmPassword">
           <span data-i18n="adminConfirmPasswordLabel">បញ្ជាក់ពាក្យសម្ងាត់ថ្មី</span>
-          <input id="adminConfirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+          <input id="adminConfirmPassword" type="password" autocomplete="new-password" required>
         </label>
         <p class="admin-login-status" id="adminPasswordSetupStatus" role="status" aria-live="polite"></p>
         <div class="dialog-actions">
           <button class="primary-button" id="adminPasswordSetupSubmit" type="submit" data-i18n="adminPasswordSave">រក្សាទុកពាក្យសម្ងាត់</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="calculator-dialog role-dialog" id="adminPasswordChangeDialog" aria-labelledby="adminPasswordChangeTitle">
+      <header class="calculator-dialog-header">
+        <div>
+          <h2 id="adminPasswordChangeTitle" data-i18n="adminPasswordChangeTitle">ប្តូរពាក្យសម្ងាត់</h2>
+        </div>
+        <button class="dialog-close" id="closeAdminPasswordChange" type="button" aria-label="បិទ" data-i18n-aria-label="close">×</button>
+      </header>
+      <form id="adminPasswordChangeForm" class="admin-login-form">
+        <label class="field" for="adminCurrentPassword">
+          <span data-i18n="adminCurrentPasswordLabel">ពាក្យសម្ងាត់បច្ចុប្បន្ន</span>
+          <input id="adminCurrentPassword" type="password" autocomplete="current-password" required>
+        </label>
+        <label class="field" for="adminChangedPassword">
+          <span data-i18n="adminNewPasswordLabel">ពាក្យសម្ងាត់ថ្មី</span>
+          <input id="adminChangedPassword" type="password" autocomplete="new-password" required>
+        </label>
+        <label class="field" for="adminConfirmChangedPassword">
+          <span data-i18n="adminConfirmPasswordLabel">បញ្ជាក់ពាក្យសម្ងាត់ថ្មី</span>
+          <input id="adminConfirmChangedPassword" type="password" autocomplete="new-password" required>
+        </label>
+        <p class="admin-login-status" id="adminPasswordChangeStatus" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="cancelAdminPasswordChange" type="button" data-i18n="adminPasswordChangeCancel">បោះបង់</button>
+          <button class="primary-button" id="adminPasswordChangeSubmit" type="submit" data-i18n="adminPasswordChangeSave">រក្សាទុកពាក្យសម្ងាត់</button>
         </div>
       </form>
     </dialog>
@@ -1349,6 +1515,6 @@
   </dialog>
 
   <script src="supabase-config.js?v=admin-password-setup-v1" defer></script>
-  <script src="script.js?v=feedback-guest-v1" defer></script>
+  <script src="script.js?v=stock-withdrawal-log-v4" defer></script>
 </body>
 </html>

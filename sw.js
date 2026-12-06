@@ -1,17 +1,16 @@
-const CACHE_NAME = "dragon-calculator-v81";
+const CACHE_NAME = "dragon-calculator-v100";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=feedback-admin-actions-v1",
+  "./styles.css?v=stock-withdrawal-log-v5",
   "./fonts/NotoSansKhmer-Khmer.woff2",
   "./supabase-config.js?v=admin-password-setup-v1",
-  "./script.js?v=feedback-guest-v1",
-  "./favicon.svg",
+  "./script.js?v=stock-withdrawal-log-v4",
   "./dragon-welcome.jpg",
   "./manifest.webmanifest",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png"
+  "./icons/icon-192.png?v=dragon-logo-v1",
+  "./icons/icon-512.png?v=dragon-logo-v1",
+  "./icons/icon-maskable-512.png?v=dragon-logo-v1"
 ];
 
 self.addEventListener("install", (event) => {
@@ -40,6 +39,21 @@ self.addEventListener("fetch", (event) => {
   if (requestUrl.origin !== self.location.origin) return;
 
   if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetch(event.request, { cache: "no-cache" })
+        .then(async (response) => {
+          if (response.ok) {
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(event.request, response.clone());
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  if (/\.(?:css|js|json)$/i.test(requestUrl.pathname)) {
     event.respondWith(
       fetch(event.request, { cache: "no-cache" })
         .then(async (response) => {
