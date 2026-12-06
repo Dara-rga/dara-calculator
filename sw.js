@@ -1,11 +1,14 @@
-const CACHE_NAME = "dragon-calculator-v100";
+const CACHE_NAME = "dragon-calculator-v111";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=stock-withdrawal-log-v5",
+  "./styles.css?v=goal-lottie-entry-animation-v1",
   "./fonts/NotoSansKhmer-Khmer.woff2",
   "./supabase-config.js?v=admin-password-setup-v1",
-  "./script.js?v=stock-withdrawal-log-v4",
+  "./vendor/lottie.min.js",
+  "./featured-entry-animation.json",
+  "./lock-unlock-key.mp4",
+  "./script.js?v=goal-lottie-entry-animation-v2",
   "./dragon-welcome.jpg",
   "./manifest.webmanifest",
   "./icons/icon-192.png?v=dragon-logo-v1",

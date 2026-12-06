@@ -1,4 +1,14 @@
 const intro = document.getElementById("intro");
+const introAnimation = window.lottie.loadAnimation({
+  container: document.getElementById("introAnimationContainer"),
+  renderer: "svg",
+  loop: false,
+  autoplay: false,
+  path: "featured-entry-animation.json",
+  rendererSettings: {
+    preserveAspectRatio: "xMidYMid meet"
+  }
+});
 const aboutDialog = document.getElementById("aboutDialog");
 const settingsDialog = document.getElementById("settingsDialog");
 const feedbackDialog = document.getElementById("feedbackDialog");
@@ -241,6 +251,8 @@ const roleDialog = document.getElementById("roleDialog");
 const roleChoices = document.getElementById("roleChoices");
 const regularUserButton = document.getElementById("regularUserButton");
 const adminUserButton = document.getElementById("adminUserButton");
+const adminHoverLottie = document.getElementById("adminHoverLottie");
+const adminHoverVideo = document.getElementById("adminHoverVideo");
 const roleStatus = document.getElementById("roleStatus");
 const adminPasswordSetupDialog = document.getElementById("adminPasswordSetupDialog");
 const adminPasswordSetupForm = document.getElementById("adminPasswordSetupForm");
@@ -8248,11 +8260,61 @@ languageButtons.forEach((button) => {
   button.addEventListener("click", () => setLanguage(button.dataset.language));
 });
 roleDialog.addEventListener("cancel", (event) => event.preventDefault());
+let userEntryFallbackTimer = null;
+
+function playAdminHoverAnimation() {
+  if (!adminHoverVideo || !adminHoverVideo.paused) return;
+  adminHoverVideo.currentTime = 0;
+  adminHoverVideo.playbackRate = 1;
+  void adminHoverVideo.play().catch((error) => {
+    console.error("Could not play the admin hover animation.", error);
+  });
+}
+
+function stopAdminHoverAnimation() {
+  if (!adminHoverVideo) return;
+  adminHoverVideo.pause();
+}
+
+function playUserEntryAnimation() {
+  clearTimeout(userEntryFallbackTimer);
+  intro.classList.remove("dismissed", "leaving");
+  intro.classList.add("entering-user");
+
+  let animationFinished = false;
+  const handleAnimationFailure = () => {
+    console.error("Could not load the welcome animation.");
+    finishUserEntryAnimation();
+  };
+  const finishUserEntryAnimation = () => {
+    if (animationFinished) return;
+    animationFinished = true;
+    clearTimeout(userEntryFallbackTimer);
+    introAnimation.removeEventListener("complete", finishUserEntryAnimation);
+    introAnimation.removeEventListener("data_failed", handleAnimationFailure);
+    intro.classList.add("leaving");
+    window.setTimeout(() => {
+      intro.classList.remove("leaving", "entering-user");
+      intro.classList.add("dismissed");
+    }, 420);
+  };
+  introAnimation.addEventListener("complete", finishUserEntryAnimation);
+  introAnimation.addEventListener("data_failed", handleAnimationFailure);
+  userEntryFallbackTimer = window.setTimeout(finishUserEntryAnimation, 8000);
+  try {
+    introAnimation.goToAndPlay(0, true);
+  } catch (error) {
+    console.error("Could not play the welcome animation.", error);
+    finishUserEntryAnimation();
+  }
+}
+
 regularUserButton.addEventListener("click", () => {
   clearAdminSession();
   setCurrentUserRole("viewer");
   roleStatus.textContent = "";
   roleDialog.close();
+  window.requestAnimationFrame(playUserEntryAnimation);
 });
 adminUserButton.addEventListener("click", () => {
   roleChoices.hidden = true;
@@ -8261,6 +8323,10 @@ adminUserButton.addEventListener("click", () => {
   adminLoginStatus.textContent = "";
   adminUsername.focus();
 });
+adminUserButton.addEventListener("mouseenter", playAdminHoverAnimation);
+adminUserButton.addEventListener("mouseleave", stopAdminHoverAnimation);
+adminUserButton.addEventListener("focus", playAdminHoverAnimation);
+adminUserButton.addEventListener("blur", stopAdminHoverAnimation);
 document.getElementById("backToRoleChoices").addEventListener("click", () => {
   adminLoginForm.hidden = true;
   roleChoices.hidden = false;
@@ -8887,7 +8953,9 @@ settingsDialog.addEventListener("click", (event) => {
   if (event.target === settingsDialog) settingsDialog.close();
 });
 window.setTimeout(() => {
-  intro.classList.add("dismissed");
+  if (!intro.classList.contains("entering-user")) {
+    intro.classList.add("dismissed");
+  }
 }, 250);
 
 initializeWheel();

@@ -65,9 +65,12 @@ button { -webkit-tap-highlight-color: transparent; }
   display: grid;
   place-items: center;
   padding: 24px;
+  overflow: hidden;
   text-align: center;
   color: #fff;
-  background: linear-gradient(135deg, var(--navy-strong), #0f8790);
+  background: #10233f;
+  opacity: 1;
+  transition: opacity 240ms ease;
 }
 
 .intro-content { width: min(100%, 700px); animation: rise-in 0.25s ease both; }
@@ -80,6 +83,73 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 
 .intro p { margin: 8px 0 22px; color: #d6e4ef; }
+
+.intro-animation {
+  display: none;
+  width: min(72vw, 360px);
+  height: min(72vw, 360px);
+  margin: 4px auto 0;
+  will-change: transform;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.22));
+}
+
+.intro-animation svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.intro.entering-user .intro-animation {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: block;
+  width: 100vw;
+  height: 100dvh;
+  min-height: 100%;
+  margin: 0;
+  filter: none;
+  background: linear-gradient(135deg, #10233f, #0f8790);
+}
+.intro.entering-user .intro-content {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  pointer-events: none;
+  animation: rise-in 0.35s ease both;
+}
+.intro.entering-user h1 {
+  position: fixed;
+  z-index: 100;
+  top: clamp(18px, 7vh, 72px);
+  left: 50%;
+  width: min(92vw, 980px);
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  color: #1a2a43;
+  background: rgba(255, 255, 255, 0.76);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(10px);
+  animation: welcome-float 2.6s ease-in-out infinite;
+}
+.intro.entering-user p {
+  position: fixed;
+  z-index: 100;
+  bottom: clamp(12px, 3vh, 32px);
+  left: 50%;
+  width: min(92vw, 760px);
+  margin: 0;
+  transform: translateX(-50%);
+  color: #1a2a43;
+  font-weight: 750;
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.85);
+}
+.intro.entering-user { z-index: 20; }
+.intro.leaving { opacity: 0; }
 
 .skip-intro {
   min-height: 46px;
@@ -783,6 +853,11 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 
 @keyframes panel-in { from { opacity: 0.7; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes intro-fade-out { to { opacity: 0; } }
+@keyframes welcome-float {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -12px); }
+}
 
 @media (max-width: 760px) {
   body { padding: 18px 12px; }
@@ -4065,7 +4140,192 @@ body {
 
 .role-choices { padding: 18px 24px 24px; }
 .role-choices button { width: 100%; }
+.admin-hover-button {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+}
+.admin-hover-lottie {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: calc(100% - 2px);
+  width: 142px;
+  height: 142px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 12px) scale(0.82);
+  transform-origin: 50% 100%;
+  visibility: hidden;
+  will-change: transform, opacity;
+  transition: opacity 120ms linear, transform 180ms ease-out, visibility 0s linear 180ms;
+}
+.admin-hover-lottie canvas,
+.admin-hover-lottie video {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.admin-hover-button:hover .admin-hover-lottie,
+.admin-hover-button:focus-visible .admin-hover-lottie {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0) scale(1);
+  transition-delay: 0s;
+}
+.admin-hover-label { position: relative; z-index: 3; }
 .admin-login-form { padding: 8px 24px 24px; }
+
+#roleDialog:has(#adminLoginForm:not([hidden])) {
+  border: 1px solid rgba(224, 184, 103, 0.58);
+  border-radius: 24px;
+  color: #f5ecda;
+  background:
+    radial-gradient(ellipse at 88% 0%, rgba(126, 28, 41, 0.2), transparent 42%),
+    linear-gradient(145deg, rgba(9, 10, 13, 0.96), rgba(22, 14, 17, 0.96));
+  box-shadow:
+    0 32px 90px rgba(0, 0, 0, 0.58),
+    0 0 0 1px rgba(255, 224, 164, 0.06),
+    0 0 36px rgba(134, 27, 38, 0.17);
+  color-scheme: dark;
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  backdrop-filter: blur(18px) saturate(125%);
+}
+
+#roleDialog:has(#adminLoginForm:not([hidden]))::backdrop {
+  background: rgba(5, 6, 9, 0.72);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+
+#roleDialog:has(#adminLoginForm:not([hidden])) .calculator-dialog-header {
+  align-items: center;
+  padding: 24px clamp(16px, 5vw, 26px) 18px;
+  border-bottom: 1px solid rgba(224, 184, 103, 0.16);
+  background: linear-gradient(110deg, rgba(129, 31, 41, 0.12), transparent 72%);
+}
+
+#roleDialog:has(#adminLoginForm:not([hidden])) .calculator-dialog-header::before {
+  display: grid;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid rgba(232, 192, 111, 0.58);
+  border-radius: 14px;
+  color: #f4d58f;
+  background: linear-gradient(145deg, rgba(111, 29, 38, 0.72), rgba(29, 20, 18, 0.9));
+  box-shadow: inset 0 1px rgba(255, 242, 207, 0.14), 0 0 22px rgba(189, 133, 48, 0.12);
+  content: "D";
+  font: 750 1.15rem/1 system-ui, sans-serif;
+}
+
+#roleDialog:has(#adminLoginForm:not([hidden])) .calculator-dialog-header > div {
+  flex: 1;
+}
+
+#roleDialog:has(#adminLoginForm:not([hidden])) .calculator-dialog-header h2 {
+  color: #f1d391;
+  font-size: clamp(1.1rem, 3.8vw, 1.35rem);
+  letter-spacing: 0.015em;
+}
+
+#roleDialog:has(#adminLoginForm:not([hidden])) .calculator-dialog-header p {
+  color: #b7a98f;
+  font-size: 0.88rem;
+}
+
+#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form {
+  gap: 18px;
+  padding: 22px clamp(16px, 5vw, 26px) 26px;
+}
+
+#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form .field {
+  gap: 8px;
+  color: #e8dcc5;
+  font-size: 0.88rem;
+}
+
+#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form .field input {
+  min-height: 50px;
+  border: 1px solid rgba(206, 177, 121, 0.26);
+  border-radius: 12px;
+  color: #fff8e9;
+  background: rgba(5, 7, 10, 0.8);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.035);
+  caret-color: #eac56f;
+}
+
+#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form .field input::placeholder {
+  color: #847a68;
+}
+
+#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form .field input:focus-visible {
+  border-color: #d9ad56;
+  outline: 2px solid rgba(225, 184, 99, 0.2);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 3px rgba(208, 161, 67, 0.12), 0 0 20px rgba(179, 126, 45, 0.12);
+}
+
+#roleDialog:has(#adminLoginForm:not([hidden])) .password-visibility-toggle {
+  min-height: 50px;
+  border-color: rgba(206, 177, 121, 0.3);
+  border-radius: 12px;
+  color: #e9ca86;
+  background: linear-gradient(145deg, rgba(57, 34, 27, 0.82), rgba(22, 18, 18, 0.92));
+}
+
+#roleDialog:has(#adminLoginForm:not([hidden])) .password-visibility-toggle:hover,
+#roleDialog:has(#adminLoginForm:not([hidden])) .password-visibility-toggle:focus-visible {
+  border-color: #d9ad56;
+  color: #fff0c8;
+}
+
+#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-status {
+  color: #f0a29b;
+}
+
+#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-status.is-success {
+  color: #a5d6a5;
+}
+
+#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form .dialog-actions {
+  gap: 12px;
+  padding-top: 2px;
+}
+
+#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form .secondary-button {
+  border-color: rgba(210, 178, 116, 0.32);
+  color: #e8dcc5;
+  background: linear-gradient(145deg, rgba(45, 24, 28, 0.9), rgba(18, 16, 18, 0.96));
+}
+
+#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form .secondary-button:hover:not(:disabled) {
+  border-color: rgba(224, 184, 103, 0.7);
+  color: #fff0cb;
+  background: linear-gradient(145deg, rgba(74, 31, 35, 0.94), rgba(25, 19, 20, 0.98));
+}
+
+#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form .primary-button {
+  border-color: #e3bd68;
+  color: #21170d;
+  background: linear-gradient(135deg, #f3d993, #d4a84e 55%, #ae792c);
+  box-shadow: inset 0 1px rgba(255, 250, 223, 0.58), 0 7px 20px rgba(163, 109, 34, 0.2);
+}
+
+#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form .primary-button:hover:not(:disabled) {
+  border-color: #ffe7a9;
+  color: #150f08;
+  background: linear-gradient(135deg, #ffe9aa, #e1b654 58%, #bf8733);
+  box-shadow: inset 0 1px rgba(255, 255, 238, 0.72), 0 9px 24px rgba(187, 132, 43, 0.28);
+}
+
+#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form .primary-button:focus-visible,
+#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form .secondary-button:focus-visible {
+  outline: 2px solid #f1d18a;
+  outline-offset: 3px;
+}
+
 .role-status {
   margin: 0;
   padding: 0 24px 12px;
