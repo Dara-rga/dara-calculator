@@ -3772,6 +3772,11 @@ body {
   position: relative;
 }
 
+.brand-actions .sidebar-user-section {
+  flex: 0 1 220px;
+  width: 220px;
+}
+
 .sidebar-user-button {
   display: flex;
   align-items: center;
@@ -3844,8 +3849,8 @@ body {
 
 .sidebar-user-menu {
   position: absolute;
-  bottom: calc(100% + 8px);
-  left: 0;
+  top: calc(100% + 8px);
+  right: 0;
   z-index: 20;
   display: grid;
   width: min(280px, calc(100vw - 32px));
@@ -3895,14 +3900,6 @@ body {
   .function-toolbar {
     position: relative;
     overflow: visible;
-  }
-
-  .sidebar-user-section {
-    position: absolute;
-    right: 8px;
-    bottom: 20px;
-    left: 12px;
-    margin: 0;
   }
 
   .sidebar-collapse-toggle {
@@ -4008,45 +4005,6 @@ body {
     display: grid;
     gap: 6px;
     margin-top: 8px;
-  }
-
-  .calculator.sidebar-collapsed .sidebar-user-section {
-    right: 8px;
-    bottom: 18px;
-    left: 8px;
-  }
-
-  .calculator.sidebar-collapsed .sidebar-user-button {
-    justify-content: center;
-    min-height: 50px;
-    padding: 4px;
-  }
-
-  .calculator.sidebar-collapsed .sidebar-user-button .sidebar-user-copy {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  .calculator.sidebar-collapsed .sidebar-user-avatar {
-    flex-basis: 42px;
-    width: 42px;
-    height: 42px;
-  }
-
-  .calculator.sidebar-collapsed .sidebar-user-chevron {
-    display: none;
-  }
-
-  .calculator.sidebar-collapsed .sidebar-user-menu {
-    left: calc(100% + 10px);
-    width: min(260px, calc(100vw - 110px));
   }
 
   .calculator.sidebar-collapsed .sidebar-submenu {
@@ -4387,9 +4345,116 @@ body {
 }
 
 .company-condition-delete { color: #b42318; }
-.company-condition-editor { width: min(560px, calc(100vw - 32px)); }
-.company-condition-editor-form { padding: 8px 24px 24px; }
-.company-condition-editor-form .field textarea { min-height: 80px; }
+.company-condition-editor {
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(88vh, 780px);
+  max-height: min(88dvh, 780px);
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.company-condition-editor .calculator-dialog-header {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  align-items: center;
+  padding: 18px 24px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.company-condition-editor .calculator-dialog-header h2 {
+  font-size: clamp(1.15rem, 3vw, 1.4rem);
+  font-weight: 750;
+}
+.company-condition-editor .dialog-close {
+  border-color: var(--line);
+  color: var(--muted);
+  background: var(--canvas);
+  transition: color 150ms ease, background 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+.company-condition-editor .dialog-close:hover {
+  transform: rotate(90deg);
+  border-color: rgba(15, 135, 144, 0.35);
+  color: var(--teal-dark);
+  background: rgba(15, 135, 144, 0.08);
+}
+.company-condition-editor-form { gap: 16px; padding: 18px 24px 24px; }
+.company-condition-editor-form .field > span { color: var(--navy); font-size: 0.86rem; font-weight: 700; }
+.company-condition-editor-form .field input,
+.company-condition-editor-form .field textarea,
+.company-condition-editor-form .field select {
+  border-color: #dce7f1;
+  border-radius: 14px;
+  color: var(--ink);
+  background-color: var(--surface);
+  font: 500 0.94rem/1.55 "Noto Sans Khmer", system-ui, sans-serif;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+.company-condition-editor-form .field input,
+.company-condition-editor-form .field select { min-height: 50px; }
+.company-condition-editor-form .field input { padding: 10px 14px; }
+.company-condition-editor-form .field textarea { min-height: 92px; }
+.company-condition-editor-form .field select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  padding: 10px 42px 10px 14px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230F8790' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  cursor: pointer;
+}
+.company-condition-editor-form .field :is(input, textarea, select):focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(15, 135, 144, 0.13);
+}
+.company-condition-editor .dialog-actions {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  gap: 10px;
+  padding: 12px 0 4px;
+  background: linear-gradient(180deg, transparent, var(--surface) 14px);
+}
+.company-condition-editor .dialog-actions > button {
+  min-width: 120px;
+  min-height: 48px;
+  border-radius: 14px;
+  font-size: 0.9rem;
+  transition: transform 150ms ease, background 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+.company-condition-editor #saveCompanyCondition {
+  background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+  box-shadow: 0 8px 18px rgba(15, 135, 144, 0.2);
+}
+.company-condition-editor #saveCompanyCondition:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 11px 22px rgba(15, 135, 144, 0.26);
+}
+.company-condition-editor #cancelCompanyConditionEdit {
+  border-color: var(--line);
+  background: var(--canvas);
+}
+:root[data-theme="dark"] .company-condition-editor-form .field input,
+:root[data-theme="dark"] .company-condition-editor-form .field textarea,
+:root[data-theme="dark"] .company-condition-editor-form .field select {
+  border-color: var(--line);
+  color: var(--ink);
+  background-color: #172331;
+}
+:root[data-theme="dark"] .company-condition-editor-form .field select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2372D0CB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"] .company-condition-editor .dialog-close {
+  border-color: var(--line);
+  color: var(--ink);
+  background: #202d3c;
+}
+:root[data-theme="dark"] .company-condition-editor #cancelCompanyConditionEdit {
+  border-color: var(--line);
+  color: var(--ink);
+  background: #202d3c;
+}
 
 :root[data-theme="dark"] .company-condition-action {
   border-color: var(--line);
@@ -4407,6 +4472,8 @@ body {
   .role-status { padding-right: 16px; padding-left: 16px; }
   .company-admin-toolbar > button { flex: 1 1 auto; }
   .dialog-actions > button { flex: 1 1 auto; }
+  .company-condition-editor .calculator-dialog-header { padding-right: 16px; padding-left: 16px; }
+  .company-condition-editor-form { padding-right: 16px; padding-left: 16px; }
 }
 
 .feedback-dialog {
@@ -6043,6 +6110,85 @@ body {
   }
 
   :root[data-theme="dark"] .brand-name { gap: 8px; }
+}
+
+@media (min-width: 761px) {
+  .calculator {
+    grid-template-rows: 84px minmax(0, 1fr) auto;
+  }
+
+  .calculator .brand {
+    position: fixed;
+    z-index: 30;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 84px;
+    background: rgba(255, 255, 255, 0.96);
+  }
+
+  :root[data-theme="dark"] .calculator .brand {
+    background: rgba(27, 39, 53, 0.96);
+  }
+
+  .calculator .function-toolbar {
+    position: fixed;
+    top: 84px;
+    bottom: 0;
+    left: 0;
+    z-index: 25;
+    width: 238px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .calculator.sidebar-collapsed .function-toolbar {
+    position: fixed;
+    top: 84px;
+    bottom: 0;
+    left: 0;
+    width: 82px;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 760px) {
+  .calculator { --topbar-height: 64px; }
+
+  .calculator .brand {
+    position: sticky;
+    z-index: 20;
+    top: 0;
+    padding-top: max(8px, env(safe-area-inset-top));
+    background: var(--surface);
+  }
+
+  .brand-actions .sidebar-user-section {
+    flex: 0 0 42px;
+    width: 42px;
+  }
+
+  .brand-actions .sidebar-user-button {
+    justify-content: center;
+    width: 42px;
+    min-height: 42px;
+    padding: 3px;
+  }
+
+  .brand-actions .sidebar-user-button > .sidebar-user-copy,
+  .brand-actions .sidebar-user-button > .sidebar-user-chevron {
+    display: none;
+  }
+
+  .brand-actions .sidebar-user-menu {
+    position: fixed;
+    top: calc(var(--topbar-height) + 8px);
+    right: 12px;
+    bottom: auto;
+    left: auto;
+    width: min(280px, calc(100vw - 24px));
+  }
+
   :root[data-theme="dark"] .brand-icon { flex-basis: 34px; width: 34px; height: 34px; }
   :root[data-theme="dark"] .brand-copy strong { font-size: 0.78rem; }
   :root[data-theme="dark"] .mobile-menu-toggle { flex-basis: 42px; width: 42px; height: 42px; }

@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="Dragon Calculator">
   <link rel="apple-touch-icon" href="icons/icon-192.png?v=dragon-logo-v1">
   <link rel="preload" href="fonts/NotoSansKhmer-Khmer.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=goal-lottie-entry-animation-v1">
+  <link rel="stylesheet" href="styles.css?v=sticky-navigation-v1">
   <link rel="stylesheet" href="baby-artwork-studio.css?v=baby-artwork-studio-v8">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dragon Calculator">
@@ -61,6 +61,34 @@
         </span>
       </span>
       <div class="brand-actions">
+        <div class="sidebar-user-section" id="sidebarUserSection">
+          <button class="sidebar-user-button" id="sidebarUserButton" type="button" aria-expanded="false" aria-controls="sidebarUserMenu" aria-label="ទម្រង់អ្នកប្រើ" data-i18n-aria-label="userProfileMenuLabel">
+            <span class="sidebar-user-avatar" id="sidebarUserAvatar" aria-hidden="true">U</span>
+            <span class="sidebar-user-copy">
+              <strong id="sidebarUserName">User</strong>
+              <small id="sidebarUserDetails" data-i18n="normalUserDetails">អ្នកប្រើធម្មតា · មើលតែប៉ុណ្ណោះ</small>
+            </span>
+            <span class="sidebar-user-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <div class="sidebar-user-menu" id="sidebarUserMenu" role="group" aria-label="ទម្រង់អ្នកប្រើ" data-i18n-aria-label="userProfileMenuLabel" hidden>
+            <div class="sidebar-user-menu-profile">
+              <span class="sidebar-user-avatar" id="sidebarUserMenuAvatar" aria-hidden="true">U</span>
+              <span class="sidebar-user-copy">
+                <strong id="sidebarUserMenuName">User</strong>
+                <small id="sidebarUserMenuDetails" data-i18n="normalUserDetails">អ្នកប្រើធម្មតា · មើលតែប៉ុណ្ណោះ</small>
+              </span>
+            </div>
+            <button class="sidebar-user-menu-action" id="sidebarAdminFeedbackButton" type="button" data-i18n="adminFeedbackNav" hidden>
+              គ្រប់គ្រងមតិត្រឡប់
+            </button>
+            <button class="sidebar-user-menu-action" id="sidebarAdminPasswordButton" type="button" data-i18n="adminPasswordChangeButton" hidden>
+              ប្តូរពាក្យសម្ងាត់
+            </button>
+            <button class="sidebar-user-menu-action" id="sidebarAdminLogoutButton" type="button" data-i18n="adminLogout" hidden>
+              ចាកចេញពី Admin
+            </button>
+          </div>
+        </div>
         <div class="feedback-notifications" id="feedbackNotificationContainer">
           <button class="feedback-notification-bell" id="feedbackNotificationButton" type="button" aria-label="ការជូនដំណឹង" data-i18n-aria-label="feedbackNotifications" aria-expanded="false" aria-controls="feedbackNotificationDropdown">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
@@ -198,34 +226,6 @@
               </div>
             </div>
           </div>
-        </div>
-      </div>
-      <div class="sidebar-user-section" id="sidebarUserSection">
-        <button class="sidebar-user-button" id="sidebarUserButton" type="button" aria-expanded="false" aria-controls="sidebarUserMenu" aria-label="ទម្រង់អ្នកប្រើ" data-i18n-aria-label="userProfileMenuLabel">
-          <span class="sidebar-user-avatar" id="sidebarUserAvatar" aria-hidden="true">U</span>
-          <span class="sidebar-user-copy">
-            <strong id="sidebarUserName">User</strong>
-            <small id="sidebarUserDetails" data-i18n="normalUserDetails">អ្នកប្រើធម្មតា · មើលតែប៉ុណ្ណោះ</small>
-          </span>
-          <span class="sidebar-user-chevron" aria-hidden="true">⌄</span>
-        </button>
-        <div class="sidebar-user-menu" id="sidebarUserMenu" role="group" aria-label="ទម្រង់អ្នកប្រើ" data-i18n-aria-label="userProfileMenuLabel" hidden>
-          <div class="sidebar-user-menu-profile">
-            <span class="sidebar-user-avatar" id="sidebarUserMenuAvatar" aria-hidden="true">U</span>
-            <span class="sidebar-user-copy">
-              <strong id="sidebarUserMenuName">User</strong>
-              <small id="sidebarUserMenuDetails" data-i18n="normalUserDetails">អ្នកប្រើធម្មតា · មើលតែប៉ុណ្ណោះ</small>
-            </span>
-          </div>
-          <button class="sidebar-user-menu-action" id="sidebarAdminFeedbackButton" type="button" data-i18n="adminFeedbackNav" hidden>
-            គ្រប់គ្រងមតិត្រឡប់
-          </button>
-          <button class="sidebar-user-menu-action" id="sidebarAdminPasswordButton" type="button" data-i18n="adminPasswordChangeButton" hidden>
-            ប្តូរពាក្យសម្ងាត់
-          </button>
-          <button class="sidebar-user-menu-action" id="sidebarAdminLogoutButton" type="button" data-i18n="adminLogout" hidden>
-            ចាកចេញពី Admin
-          </button>
         </div>
       </div>
     </div>
@@ -1817,7 +1817,7 @@
   <script src="baby-artwork-export.js?v=baby-artwork-export-v5" defer></script>
   <script src="baby-artwork-templates.js?v=baby-artwork-library-v1" defer></script>
   <script src="baby-artwork-canvas.js?v=baby-artwork-canvas-v4" defer></script>
-  <script src="script.js?v=goal-lottie-entry-animation-v5" defer></script>
+  <script src="script.js?v=company-condition-row-order-v1" defer></script>
   <script src="baby-artwork-studio.js?v=baby-artwork-editor-v7" defer></script>
 </body>
 </html>

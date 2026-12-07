@@ -4150,17 +4150,6 @@ function openCompanyConditionEditor(id) {
 function applyCompanyConditionEdit(documentData, id) {
   const category = documentData[selectedCompanyCategory];
   const existing = id ? findCompanyConditionRecord(id, documentData) : null;
-  let preservedNoteClass = "";
-  let recordId = id || newCompanyConditionId();
-  if (existing) {
-    if (existing.kind === "row") {
-      category.groups[existing.groupIndex].rows.splice(existing.rowIndex, 1);
-    } else {
-      preservedNoteClass = existing.record.noteClass || "";
-      category.notes.splice(existing.noteIndex, 1);
-    }
-  }
-
   const groupIndex = Number(companyEditorGroup.value);
   const group = category.groups[groupIndex];
   if (!group) throw new Error("Choose a valid company condition category");
@@ -4172,26 +4161,45 @@ function applyCompanyConditionEdit(documentData, id) {
     throw new Error("Enter the brand or note, expiry, and change condition");
   }
 
+  const recordId = id || newCompanyConditionId();
   if (noteText) {
-    category.notes.push({
+    const note = {
       id: recordId,
       note: noteText,
       noteColSpan: selectedCompanyCategory === "shampoo-lotion" ? 3 : 2,
-      noteClass: preservedNoteClass
+      noteClass: (existing && existing.kind === "note" ? existing.record.noteClass : "")
         || (selectedCompanyCategory === "shampoo-lotion" ? "company-condition-note" : ""),
       expiry,
       condition,
       highlight
-    });
+    };
+    if (existing && existing.kind === "note") {
+      category.notes.splice(existing.noteIndex, 1, note);
+    } else {
+      if (existing && existing.kind === "row") {
+        category.groups[existing.groupIndex].rows.splice(existing.rowIndex, 1);
+      }
+      category.notes.push(note);
+    }
   } else {
-    group.rows.push({
+    const row = {
       id: recordId,
       type: companyEditorType.value.trim(),
       brand: companyEditorBrand.value.trim(),
       expiry,
       condition,
       highlight
-    });
+    };
+    if (existing && existing.kind === "row" && existing.groupIndex === groupIndex) {
+      group.rows.splice(existing.rowIndex, 1, row);
+    } else {
+      if (existing && existing.kind === "row") {
+        category.groups[existing.groupIndex].rows.splice(existing.rowIndex, 1);
+      } else if (existing && existing.kind === "note") {
+        category.notes.splice(existing.noteIndex, 1);
+      }
+      group.rows.push(row);
+    }
   }
 }
 

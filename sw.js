@@ -1,8 +1,8 @@
-const CACHE_NAME = "dragon-calculator-v128";
+const CACHE_NAME = "dragon-calculator-v130";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=goal-lottie-entry-animation-v1",
+  "./styles.css?v=sticky-navigation-v1",
   "./baby-artwork-studio.css?v=baby-artwork-studio-v8",
   "./baby-artwork-templates.js?v=baby-artwork-library-v1",
   "./baby-artwork-canvas.js?v=baby-artwork-canvas-v4",
@@ -20,7 +20,7 @@ const APP_SHELL = [
   "./assets/regular-user-welcome/images/image_0.webp",
   "./assets/regular-user-welcome/images/image_1.webp",
   "./lock-unlock-key.mp4",
-  "./script.js?v=goal-lottie-entry-animation-v5",
+  "./script.js?v=company-condition-row-order-v1",
   "./dragon-welcome.jpg",
   "./manifest.webmanifest",
   "./icons/icon-192.png?v=dragon-logo-v1",
