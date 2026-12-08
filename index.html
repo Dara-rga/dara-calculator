@@ -16,8 +16,8 @@
   <meta name="apple-mobile-web-app-title" content="Dragon Calculator">
   <link rel="apple-touch-icon" href="icons/icon-192.png?v=dragon-logo-v1">
   <link rel="preload" href="fonts/NotoSansKhmer-Khmer.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=sticky-navigation-v1">
-  <link rel="stylesheet" href="baby-artwork-studio.css?v=baby-artwork-studio-v8">
+  <link rel="stylesheet" href="styles.css?v=mobile-app-shell-v1">
+  <link rel="stylesheet" href="baby-artwork-studio.css?v=baby-artwork-text-toolbar-v1">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dragon Calculator">
   <meta property="og:title" content="Dragon Calculator | កម្មវិធីគណនាតម្លៃ និងការលក់">
@@ -357,6 +357,47 @@
     </section>
 
     <section class="tool-panel calculator-dashboard" id="calculatePanel" role="tabpanel" aria-labelledby="calculateTab">
+      <section class="mobile-home-dashboard" aria-labelledby="mobileHomeTitle">
+        <div class="mobile-home-hero">
+          <div class="mobile-home-hero-copy">
+            <span class="mobile-home-eyebrow" data-i18n="mobileHomeEyebrow">DRAGON · BUSINESS TOOLS</span>
+            <h2 id="mobileHomeTitle" data-i18n="mobileHomeTitle">គ្រប់គ្រងការលក់ និងឥវ៉ាន់</h2>
+            <p data-i18n="mobileHomeDescription">គណនា ស្វែងរកកូដ និងតាមដានរបាយការណ៍ឥវ៉ាន់ពីកន្លែងតែមួយ។</p>
+            <button class="mobile-home-primary" type="button" data-mobile-home-action="scan">
+              <span aria-hidden="true">⌕</span>
+              <span data-i18n="mobileHomeScanAction">ស្កេន Barcode</span>
+            </button>
+          </div>
+          <svg class="mobile-home-hero-art" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+            <path d="M25 42 64 22l39 20v47l-39 20-39-20V42Z" fill="rgba(111,157,255,.2)" stroke="rgba(213,226,255,.72)" stroke-width="2"/>
+            <path d="m25 42 39 21 39-21M64 63v46" stroke="rgba(213,226,255,.72)" stroke-width="2"/>
+            <path d="M48 51v17m5-15v22m5-19v23m5-20v17m5-14v20m5-18v15" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="92" cy="33" r="13" fill="#42c8bb"/>
+            <path d="m87 33 4 4 7-8" stroke="#071626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="mobile-home-section-heading">
+          <h3 data-i18n="mobileHomeQuickActions">ចូលប្រើរហ័ស</h3>
+        </div>
+        <div class="mobile-home-actions">
+          <button type="button" data-mobile-home-action="inventory">
+            <span class="mobile-home-action-icon mobile-home-icon-inventory" aria-hidden="true">▤</span>
+            <span data-i18n="mobileHomeInventoryAction">ស្វែងរកឥវ៉ាន់</span>
+          </button>
+          <button type="button" data-mobile-home-action="reports">
+            <span class="mobile-home-action-icon mobile-home-icon-reports" aria-hidden="true">▥</span>
+            <span data-i18n="mobileHomeReportsAction">របាយការណ៍</span>
+          </button>
+          <button type="button" data-mobile-home-action="calculator">
+            <span class="mobile-home-action-icon mobile-home-icon-calculator" aria-hidden="true">∑</span>
+            <span data-i18n="mobileHomeCalculatorAction">ម៉ាស៊ីនគណនា</span>
+          </button>
+          <button type="button" data-mobile-home-action="apps">
+            <span class="mobile-home-action-icon mobile-home-icon-apps" aria-hidden="true">▦</span>
+            <span data-i18n="appsTab">កម្មវិធីផ្សេងៗ</span>
+          </button>
+        </div>
+      </section>
       <h2 data-i18n="calculateHeading">មុខងារគណនា</h2>
       <p class="section-description" data-i18n="calculateDescription">មុខងារគណនាទាំងអស់ស្ថិតនៅទីនេះ</p>
       <div class="calculator-welcome" id="calculatorWelcome">
@@ -557,42 +598,23 @@
       </div>
 
       <div class="app-view" id="babyArtworkStudioView" hidden>
-        <button class="app-back-button" type="button" data-app-back data-i18n="backToApps">ត្រឡប់ទៅជម្រើសមុខងារ</button>
         <section class="baby-studio" aria-labelledby="babyStudioTitle">
-          <header class="baby-studio-toolbar">
-            <div class="baby-studio-title-group">
-              <span class="baby-studio-brand-mark" aria-hidden="true">✦</span>
-              <div>
-                <h2 id="babyStudioTitle" tabindex="-1" data-i18n="babyStudioTitle">Baby Artwork Studio</h2>
-                <p data-i18n="babyStudioSubtitle">រចនារូបផ្សព្វផ្សាយផលិតផលទារក ជាមួយ Template ពណ៌ទន់ៗ។</p>
-              </div>
-            </div>
-            <div class="baby-studio-toolbar-actions" role="group" aria-label="Studio actions" data-i18n-aria-label="babyStudioActions">
-              <button class="baby-studio-button baby-studio-icon-button" id="babyStudioUndo" type="button" disabled aria-label="Undo" data-i18n-aria-label="babyStudioUndo">
-                <span aria-hidden="true">↶</span>
-              </button>
-              <button class="baby-studio-button baby-studio-icon-button" id="babyStudioRedo" type="button" disabled aria-label="Redo" data-i18n-aria-label="babyStudioRedo">
-                <span aria-hidden="true">↷</span>
-              </button>
-              <button class="baby-studio-button" id="babyStudioResetTemplate" type="button" data-editor-i18n="resetTemplate">Reset template</button>
-              <button class="baby-studio-button baby-studio-preview-button" id="babyStudioPreview" type="button">
-                <span aria-hidden="true">◉</span><span data-i18n="babyStudioPreview">មើលជាមុន</span>
-              </button>
-              <button class="baby-studio-button baby-studio-download-button" id="babyStudioDownload" type="button">
-                <span aria-hidden="true">↓</span><span data-i18n="babyStudioDownload">Download Artwork</span>
-              </button>
-            </div>
-          </header>
+          <h2 class="sr-only" id="babyStudioTitle" tabindex="-1" data-i18n="babyStudioTitle">Baby Artwork Studio</h2>
 
-          <div class="baby-studio-layout">
-            <aside class="baby-studio-panel baby-studio-library" aria-labelledby="babyStudioTemplates">
+          <div class="baby-studio-layout" id="babyStudioLayout">
+            <div class="baby-studio-editor-sidebar" id="babyStudioEditorSidebar">
+              <div class="baby-studio-tab-panels">
+            <aside class="baby-studio-panel baby-studio-library baby-studio-tool-panel" data-studio-panel="templates" aria-labelledby="babyStudioTemplates">
               <div class="baby-studio-panel-heading">
                 <div>
                   <h3 id="babyStudioTemplates" data-i18n="babyStudioTemplates">បណ្ណាល័យ Template</h3>
                   <p data-i18n="babyStudioTemplatesDescription">ជ្រើសរើសរចនាប្លង់សម្រាប់ចាប់ផ្ដើម</p>
                 </div>
-                <span class="baby-studio-count" id="babyStudioTemplateCount">21</span>
+                <span class="baby-studio-count" id="babyStudioTemplateCount">4</span>
               </div>
+              <button class="baby-studio-button baby-studio-new-artwork" id="babyStudioNewArtwork" type="button">
+                <span aria-hidden="true">＋</span><span data-editor-i18n="newArtwork">បង្កើត Artwork ផ្ទាល់ខ្លួន</span>
+              </button>
               <label class="baby-studio-search">
                 <span class="sr-only" data-i18n="babyStudioSearchLabel">ស្វែងរក Template</span>
                 <span class="baby-studio-search-icon" aria-hidden="true">⌕</span>
@@ -601,12 +623,8 @@
               <ul class="baby-studio-categories" aria-label="Template categories" data-i18n-aria-label="babyStudioCategories">
                 <li><button class="is-selected" type="button" data-template-category="all" aria-pressed="true"><span aria-hidden="true">✦</span><span data-i18n="babyStudioCategoryAll">ទាំងអស់</span></button></li>
                 <li><button type="button" data-template-category="discount-sale" aria-pressed="false"><span aria-hidden="true">％</span><span data-i18n="babyStudioCategoryDiscount">បញ្ចុះតម្លៃ</span></button></li>
-                <li><button type="button" data-template-category="buy-one-get-one" aria-pressed="false"><span aria-hidden="true">＋</span><span data-i18n="babyStudioCategoryBogo">ទិញ ១ ថែម ១</span></button></li>
-                <li><button type="button" data-template-category="special-offer" aria-pressed="false"><span aria-hidden="true">✧</span><span data-i18n="babyStudioCategorySpecialOffer">ការផ្តល់ជូនពិសេស</span></button></li>
-                <li><button type="button" data-template-category="new-arrival" aria-pressed="false"><span aria-hidden="true">✦</span><span data-i18n="babyStudioCategoryNewArrival">ទំនិញថ្មី</span></button></li>
-                <li><button type="button" data-template-category="clearance-sale" aria-pressed="false"><span aria-hidden="true">▱</span><span data-i18n="babyStudioCategoryClearance">បញ្ចុះតម្លៃស្តុកចុងក្រោយ</span></button></li>
-                <li><button type="button" data-template-category="flash-sale" aria-pressed="false"><span aria-hidden="true">ϟ</span><span data-i18n="babyStudioCategoryFlash">ប្រូម៉ូសិនរយៈពេលខ្លី</span></button></li>
-                <li><button type="button" data-template-category="special-bundle" aria-pressed="false"><span aria-hidden="true">▦</span><span data-i18n="babyStudioCategoryBundle">ឈុតផលិតផលពិសេស</span></button></li>
+                <li><button type="button" data-template-category="price" aria-pressed="false"><span aria-hidden="true">$</span><span data-i18n="babyStudioCategoryPrice">តម្លៃទំនិញ</span></button></li>
+                <li><button type="button" data-template-category="buy-two-get-one" aria-pressed="false"><span aria-hidden="true">＋</span><span data-i18n="babyStudioCategoryBogo">ទិញ ២ ថែម ១</span></button></li>
               </ul>
               <div class="baby-studio-template-list" id="babyStudioTemplateList" role="list" aria-label="Available templates" data-i18n-aria-label="babyStudioTemplates"></div>
               <p class="baby-studio-empty-state" id="babyStudioEmptyState" data-i18n="babyStudioNoTemplates" hidden>រកមិនឃើញ Template ដែលត្រូវគ្នាទេ។</p>
@@ -614,52 +632,70 @@
               <p class="baby-studio-template-status" id="babyStudioTemplateStatus" role="status" aria-live="polite"></p>
             </aside>
 
-            <section class="baby-studio-panel baby-studio-workspace" aria-labelledby="babyStudioWorkspace">
-              <header class="baby-studio-workspace-heading">
-                <div>
-                  <h3 id="babyStudioWorkspace" data-i18n="babyStudioWorkspace">ផ្ទាំងរចនា</h3>
-                  <p data-i18n="babyStudioCanvasLabel">មើលជាមុនលើផ្ទាំង Canvas</p>
-                </div>
-                <span class="baby-studio-canvas-size">1080 × 1350 px</span>
+            <section class="baby-studio-tool-panel baby-studio-side-panel" data-studio-panel="elements" aria-labelledby="babyStudioElementsTitle" hidden>
+              <header class="baby-studio-panel-heading">
+                <div><h3 id="babyStudioElementsTitle" data-i18n="babyStudioTabElements">Elements</h3><p data-i18n="babyStudioElementsDescription">ជ្រើសរើស និងរៀបចំ Element លើផ្ទាំង</p></div>
               </header>
-              <div class="baby-studio-zoom-controls" role="group" aria-label="Canvas zoom" data-editor-i18n-aria="canvasZoom">
-                <button class="baby-studio-button baby-studio-icon-button" id="babyStudioZoomOut" type="button" aria-label="Zoom out" data-editor-i18n-aria="zoomOut">−</button>
-                <output id="babyStudioZoomValue" aria-live="polite">100%</output>
-                <button class="baby-studio-button baby-studio-icon-button" id="babyStudioZoomIn" type="button" aria-label="Zoom in" data-editor-i18n-aria="zoomIn">+</button>
+              <div class="baby-studio-shape-tools" role="group" aria-label="Add vector shapes" data-editor-i18n-aria="addShapeGroup">
+                <button class="baby-studio-button" type="button" data-add-shape="rect" data-editor-i18n="addRectangle">Rectangle</button>
+                <button class="baby-studio-button" type="button" data-add-shape="ellipse" data-editor-i18n="addEllipse">Ellipse</button>
+                <button class="baby-studio-button" type="button" data-add-shape="line" data-editor-i18n="addLine">Line</button>
               </div>
-              <div class="baby-studio-canvas-area">
-                <div class="baby-studio-canvas-zoom" id="babyStudioCanvasZoom">
-                  <article class="baby-studio-poster" id="babyStudioPoster" data-layout="discount-skyburst" role="group" aria-label="Baby Care Week promotion artwork">
-                  <span class="baby-studio-poster-decoration baby-studio-poster-decoration-one" aria-hidden="true"></span>
-                  <span class="baby-studio-poster-decoration baby-studio-poster-decoration-two" aria-hidden="true"></span>
-                    <div class="baby-studio-canvas-elements" id="babyStudioCanvasElements"></div>
-                  </article>
-                </div>
+              <div class="baby-studio-layer-list" id="babyStudioLayerList" role="list" aria-label="Canvas elements" data-i18n-aria-label="babyStudioTabElements"></div>
+              <div class="baby-studio-align-tools" role="group" aria-label="Align to canvas" data-editor-i18n-aria="alignCanvasGroup">
+                <button class="baby-studio-button" type="button" data-align-canvas="left" data-editor-i18n="alignCanvasLeft">Align left</button>
+                <button class="baby-studio-button" type="button" data-align-canvas="center-x" data-editor-i18n="alignCanvasCenterX">Center horizontally</button>
+                <button class="baby-studio-button" type="button" data-align-canvas="right" data-editor-i18n="alignCanvasRight">Align right</button>
+                <button class="baby-studio-button" type="button" data-align-canvas="top" data-editor-i18n="alignCanvasTop">Align top</button>
+                <button class="baby-studio-button" type="button" data-align-canvas="center-y" data-editor-i18n="alignCanvasCenterY">Center vertically</button>
+                <button class="baby-studio-button" type="button" data-align-canvas="bottom" data-editor-i18n="alignCanvasBottom">Align bottom</button>
               </div>
-              <p class="baby-studio-note" role="note" data-i18n="babyStudioActionsComingSoon">Preview and PNG, JPG, and PDF export are ready.</p>
+              <div class="baby-studio-element-actions">
+                <button class="baby-studio-button" id="babyStudioDuplicateElement" type="button" disabled data-editor-i18n="duplicateElement">Duplicate element</button>
+                <button class="baby-studio-button" id="babyStudioDeleteElement" type="button" disabled data-editor-i18n="deleteElement">Delete selected</button>
+                <button class="baby-studio-button" id="babyStudioRemoveImage" type="button" disabled data-editor-i18n="removeImage">Remove selected image</button>
+              </div>
             </section>
 
-            <aside class="baby-studio-panel baby-studio-properties" aria-labelledby="babyStudioProperties">
-              <div class="baby-studio-panel-heading">
-                <div>
-                  <h3 id="babyStudioProperties" data-i18n="babyStudioProperties">ការកំណត់រចនា</h3>
-                  <p data-i18n="babyStudioPropertiesDescription">ព័ត៌មានសម្រាប់ Template បច្ចុប្បន្ន</p>
-                </div>
-                <span class="baby-studio-settings-icon" aria-hidden="true">☷</span>
-              </div>
+            <section class="baby-studio-tool-panel baby-studio-side-panel" data-studio-panel="text" aria-labelledby="babyStudioTextTitle" hidden>
+              <header class="baby-studio-panel-heading">
+                <div><h3 id="babyStudioTextTitle" data-i18n="babyStudioTabText">Text</h3><p data-i18n="babyStudioTextDescription">កែអត្ថបទក្នុង Template បច្ចុប្បន្ន</p></div>
+              </header>
+              <button class="baby-studio-button baby-studio-add-text" id="babyStudioAddText" type="button" data-editor-i18n="addText">បន្ថែមអត្ថបទ</button>
+              <div class="baby-studio-text-fields" id="babyStudioTextFields"></div>
+            </section>
 
-              <div class="baby-studio-setting-group">
-                <h4 data-i18n="babyStudioTemplateSetting">Template</h4>
-                <div class="baby-studio-value-field">
-                  <span id="babyStudioCurrentTemplate">Soft Sky Savings</span><span aria-hidden="true">✓</span>
-                </div>
+            <section class="baby-studio-tool-panel baby-studio-side-panel" data-studio-panel="uploads" aria-labelledby="babyStudioUploadsTitle" hidden>
+              <header class="baby-studio-panel-heading">
+                <div><h3 id="babyStudioUploadsTitle" data-i18n="babyStudioTabUploads">Uploads</h3><p data-i18n="babyStudioUploadsDescription">បន្ថែម ឬជ្រើសរើសរូបភាពផលិតផល</p></div>
+              </header>
+              <label class="baby-studio-field" for="babyStudioProductSelect">
+                <span data-i18n="babyStudioProductImageLabel">រូបផលិតផលគំរូ</span>
+                <select id="babyStudioProductSelect">
+                  <option value="" data-editor-i18n="chooseSampleImage">Choose sample image</option>
+                  <option value="assets/baby-artwork-products/baby-bottle.svg" data-i18n="babyStudioProductBottle">ដបថែទាំទារក</option>
+                  <option value="assets/baby-artwork-products/baby-wipes.svg" data-i18n="babyStudioProductWipes">កញ្ចប់កន្សែងសើម</option>
+                  <option value="assets/baby-artwork-products/soft-toy.svg" data-i18n="babyStudioProductToy">ប្រដាប់លេងទន់</option>
+                  <option value="assets/baby-artwork-products/gift-set.svg" data-i18n="babyStudioProductSet">ឈុតថែទាំទារក</option>
+                </select>
+              </label>
+              <div class="baby-studio-image-tools">
+                <input class="sr-only" id="babyStudioImageUpload" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp">
+                <button class="baby-studio-button" id="babyStudioUploadButton" type="button" data-editor-i18n="uploadImage">Upload / replace image</button>
+                <small data-editor-i18n="uploadHelp">PNG, JPEG or WebP · up to 10 MB each</small>
               </div>
+            </section>
 
+            <section class="baby-studio-tool-panel baby-studio-side-panel" data-studio-panel="tools" aria-labelledby="babyStudioToolsTitle" hidden>
+              <header class="baby-studio-panel-heading">
+                <div><h3 id="babyStudioToolsTitle" data-i18n="babyStudioTabTools">Tools</h3><p data-i18n="babyStudioToolsDescription">ទំហំ និងពណ៌ផ្ទាំងរចនា</p></div>
+              </header>
               <div class="baby-studio-setting-group">
                 <h4 data-i18n="babyStudioCanvasSetting">ទំហំផ្ទាំង</h4>
                 <div class="baby-studio-size-options" role="group" aria-label="Canvas ratio" data-i18n-aria-label="babyStudioCanvasSetting">
                   <button type="button" data-canvas-ratio="1:1" aria-pressed="false">1:1 <small data-i18n="babyStudioSquare">ការ៉េ</small></button>
                   <button class="is-selected" type="button" data-canvas-ratio="4:5" aria-pressed="true">4:5 <small data-i18n="babyStudioPortrait">បញ្ឈរ</small></button>
+                  <button type="button" data-canvas-ratio="A4" aria-pressed="false">A4</button>
                   <button type="button" data-canvas-ratio="9:16" aria-pressed="false">9:16 <small data-i18n="babyStudioStory">Story</small></button>
                   <button type="button" data-canvas-ratio="16:9" aria-pressed="false">16:9 <small data-i18n="babyStudioLandscape">Landscape</small></button>
                   <button type="button" data-canvas-ratio="custom" aria-pressed="false" data-editor-i18n="customCanvas">Custom</button>
@@ -676,7 +712,6 @@
                   <button class="baby-studio-button" id="babyStudioApplyCustomDimensions" type="button" data-editor-i18n="applyCustomCanvas">Apply dimensions</button>
                 </div>
               </div>
-
               <div class="baby-studio-setting-group">
                 <h4 data-i18n="babyStudioBackgroundSetting">ផ្ទៃខាងក្រោយ</h4>
                 <div class="baby-studio-color-swatches" role="group" aria-label="Background colors" data-i18n-aria-label="babyStudioPalette">
@@ -686,10 +721,222 @@
                   <button type="button" data-background-color="#ffffff" aria-label="White" data-i18n-aria-label="babyStudioWhite" aria-pressed="false"><i class="swatch-white"></i></button>
                 </div>
               </div>
+              <label class="baby-studio-field baby-studio-color-field" for="babyStudioBackgroundColor">
+                <span data-i18n="babyStudioBackgroundSetting">ផ្ទៃខាងក្រោយ</span>
+                <input id="babyStudioBackgroundColor" type="color" value="#dcedf8">
+              </label>
+              <label class="baby-studio-field baby-studio-color-field" for="babyStudioAccentColor">
+                <span data-i18n="babyStudioAccentSetting">ពណ៌សម្គាល់</span>
+                <input id="babyStudioAccentColor" type="color" value="#e6aebc">
+              </label>
+              <label class="baby-studio-field baby-studio-color-field" for="babyStudioTextColor">
+                <span data-i18n="babyStudioTextColorSetting">ពណ៌អត្ថបទ</span>
+                <input id="babyStudioTextColor" type="color" value="#405e73">
+              </label>
+              <label class="baby-studio-toggle" for="babyStudioDecorationsToggle">
+                <span data-editor-i18n="showDecorations">Show decorations</span>
+                <input id="babyStudioDecorationsToggle" type="checkbox" checked>
+              </label>
+              <label class="baby-studio-toggle" for="babyStudioShowGrid">
+                <span data-editor-i18n="showGrid">Show alignment grid</span>
+                <input id="babyStudioShowGrid" type="checkbox">
+              </label>
+              <label class="baby-studio-toggle" for="babyStudioSnapToGrid">
+                <span data-editor-i18n="snapToGrid">Snap to grid while moving</span>
+                <input id="babyStudioSnapToGrid" type="checkbox">
+              </label>
+            </section>
 
-              <div class="baby-studio-setting-group baby-studio-edit-fields">
-                <h4 data-i18n="babyStudioTextSetting">អត្ថបទ</h4>
-                <div class="baby-studio-text-fields" id="babyStudioTextFields"></div>
+            <section class="baby-studio-tool-panel baby-studio-side-panel" data-studio-panel="apps" aria-labelledby="babyStudioAppsTitle" hidden>
+              <header class="baby-studio-panel-heading">
+                <div><h3 id="babyStudioAppsTitle" data-i18n="babyStudioTabApps">Apps</h3><p data-i18n="babyStudioAppsDescription">មើលជាមុន និងនាំចេញការរចនា</p></div>
+              </header>
+              <div class="baby-studio-app-actions">
+                <button class="app-back-button" type="button" data-app-back data-i18n="backToApps">ត្រឡប់ទៅជម្រើសមុខងារ</button>
+                <button class="baby-studio-button" id="babyStudioResetTemplate" type="button" data-editor-i18n="resetTemplate">Reset template</button>
+                <button class="baby-studio-button" id="babyStudioSaveProject" type="button" data-editor-i18n="saveProject">Save project</button>
+                <input class="sr-only" id="babyStudioProjectFile" type="file" accept=".json,application/json">
+                <button class="baby-studio-button" id="babyStudioOpenProject" type="button" data-editor-i18n="openProject">Open project</button>
+                <button class="baby-studio-button baby-studio-preview-button" id="babyStudioAppsPreview" type="button"><span aria-hidden="true">◉</span><span data-i18n="babyStudioPreview">មើលជាមុន</span></button>
+                <button class="baby-studio-button baby-studio-download-button" id="babyStudioAppsDownload" type="button"><span aria-hidden="true">↓</span><span data-i18n="babyStudioDownload">ទាញយក Artwork</span></button>
+              </div>
+              <p class="baby-studio-note" data-editor-i18n="projectHelp">Save editable projects as JSON; export finished artwork as PNG, JPG, PDF, or SVG.</p>
+            </section>
+              </div>
+            </div>
+
+            <section class="baby-studio-panel baby-studio-workspace" aria-labelledby="babyStudioWorkspace">
+              <header class="baby-studio-workspace-heading">
+                <div>
+                  <h3 id="babyStudioWorkspace" data-i18n="babyStudioWorkspace">ផ្ទាំងរចនា</h3>
+                  <p data-i18n="babyStudioCanvasLabel">មើលជាមុនលើផ្ទាំង Canvas</p>
+                </div>
+                <span class="baby-studio-canvas-size">1080 × 1350 px</span>
+              </header>
+              <div class="baby-studio-text-toolbar" id="babyStudioTextToolbar" role="toolbar" aria-label="Text formatting" data-editor-i18n-aria="textToolbar" hidden>
+                <label class="baby-studio-toolbar-font">
+                  <span class="sr-only" data-editor-i18n="fontFamily">Font family</span>
+                  <select id="babyStudioFontFamily">
+                    <optgroup label="Common fonts" data-editor-i18n-label="fontGroupCommon">
+                      <option value="khmer" data-editor-i18n="fontKhmer">Noto Sans Khmer</option>
+                      <option value="english" data-editor-i18n="fontEnglish">Georgia</option>
+                      <option value="sans" data-editor-i18n="fontSans">Arial</option>
+                      <option value="rounded" data-editor-i18n="fontRounded">Trebuchet MS</option>
+                      <option value="display" data-editor-i18n="fontDisplay">Impact</option>
+                      <option value="handwritten" data-editor-i18n="fontHandwritten">Comic Sans MS</option>
+                      <option value="monospace" data-editor-i18n="fontMonospace">Consolas</option>
+                    </optgroup>
+                    <optgroup label="Khmer fonts" data-editor-i18n-label="fontGroupKhmer">
+                      <option value="AKbalthom Freehand">AKbalthom Freehand</option>
+                      <option value="AKbalthom HighSchool">AKbalthom HighSchool</option>
+                      <option value="AKbalthom HighSchool-Frame">AKbalthom HighSchool-Frame</option>
+                      <option value="AKbalthom HighSchool-Fun">AKbalthom HighSchool-Fun</option>
+                      <option value="AKbalthom Kbach">AKbalthom Kbach</option>
+                      <option value="AKbalthom KhmerBasic">AKbalthom KhmerBasic</option>
+                      <option value="AKbalthom KhmerGothic">AKbalthom KhmerGothic</option>
+                      <option value="AKbalthom KhmerHand">AKbalthom KhmerHand</option>
+                      <option value="AKbalthom KhmerLer">AKbalthom KhmerLer</option>
+                      <option value="AKbalthom KhmerLight">AKbalthom KhmerLight</option>
+                      <option value="AKbalthom KhmerNew">AKbalthom KhmerNew</option>
+                      <option value="AKbalthom Korea">AKbalthom Korea</option>
+                      <option value="AKbalthom Naga Bold">AKbalthom Naga Bold</option>
+                      <option value="AKbalthom Ream">AKbalthom Ream</option>
+                      <option value="AKbalthom Seoul">AKbalthom Seoul</option>
+                      <option value="AKbalthom Superhero">AKbalthom Superhero</option>
+                      <option value="AKbalthom SuperheroKH">AKbalthom SuperheroKH</option>
+                      <option value="AKbalthom TNRB">AKbalthom TNRB</option>
+                      <option value="Ang DaunKeo">Ang DaunKeo</option>
+                      <option value="Ang DaunPov">Ang DaunPov</option>
+                      <option value="Ang Daunsok">Ang Daunsok</option>
+                      <option value="Ang DaunTeav">Ang DaunTeav</option>
+                      <option value="Ang DaunTep">Ang DaunTep</option>
+                      <option value="Ang TaPich">Ang TaPich</option>
+                      <option value="Ang Taso">Ang Taso</option>
+                      <option value="Ang Tasom">Ang Tasom</option>
+                      <option value="Angkor">Angkor</option>
+                      <option value="Battambang">Battambang</option>
+                      <option value="Bayon">Bayon</option>
+                      <option value="Bokor">Bokor</option>
+                      <option value="Chenla">Chenla</option>
+                      <option value="Content">Content</option>
+                      <option value="Dangrek">Dangrek</option>
+                      <option value="Fasthand">Fasthand</option>
+                      <option value="Hanuman">Hanuman</option>
+                      <option value="Kantumruy">Kantumruy</option>
+                      <option value="Kdam Thmor">Kdam Thmor</option>
+                      <option value="Khmer OS Apsara">Khmer OS Apsara</option>
+                      <option value="Khmer OS Bassac">Khmer OS Bassac</option>
+                      <option value="Khmer OS Battambang">Khmer OS Battambang</option>
+                      <option value="Khmer OS Bokor">Khmer OS Bokor</option>
+                      <option value="Khmer OS Content">Khmer OS Content</option>
+                      <option value="Khmer OS Dangrek">Khmer OS Dangrek</option>
+                    </optgroup>
+                  </select>
+                </label>
+                <div class="baby-studio-toolbar-size" role="group" aria-label="Font size" data-editor-i18n-aria="fontSize">
+                  <button class="baby-studio-toolbar-button" id="babyStudioFontSizeDecrease" type="button" aria-label="Decrease font size" data-editor-i18n-aria="decreaseFontSize">−</button>
+                  <input id="babyStudioElementFontSize" type="number" min="14" max="1200" step="1" value="72" aria-label="Font size" data-editor-i18n-aria="fontSize">
+                  <button class="baby-studio-toolbar-button" id="babyStudioFontSizeIncrease" type="button" aria-label="Increase font size" data-editor-i18n-aria="increaseFontSize">+</button>
+                  <output id="babyStudioElementFontSizeValue">72 px</output>
+                </div>
+                <label class="baby-studio-toolbar-color" title="Text color">
+                  <span class="sr-only" data-editor-i18n="selectedTextColor">Text color</span>
+                  <input id="babyStudioElementColor" type="color" value="#405e73" aria-label="Text color" data-editor-i18n-aria="selectedTextColor">
+                </label>
+                <div class="baby-studio-toolbar-style" role="group" aria-label="Text style" data-editor-i18n-aria="textStyle">
+                  <button class="baby-studio-toolbar-button is-emphasis" id="babyStudioFontBold" type="button" aria-label="Bold" aria-pressed="false" data-editor-i18n-aria="boldText"><strong>B</strong></button>
+                  <button class="baby-studio-toolbar-button is-emphasis" id="babyStudioFontItalic" type="button" aria-label="Italic" aria-pressed="false" data-editor-i18n-aria="italicText"><em>I</em></button>
+                  <button class="baby-studio-toolbar-button is-emphasis" id="babyStudioFontUnderline" type="button" aria-label="Underline" aria-pressed="false" data-editor-i18n-aria="underlineText"><u>U</u></button>
+                </div>
+                <label class="baby-studio-toolbar-select">
+                  <span class="sr-only" data-editor-i18n="textAlignment">Text alignment</span>
+                  <select id="babyStudioTextAlignment" aria-label="Text alignment" data-editor-i18n-aria="textAlignment">
+                    <option value="left" data-editor-i18n="alignLeft">Left</option>
+                    <option value="center" data-editor-i18n="alignCenter">Center</option>
+                    <option value="right" data-editor-i18n="alignRight">Right</option>
+                  </select>
+                </label>
+                <label class="baby-studio-toolbar-select baby-studio-toolbar-effect">
+                  <span class="sr-only" data-editor-i18n="textEffect">Text effect</span>
+                  <select id="babyStudioTextEffect" aria-label="Text effect" data-editor-i18n-aria="textEffect">
+                    <option value="none" data-editor-i18n="effectNone">No effect</option>
+                    <option value="shadow" data-editor-i18n="effectShadow">Shadow</option>
+                    <option value="outline" data-editor-i18n="effectOutline">Outline</option>
+                    <option value="glow" data-editor-i18n="effectGlow">Glow</option>
+                  </select>
+                </label>
+              </div>
+              <div class="baby-studio-workspace-controls">
+                <div class="baby-studio-panel-toggles">
+                  <button class="baby-studio-button baby-studio-icon-button" id="babyStudioToggleTemplatesPanel" type="button" aria-label="Toggle templates panel" data-editor-i18n-aria="toggleTemplatesPanel" aria-expanded="true" aria-controls="babyStudioEditorSidebar">
+                    <span aria-hidden="true">▤</span>
+                  </button>
+                  <button class="baby-studio-button baby-studio-icon-button" id="babyStudioTogglePropertiesPanel" type="button" aria-label="Toggle design settings panel" data-editor-i18n-aria="togglePropertiesPanel" aria-expanded="true" aria-controls="babyStudioPropertiesPanel">
+                    <span aria-hidden="true">⚙</span>
+                  </button>
+                </div>
+                <div class="baby-studio-history-controls">
+                  <button class="baby-studio-button baby-studio-icon-button" id="babyStudioUndo" type="button" disabled aria-label="Undo" data-i18n-aria-label="babyStudioUndo">
+                    <span aria-hidden="true">↶</span>
+                  </button>
+                  <button class="baby-studio-button baby-studio-icon-button" id="babyStudioRedo" type="button" disabled aria-label="Redo" data-i18n-aria-label="babyStudioRedo">
+                    <span aria-hidden="true">↷</span>
+                  </button>
+                </div>
+                <div class="baby-studio-zoom-controls" role="group" aria-label="Canvas zoom" data-editor-i18n-aria="canvasZoom">
+                  <button class="baby-studio-button baby-studio-icon-button" id="babyStudioZoomOut" type="button" aria-label="Zoom out" data-editor-i18n-aria="zoomOut">−</button>
+                  <output id="babyStudioZoomValue" aria-live="polite">100%</output>
+                  <button class="baby-studio-button baby-studio-icon-button" id="babyStudioZoomIn" type="button" aria-label="Zoom in" data-editor-i18n-aria="zoomIn">+</button>
+                </div>
+              </div>
+              <div class="baby-studio-canvas-area" id="babyStudioCanvasArea">
+                <div class="baby-studio-canvas-zoom" id="babyStudioCanvasZoom">
+                  <article class="baby-studio-poster" id="babyStudioPoster" data-layout="discount-skyburst" role="group" aria-label="Baby Care Week promotion artwork">
+                  <span class="baby-studio-poster-decoration baby-studio-poster-decoration-one" aria-hidden="true"></span>
+                  <span class="baby-studio-poster-decoration baby-studio-poster-decoration-two" aria-hidden="true"></span>
+                    <span class="baby-studio-grid-overlay" aria-hidden="true"></span>
+                    <div class="baby-studio-canvas-elements" id="babyStudioCanvasElements"></div>
+                  </article>
+                </div>
+              </div>
+              <p class="baby-studio-note" role="note" data-i18n="babyStudioActionsComingSoon">Preview and PNG, JPG, and PDF export are ready.</p>
+            </section>
+
+            <nav class="baby-studio-tool-rail" aria-label="Studio tools" data-i18n-aria-label="babyStudioTools">
+              <button class="is-selected" type="button" data-studio-tab="templates" aria-pressed="true">
+                <span class="baby-studio-tool-icon" aria-hidden="true">▣</span><span data-i18n="babyStudioTabTemplates">Templates</span>
+              </button>
+              <button type="button" data-studio-tab="elements" aria-pressed="false">
+                <span class="baby-studio-tool-icon" aria-hidden="true">◇</span><span data-i18n="babyStudioTabElements">Elements</span>
+              </button>
+              <button type="button" data-studio-tab="text" aria-pressed="false">
+                <span class="baby-studio-tool-icon baby-studio-tool-icon-text" aria-hidden="true">T</span><span data-i18n="babyStudioTabText">Text</span>
+              </button>
+              <button type="button" data-studio-tab="uploads" aria-pressed="false">
+                <span class="baby-studio-tool-icon" aria-hidden="true">⇧</span><span data-i18n="babyStudioTabUploads">Uploads</span>
+              </button>
+              <button type="button" data-studio-tab="tools" aria-pressed="false">
+                <span class="baby-studio-tool-icon" aria-hidden="true">⌁</span><span data-i18n="babyStudioTabTools">Tools</span>
+              </button>
+              <button type="button" data-studio-tab="apps" aria-pressed="false">
+                <span class="baby-studio-tool-icon" aria-hidden="true">⊞</span><span data-i18n="babyStudioTabApps">Apps</span>
+              </button>
+            </nav>
+
+            <aside class="baby-studio-panel baby-studio-properties" id="babyStudioPropertiesPanel" aria-labelledby="babyStudioProperties">
+              <div class="baby-studio-panel-heading">
+                <div>
+                  <h3 id="babyStudioProperties" data-i18n="babyStudioProperties">ការកំណត់រចនា</h3>
+                  <p data-i18n="babyStudioPropertiesDescription">ព័ត៌មានសម្រាប់ Template បច្ចុប្បន្ន</p>
+                </div>
+                <span class="baby-studio-settings-icon" aria-hidden="true">☷</span>
+              </div>
+
+              <div class="baby-studio-setting-group">
+                <h4 data-i18n="babyStudioTemplateSetting">Template</h4>
+                <div class="baby-studio-value-field">
+                  <span id="babyStudioCurrentTemplate">Soft Sky Savings</span><span aria-hidden="true">✓</span>
+                </div>
               </div>
 
               <div class="baby-studio-setting-group baby-studio-design-fields">
@@ -699,71 +946,25 @@
                   <span data-editor-i18n="selectedText">Selected element text</span>
                   <input id="babyStudioSelectedText" type="text" maxlength="160" disabled>
                 </label>
-                <label class="baby-studio-field baby-studio-color-field" for="babyStudioBackgroundColor">
-                  <span data-i18n="babyStudioBackgroundSetting">ផ្ទៃខាងក្រោយ</span>
-                  <input id="babyStudioBackgroundColor" type="color" value="#dcedf8">
-                </label>
-                <label class="baby-studio-field baby-studio-color-field" for="babyStudioAccentColor">
-                  <span data-i18n="babyStudioAccentSetting">ពណ៌សម្គាល់</span>
-                  <input id="babyStudioAccentColor" type="color" value="#e6aebc">
-                </label>
-                <label class="baby-studio-field baby-studio-color-field" for="babyStudioTextColor">
-                  <span data-i18n="babyStudioTextColorSetting">ពណ៌អត្ថបទ</span>
-                  <input id="babyStudioTextColor" type="color" value="#405e73">
-                </label>
-                <div class="baby-studio-field">
-                  <span data-editor-i18n="fontSize">Selected font size</span>
-                  <input id="babyStudioElementFontSize" type="range" min="14" max="120" value="72">
-                  <output id="babyStudioElementFontSizeValue">72 px</output>
+                <div class="baby-studio-shape-style" id="babyStudioShapeStyleControls" hidden>
+                  <label class="baby-studio-field baby-studio-color-field" for="babyStudioShapeFill">
+                    <span data-editor-i18n="shapeFill">Shape fill</span>
+                    <input id="babyStudioShapeFill" type="color" value="#e6aebc">
+                  </label>
+                  <label class="baby-studio-field baby-studio-color-field" for="babyStudioShapeStroke">
+                    <span data-editor-i18n="shapeStroke">Shape stroke</span>
+                    <input id="babyStudioShapeStroke" type="color" value="#405e73">
+                  </label>
+                  <label class="baby-studio-field" for="babyStudioShapeStrokeWidth">
+                    <span data-editor-i18n="shapeStrokeWidth">Stroke width (px)</span>
+                    <input id="babyStudioShapeStrokeWidth" type="number" min="0" max="40" step="1" value="2">
+                  </label>
                 </div>
-                <label class="baby-studio-field" for="babyStudioElementColor">
-                  <span data-editor-i18n="selectedTextColor">Selected text color</span>
-                  <input id="babyStudioElementColor" type="color" value="#405e73">
-                </label>
-                <label class="baby-studio-field" for="babyStudioFontFamily">
-                  <span data-editor-i18n="fontFamily">Font family</span>
-                  <select id="babyStudioFontFamily">
-                    <option value="khmer" data-editor-i18n="fontKhmer">Khmer friendly</option>
-                    <option value="english" data-editor-i18n="fontEnglish">English serif</option>
-                  </select>
-                </label>
-                <label class="baby-studio-field" for="babyStudioTextAlignment">
-                  <span data-editor-i18n="textAlignment">Text alignment</span>
-                  <select id="babyStudioTextAlignment">
-                    <option value="left" data-editor-i18n="alignLeft">Left</option>
-                    <option value="center" data-editor-i18n="alignCenter">Center</option>
-                    <option value="right" data-editor-i18n="alignRight">Right</option>
-                  </select>
-                </label>
-                <label class="baby-studio-toggle" for="babyStudioDecorationsToggle">
-                  <span data-editor-i18n="showDecorations">Show decorations</span>
-                  <input id="babyStudioDecorationsToggle" type="checkbox" checked>
-                </label>
                 <div class="baby-studio-field baby-studio-position-fields">
                   <label for="babyStudioElementX"><span data-editor-i18n="positionX">X position (%)</span><input id="babyStudioElementX" type="number" min="0" max="100" step="1" value="10"></label>
                   <label for="babyStudioElementY"><span data-editor-i18n="positionY">Y position (%)</span><input id="babyStudioElementY" type="number" min="0" max="100" step="1" value="10"></label>
                   <label for="babyStudioElementWidth"><span data-editor-i18n="elementWidth">Width (%)</span><input id="babyStudioElementWidth" type="number" min="3" max="100" step="1" value="80"></label>
                   <label for="babyStudioElementHeight"><span data-editor-i18n="elementHeight">Height (%)</span><input id="babyStudioElementHeight" type="number" min="2" max="100" step="1" value="8"></label>
-                </div>
-                <label class="baby-studio-field" for="babyStudioProductSelect">
-                  <span data-i18n="babyStudioProductImageLabel">រូបផលិតផលគំរូ</span>
-                  <select id="babyStudioProductSelect">
-                    <option value="" data-editor-i18n="chooseSampleImage">Choose sample image</option>
-                    <option value="assets/baby-artwork-products/baby-bottle.svg" data-i18n="babyStudioProductBottle">ដបថែទាំទារក</option>
-                    <option value="assets/baby-artwork-products/baby-wipes.svg" data-i18n="babyStudioProductWipes">កញ្ចប់កន្សែងសើម</option>
-                    <option value="assets/baby-artwork-products/soft-toy.svg" data-i18n="babyStudioProductToy">ប្រដាប់លេងទន់</option>
-                    <option value="assets/baby-artwork-products/gift-set.svg" data-i18n="babyStudioProductSet">ឈុតថែទាំទារក</option>
-                  </select>
-                </label>
-                <div class="baby-studio-image-tools">
-                  <input class="sr-only" id="babyStudioImageUpload" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp">
-                  <button class="baby-studio-button" id="babyStudioUploadButton" type="button" data-editor-i18n="uploadImage">Upload / replace image</button>
-                  <small data-editor-i18n="uploadHelp">PNG, JPEG or WebP · up to 10 MB each</small>
-                  <div>
-                    <button class="baby-studio-button" id="babyStudioDuplicateElement" type="button" disabled data-editor-i18n="duplicateElement">Duplicate element</button>
-                    <button class="baby-studio-button" id="babyStudioDeleteElement" type="button" disabled data-editor-i18n="deleteElement">Delete selected</button>
-                    <button class="baby-studio-button" id="babyStudioRemoveImage" type="button" disabled data-editor-i18n="removeImage">Remove selected image</button>
-                  </div>
                 </div>
               </div>
             </aside>
@@ -801,6 +1002,7 @@
               <option value="png">PNG</option>
               <option value="jpg">JPG</option>
               <option value="pdf">PDF</option>
+              <option value="svg">SVG</option>
             </select>
           </label>
           <div class="baby-studio-field" id="babyStudioExportQualityGroup">
@@ -945,114 +1147,159 @@
             <p><strong>បើមិនយល់ សូមទាក់ទងខ្ញុំ។</strong></p>
             <section class="exp-summary-section" aria-labelledby="expSummaryCaption">
               <p class="exp-summary-intro">
-                នេះជាតារាងសង្ខេបឥវ៉ាន់ប្តូរក្រុមហ៊ុន។ បើចង់មើលលម្អិត សូមចុច
+                នេះជាសេចក្តីសង្ខេបលក្ខខណ្ឌប្តូរទំនិញមុនថ្ងៃផុតកំណត់។ បើចង់មើលលម្អិត សូមចុច
                 <button class="exp-guide-shortcut" id="openCompanyConditionsFromGuide" type="button">លក្ខ័ណ ប្តូក្រុមហ៊ុន</button>។
               </p>
-              <div class="company-conditions-table-wrap exp-summary-table-wrap" role="region" aria-label="តារាងសង្ខេបឥវ៉ាន់ប្តូរក្រុមហ៊ុន">
+              <div class="company-conditions-table-wrap exp-summary-table-wrap" role="region" aria-label="សេចក្តីសង្ខេបលក្ខខណ្ឌប្តូរមុនថ្ងៃផុតកំណត់">
                 <table class="company-conditions-table exp-summary-table">
-                  <caption id="expSummaryCaption">តារាងសង្ខេបឥវ៉ាន់ប្តូរក្រុមហ៊ុន</caption>
+                  <caption id="expSummaryCaption">សេចក្តីសង្ខេបលក្ខខណ្ឌប្តូរមុនថ្ងៃផុតកំណត់</caption>
                   <thead>
                     <tr>
                       <th scope="col">ប្រភេទ</th>
-                      <th scope="col">លក្ខខណ្ឌប្តូរ</th>
-                      <th scope="col">Brand និងលក្ខខណ្ឌពិសេស</th>
+                      <th scope="col">ប្តូរមុន</th>
+                      <th scope="col">លក្ខខណ្ឌផ្សេងៗ</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="milk-powder">ម្សៅទឹកដោះគោ</button></th>
+                      <th scope="row">ម្សៅទឹកដោះគោ</th>
                       <td>ប្តូរមុន 6ខែ</td>
-                      <td><ul class="exp-summary-exceptions"><li>Brand ប្តូរមុន 10ខែ៖ Primavita, Pronuben, En-Lac</li></ul></td>
+                      <td>
+                        <ul class="exp-summary-exceptions">
+                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 10ខែ
+                            <ul><li>Primavita</li><li>Pronuben</li><li>En-Lac</li></ul>
+                          </li>
+                        </ul>
+                      </td>
                     </tr>
                     <tr>
-                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="fresh-milk">ទឹកដោះគោស្រស់</button></th>
+                      <th scope="row">ទឹកដោះគោស្រស់</th>
                       <td>ប្តូរមុន 4ខែ</td>
                       <td>—</td>
                     </tr>
                     <tr>
-                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="baby-diapers">ខោទឹកនោម</button></th>
+                      <th scope="row">ខោទឹកនោម</th>
                       <td>ប្តូរមុន 6ខែ</td>
-                      <td><ul class="exp-summary-exceptions"><li>Brand ប្តូរមុន 12ខែ៖ Bippi</li></ul></td>
+                      <td>
+                        <ul class="exp-summary-exceptions">
+                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 12ខែ
+                            <ul><li>Bippi</li></ul>
+                          </li>
+                        </ul>
+                      </td>
                     </tr>
                     <tr>
-                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="water">ទឹកបរិសុទ្ធ</button></th>
+                      <th scope="row">ទឹកបរិសុទ្ធ</th>
                       <td>ប្តូរមុន 6ខែ</td>
                       <td>—</td>
                     </tr>
                     <tr>
-                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="snack">នំគ្រប់ប្រភេទ និងប្រភេទស្ករ</button></th>
+                      <th scope="row">នំគ្រប់ប្រភេទ</th>
                       <td>ប្តូរមុន 4ខែ</td>
                       <td>—</td>
                     </tr>
                     <tr>
-                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="food">ប្រភេទអាហារ</button></th>
+                      <th scope="row">ប្រេងអូលីវ គ្រាប់ជី និង Vitamin</th>
                       <td>ប្តូរមុន 6ខែ</td>
                       <td>—</td>
                     </tr>
                     <tr>
-                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="shampoo-lotion">សាប៊ូគ្រប់មុខ ឡេ Cream និងទឹកអនាម័យ</button></th>
+                      <th scope="row">សាប៊ូគ្រប់មុខ ឡេ Cream និងទឹកអនាម័យ</th>
                       <td>ប្តូរមុន 6ខែ</td>
                       <td>
                         <ul class="exp-summary-exceptions">
-                          <li>Brand ប្តូរមុន 7ខែ៖ Dove, Bio-Oil</li>
-                          <li>Brand ប្តូរមុន 18ខែ៖ GROWNSY, GOONGBE</li>
-                          <li>Brand ប្តូរមុន 12ខែ៖ Moist Diane, Kangaroo Mommy, Tuoori</li>
+                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 7ខែ
+                            <ul><li>Dove</li><li>Bio-Oil</li></ul>
+                          </li>
+                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 18ខែ
+                            <ul><li>GROWNSY</li><li>GOONGBE</li></ul>
+                          </li>
+                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 12ខែ
+                            <ul><li>Moist Diane</li><li>Kangaroo Mommy</li><li>Tuoori</li></ul>
+                          </li>
                         </ul>
                       </td>
                     </tr>
                     <tr>
-                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="sanitary-pad">សំឡីអនាម័យ និង Baby Pad</button></th>
+                      <th scope="row">សំឡីអនាម័យ និង Baby Pad</th>
                       <td>ប្តូរមុន 6ខែ</td>
                       <td>
                         <ul class="exp-summary-exceptions">
-                          <li>Brand ប្តូរមុន 12ខែ៖ Fify</li>
-                          <li>Libress ប្តូរមុន Expire 3ខែ (បើផុតកំណត់ក៏អាចប្តូរជូនបាន)</li>
+                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 12ខែ
+                            <ul><li>Fify</li></ul>
+                          </li>
+                          <li>Libress: ប្តូរមុនថ្ងៃផុតកំណត់ 3ខែ (ថ្ងៃផុតកំណត់គឺ 4ឆ្នាំបន្ទាប់ពីថ្ងៃផលិត)</li>
                         </ul>
                       </td>
                     </tr>
                     <tr>
-                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="baby-wipe">ក្រដាសសើម</button></th>
+                      <th scope="row">ក្រដាសសើម</th>
                       <td>ប្តូរមុន 6ខែ</td>
                       <td>
                         <ul class="exp-summary-exceptions">
-                          <li>Brand ប្តូរមុន 12ខែ៖ Kangaroo Mommy</li>
-                          <li>Brand ប្តូរមុន 18ខែ៖ GOONGBE</li>
-                          <li>Brand ប្តូរមុន 8ខែ៖ TrioCare</li>
+                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 12ខែ
+                            <ul><li>Kangaroo Mommy</li></ul>
+                          </li>
+                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 18ខែ
+                            <ul><li>GOONGBE</li></ul>
+                          </li>
+                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 8ខែ
+                            <ul><li>TrioCare</li></ul>
+                          </li>
                         </ul>
                       </td>
                     </tr>
                     <tr>
-                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="tissue">ក្រដាសស្ងួត</button></th>
+                      <th scope="row">ក្រដាសស្ងួត</th>
                       <td>ប្តូរមុន 6ខែ</td>
                       <td>—</td>
                     </tr>
                     <tr>
-                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="dental-health">ថ្នាំដុសធ្មេញ ទឹកខ្ពុលមាត់ និងថ្នាំបន្តក់ធ្មេញ</button></th>
-                      <td>ប្តូរមុន 6ខែ</td>
-                      <td>—</td>
-                    </tr>
-                    <tr>
-                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="baby-fever-relief">សេរ៉ូមប្រៃ សម្ភារៈពេទ្យ Vitamin បិតក្បាល និងប្រេងកូឡា</button></th>
-                      <td>ប្តូរមុន 6ខែ</td>
-                      <td><ul class="exp-summary-exceptions"><li>Brand ប្តូរមុន 18ខែ៖ GROWNSY Bear</li></ul></td>
-                    </tr>
-                    <tr>
-                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="insect-pest-control">ថ្នាំបាញ់មូស ថ្នាំសម្លាប់មេរោគ ស្ព្រៃបាញ់បន្ទប់ និង Roll-On</button></th>
+                      <th scope="row">ថ្នាំដុសធ្មេញ ទឹកខ្ពុលមាត់ និងថ្នាំបន្តក់ធ្មេញ</th>
                       <td>ប្តូរមុន 6ខែ</td>
                       <td>
                         <ul class="exp-summary-exceptions">
-                          <li>Brand ប្តូរមុន 12ខែ៖ Kangaroo Mommy</li>
-                          <li>Brand ប្តូរមុន 18ខែ៖ Bear</li>
+                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 12ខែ
+                            <ul><li>Kangaroo Mommy</li></ul>
+                          </li>
+                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 18ខែ
+                            <ul><li>GOONGBE</li></ul>
+                          </li>
                         </ul>
                       </td>
                     </tr>
                     <tr>
-                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="drink">ទឹកផ្លែឈើ ភេសជ្ជៈ និងទឹកត្រជៀកកាំ</button></th>
+                      <th scope="row">សេរ៉ូមប្រៃ សម្ភារៈពេទ្យ Vitamin បិតក្បាល និងប្រេងកូឡា</th>
+                      <td>ប្តូរមុន 6ខែ</td>
+                      <td>
+                        <ul class="exp-summary-exceptions">
+                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 18ខែ
+                            <ul><li>GROWNSY</li><li>Bear</li></ul>
+                          </li>
+                        </ul>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">ថ្នាំបាញ់មូស ប្រភេទសម្លាប់មេរោគ ស្ព្រៃបាញ់បន្ទប់ និង Roll-On</th>
+                      <td>ប្តូរមុន 6ខែ</td>
+                      <td>
+                        <ul class="exp-summary-exceptions">
+                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 12ខែ
+                            <ul><li>Kangaroo Mommy</li></ul>
+                          </li>
+                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 18ខែ
+                            <ul><li>Bear</li></ul>
+                          </li>
+                        </ul>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">ទឹកផ្លែឈើ ភេសជ្ជៈ និងទឹកត្រជៀកកាំ</th>
                       <td>ប្តូរមុន 6ខែ</td>
                       <td>—</td>
                     </tr>
                     <tr>
-                      <th scope="row"><button class="exp-summary-row-link" type="button" data-summary-category="feeding-bottle">ប្រភេទដប និងប្រភេទប្រើប្រាស់ផ្សេងៗ</button></th>
+                      <th scope="row">ប្រភេទដប និងប្រភេទប្រើប្រាស់ផ្សេងៗ</th>
                       <td>ប្តូរមុន 6ខែ</td>
                       <td>—</td>
                     </tr>
@@ -1409,6 +1656,28 @@
       </div>
     </section>
 
+    <nav class="mobile-app-nav" id="mobileAppNavigation" aria-label="រុករកកម្មវិធី" data-i18n-aria-label="mobileNavLabel">
+      <button type="button" data-mobile-nav="home" class="is-active" aria-current="page" aria-label="ទំព័រដើម" data-i18n-aria-label="mobileNavHome">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="m3.5 10 8.5-7 8.5 7v9a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-4v6h-5A1.5 1.5 0 0 1 3.5 19v-9Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="mobileNavHome">ទំព័រដើម</span>
+      </button>
+      <button type="button" data-mobile-nav="scan" aria-label="ស្កេន" data-i18n-aria-label="mobileNavScan">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M4 7V5.5A1.5 1.5 0 0 1 5.5 4H8m8 0h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16m-8 0H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16m-12-3v6m4-6v6m4-6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="mobileNavScan">ស្កេន</span>
+      </button>
+      <button type="button" data-mobile-nav="inventory" aria-label="ឥវ៉ាន់" data-i18n-aria-label="mobileNavInventory">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9ZM4.3 7.7 12 12l7.7-4.3M12 12v9m-4-15.5 8 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="mobileNavInventory">ឥវ៉ាន់</span>
+      </button>
+      <button type="button" data-mobile-nav="reports" aria-label="របាយការណ៍" data-i18n-aria-label="mobileNavReports">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M5 20V11m7 9V4m7 16v-6M3 20.5h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 8.5h3M10.5 2h3M17.5 11h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span data-i18n="mobileNavReports">របាយការណ៍</span>
+      </button>
+      <button type="button" data-mobile-nav="profile" aria-label="គណនី" data-i18n-aria-label="mobileNavProfile">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20c.7-3.1 3.5-5 7.5-5s6.8 1.9 7.5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span data-i18n="mobileNavProfile">គណនី</span>
+      </button>
+    </nav>
     <footer class="site-footer">
       <span data-i18n="copyrightNotice">© 2026 មួយនាទីក៏មានតម្លៃ · Dragon Calculator</span>
       <span class="site-version">
@@ -1814,10 +2083,10 @@
   <script src="supabase-config.js?v=admin-password-setup-v1" defer></script>
   <script src="vendor/lottie.min.js" defer></script>
   <script src="vendor/html2canvas.min.js?v=html2canvas-1.4.1" defer></script>
-  <script src="baby-artwork-export.js?v=baby-artwork-export-v5" defer></script>
-  <script src="baby-artwork-templates.js?v=baby-artwork-library-v1" defer></script>
-  <script src="baby-artwork-canvas.js?v=baby-artwork-canvas-v4" defer></script>
-  <script src="script.js?v=company-condition-row-order-v1" defer></script>
-  <script src="baby-artwork-studio.js?v=baby-artwork-editor-v7" defer></script>
+  <script src="baby-artwork-export.js?v=baby-artwork-export-v6" defer></script>
+  <script src="baby-artwork-templates.js?v=baby-artwork-text-toolbar-v1" defer></script>
+  <script src="baby-artwork-canvas.js?v=baby-artwork-canvas-v6" defer></script>
+  <script src="script.js?v=baby-artwork-user-templates-v1" defer></script>
+  <script src="baby-artwork-studio.js?v=baby-artwork-text-toolbar-v1" defer></script>
 </body>
 </html>

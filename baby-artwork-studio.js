@@ -7,6 +7,10 @@
 
   function getCanvasElementName(element) {
     if (element.type === "image") return localize("imageElement");
+    if (element.type === "shape") {
+      const shapeLabels = { rect: "shapeRectangle", ellipse: "shapeEllipse", line: "shapeLine" };
+      return localize(shapeLabels[element.shapeKind]);
+    }
     const definition = fieldDefinitions.find((field) => field.key === element.field);
     return definition ? localize(definition.label) : localize("customText");
   }
@@ -20,7 +24,14 @@
 
   const elements = {
     root: getDomElement("babyArtworkStudioView"),
+    layout: getDomElement("babyStudioLayout"),
+    editorSidebar: getDomElement("babyStudioEditorSidebar"),
+    propertiesPanel: getDomElement("babyStudioPropertiesPanel"),
+    tabButtons: document.querySelectorAll("[data-studio-tab]"),
+    tabPanels: document.querySelectorAll("[data-studio-panel]"),
     list: getDomElement("babyStudioTemplateList"),
+    newArtwork: getDomElement("babyStudioNewArtwork"),
+    layerList: getDomElement("babyStudioLayerList"),
     count: getDomElement("babyStudioTemplateCount"),
     search: getDomElement("babyStudioTemplateSearch"),
     emptyState: getDomElement("babyStudioEmptyState"),
@@ -28,15 +39,17 @@
     status: getDomElement("babyStudioTemplateStatus"),
     currentTemplate: getDomElement("babyStudioCurrentTemplate"),
     textFields: getDomElement("babyStudioTextFields"),
+    addText: getDomElement("babyStudioAddText"),
     poster: getDomElement("babyStudioPoster"),
     canvasLayer: getDomElement("babyStudioCanvasElements"),
     canvasZoom: getDomElement("babyStudioCanvasZoom"),
+    canvasArea: getDomElement("babyStudioCanvasArea"),
     canvasSize: document.querySelector(".baby-studio-canvas-size"),
     undo: getDomElement("babyStudioUndo"),
     redo: getDomElement("babyStudioRedo"),
     reset: getDomElement("babyStudioResetTemplate"),
-    preview: getDomElement("babyStudioPreview"),
-    download: getDomElement("babyStudioDownload"),
+    preview: getDomElement("babyStudioAppsPreview"),
+    download: getDomElement("babyStudioAppsDownload"),
     previewDialog: getDomElement("babyStudioPreviewDialog"),
     previewMount: getDomElement("babyStudioPreviewMount"),
     closePreview: getDomElement("babyStudioClosePreview"),
@@ -48,23 +61,41 @@
     zoomOut: getDomElement("babyStudioZoomOut"),
     zoomIn: getDomElement("babyStudioZoomIn"),
     zoomValue: getDomElement("babyStudioZoomValue"),
+    toggleTemplatesPanel: getDomElement("babyStudioToggleTemplatesPanel"),
+    togglePropertiesPanel: getDomElement("babyStudioTogglePropertiesPanel"),
     background: getDomElement("babyStudioBackgroundColor"),
     accent: getDomElement("babyStudioAccentColor"),
     textColor: getDomElement("babyStudioTextColor"),
     decorations: getDomElement("babyStudioDecorationsToggle"),
+    showGrid: getDomElement("babyStudioShowGrid"),
+    snapToGrid: getDomElement("babyStudioSnapToGrid"),
     productSelect: getDomElement("babyStudioProductSelect"),
     upload: getDomElement("babyStudioImageUpload"),
     uploadButton: getDomElement("babyStudioUploadButton"),
     duplicate: getDomElement("babyStudioDuplicateElement"),
     delete: getDomElement("babyStudioDeleteElement"),
     removeImage: getDomElement("babyStudioRemoveImage"),
+    saveProject: getDomElement("babyStudioSaveProject"),
+    openProject: getDomElement("babyStudioOpenProject"),
+    projectFile: getDomElement("babyStudioProjectFile"),
     selectedName: getDomElement("babyStudioSelectedElementName"),
     selectedText: getDomElement("babyStudioSelectedText"),
+    textToolbar: getDomElement("babyStudioTextToolbar"),
     fontSize: getDomElement("babyStudioElementFontSize"),
     fontSizeValue: getDomElement("babyStudioElementFontSizeValue"),
+    fontSizeDecrease: getDomElement("babyStudioFontSizeDecrease"),
+    fontSizeIncrease: getDomElement("babyStudioFontSizeIncrease"),
     elementColor: getDomElement("babyStudioElementColor"),
     fontFamily: getDomElement("babyStudioFontFamily"),
+    fontBold: getDomElement("babyStudioFontBold"),
+    fontItalic: getDomElement("babyStudioFontItalic"),
+    fontUnderline: getDomElement("babyStudioFontUnderline"),
     alignment: getDomElement("babyStudioTextAlignment"),
+    textEffect: getDomElement("babyStudioTextEffect"),
+    shapeStyleControls: getDomElement("babyStudioShapeStyleControls"),
+    shapeFill: getDomElement("babyStudioShapeFill"),
+    shapeStroke: getDomElement("babyStudioShapeStroke"),
+    shapeStrokeWidth: getDomElement("babyStudioShapeStrokeWidth"),
     x: getDomElement("babyStudioElementX"),
     y: getDomElement("babyStudioElementY"),
     width: getDomElement("babyStudioElementWidth"),
@@ -93,6 +124,8 @@
   const messages = {
     km: {
       resetTemplate: "កំណត់ Template ឡើងវិញ",
+      toggleTemplatesPanel: "បង្ហាញ ឬលាក់ផ្ទាំង Template",
+      togglePropertiesPanel: "បង្ហាញ ឬលាក់ផ្ទាំងការកំណត់រចនា",
       canvasZoom: "ពង្រីកផ្ទាំង",
       zoomOut: "បង្រួម",
       zoomIn: "ពង្រីក",
@@ -100,8 +133,32 @@
       fontSize: "ទំហំអក្សរ",
       selectedTextColor: "ពណ៌អក្សររបស់ Element",
       fontFamily: "ប្រភេទពុម្ពអក្សរ",
-      fontKhmer: "សមស្របសម្រាប់ភាសាខ្មែរ",
-      fontEnglish: "អក្សរអង់គ្លេស",
+      fontGroupCommon: "ពុម្ពអក្សរទូទៅ",
+      fontGroupKhmer: "ពុម្ពអក្សរខ្មែរ",
+      fontKhmer: "Noto Sans Khmer",
+      fontEnglish: "Georgia",
+      fontSans: "Arial",
+      fontRounded: "Trebuchet MS",
+      fontDisplay: "Impact",
+      fontHandwritten: "Comic Sans MS",
+      fontMonospace: "Consolas",
+      decreaseFontSize: "បន្ថយទំហំអក្សរ",
+      increaseFontSize: "បង្កើនទំហំអក្សរ",
+      textToolbar: "ឧបករណ៍កែរចនាប័ទ្មអក្សរ",
+      newArtwork: "បង្កើត Artwork ផ្ទាល់ខ្លួន",
+      addText: "បន្ថែមអត្ថបទ",
+      newText: "អត្ថបទថ្មី",
+      textAdded: "បានបន្ថែមអត្ថបទទៅលើផ្ទាំង។",
+      blankArtworkCreated: "បានបង្កើតផ្ទាំងទទេ។ បន្ថែមអត្ថបទ ឬរូបភាពដើម្បីចាប់ផ្ដើម។",
+      textStyle: "រចនាប័ទ្មអក្សរ",
+      boldText: "អក្សរដិត",
+      italicText: "អក្សរទ្រេត",
+      underlineText: "គូសបន្ទាត់ក្រោម",
+      textEffect: "បែបផែនអក្សរ",
+      effectNone: "គ្មាន",
+      effectShadow: "ស្រមោល",
+      effectOutline: "គែមអក្សរ",
+      effectGlow: "ពន្លឺ",
       textAlignment: "តម្រឹមអត្ថបទ",
       alignLeft: "ឆ្វេង",
       alignCenter: "កណ្ដាល",
@@ -162,8 +219,45 @@
       offerText: "អត្ថបទប្រូម៉ូសិន",
       footerText: "អត្ថបទខាងក្រោម",
       emptySelection: "ជ្រើសរើស Element លើផ្ទាំង ដើម្បីកែរចនាប័ទ្ម ឬទីតាំង។",
-      customText: "អត្ថបទចម្លង",
+      customText: "អត្ថបទផ្ទាល់ខ្លួន",
       imageElement: "រូបផលិតផល",
+      layersText: "អត្ថបទ",
+      layersImages: "រូបភាព",
+      layersShapes: "រាង",
+      addShapeGroup: "បន្ថែមរាងវ៉ិចទ័រ",
+      alignCanvasGroup: "តម្រឹមទៅផ្ទាំង",
+      shapeRectangle: "ចតុកោណ",
+      shapeEllipse: "ពងក្រពើ",
+      shapeLine: "បន្ទាត់",
+      addRectangle: "បន្ថែមចតុកោណ",
+      addEllipse: "បន្ថែមពងក្រពើ",
+      addLine: "បន្ថែមបន្ទាត់",
+      shapeFill: "ពណ៌ផ្ទៃរាង",
+      shapeStroke: "ពណ៌គែម",
+      shapeStrokeWidth: "កម្រាស់គែម (px)",
+      alignCanvasLeft: "តម្រឹមឆ្វេង",
+      alignCanvasCenterX: "កណ្ដាលផ្ដេក",
+      alignCanvasRight: "តម្រឹមស្ដាំ",
+      alignCanvasTop: "តម្រឹមលើ",
+      alignCanvasCenterY: "កណ្ដាលបញ្ឈរ",
+      alignCanvasBottom: "តម្រឹមក្រោម",
+      showGrid: "បង្ហាញក្រឡាចត្រង្គ",
+      snapToGrid: "តម្រឹមតាមក្រឡាចត្រង្គពេលអូស",
+      layersShow: "បង្ហាញ",
+      layersHide: "លាក់",
+      layersLock: "ចាក់សោ",
+      layersUnlock: "ដោះសោ",
+      layersRaise: "នាំមកមុខ",
+      layersLower: "ផ្ញើទៅក្រោយ",
+      shapeAdded: "បានបន្ថែមរាងទៅលើផ្ទាំង។",
+      elementLocked: "សូមដោះសោ Element មុនពេលកែវា។",
+      saveProject: "រក្សាទុក Project",
+      openProject: "បើក Project",
+      projectHelp: "រក្សាទុក Project ដែលអាចកែបានជា JSON ឬនាំចេញជា PNG, JPG, PDF និង SVG។",
+      projectSaved: "បានរក្សាទុក Project រួចរាល់។",
+      projectLoaded: "បានបើក Project រួចរាល់។",
+      projectInvalid: "ឯកសារ Project មិនត្រឹមត្រូវ ឬមិនគាំទ្រទេ។",
+      projectTooLarge: "ឯកសារ Project ធំពេក (កំណត់ 50 MB)។",
       templateSelected: "បានជ្រើសរើស",
       templateApplied: "បានបើក Template សម្រាប់កែសម្រួល។",
       templateReset: "បានកំណត់ Template ដើមឡើងវិញ។",
@@ -178,6 +272,8 @@
     },
     en: {
       resetTemplate: "Reset template",
+      toggleTemplatesPanel: "Toggle templates panel",
+      togglePropertiesPanel: "Toggle design settings panel",
       canvasZoom: "Canvas zoom",
       zoomOut: "Zoom out",
       zoomIn: "Zoom in",
@@ -185,8 +281,32 @@
       fontSize: "Selected font size",
       selectedTextColor: "Selected text color",
       fontFamily: "Font family",
-      fontKhmer: "Khmer-friendly",
-      fontEnglish: "English serif",
+      fontGroupCommon: "Common fonts",
+      fontGroupKhmer: "Khmer fonts",
+      fontKhmer: "Noto Sans Khmer",
+      fontEnglish: "Georgia",
+      fontSans: "Arial",
+      fontRounded: "Trebuchet MS",
+      fontDisplay: "Impact",
+      fontHandwritten: "Comic Sans MS",
+      fontMonospace: "Consolas",
+      decreaseFontSize: "Decrease font size",
+      increaseFontSize: "Increase font size",
+      textToolbar: "Text formatting toolbar",
+      newArtwork: "Create your own artwork",
+      addText: "Add text",
+      newText: "Your text",
+      textAdded: "Text added to the canvas.",
+      blankArtworkCreated: "Blank artwork created. Add text or images to get started.",
+      textStyle: "Text style",
+      boldText: "Bold",
+      italicText: "Italic",
+      underlineText: "Underline",
+      textEffect: "Text effect",
+      effectNone: "None",
+      effectShadow: "Shadow",
+      effectOutline: "Outline",
+      effectGlow: "Glow",
       textAlignment: "Text alignment",
       alignLeft: "Left",
       alignCenter: "Center",
@@ -247,8 +367,45 @@
       offerText: "Promotion text",
       footerText: "Footer text",
       emptySelection: "Select a canvas element to adjust its text, style, or position.",
-      customText: "Duplicated text",
+      customText: "Custom text",
       imageElement: "Product image",
+      layersText: "Text",
+      layersImages: "Images",
+      layersShapes: "Shapes",
+      addShapeGroup: "Add vector shapes",
+      alignCanvasGroup: "Align to canvas",
+      shapeRectangle: "Rectangle",
+      shapeEllipse: "Ellipse",
+      shapeLine: "Line",
+      addRectangle: "Add rectangle",
+      addEllipse: "Add ellipse",
+      addLine: "Add line",
+      shapeFill: "Shape fill",
+      shapeStroke: "Shape stroke",
+      shapeStrokeWidth: "Stroke width (px)",
+      alignCanvasLeft: "Align left",
+      alignCanvasCenterX: "Center horizontally",
+      alignCanvasRight: "Align right",
+      alignCanvasTop: "Align top",
+      alignCanvasCenterY: "Center vertically",
+      alignCanvasBottom: "Align bottom",
+      showGrid: "Show alignment grid",
+      snapToGrid: "Snap to grid while moving",
+      layersShow: "Show",
+      layersHide: "Hide",
+      layersLock: "Lock",
+      layersUnlock: "Unlock",
+      layersRaise: "Bring forward",
+      layersLower: "Send backward",
+      shapeAdded: "Shape added to the canvas.",
+      elementLocked: "Unlock this element before editing it.",
+      saveProject: "Save project",
+      openProject: "Open project",
+      projectHelp: "Save editable projects as JSON; export finished artwork as PNG, JPG, PDF, or SVG.",
+      projectSaved: "Project saved.",
+      projectLoaded: "Project opened.",
+      projectInvalid: "This project file is invalid or unsupported.",
+      projectTooLarge: "Project file is too large (50 MB limit).",
       templateSelected: "Selected",
       templateApplied: "Template loaded into the editor.",
       templateReset: "Template reset to its original design.",
@@ -263,6 +420,8 @@
     },
     zh: {
       resetTemplate: "重置模板",
+      toggleTemplatesPanel: "显示或隐藏模板面板",
+      togglePropertiesPanel: "显示或隐藏设计设置面板",
       canvasZoom: "画布缩放",
       zoomOut: "缩小",
       zoomIn: "放大",
@@ -270,8 +429,32 @@
       fontSize: "所选文字大小",
       selectedTextColor: "所选文字颜色",
       fontFamily: "字体",
-      fontKhmer: "适合高棉文",
-      fontEnglish: "英文字体",
+      fontGroupCommon: "常用字体",
+      fontGroupKhmer: "高棉字体",
+      fontKhmer: "Noto Sans Khmer",
+      fontEnglish: "Georgia",
+      fontSans: "Arial",
+      fontRounded: "Trebuchet MS",
+      fontDisplay: "Impact",
+      fontHandwritten: "Comic Sans MS",
+      fontMonospace: "Consolas",
+      decreaseFontSize: "缩小字号",
+      increaseFontSize: "增大字号",
+      textToolbar: "文字样式工具栏",
+      newArtwork: "创建自己的作品",
+      addText: "添加文字",
+      newText: "输入文字",
+      textAdded: "文字已添加到画布。",
+      blankArtworkCreated: "空白作品已创建。添加文字或图片开始设计。",
+      textStyle: "文字样式",
+      boldText: "粗体",
+      italicText: "斜体",
+      underlineText: "下划线",
+      textEffect: "文字效果",
+      effectNone: "无",
+      effectShadow: "阴影",
+      effectOutline: "描边",
+      effectGlow: "发光",
       textAlignment: "文字对齐",
       alignLeft: "左对齐",
       alignCenter: "居中",
@@ -332,8 +515,45 @@
       offerText: "促销文字",
       footerText: "底部文字",
       emptySelection: "选择画布元素以调整文字、样式或位置。",
-      customText: "复制的文字",
+      customText: "自定义文字",
       imageElement: "商品图片",
+      layersText: "文字",
+      layersImages: "图片",
+      layersShapes: "形状",
+      addShapeGroup: "添加矢量形状",
+      alignCanvasGroup: "对齐到画布",
+      shapeRectangle: "矩形",
+      shapeEllipse: "椭圆",
+      shapeLine: "直线",
+      addRectangle: "添加矩形",
+      addEllipse: "添加椭圆",
+      addLine: "添加直线",
+      shapeFill: "形状填充",
+      shapeStroke: "形状描边",
+      shapeStrokeWidth: "描边宽度（像素）",
+      alignCanvasLeft: "左对齐",
+      alignCanvasCenterX: "水平居中",
+      alignCanvasRight: "右对齐",
+      alignCanvasTop: "顶端对齐",
+      alignCanvasCenterY: "垂直居中",
+      alignCanvasBottom: "底端对齐",
+      showGrid: "显示对齐网格",
+      snapToGrid: "移动时吸附到网格",
+      layersShow: "显示",
+      layersHide: "隐藏",
+      layersLock: "锁定",
+      layersUnlock: "解锁",
+      layersRaise: "上移",
+      layersLower: "下移",
+      shapeAdded: "形状已添加到画布。",
+      elementLocked: "请先解锁此元素再进行编辑。",
+      saveProject: "保存项目",
+      openProject: "打开项目",
+      projectHelp: "将可编辑项目保存为 JSON，或导出为 PNG、JPG、PDF 和 SVG。",
+      projectSaved: "项目已保存。",
+      projectLoaded: "项目已打开。",
+      projectInvalid: "项目文件无效或不受支持。",
+      projectTooLarge: "项目文件过大（限制为 50 MB）。",
       templateSelected: "已选择",
       templateApplied: "模板已载入编辑器。",
       templateReset: "模板已恢复为原始设计。",
@@ -350,6 +570,7 @@
 
   const languageOrder = ["km", "en", "zh"];
   const ratios = {
+    A4: { width: 2480, height: 3508 },
     "4:5": { width: 1080, height: 1350 },
     "1:1": { width: 1080, height: 1080 },
     "9:16": { width: 1080, height: 1920 },
@@ -384,15 +605,17 @@
   const productImageLayout = { x: 35, y: 36, width: 30, height: 25 };
   const maxHistory = 30;
   const maxImageBytes = 10 * 1024 * 1024;
+  const maxProjectBytes = 50 * 1024 * 1024;
   const acceptedImageTypes = new Set(["image/png", "image/jpeg", "image/webp"]);
 
   let language = document.documentElement.lang;
   if (!languageOrder.includes(language)) language = "en";
   let categoryFilter = "all";
   let selectedTemplateId = library.templates[0].id;
-  let selectedElementId = "headline";
-  const zoomLevels = [50, 75, 100, 125, 150];
+  let selectedElementId = null;
+  const zoomLevels = [50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300, 325, 350, 375, 400];
   let zoom = 100;
+  let canvasPan = null;
   let state = null;
   let transactionSnapshot = null;
   let transactionChanged = false;
@@ -416,7 +639,9 @@
   });
 
   function getTemplate(id) {
-    const template = library.templates.find((candidate) => candidate.id === id);
+    const template = id === library.blankTemplate.id
+      ? library.blankTemplate
+      : library.templates.find((candidate) => candidate.id === id);
     if (!template) throw new Error(`Baby Artwork Studio template not found: ${id}`);
     return template;
   }
@@ -449,34 +674,42 @@
   function getTemplateFieldDefaults(template, locale) {
     const copy = template.copy[locale] || template.copy.en;
     return {
-      headline: copy.headline,
-      subtitle: copy.description,
-      eyebrow: copy.eyebrow,
-      offer: copy.offer,
-      footer: copy.footer
+      headline: copy.headline || "",
+      subtitle: copy.description || "",
+      eyebrow: copy.eyebrow || "",
+      offer: copy.offer || "",
+      footer: copy.footer || "",
+      productName: copy.productName || "",
+      discountPercent: copy.discountPercent || "",
+      originalPrice: copy.originalPrice || "",
+      promotionPrice: copy.promotionPrice || "",
+      promotionDate: copy.promotionDate || "",
+      additionalDescription: copy.additionalDescription || ""
     };
   }
 
   function createDefaultState(template, locale) {
     const defaults = getTemplateFieldDefaults(template, locale);
+    const ratio = template.ratio || "4:5";
+    const layouts = template.elementLayouts || fieldLayouts;
     const fields = {
       headline: defaults.headline,
       subtitle: defaults.subtitle,
-      productName: "",
-      discountPercent: "",
-      originalPrice: "",
-      promotionPrice: "",
-      promotionDate: "",
-      additionalDescription: "",
+      productName: defaults.productName,
+      discountPercent: defaults.discountPercent,
+      originalPrice: defaults.originalPrice,
+      promotionPrice: defaults.promotionPrice,
+      promotionDate: defaults.promotionDate,
+      additionalDescription: defaults.additionalDescription,
       eyebrow: defaults.eyebrow,
       offer: defaults.offer,
       footer: defaults.footer
     };
-    const elementsState = fieldLayouts.map((layout) => ({
-      id: layout.field,
+    const elementsState = layouts.map((layout) => ({
+      id: layout.id || layout.field,
       type: "text",
       field: layout.field,
-      name: layout.field,
+      name: layout.name || layout.field,
       text: "",
       x: layout.x,
       y: layout.y,
@@ -484,34 +717,42 @@
       height: layout.height,
       fontSize: layout.fontSize,
       fontWeight: layout.fontWeight,
-      fontFamily: "khmer",
+      fontFamily: layout.fontFamily || "khmer",
+      italic: Boolean(layout.italic),
+      underline: Boolean(layout.underline),
+      textEffect: layout.textEffect || "none",
       align: layout.align,
-      color: "",
+      color: layout.color || "",
+      ...(layout.backgroundColor ? { backgroundColor: layout.backgroundColor } : {}),
       visible: true
     }));
-    elementsState.splice(3, 0, {
-      id: "product-image",
-      type: "image",
-      name: "productImage",
-      src: template.image,
-      alt: "",
-      x: productImageLayout.x,
-      y: productImageLayout.y,
-      width: productImageLayout.width,
-      height: productImageLayout.height,
-      visible: true
-    });
+    if (template.image) {
+      elementsState.splice(3, 0, {
+        id: "product-image",
+        type: "image",
+        name: "productImage",
+        src: template.image,
+        alt: "",
+        x: productImageLayout.x,
+        y: productImageLayout.y,
+        width: productImageLayout.width,
+        height: productImageLayout.height,
+        visible: true
+      });
+    }
 
     return {
       templateId: template.id,
       layout: template.layout,
-      width: ratios["4:5"].width,
-      height: ratios["4:5"].height,
-      ratio: "4:5",
+      width: ratios[ratio].width,
+      height: ratios[ratio].height,
+      ratio,
       background: template.palette.background,
       accent: template.palette.accent,
       textColor: template.palette.text,
-      decorations: true,
+      decorations: template.decorations !== false,
+      showGrid: false,
+      snapToGrid: false,
       fields,
       editedFields: [],
       elements: elementsState
@@ -653,11 +894,13 @@
       thumbnail.style.setProperty("--template-accent", template.palette.accent);
       thumbnail.style.setProperty("--template-text", template.palette.text);
 
-      const image = document.createElement("img");
-      image.src = template.image;
-      image.alt = "";
-      image.loading = "lazy";
-      thumbnail.append(image);
+      if (template.image) {
+        const image = document.createElement("img");
+        image.src = template.image;
+        image.alt = "";
+        image.loading = "lazy";
+        thumbnail.append(image);
+      }
 
       const lines = document.createElement("span");
       lines.className = "baby-studio-template-art-lines";
@@ -683,11 +926,82 @@
 
     elements.count.textContent = String(visibleTemplates.length);
     elements.emptyState.hidden = visibleTemplates.length !== 0;
+    elements.useTemplate.disabled = !library.templates.some((template) => template.id === selectedTemplateId);
+  }
+
+  function renderLayers() {
+    elements.layerList.replaceChildren();
+    const list = document.createElement("div");
+    list.className = "baby-studio-layer-items";
+    list.setAttribute("role", "list");
+    [...state.elements].reverse().forEach((element) => {
+      const name = getCanvasElementName(element);
+      const elementText = element.type === "text" ? getTextValue(element).trim() : "";
+      const label = elementText ? `${name} · ${elementText}` : name;
+      const row = document.createElement("div");
+      row.className = "baby-studio-layer-row";
+      row.setAttribute("role", "listitem");
+
+      const select = document.createElement("button");
+      select.className = "baby-studio-layer-item";
+      select.type = "button";
+      select.dataset.layerElementId = element.id;
+      select.classList.toggle("is-hidden", element.visible === false);
+      select.setAttribute("aria-pressed", String(element.id === selectedElementId));
+      select.textContent = label;
+
+      const controls = document.createElement("div");
+      controls.className = "baby-studio-layer-controls";
+      [
+        {
+          action: "visibility",
+          label: localize(element.visible === false ? "layersShow" : "layersHide"),
+          icon: element.visible === false ? "○" : "◉",
+          pressed: element.visible !== false
+        },
+        {
+          action: "lock",
+          label: localize(element.locked ? "layersUnlock" : "layersLock"),
+          icon: element.locked ? "▣" : "□",
+          pressed: Boolean(element.locked)
+        },
+        { action: "raise", label: localize("layersRaise"), icon: "↑", disabled: state.elements.indexOf(element) === state.elements.length - 1 },
+        { action: "lower", label: localize("layersLower"), icon: "↓", disabled: state.elements.indexOf(element) === 0 }
+      ].forEach(({ action, label: actionLabel, icon, pressed, disabled }) => {
+        const actionButton = document.createElement("button");
+        actionButton.type = "button";
+        actionButton.dataset.layerAction = action;
+        actionButton.dataset.layerElementId = element.id;
+        actionButton.setAttribute("aria-label", `${actionLabel}: ${name}`);
+        if (pressed !== undefined) actionButton.setAttribute("aria-pressed", String(pressed));
+        if (disabled) actionButton.disabled = true;
+        actionButton.textContent = icon;
+        controls.append(actionButton);
+      });
+
+      row.append(select, controls);
+      list.append(row);
+    });
+    elements.layerList.append(list);
+  }
+
+  function setActiveStudioTab(tabName) {
+    const activePanel = [...elements.tabPanels].find((panel) => panel.dataset.studioPanel === tabName);
+    if (!activePanel) throw new Error(`Baby Artwork Studio panel not found: ${tabName}`);
+    elements.tabButtons.forEach((button) => {
+      const selected = button.dataset.studioTab === tabName;
+      button.classList.toggle("is-selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+    elements.tabPanels.forEach((panel) => {
+      panel.hidden = panel === activePanel ? false : true;
+    });
   }
 
   function renderCanvas() {
     canvas.render(state, selectedElementId);
     elements.canvasSize.textContent = `${state.width} × ${state.height} px`;
+    renderLayers();
   }
 
   function syncPaletteButtons() {
@@ -710,6 +1024,9 @@
     elements.accent.value = state.accent;
     elements.textColor.value = state.textColor;
     elements.decorations.checked = state.decorations;
+    elements.textFields.hidden = state.templateId === library.blankTemplate.id;
+    elements.showGrid.checked = Boolean(state.showGrid);
+    elements.snapToGrid.checked = Boolean(state.snapToGrid);
     elements.customDimensions.hidden = state.ratio !== "custom";
     elements.customWidth.value = String(state.width);
     elements.customHeight.value = String(state.height);
@@ -726,33 +1043,55 @@
     const selected = getSelectedElement();
     const isText = selected && selected.type === "text";
     const isImage = selected && selected.type === "image";
-    elements.selectedName.textContent = selected
-      ? selected.type === "image"
-        ? localize("imageElement")
-        : localize(selected.field ? fieldDefinitions.find((field) => field.key === selected.field).label : "customText")
-      : localize("emptySelection");
-    elements.selectedText.disabled = !isText || Boolean(selected.field);
+    const isShape = selected && selected.type === "shape";
+    const isLocked = Boolean(selected && selected.locked);
+    elements.textToolbar.hidden = !isText;
+    elements.shapeStyleControls.hidden = !isShape;
+    elements.selectedName.textContent = selected ? getCanvasElementName(selected) : localize("emptySelection");
+    elements.selectedText.disabled = !isText || isLocked || Boolean(selected.field);
     elements.selectedText.value = isText && !selected.field ? selected.text : "";
-    elements.fontSize.disabled = !isText;
-    elements.elementColor.disabled = !isText;
-    elements.fontFamily.disabled = !isText;
-    elements.alignment.disabled = !isText;
+    elements.fontSize.disabled = !isText || isLocked;
+    elements.fontSizeDecrease.disabled = !isText || isLocked || selected.fontSize <= 14;
+    elements.fontSizeIncrease.disabled = !isText || isLocked || selected.fontSize >= 1200;
+    elements.elementColor.disabled = !isText || isLocked;
+    elements.fontFamily.disabled = !isText || isLocked;
+    elements.fontBold.disabled = !isText || isLocked;
+    elements.fontItalic.disabled = !isText || isLocked;
+    elements.fontUnderline.disabled = !isText || isLocked;
+    elements.alignment.disabled = !isText || isLocked;
+    elements.textEffect.disabled = !isText || isLocked;
     elements.fontSize.value = isText ? String(selected.fontSize) : "72";
     elements.fontSizeValue.textContent = `${elements.fontSize.value} px`;
     elements.elementColor.value = isText ? selected.color || state.textColor : state.textColor;
     elements.fontFamily.value = isText ? selected.fontFamily || "khmer" : "khmer";
     elements.alignment.value = isText ? selected.align || "center" : "center";
+    elements.fontBold.setAttribute("aria-pressed", String(isText && selected.fontWeight >= 600));
+    elements.fontItalic.setAttribute("aria-pressed", String(Boolean(isText && selected.italic)));
+    elements.fontUnderline.setAttribute("aria-pressed", String(Boolean(isText && selected.underline)));
+    elements.textEffect.value = isText ? selected.textEffect || "none" : "none";
+    elements.shapeFill.value = isShape && selected.shapeKind !== "line" ? selected.fill || state.accent : state.accent;
+    elements.shapeStroke.value = isShape ? selected.stroke || state.textColor : state.textColor;
+    elements.shapeStrokeWidth.value = isShape ? String(selected.strokeWidth === undefined ? 2 : selected.strokeWidth) : "2";
+    elements.shapeFill.disabled = !isShape || isLocked || selected.shapeKind === "line";
+    elements.shapeStroke.disabled = !isShape || isLocked;
+    elements.shapeStrokeWidth.disabled = !isShape || isLocked;
     elements.x.value = selected ? String(Math.round(selected.x)) : "0";
     elements.y.value = selected ? String(Math.round(selected.y)) : "0";
     elements.width.value = selected ? String(Math.round(selected.width)) : "0";
     elements.height.value = selected ? String(Math.round(selected.height)) : "0";
     [elements.x, elements.y, elements.width, elements.height].forEach((input) => {
-      input.disabled = !selected;
+      input.disabled = !selected || isLocked;
     });
-    elements.duplicate.disabled = !selected;
-    elements.delete.disabled = !selected;
+    elements.duplicate.disabled = !selected || isLocked;
+    elements.delete.disabled = !selected || isLocked;
     elements.removeImage.disabled = !isImage;
+    document.querySelectorAll("[data-align-canvas]").forEach((button) => {
+      button.disabled = !selected || isLocked;
+    });
     elements.uploadButton.textContent = isImage ? localize("uploadImage") : localize("uploadImage");
+    elements.uploadButton.disabled = isImage && isLocked;
+    elements.productSelect.disabled = isImage && isLocked;
+    renderLayers();
   }
 
   function syncEditorLanguage() {
@@ -761,6 +1100,11 @@
       const key = node.dataset.editorI18n;
       if (!localeMessages[key]) throw new Error(`Baby Artwork Studio translation missing: ${key}`);
       node.textContent = localeMessages[key];
+    });
+    document.querySelectorAll("[data-editor-i18n-label]").forEach((node) => {
+      const key = node.dataset.editorI18nLabel;
+      if (!localeMessages[key]) throw new Error(`Baby Artwork Studio label translation missing: ${key}`);
+      node.setAttribute("label", localeMessages[key]);
     });
     document.querySelectorAll("[data-editor-i18n-aria]").forEach((node) => {
       const key = node.dataset.editorI18nAria;
@@ -797,6 +1141,7 @@
   function updateZoom() {
     elements.canvasZoom.style.transform = `scale(${zoom / 100})`;
     elements.zoomValue.textContent = `${zoom}%`;
+    elements.canvasArea.classList.toggle("is-pannable", zoom > 100);
     const zoomIndex = zoomLevels.indexOf(zoom);
     elements.zoomOut.disabled = zoomIndex <= 0;
     elements.zoomIn.disabled = zoomIndex >= zoomLevels.length - 1;
@@ -807,19 +1152,24 @@
     beginTransaction();
     state = createDefaultState(template, language);
     selectedTemplateId = template.id;
-    selectedElementId = "headline";
+    selectedElementId = state.elements.length ? state.elements[0].id : null;
     markTransactionChanged();
     finishTransaction();
     renderTemplates();
     renderEditor();
-    setStatus("templateApplied");
+    if (template.id === library.blankTemplate.id) {
+      setActiveStudioTab("text");
+      setStatus("blankArtworkCreated");
+    } else {
+      setStatus("templateApplied");
+    }
   }
 
   function resetTemplate() {
     const template = getTemplate(state.templateId);
     performEdit(() => {
       state = createDefaultState(template, language);
-      selectedElementId = "headline";
+      selectedElementId = state.elements.length ? state.elements[0].id : null;
     });
     setStatus("templateReset");
   }
@@ -870,8 +1220,8 @@
 
   function updateSelectedProperty(property, value) {
     const selected = getSelectedElement();
-    if (!selected) return;
-    const numericProperties = new Set(["x", "y", "width", "height", "fontSize"]);
+    if (!selected || selected.locked) return;
+    const numericProperties = new Set(["x", "y", "width", "height", "fontSize", "strokeWidth"]);
     const nextValue = numericProperties.has(property) ? Number(value) : value;
     if (numericProperties.has(property) && !Number.isFinite(nextValue)) return;
     if (property === "x") selected.x = Math.min(100 - selected.width, Math.max(0, nextValue));
@@ -905,15 +1255,24 @@
         selected.height = Math.min(100 - selected.y, Math.max(2, nextValue));
       }
     }
-    else if (property === "fontSize") selected.fontSize = Math.min(120, Math.max(14, nextValue));
+    else if (property === "fontSize") selected.fontSize = Math.min(1200, Math.max(14, nextValue));
     else if (property === "color") selected.color = value;
     else if (property === "fontFamily") selected.fontFamily = value;
+    else if (property === "bold") selected.fontWeight = value ? 700 : 400;
+    else if (property === "italic") selected.italic = Boolean(value);
+    else if (property === "underline") selected.underline = Boolean(value);
     else if (property === "align") selected.align = value;
+    else if (property === "textEffect") selected.textEffect = value;
+    else if (property === "fill") selected.fill = value;
+    else if (property === "stroke") selected.stroke = value;
+    else if (property === "strokeWidth") selected.strokeWidth = Math.min(40, Math.max(0, nextValue));
     else throw new Error(`Unknown selected-element property: ${property}`);
 
     markTransactionChanged();
     renderCanvas();
+    if (property === "fontSize") elements.fontSize.value = String(selected.fontSize);
     if (property === "fontSize") elements.fontSizeValue.textContent = `${selected.fontSize} px`;
+    syncSelectionPanel();
     if (["x", "y", "width", "height"].includes(property)) {
       elements.x.value = String(Math.round(selected.x));
       elements.y.value = String(Math.round(selected.y));
@@ -928,6 +1287,7 @@
       setStatus("noSelectedElement");
       return;
     }
+    if (selected.locked) return;
     performEdit(() => {
       const duplicate = {
         ...selected,
@@ -945,13 +1305,115 @@
     });
   }
 
+  function addText() {
+    performEdit(() => {
+      const id = window.crypto && typeof window.crypto.randomUUID === "function"
+        ? window.crypto.randomUUID()
+        : `studio-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      state.elements.push({
+        id,
+        type: "text",
+        name: "customText",
+        field: null,
+        text: localize("newText"),
+        x: 20,
+        y: 38,
+        width: 60,
+        height: 14,
+        fontSize: 100,
+        fontWeight: 700,
+        fontFamily: "khmer",
+        italic: false,
+        underline: false,
+        textEffect: "none",
+        align: "center",
+        color: state.textColor,
+        visible: true
+      });
+      selectedElementId = id;
+    });
+    setActiveStudioTab("text");
+    elements.selectedText.focus();
+    elements.selectedText.select();
+    setStatus("textAdded");
+  }
+
+  function addShape(shapeKind) {
+    if (!["rect", "ellipse", "line"].includes(shapeKind)) {
+      throw new Error(`Unknown Baby Artwork shape: ${shapeKind}`);
+    }
+    const id = window.crypto && typeof window.crypto.randomUUID === "function"
+      ? window.crypto.randomUUID()
+      : `studio-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    performEdit(() => {
+      state.elements.push({
+        id,
+        type: "shape",
+        shapeKind,
+        name: `shape${shapeKind[0].toUpperCase()}${shapeKind.slice(1)}`,
+        x: shapeKind === "line" ? 25 : 35,
+        y: shapeKind === "line" ? 30 : 35,
+        width: shapeKind === "line" ? 50 : 30,
+        height: shapeKind === "line" ? 30 : 20,
+        fill: shapeKind === "line" ? "none" : state.accent,
+        stroke: state.textColor,
+        strokeWidth: 2,
+        visible: true,
+        locked: false
+      });
+      selectedElementId = id;
+    });
+    setActiveStudioTab("elements");
+    setStatus("shapeAdded");
+  }
+
+  function setLayerVisibility(id) {
+    const element = getElement(id);
+    if (!element) return;
+    performEdit(() => {
+      element.visible = element.visible === false;
+    });
+  }
+
+  function setLayerLock(id) {
+    const element = getElement(id);
+    if (!element) return;
+    performEdit(() => {
+      element.locked = !element.locked;
+    });
+  }
+
+  function moveLayer(id, direction) {
+    const index = state.elements.findIndex((element) => element.id === id);
+    const nextIndex = index + direction;
+    if (index < 0 || nextIndex < 0 || nextIndex >= state.elements.length) return;
+    performEdit(() => {
+      const [element] = state.elements.splice(index, 1);
+      state.elements.splice(nextIndex, 0, element);
+    });
+  }
+
+  function alignSelectedToCanvas(alignment) {
+    const selected = getSelectedElement();
+    if (!selected || selected.locked) return;
+    performEdit(() => {
+      if (alignment === "left") selected.x = 0;
+      else if (alignment === "center-x") selected.x = (100 - selected.width) / 2;
+      else if (alignment === "right") selected.x = 100 - selected.width;
+      else if (alignment === "top") selected.y = 0;
+      else if (alignment === "center-y") selected.y = (100 - selected.height) / 2;
+      else if (alignment === "bottom") selected.y = 100 - selected.height;
+      else throw new Error(`Unknown canvas alignment: ${alignment}`);
+    });
+  }
+
   function deleteSelectedElement(removeImage = false) {
     const selected = getSelectedElement();
     if (!selected) {
       setStatus("noSelectedElement");
       return;
     }
-    if (removeImage && selected.type !== "image") return;
+    if (selected.locked || (removeImage && selected.type !== "image")) return;
     performEdit(() => {
       if (selected.field) selected.visible = false;
       else state.elements = state.elements.filter((element) => element.id !== selected.id);
@@ -965,6 +1427,10 @@
     const target = selected && selected.type === "image"
       ? selected
       : state.elements.find((element) => element.type === "image");
+    if (target && target.locked) {
+      setStatus("elementLocked");
+      return;
+    }
     performEdit(() => {
       if (target) {
         target.src = source;
@@ -1036,6 +1502,7 @@
       node.removeAttribute("id");
     });
     preview.querySelectorAll(".baby-studio-canvas-resize-handle").forEach((node) => node.remove());
+    preview.querySelectorAll(".baby-studio-grid-overlay").forEach((node) => node.remove());
     elements.previewMount.append(preview);
     elements.previewDialog.showModal();
     fitPreviewToDialog();
@@ -1104,7 +1571,7 @@
   function normalizedExportFilename() {
     return elements.exportFilename.value
       .trim()
-      .replace(/\.(png|jpe?g|pdf)$/i, "")
+      .replace(/\.(png|jpe?g|pdf|svg)$/i, "")
       .replace(/[<>:"\/\\|?*\u0000-\u001f]/g, "-")
       .replace(/[. ]+$/g, "")
       .slice(0, 100)
@@ -1147,6 +1614,10 @@
         poster: elements.poster,
         width: state.width,
         height: state.height,
+        state,
+        pdfPageSize: state.ratio === "A4"
+          ? { width: 210 * 72 / 25.4, height: 297 * 72 / 25.4 }
+          : null,
         format,
         quality: Number(elements.exportQuality.value) / 100,
         transparent: format === "png" && elements.exportTransparent.checked,
@@ -1175,6 +1646,218 @@
     }
   }
 
+  function isProjectColor(value, allowEmpty = false) {
+    return (allowEmpty && value === "") || (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value));
+  }
+
+  function normalizeProject(project) {
+    if (!project || typeof project !== "object" || project.format !== "baby-artwork-studio" || project.version !== 1) {
+      throw new Error("Unsupported artwork project.");
+    }
+    const source = project.state;
+    if (!source || typeof source !== "object" || !Array.isArray(source.elements) || source.elements.length > 500) {
+      throw new Error("Invalid artwork project state.");
+    }
+    const templateIds = [...library.templates, library.blankTemplate].map((template) => template.id);
+    const template = templateIds.includes(source.templateId) ? getTemplate(source.templateId) : library.blankTemplate;
+    const validFieldKeys = new Set(fieldDefinitions.map((field) => field.key));
+    const fields = getTemplateFieldDefaults(template, language);
+    if (source.fields && typeof source.fields === "object" && !Array.isArray(source.fields)) {
+      Object.entries(source.fields).forEach(([key, value]) => {
+        if (!validFieldKeys.has(key) || typeof value !== "string" || value.length > 160) {
+          throw new Error("Invalid project text fields.");
+        }
+        fields[key] = value;
+      });
+    }
+
+    const width = Number(source.width);
+    const height = Number(source.height);
+    if (!Number.isInteger(width) || width < 100 || width > 4096 || !Number.isInteger(height) || height < 100 || height > 4096) {
+      throw new Error("Invalid project canvas size.");
+    }
+    if (!isProjectColor(source.background) || !isProjectColor(source.accent) || !isProjectColor(source.textColor)) {
+      throw new Error("Invalid project colors.");
+    }
+
+    const ids = new Set();
+    const knownFontFamilies = new Set([...elements.fontFamily.options].map((option) => option.value));
+    const normalizedElements = source.elements.map((element) => {
+      if (!element || typeof element !== "object" || typeof element.id !== "string" || !element.id || element.id.length > 120 || ids.has(element.id)) {
+        throw new Error("Invalid project element identifier.");
+      }
+      ids.add(element.id);
+      const geometry = ["x", "y", "width", "height"].map((key) => Number(element[key]));
+      const [x, y, elementWidth, elementHeight] = geometry;
+      if (geometry.some((value) => !Number.isFinite(value)) || x < 0 || y < 0 || elementWidth <= 0 || elementHeight <= 0
+        || x + elementWidth > 100 || y + elementHeight > 100) {
+        throw new Error("Invalid project element geometry.");
+      }
+      const base = {
+        id: element.id,
+        type: element.type,
+        x,
+        y,
+        width: elementWidth,
+        height: elementHeight,
+        visible: element.visible !== false,
+        locked: Boolean(element.locked)
+      };
+
+      if (element.type === "shape") {
+        const validShapeFill = element.shapeKind === "line" && element.fill === "none"
+          || isProjectColor(element.fill);
+        if (!["rect", "ellipse", "line"].includes(element.shapeKind)
+          || !validShapeFill
+          || !isProjectColor(element.stroke)
+          || !Number.isFinite(Number(element.strokeWidth))
+          || Number(element.strokeWidth) < 0 || Number(element.strokeWidth) > 40) {
+          throw new Error("Invalid project shape.");
+        }
+        return {
+          ...base,
+          type: "shape",
+          shapeKind: element.shapeKind,
+          fill: element.fill,
+          stroke: element.stroke,
+          strokeWidth: Number(element.strokeWidth),
+          name: `shape${element.shapeKind[0].toUpperCase()}${element.shapeKind.slice(1)}`
+        };
+      }
+
+      if (element.type === "image") {
+        const validDataImage = typeof element.src === "string"
+          && /^data:image\/(?:png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(element.src);
+        const validSampleSources = new Set([...elements.productSelect.options].map((option) => option.value).filter(Boolean));
+        const validSampleImage = validSampleSources.has(element.src);
+        if (!validDataImage && !validSampleImage) throw new Error("Invalid project image source.");
+        if (typeof element.alt !== "string" || element.alt.length > 240) throw new Error("Invalid project image description.");
+        const aspectRatio = element.aspectRatio === undefined ? undefined : Number(element.aspectRatio);
+        if (aspectRatio !== undefined && (!Number.isFinite(aspectRatio) || aspectRatio <= 0 || aspectRatio > 1000)) {
+          throw new Error("Invalid project image ratio.");
+        }
+        return {
+          ...base,
+          type: "image",
+          name: "productImage",
+          src: element.src,
+          alt: element.alt,
+          ...(aspectRatio === undefined ? {} : { aspectRatio })
+        };
+      }
+
+      if (element.type === "text") {
+        if (typeof element.text !== "string" || element.text.length > 160
+          || (element.field !== undefined && element.field !== null && !validFieldKeys.has(element.field))
+          || !Number.isFinite(Number(element.fontSize)) || Number(element.fontSize) < 14 || Number(element.fontSize) > 1200
+          || !Number.isFinite(Number(element.fontWeight)) || Number(element.fontWeight) < 100 || Number(element.fontWeight) > 900
+          || !isProjectColor(element.color, true)
+          || (element.backgroundColor !== undefined
+            && element.backgroundColor !== "transparent"
+            && !isProjectColor(element.backgroundColor))
+          || !knownFontFamilies.has(element.fontFamily || "khmer")
+          || !["left", "center", "right"].includes(element.align)
+          || !["none", "shadow", "outline", "glow"].includes(element.textEffect || "none")) {
+          throw new Error("Invalid project text element.");
+        }
+        return {
+          ...base,
+          type: "text",
+          name: element.name || (element.field || "customText"),
+          field: element.field || null,
+          text: element.text,
+          fontSize: Number(element.fontSize),
+          fontWeight: Number(element.fontWeight),
+          fontFamily: element.fontFamily || "khmer",
+          italic: Boolean(element.italic),
+          underline: Boolean(element.underline),
+          textEffect: element.textEffect || "none",
+          align: element.align,
+          color: element.color,
+          ...(element.backgroundColor ? { backgroundColor: element.backgroundColor } : {})
+        };
+      }
+
+      throw new Error("Unsupported project element type.");
+    });
+
+    const ratio = [...Object.keys(ratios), "custom"].includes(source.ratio) ? source.ratio : "custom";
+    const editedFields = Array.isArray(source.editedFields)
+      ? [...new Set(source.editedFields.filter((field) => validFieldKeys.has(field)))]
+      : [];
+    return {
+      templateId: template.id,
+      layout: template.layout,
+      width,
+      height,
+      ratio,
+      background: source.background,
+      accent: source.accent,
+      textColor: source.textColor,
+      decorations: source.decorations !== false,
+      showGrid: Boolean(source.showGrid),
+      snapToGrid: Boolean(source.snapToGrid),
+      fields,
+      editedFields,
+      elements: normalizedElements
+    };
+  }
+
+  function saveProject() {
+    const project = {
+      format: "baby-artwork-studio",
+      version: 1,
+      state: cloneState(state)
+    };
+    const blob = new Blob([JSON.stringify(project, null, 2)], { type: "application/json" });
+    const basename = normalizedExportFilename() || "baby-artwork";
+    downloadBlob(blob, `${basename}.babyartwork.json`);
+    setStatus("projectSaved");
+  }
+
+  function handleProjectFile() {
+    const file = elements.projectFile.files && elements.projectFile.files[0];
+    elements.projectFile.value = "";
+    if (!file) return;
+    if (file.size > maxProjectBytes) {
+      setStatus("projectTooLarge");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.addEventListener("error", () => setStatus("projectInvalid"), { once: true });
+    reader.addEventListener("load", () => {
+      if (typeof reader.result !== "string") {
+        setStatus("projectInvalid");
+        return;
+      }
+      let parsedProject;
+      try {
+        parsedProject = JSON.parse(reader.result);
+      } catch {
+        setStatus("projectInvalid");
+        return;
+      }
+      let importedState;
+      try {
+        importedState = normalizeProject(parsedProject);
+      } catch (error) {
+        console.error("Baby Artwork project validation failed:", error);
+        setStatus("projectInvalid");
+        return;
+      }
+      performEdit(() => {
+        state = importedState;
+        selectedTemplateId = state.templateId;
+        const topVisibleElement = [...state.elements].reverse().find((element) => element.visible !== false);
+        selectedElementId = topVisibleElement ? topVisibleElement.id : null;
+      });
+      renderTemplates();
+      setStatus("projectLoaded");
+    }, { once: true });
+    reader.readAsText(file);
+  }
+
   function updateUneditedFieldsForLanguage() {
     const defaults = getTemplateFieldDefaults(getTemplate(state.templateId), language);
     Object.entries(defaults).forEach(([field, value]) => {
@@ -1185,9 +1868,34 @@
 
   renderFieldControls();
   state = createDefaultState(getTemplate(selectedTemplateId), language);
+  selectedElementId = state.elements.length ? state.elements[0].id : null;
   renderEditor();
   syncEditorLanguage();
   renderTemplates();
+
+  elements.tabButtons.forEach((button) => {
+    button.addEventListener("click", () => setActiveStudioTab(button.dataset.studioTab));
+  });
+  elements.layerList.addEventListener("click", (event) => {
+    const actionButton = event.target.closest("button[data-layer-action]");
+    if (actionButton && elements.layerList.contains(actionButton)) {
+      const { layerElementId: id, layerAction: action } = actionButton.dataset;
+      if (action === "visibility") setLayerVisibility(id);
+      else if (action === "lock") setLayerLock(id);
+      else if (action === "raise") moveLayer(id, 1);
+      else if (action === "lower") moveLayer(id, -1);
+      else throw new Error(`Unknown layer action: ${action}`);
+      return;
+    }
+    const button = event.target.closest("button[data-layer-element-id]");
+    if (button && elements.layerList.contains(button)) canvas.selectElement(button.dataset.layerElementId);
+  });
+  document.querySelectorAll("[data-add-shape]").forEach((button) => {
+    button.addEventListener("click", () => addShape(button.dataset.addShape));
+  });
+  document.querySelectorAll("[data-align-canvas]").forEach((button) => {
+    button.addEventListener("click", () => alignSelectedToCanvas(button.dataset.alignCanvas));
+  });
 
   document.querySelectorAll("[data-template-category]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -1209,10 +1917,15 @@
     renderTemplates();
     setStatus("templateSelected");
   });
+  elements.newArtwork.addEventListener("click", () => applyTemplate(library.blankTemplate));
+  elements.addText.addEventListener("click", addText);
   elements.useTemplate.addEventListener("click", () => applyTemplate(getTemplate(selectedTemplateId)));
   elements.undo.addEventListener("click", undo);
   elements.redo.addEventListener("click", redo);
   elements.reset.addEventListener("click", resetTemplate);
+  elements.saveProject.addEventListener("click", saveProject);
+  elements.openProject.addEventListener("click", () => elements.projectFile.click());
+  elements.projectFile.addEventListener("change", handleProjectFile);
   elements.preview.addEventListener("click", showPreview);
   elements.download.addEventListener("click", openExportSettings);
   elements.closePreview.addEventListener("click", () => elements.previewDialog.close());
@@ -1239,14 +1952,90 @@
   window.addEventListener("resize", () => requestAnimationFrame(fitPreviewToDialog));
   elements.zoomOut.addEventListener("click", () => setZoom(-1));
   elements.zoomIn.addEventListener("click", () => setZoom(1));
+  let wheelZoomDelta = 0;
+  elements.canvasArea.addEventListener("wheel", (event) => {
+    if (!event.ctrlKey || event.deltaY === 0) return;
+    event.preventDefault();
+    const direction = event.deltaY < 0 ? 1 : -1;
+    const zoomIndex = zoomLevels.indexOf(zoom);
+    if ((direction < 0 && zoomIndex === 0) || (direction > 0 && zoomIndex === zoomLevels.length - 1)) {
+      wheelZoomDelta = 0;
+      return;
+    }
+
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? elements.canvasArea.clientHeight : 1);
+    if (wheelZoomDelta && Math.sign(delta) !== Math.sign(wheelZoomDelta)) wheelZoomDelta = 0;
+    wheelZoomDelta += delta;
+    if (Math.abs(wheelZoomDelta) < 40) return;
+    wheelZoomDelta = 0;
+    setZoom(direction);
+  }, { passive: false });
+  elements.canvasArea.addEventListener("pointerdown", (event) => {
+    if (zoom <= 100 || event.button !== 0 || event.target.closest("[data-element-id]")) return;
+    canvasPan = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      scrollLeft: elements.canvasArea.scrollLeft,
+      scrollTop: elements.canvasArea.scrollTop
+    };
+    elements.canvasArea.setPointerCapture(event.pointerId);
+    elements.canvasArea.classList.add("is-panning");
+    event.preventDefault();
+  });
+  elements.canvasArea.addEventListener("pointermove", (event) => {
+    if (!canvasPan || event.pointerId !== canvasPan.pointerId) return;
+    elements.canvasArea.scrollLeft = canvasPan.scrollLeft - (event.clientX - canvasPan.startX);
+    elements.canvasArea.scrollTop = canvasPan.scrollTop - (event.clientY - canvasPan.startY);
+  });
+  function finishCanvasPan(event) {
+    if (!canvasPan || event.pointerId !== canvasPan.pointerId) return;
+    canvasPan = null;
+    elements.canvasArea.classList.remove("is-panning");
+    if (elements.canvasArea.hasPointerCapture(event.pointerId)) {
+      elements.canvasArea.releasePointerCapture(event.pointerId);
+    }
+  }
+  elements.canvasArea.addEventListener("pointerup", finishCanvasPan);
+  elements.canvasArea.addEventListener("pointercancel", finishCanvasPan);
+  elements.canvasArea.addEventListener("lostpointercapture", finishCanvasPan);
+  function toggleStudioPanel(panel, button, hiddenClass) {
+    const expanded = button.getAttribute("aria-expanded") === "true";
+    panel.hidden = expanded;
+    elements.layout.classList.toggle(hiddenClass, expanded);
+    button.setAttribute("aria-expanded", String(!expanded));
+  }
+  elements.toggleTemplatesPanel.addEventListener("click", () => {
+    toggleStudioPanel(elements.editorSidebar, elements.toggleTemplatesPanel, "is-templates-panel-hidden");
+  });
+  elements.togglePropertiesPanel.addEventListener("click", () => {
+    toggleStudioPanel(elements.propertiesPanel, elements.togglePropertiesPanel, "is-properties-panel-hidden");
+  });
 
   elements.root.addEventListener("keydown", (event) => {
     if (event.target.closest("input, textarea, select, button")) return;
-    if (event.key === "Delete" || event.key === "Backspace") {
+    const modifier = event.ctrlKey || event.metaKey;
+    const key = event.key.toLowerCase();
+    if (modifier && key === "s") {
+      saveProject();
+      event.preventDefault();
+    } else if (modifier && key === "o") {
+      elements.projectFile.click();
+      event.preventDefault();
+    } else if (modifier && key === "z" && event.shiftKey) {
+      redo();
+      event.preventDefault();
+    } else if (modifier && key === "z") {
+      undo();
+      event.preventDefault();
+    } else if (modifier && key === "y") {
+      redo();
+      event.preventDefault();
+    } else if (event.key === "Delete" || event.key === "Backspace") {
       if (!getSelectedElement()) return;
       deleteSelectedElement();
       event.preventDefault();
-    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "d") {
+    } else if (modifier && key === "d") {
       duplicateElement();
       event.preventDefault();
     }
@@ -1321,6 +2110,12 @@
   elements.decorations.addEventListener("change", () => performEdit(() => {
     state.decorations = elements.decorations.checked;
   }));
+  elements.showGrid.addEventListener("change", () => performEdit(() => {
+    state.showGrid = elements.showGrid.checked;
+  }));
+  elements.snapToGrid.addEventListener("change", () => performEdit(() => {
+    state.snapToGrid = elements.snapToGrid.checked;
+  }));
   elements.productSelect.addEventListener("change", () => {
     const source = elements.productSelect.value;
     if (!source) return;
@@ -1328,6 +2123,11 @@
     const target = selected && selected.type === "image"
       ? selected
       : state.elements.find((element) => element.type === "image");
+    if (target && target.locked) {
+      elements.productSelect.value = target.src;
+      setStatus("elementLocked");
+      return;
+    }
     performEdit(() => {
       if (target) {
         target.src = source;
@@ -1370,11 +2170,18 @@
     renderCanvas();
   });
 
+  elements.fontSize.addEventListener("focus", beginTransaction);
+  elements.fontSize.addEventListener("blur", finishTransaction);
+  elements.fontSize.addEventListener("change", () => updateSelectedProperty("fontSize", elements.fontSize.value));
+
   const selectedPropertyControls = [
-    [elements.fontSize, "fontSize"],
     [elements.elementColor, "color"],
+    [elements.shapeFill, "fill"],
+    [elements.shapeStroke, "stroke"],
+    [elements.shapeStrokeWidth, "strokeWidth"],
     [elements.fontFamily, "fontFamily"],
     [elements.alignment, "align"],
+    [elements.textEffect, "textEffect"],
     [elements.x, "x"],
     [elements.y, "y"],
     [elements.width, "width"],
@@ -1384,6 +2191,33 @@
     input.addEventListener("focus", beginTransaction);
     input.addEventListener("blur", finishTransaction);
     input.addEventListener("input", () => updateSelectedProperty(property, input.value));
+  });
+  function applyToolbarProperty(property, value) {
+    finishTransaction();
+    beginTransaction();
+    updateSelectedProperty(property, value);
+    finishTransaction();
+  }
+
+  elements.fontSizeDecrease.addEventListener("click", () => {
+    const selected = getSelectedElement();
+    if (selected && selected.type === "text") applyToolbarProperty("fontSize", selected.fontSize - 1);
+  });
+  elements.fontSizeIncrease.addEventListener("click", () => {
+    const selected = getSelectedElement();
+    if (selected && selected.type === "text") applyToolbarProperty("fontSize", selected.fontSize + 1);
+  });
+  elements.fontBold.addEventListener("click", () => {
+    const selected = getSelectedElement();
+    if (selected && selected.type === "text") applyToolbarProperty("bold", selected.fontWeight < 600);
+  });
+  elements.fontItalic.addEventListener("click", () => {
+    const selected = getSelectedElement();
+    if (selected && selected.type === "text") applyToolbarProperty("italic", !selected.italic);
+  });
+  elements.fontUnderline.addEventListener("click", () => {
+    const selected = getSelectedElement();
+    if (selected && selected.type === "text") applyToolbarProperty("underline", !selected.underline);
   });
 
   window.addEventListener("baby-artwork-language-change", (event) => {

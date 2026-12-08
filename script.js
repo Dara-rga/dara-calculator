@@ -41,6 +41,10 @@ const brandName = document.getElementById("brandName");
 const calculatorLayout = document.querySelector(".calculator");
 const functionToolbar = document.getElementById("functionToolbar");
 const mobileMenuToggle = document.getElementById("mobileMenuToggle");
+const mobileAppNavigation = document.getElementById("mobileAppNavigation");
+const mobileHomeActions = document.querySelectorAll("[data-mobile-home-action]");
+let activeMobileNavigation = "home";
+let mobileNavigationBeforeProfile = "home";
 const sidebarCollapseToggle = document.getElementById("sidebarCollapseToggle");
 const sidebarUserSection = document.getElementById("sidebarUserSection");
 const sidebarUserButton = document.getElementById("sidebarUserButton");
@@ -1518,6 +1522,20 @@ const translations = {
     enableLightMode: "បើករបៀបភ្លឺ",
     openMenu: "បើកម៉ឺនុយ",
     closeMenu: "បិទម៉ឺនុយ",
+    mobileNavLabel: "រុករកកម្មវិធី",
+    mobileNavHome: "ទំព័រដើម",
+    mobileNavScan: "ស្កេន",
+    mobileNavInventory: "ឥវ៉ាន់",
+    mobileNavReports: "របាយការណ៍",
+    mobileNavProfile: "គណនី",
+    mobileHomeEyebrow: "DRAGON · BUSINESS TOOLS",
+    mobileHomeTitle: "គ្រប់គ្រងការលក់ និងឥវ៉ាន់",
+    mobileHomeDescription: "គណនា ស្វែងរកកូដ និងតាមដានរបាយការណ៍ឥវ៉ាន់ពីកន្លែងតែមួយ។",
+    mobileHomeQuickActions: "ចូលប្រើរហ័ស",
+    mobileHomeScanAction: "ស្កេន Barcode",
+    mobileHomeInventoryAction: "ស្វែងរកឥវ៉ាន់",
+    mobileHomeReportsAction: "របាយការណ៍",
+    mobileHomeCalculatorAction: "ម៉ាស៊ីនគណនា",
     hideMenu: "លាក់ម៉ឺនុយ",
     showMenu: "បង្ហាញម៉ឺនុយ",
     normalUserLabel: "អ្នកប្រើធម្មតា",
@@ -1631,12 +1649,27 @@ const translations = {
     babyStudioSearchPlaceholder: "ស្វែងរកតាមឈ្មោះ ឬប្រភេទ",
     babyStudioCategoryAll: "ទាំងអស់",
     babyStudioCategoryDiscount: "បញ្ចុះតម្លៃ",
-    babyStudioCategoryBogo: "ទិញ ១ ថែម ១",
+    babyStudioCategoryBogo: "ទិញ ២ ថែម ១",
+    babyStudioCategoryPrice: "តម្លៃទំនិញ",
     babyStudioCategorySpecialOffer: "ការផ្តល់ជូនពិសេស",
     babyStudioCategoryNewArrival: "ទំនិញថ្មី",
     babyStudioCategoryClearance: "បញ្ចុះតម្លៃស្តុកចុងក្រោយ",
     babyStudioCategoryFlash: "ប្រូម៉ូសិនរយៈពេលខ្លី",
     babyStudioCategoryBundle: "ឈុតផលិតផលពិសេស",
+    babyStudioCategoryBranding: "អត្តសញ្ញាណម៉ាក",
+    babyStudioTools: "ឧបករណ៍ Studio",
+    babyStudioTabTemplates: "Templates",
+    babyStudioTabElements: "Elements",
+    babyStudioTabText: "អត្ថបទ",
+    babyStudioTabUploads: "បង្ហោះ",
+    babyStudioTabTools: "ឧបករណ៍",
+    babyStudioTabApps: "កម្មវិធី",
+    babyStudioElementsDescription: "ជ្រើសរើស និងរៀបចំ Element លើផ្ទាំង",
+    babyStudioTextDescription: "បន្ថែមអត្ថបទថ្មី ឬកែអត្ថបទក្នុង Template",
+    babyStudioUploadsDescription: "បន្ថែម ឬជ្រើសរើសរូបភាពផលិតផល",
+    babyStudioToolsDescription: "ទំហំ និងពណ៌ផ្ទាំងរចនា",
+    babyStudioAppsDescription: "មើលជាមុន និងនាំចេញការរចនា",
+    babyStudioAppsHelp: "ទាញយកជា PNG, JPG ឬ PDF បាន។",
     babyStudioNoTemplates: "រកមិនឃើញ Template ដែលត្រូវគ្នាទេ។",
     babyStudioUseTemplate: "ប្រើ Template នេះ",
     babyStudioTemplateApplied: "បានបើក Template សម្រាប់កែសម្រួល។",
@@ -1694,7 +1727,7 @@ const translations = {
     babyStudioLayerBackground: "ផ្ទៃខាងក្រោយ",
     babyStudioLayerTitle: "ចំណងជើង",
     babyStudioLayerOffer: "ស្លាកប្រូម៉ូសិន",
-    babyStudioActionsComingSoon: "អាចមើលជាមុន និងនាំចេញជា PNG, JPG ឬ PDF បាន។",
+    babyStudioActionsComingSoon: "អាចបន្ថែម និងរៀបចំរាងវ៉ិចទ័រ រក្សាទុក Project និងនាំចេញជា SVG បាន។",
     stockWithdrawalsEyebrow: "ស្តុក",
     stockWithdrawalsTitle: "កំណត់ត្រាដកឥវ៉ាន់",
     stockWithdrawalsMenuTitle: "កត់ត្រាដកឥវ៉ាន់",
@@ -2147,6 +2180,20 @@ const translations = {
     enableLightMode: "Enable light mode",
     openMenu: "Open menu",
     closeMenu: "Close menu",
+    mobileNavLabel: "App navigation",
+    mobileNavHome: "Home",
+    mobileNavScan: "Scan",
+    mobileNavInventory: "Inventory",
+    mobileNavReports: "Reports",
+    mobileNavProfile: "Profile",
+    mobileHomeEyebrow: "DRAGON · BUSINESS TOOLS",
+    mobileHomeTitle: "Manage sales and inventory",
+    mobileHomeDescription: "Calculate, look up items, and review inventory reports in one place.",
+    mobileHomeQuickActions: "Quick access",
+    mobileHomeScanAction: "Scan barcode",
+    mobileHomeInventoryAction: "Find an item",
+    mobileHomeReportsAction: "Reports",
+    mobileHomeCalculatorAction: "Calculators",
     hideMenu: "Hide menu",
     showMenu: "Show menu",
     normalUserLabel: "Regular user",
@@ -2260,12 +2307,27 @@ const translations = {
     babyStudioSearchPlaceholder: "Search by template name or category",
     babyStudioCategoryAll: "All",
     babyStudioCategoryDiscount: "Discount Sale",
-    babyStudioCategoryBogo: "Buy 1 Get 1 Free",
+    babyStudioCategoryBogo: "Buy 2 Get 1",
+    babyStudioCategoryPrice: "Price",
     babyStudioCategorySpecialOffer: "Special Offer",
     babyStudioCategoryNewArrival: "New Arrival",
     babyStudioCategoryClearance: "Clearance Sale",
     babyStudioCategoryFlash: "Flash Sale",
     babyStudioCategoryBundle: "Special Bundle",
+    babyStudioCategoryBranding: "Brand identity",
+    babyStudioTools: "Studio tools",
+    babyStudioTabTemplates: "Templates",
+    babyStudioTabElements: "Elements",
+    babyStudioTabText: "Text",
+    babyStudioTabUploads: "Uploads",
+    babyStudioTabTools: "Tools",
+    babyStudioTabApps: "Apps",
+    babyStudioElementsDescription: "Select and manage canvas elements",
+    babyStudioTextDescription: "Add new text or edit the current template text",
+    babyStudioUploadsDescription: "Add or choose a product image",
+    babyStudioToolsDescription: "Canvas size and colors",
+    babyStudioAppsDescription: "Preview and export your design",
+    babyStudioAppsHelp: "Export your artwork as PNG, JPG, or PDF.",
     babyStudioNoTemplates: "No templates match your search.",
     babyStudioUseTemplate: "Use This Template",
     babyStudioTemplateApplied: "Template loaded into the editor.",
@@ -2323,7 +2385,7 @@ const translations = {
     babyStudioLayerBackground: "Background",
     babyStudioLayerTitle: "Headline",
     babyStudioLayerOffer: "Promotion badge",
-    babyStudioActionsComingSoon: "Preview and PNG, JPG, and PDF export are ready.",
+    babyStudioActionsComingSoon: "Add and arrange vector shapes, save projects, and export SVG artwork.",
     stockWithdrawalsEyebrow: "INVENTORY",
     stockWithdrawalsTitle: "Stock withdrawal log",
     stockWithdrawalsMenuTitle: "Stock withdrawal log",
@@ -2776,6 +2838,20 @@ const translations = {
     enableLightMode: "启用浅色模式",
     openMenu: "打开菜单",
     closeMenu: "关闭菜单",
+    mobileNavLabel: "应用导航",
+    mobileNavHome: "首页",
+    mobileNavScan: "扫描",
+    mobileNavInventory: "库存",
+    mobileNavReports: "报表",
+    mobileNavProfile: "账户",
+    mobileHomeEyebrow: "DRAGON · BUSINESS TOOLS",
+    mobileHomeTitle: "管理销售和库存",
+    mobileHomeDescription: "在一个地方完成计算、商品查询和库存报表查看。",
+    mobileHomeQuickActions: "快捷入口",
+    mobileHomeScanAction: "扫描条码",
+    mobileHomeInventoryAction: "查找商品",
+    mobileHomeReportsAction: "报表",
+    mobileHomeCalculatorAction: "计算器",
     hideMenu: "隐藏菜单",
     showMenu: "显示菜单",
     normalUserLabel: "普通用户",
@@ -2889,12 +2965,27 @@ const translations = {
     babyStudioSearchPlaceholder: "按模板名称或类别搜索",
     babyStudioCategoryAll: "全部",
     babyStudioCategoryDiscount: "折扣促销",
-    babyStudioCategoryBogo: "买一送一",
+    babyStudioCategoryBogo: "买二送一",
+    babyStudioCategoryPrice: "商品价格",
     babyStudioCategorySpecialOffer: "特别优惠",
     babyStudioCategoryNewArrival: "新品上市",
     babyStudioCategoryClearance: "清仓特卖",
     babyStudioCategoryFlash: "限时抢购",
     babyStudioCategoryBundle: "超值组合",
+    babyStudioCategoryBranding: "品牌形象",
+    babyStudioTools: "工作室工具",
+    babyStudioTabTemplates: "模板",
+    babyStudioTabElements: "元素",
+    babyStudioTabText: "文字",
+    babyStudioTabUploads: "上传",
+    babyStudioTabTools: "工具",
+    babyStudioTabApps: "应用",
+    babyStudioElementsDescription: "选择并管理画布元素",
+    babyStudioTextDescription: "添加新文字或编辑当前模板文字",
+    babyStudioUploadsDescription: "添加或选择商品图片",
+    babyStudioToolsDescription: "画布尺寸和颜色",
+    babyStudioAppsDescription: "预览并导出设计",
+    babyStudioAppsHelp: "可导出为 PNG、JPG 或 PDF。",
     babyStudioNoTemplates: "没有找到符合搜索条件的模板。",
     babyStudioUseTemplate: "使用此模板",
     babyStudioTemplateApplied: "模板已载入编辑器。",
@@ -2952,7 +3043,7 @@ const translations = {
     babyStudioLayerBackground: "背景",
     babyStudioLayerTitle: "标题",
     babyStudioLayerOffer: "促销标签",
-    babyStudioActionsComingSoon: "现可预览并导出为 PNG、JPG 或 PDF。",
+    babyStudioActionsComingSoon: "可添加和排列矢量形状、保存项目并导出 SVG 作品。",
     stockWithdrawalsEyebrow: "库存",
     stockWithdrawalsTitle: "库存出库记录",
     stockWithdrawalsMenuTitle: "库存出库记录",
@@ -4450,9 +4541,48 @@ function setMobileMenuOpen(isOpen) {
   mobileMenuToggle.setAttribute("aria-label", translate(labelKey));
 }
 
+function setMobileNavigation(selectedSection) {
+  activeMobileNavigation = selectedSection;
+  mobileAppNavigation.querySelectorAll("[data-mobile-nav]").forEach((button) => {
+    const selected = button.dataset.mobileNav === selectedSection;
+    button.classList.toggle("is-active", selected);
+    if (selected) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+}
+
+function navigateMobileSection(section) {
+  setMobileMenuOpen(false);
+  if (section === "home") {
+    selectTool(calculateTab);
+    clearSelectedCalculator();
+  } else if (section === "scan") {
+    openInventoryReports(inventoryReportsButton);
+    setMobileNavigation("scan");
+    scanInventoryBarcodeButton.click();
+  } else if (section === "inventory") {
+    openInventoryCatalog(inventoryCatalogMenuItem);
+  } else if (section === "reports") {
+    openInventoryReports(inventoryReportsMenuItem);
+  } else if (section === "apps") {
+    selectTool(appsTab);
+    showAppChoices();
+  } else if (section === "calculator") {
+    openCalculatorChooser();
+  }
+}
+
 function setSidebarUserMenuOpen(isOpen) {
   sidebarUserMenu.hidden = !isOpen;
   sidebarUserButton.setAttribute("aria-expanded", String(isOpen));
+  if (isOpen) {
+    mobileNavigationBeforeProfile = activeMobileNavigation === "profile"
+      ? "home"
+      : activeMobileNavigation;
+    setMobileNavigation("profile");
+  } else if (activeMobileNavigation === "profile") {
+    setMobileNavigation(mobileNavigationBeforeProfile);
+  }
 }
 
 function setSidebarCollapsed(isCollapsed) {
@@ -4840,6 +4970,11 @@ function spinWheel() {
 }
 
 function selectTool(selectedTab) {
+  if (selectedTab !== appsTab) {
+    document.body.classList.remove("baby-studio-open");
+    document.documentElement.classList.remove("baby-studio-open");
+  }
+  setMobileNavigation(selectedTab === calculateTab ? "home" : null);
   [
     { tab: calculateTab, panel: calculatePanel },
     { tab: appsTab, panel: appsPanel }
@@ -4884,6 +5019,7 @@ function openCalculatorChooser() {
 
 function clearSelectedCalculator() {
   selectedCalculatorCard = null;
+  calculatePanel.classList.remove("has-selected-calculator");
   calculatorCards.forEach((card) => {
     card.hidden = true;
   });
@@ -4901,6 +5037,8 @@ function selectCalculator(cardId) {
   if (!card) throw new Error(`Unknown calculator: ${cardId}`);
 
   selectedCalculatorCard = card;
+  calculatePanel.classList.add("has-selected-calculator");
+  setMobileNavigation("home");
   calculatorCards.forEach((candidate) => {
     candidate.hidden = candidate !== card;
   });
@@ -4926,6 +5064,8 @@ function animateEntrance(element) {
 }
 
 function showAppChoices() {
+  document.body.classList.remove("baby-studio-open");
+  document.documentElement.classList.remove("baby-studio-open");
   appsHeading.hidden = false;
   appsDescription.hidden = false;
   appPicker.hidden = false;
@@ -4946,6 +5086,7 @@ function showAppChoices() {
   openInventoryCatalogAppButton.setAttribute("aria-expanded", "false");
   openBabyArtworkStudioButton.setAttribute("aria-expanded", "false");
   inventoryReportsButton.setAttribute("aria-expanded", "false");
+  setMobileNavigation(null);
   inventorySubmenu.hidden = true;
   sidebarAppItems.forEach((item) => {
     item.classList.remove("active");
@@ -4958,6 +5099,9 @@ function showAppChoices() {
 }
 
 function showAppView(view, selectedButton) {
+  const isBabyArtworkStudio = view === babyArtworkStudioView;
+  document.body.classList.toggle("baby-studio-open", isBabyArtworkStudio);
+  document.documentElement.classList.toggle("baby-studio-open", isBabyArtworkStudio);
   appsHeading.hidden = true;
   appsDescription.hidden = true;
   appPicker.hidden = true;
@@ -4969,6 +5113,13 @@ function showAppView(view, selectedButton) {
   inventoryCatalogView.hidden = view !== inventoryCatalogView;
   babyArtworkStudioView.hidden = view !== babyArtworkStudioView;
   stockAlertsView.hidden = view !== stockAlertsView;
+  setMobileNavigation(
+    view === inventoryCatalogView
+      ? "inventory"
+      : view === inventoryReportsView || view === stockAlertsView
+        ? "reports"
+        : null
+  );
   animateEntrance(view);
   openWheelAppButton.setAttribute("aria-expanded", String(selectedButton === openWheelAppButton));
   openStockAppButton.setAttribute("aria-expanded", String(selectedButton === openStockAppButton));
@@ -8638,6 +8789,23 @@ mobileMenuToggle.addEventListener("click", () => {
   setSidebarUserMenuOpen(false);
   setMobileMenuOpen(mobileMenuToggle.getAttribute("aria-expanded") !== "true");
 });
+mobileAppNavigation.addEventListener("click", (event) => {
+  const button = event.target instanceof Element
+    ? event.target.closest("[data-mobile-nav]")
+    : null;
+  if (!button) return;
+  const section = button.dataset.mobileNav;
+  if (section === "profile") {
+    event.stopPropagation();
+    setMobileMenuOpen(false);
+    setSidebarUserMenuOpen(sidebarUserMenu.hidden);
+  } else {
+    navigateMobileSection(section);
+  }
+});
+mobileHomeActions.forEach((button) => {
+  button.addEventListener("click", () => navigateMobileSection(button.dataset.mobileHomeAction));
+});
 sidebarCollapseToggle.addEventListener("click", () => {
   setSidebarCollapsed(!calculatorLayout.classList.contains("sidebar-collapsed"));
 });
@@ -8901,6 +9069,7 @@ inventoryScannerDialog.addEventListener("cancel", () => {
 inventoryScannerDialog.addEventListener("close", () => {
   inventoryScannerStopRequested = true;
   if (!inventoryScannerIsStarting) stopInventoryBarcodeScanner();
+  if (activeMobileNavigation === "scan") setMobileNavigation("reports");
 });
 inventoryScannerDialog.addEventListener("click", (event) => {
   if (event.target === inventoryScannerDialog) inventoryScannerDialog.close();
@@ -8946,17 +9115,6 @@ openCompanyConditionsFromGuideButton.addEventListener("click", () => {
   filterCompanyConditions();
   showAppView(stockSupervisorView, openStockAppButton);
   showStockFeature(incomingExpView, openIncomingExpButton);
-});
-document.querySelectorAll("[data-summary-category]").forEach((button) => {
-  button.addEventListener("click", () => {
-    const option = Array.from(companyCategoryOptions).find((candidate) =>
-      candidate.dataset.companyCategory === button.dataset.summaryCategory
-    );
-    if (!option) throw new Error(`Unknown company category: ${button.dataset.summaryCategory}`);
-    selectCompanyCategory(option);
-    showAppView(stockSupervisorView, openStockAppButton);
-    showStockFeature(incomingExpView, openIncomingExpButton);
-  });
 });
 openIncomingExpButton.addEventListener("click", () => showStockFeature(incomingExpView, openIncomingExpButton));
 openCompanyCategoryDialogButton.addEventListener("click", () => {

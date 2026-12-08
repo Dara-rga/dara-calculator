@@ -1,5 +1,15 @@
 (() => {
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const svgNamespace = "http://www.w3.org/2000/svg";
+  const presetFontFamilies = new Set([
+    "khmer",
+    "english",
+    "sans",
+    "rounded",
+    "display",
+    "handwritten",
+    "monospace"
+  ]);
 
   class BabyArtworkCanvas {
     constructor({ poster, layer, getElementName, onSelect, onEditStart, onChange, onEditEnd }) {
@@ -45,6 +55,7 @@
       this.poster.dataset.layout = state.layout;
       this.poster.dataset.canvasWidth = String(state.width);
       this.poster.dataset.canvasHeight = String(state.height);
+      this.poster.dataset.grid = String(Boolean(state.showGrid));
       this.poster.style.aspectRatio = `${state.width} / ${state.height}`;
       const posterWidth = this.poster.getBoundingClientRect().width;
       const posterHeight = posterWidth * state.height / state.width;
@@ -66,25 +77,35 @@
         node.dataset.elementType = element.type;
         node.tabIndex = 0;
         node.classList.toggle("is-selected", element.id === selectedId);
+        node.classList.toggle("is-locked", Boolean(element.locked));
         node.setAttribute("role", "button");
         node.setAttribute("aria-pressed", String(element.id === selectedId));
         const elementName = this.getElementName(element);
         node.setAttribute("aria-label", element.type === "image"
           ? `${elementName}: ${element.alt || ""}`
-          : `${elementName}: ${text}`);
+          : element.type === "shape"
+            ? elementName
+            : `${elementName}: ${text}`);
         if (element.field) node.dataset.field = element.field;
 
         if (element.type === "text") {
           node.textContent = text;
-          node.dataset.fontFamily = element.fontFamily;
+          const fontFamily = element.fontFamily || "khmer";
+          node.dataset.fontFamily = fontFamily;
+          if (!presetFontFamilies.has(fontFamily)) {
+            node.style.fontFamily = `"${fontFamily}", "Noto Sans Khmer", sans-serif`;
+          }
+          node.dataset.textEffect = element.textEffect || "none";
+          node.dataset.textUnderline = String(Boolean(element.underline));
           node.style.fontWeight = String(element.fontWeight || 600);
+          node.style.fontStyle = element.italic ? "italic" : "normal";
           node.style.textAlign = element.align;
           node.style.color = element.color || state.textColor;
           if (element.field === "offer" || element.field === "discountPercent" || element.field === "promotionPrice") {
-            node.style.backgroundColor = state.accent;
+            node.style.backgroundColor = element.backgroundColor || state.accent;
           }
           if (element.field === "originalPrice") node.classList.add("is-original-price");
-        } else {
+        } else if (element.type === "image") {
           const image = document.createElement("img");
           image.src = element.src;
           image.alt = element.alt || "";
@@ -95,6 +116,40 @@
             }
           }, { once: true });
           node.append(image);
+        } else if (element.type === "shape") {
+          const svg = document.createElementNS(svgNamespace, "svg");
+          const shapeWidth = element.width * state.width / 100;
+          const shapeHeight = element.height * state.height / 100;
+          const strokeWidth = element.strokeWidth === undefined ? 2 : element.strokeWidth;
+          svg.setAttribute("viewBox", `0 0 ${shapeWidth} ${shapeHeight}`);
+          svg.setAttribute("preserveAspectRatio", "none");
+          svg.setAttribute("aria-hidden", "true");
+          let shape;
+          if (element.shapeKind === "ellipse") {
+            shape = document.createElementNS(svgNamespace, "ellipse");
+            shape.setAttribute("cx", String(shapeWidth / 2));
+            shape.setAttribute("cy", String(shapeHeight / 2));
+            shape.setAttribute("rx", String(Math.max(0, shapeWidth / 2 - strokeWidth / 2)));
+            shape.setAttribute("ry", String(Math.max(0, shapeHeight / 2 - strokeWidth / 2)));
+          } else if (element.shapeKind === "line") {
+            shape = document.createElementNS(svgNamespace, "line");
+            shape.setAttribute("x1", String(strokeWidth / 2));
+            shape.setAttribute("y1", String(strokeWidth / 2));
+            shape.setAttribute("x2", String(shapeWidth - strokeWidth / 2));
+            shape.setAttribute("y2", String(shapeHeight - strokeWidth / 2));
+          } else {
+            shape = document.createElementNS(svgNamespace, "rect");
+            shape.setAttribute("x", String(strokeWidth / 2));
+            shape.setAttribute("y", String(strokeWidth / 2));
+            shape.setAttribute("width", String(Math.max(0, shapeWidth - strokeWidth)));
+            shape.setAttribute("height", String(Math.max(0, shapeHeight - strokeWidth)));
+          }
+          shape.setAttribute("fill", element.shapeKind === "line" ? "none" : element.fill || state.accent);
+          shape.setAttribute("stroke", element.stroke || state.textColor);
+          shape.setAttribute("stroke-width", String(strokeWidth));
+          shape.setAttribute("stroke-linecap", "round");
+          svg.append(shape);
+          node.append(svg);
         }
 
         const handle = document.createElement("span");
@@ -173,6 +228,10 @@
       if (!element) throw new Error(`Canvas element not found: ${node.dataset.elementId}`);
 
       this.selectElement(element.id);
+      if (element.locked) {
+        event.preventDefault();
+        return;
+      }
       this.onEditStart();
       this.drag = {
         id: element.id,
@@ -223,6 +282,25 @@
         element.y = clamp(this.drag.initialY + deltaY, 0, 100 - element.height);
       }
 
+      if (this.state.snapToGrid) {
+        const gridStep = 5;
+        if (this.drag.resize) {
+          const snappedWidth = Math.round(element.width / gridStep) * gridStep;
+          if (element.type === "image" && element.aspectRatio) {
+            const heightPerWidth = rect.width / (element.aspectRatio * rect.height);
+            const maxWidth = Math.max(0, Math.min(100 - element.x, (100 - element.y) / heightPerWidth));
+            element.width = clamp(snappedWidth, Math.min(3, maxWidth), maxWidth);
+            element.height = element.width * heightPerWidth;
+          } else {
+            element.width = clamp(snappedWidth, 3, 100 - element.x);
+            element.height = clamp(Math.round(element.height / gridStep) * gridStep, 2, 100 - element.y);
+          }
+        } else {
+          element.x = clamp(Math.round(element.x / gridStep) * gridStep, 0, 100 - element.width);
+          element.y = clamp(Math.round(element.y / gridStep) * gridStep, 0, 100 - element.height);
+        }
+      }
+
       if (element.x === previousX && element.y === previousY && element.width === previousWidth && element.height === previousHeight) return;
       this.drag.changed = true;
       this.onChange();
@@ -244,6 +322,10 @@
       if (!node) return;
       const element = this.state.elements.find((candidate) => candidate.id === node.dataset.elementId);
       if (!element) throw new Error(`Canvas element not found for keyboard movement: ${node.dataset.elementId}`);
+      if (element.locked) {
+        event.preventDefault();
+        return;
+      }
 
       const step = event.shiftKey ? 5 : 1;
       const initialX = element.x;
