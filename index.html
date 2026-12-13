@@ -175,10 +175,6 @@
               <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
               <span data-i18n="wheelTitle">កងបង្វិលសំណាង</span>
             </button>
-            <button class="sidebar-submenu-item" type="button" data-app-target="openLotteryApp">
-              <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
-              <span data-i18n="lotteryTitle">ឆែកលេខឡូ</span>
-            </button>
             <button class="sidebar-submenu-item" type="button" data-app-target="openStockApp">
               <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
               <span data-i18n="stockSupervisorTitle">លក្ខ័ណ ប្តូក្រុមហ៊ុន</span>
@@ -192,6 +188,19 @@
               <span data-i18n="artworkStudioNav">ស្ទូឌីយោរចនា Artwork</span>
             </button>
           </div>
+        </div>
+      </div>
+      <div class="sidebar-action-group games-menu-group">
+        <button class="about-button sidebar-action" id="gamesMenuButton" type="button" aria-expanded="false" aria-controls="gamesSubmenu">
+          <span class="info-icon" aria-hidden="true">🎮</span>
+          <span data-i18n="gamesNavTitle">ហ្គេម</span>
+          <span class="tool-tab-chevron" aria-hidden="true">⌄</span>
+        </button>
+        <div class="sidebar-submenu" id="gamesSubmenu" role="group" aria-labelledby="gamesMenuButton" hidden>
+          <button class="sidebar-submenu-item" id="klaKloukGameMenuItem" type="button">
+            <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
+            <span data-i18n="klaKloukTitle">ខ្លាឃ្លោកខ្មែរ</span>
+          </button>
         </div>
       </div>
       <div class="sidebar-actions">
@@ -560,14 +569,6 @@
           <span class="app-choice-copy">
             <strong data-i18n="stockSupervisorTitle">លក្ខ័ណ ប្តូក្រុមហ៊ុន</strong>
             <small data-i18n="stockSupervisorDescription">បង្ហាញតារាង Brand និងលក្ខ័ណប្តូក្រុមហ៊ុន។</small>
-          </span>
-          <span class="app-choice-arrow" aria-hidden="true">›</span>
-        </button>
-        <button class="app-choice" id="openLotteryApp" type="button" aria-controls="lotteryAppView" aria-expanded="false">
-          <span class="app-choice-icon lottery-choice-icon" aria-hidden="true">#</span>
-          <span class="app-choice-copy">
-            <strong data-i18n="lotteryTitle">ឆែកលេខឡូ</strong>
-            <small data-i18n="lotteryDescription">បញ្ចូលលេខឡូ ដើម្បីត្រួតពិនិត្យលទ្ធផល។ មុខងារនេះកំពុង Update ទិន្នន័យ។</small>
           </span>
           <span class="app-choice-arrow" aria-hidden="true">›</span>
         </button>
@@ -1033,6 +1034,31 @@
         </form>
       </dialog>
 
+      <div class="app-view" id="klaKloukGameView" hidden>
+        <button class="app-back-button" type="button" data-app-back data-i18n="backToApps">ត្រឡប់ទៅជម្រើសមុខងារ</button>
+        <section class="app-card kla-klouk-game-card" aria-labelledby="klaKloukGameHeading">
+          <header class="app-card-header">
+            <div>
+              <span class="eyebrow" data-i18n="gamesNavTitle">ហ្គេម</span>
+              <h3 id="klaKloukGameHeading" tabindex="-1" data-i18n="klaKloukTitle">ខ្លាឃ្លោកខ្មែរ</h3>
+              <p data-i18n="klaKloukDescription">លេងខ្លាឃ្លោកជាមួយអ្នកលេង AI ដោយប្រើប្រាក់និម្មិត។</p>
+            </div>
+            <button class="secondary-button kla-klouk-fullscreen-button" id="klaKloukFullscreenButton" type="button" aria-pressed="false">
+              <span aria-hidden="true">⛶</span>
+              <span id="klaKloukFullscreenLabel" data-i18n="enterGameFullscreen">ពេញអេក្រង់</span>
+            </button>
+          </header>
+          <p class="kla-klouk-fullscreen-status" id="klaKloukFullscreenStatus" role="status" hidden></p>
+          <iframe
+            id="klaKloukGameFrame"
+            title="ខ្លាឃ្លោកខ្មែរ"
+            data-src="games/kla-klouk-khmer/kla_klouk_khmer.html"
+            loading="lazy"
+            allow="autoplay"
+          ></iframe>
+        </section>
+      </div>
+
       <div class="app-view" id="luckyWheelView" hidden>
         <button class="app-back-button" type="button" data-app-back data-i18n="backToApps">ត្រឡប់ទៅជម្រើសមុខងារ</button>
         <section class="app-card lucky-wheel-card" aria-labelledby="wheelTitle">
@@ -1072,43 +1098,6 @@
         </section>
       </div>
 
-      <div class="app-view" id="lotteryAppView" hidden>
-        <button class="app-back-button" type="button" data-app-back>
-          <span aria-hidden="true">←</span>
-          <span data-i18n="backToApps">ត្រឡប់ទៅជម្រើសមុខងារ</span>
-        </button>
-        <section class="app-card lottery-card" aria-labelledby="lotteryTitle">
-          <header class="app-card-header">
-            <div>
-              <span class="eyebrow" data-i18n="lotteryEyebrow">មុខងារ New</span>
-              <h3 id="lotteryTitle" tabindex="-1" data-i18n="lotteryTitle">ឆែកលេខឡូ</h3>
-              <p data-i18n="lotteryDescription">បញ្ចូលលេខឡូ ដើម្បីត្រួតពិនិត្យលទ្ធផល។ មុខងារនេះកំពុង Update ទិន្នន័យ។</p>
-            </div>
-            <span class="app-status" data-i18n="lotteryStatus">កំពុង Update</span>
-          </header>
-          <form class="lottery-check-form" id="lotteryCheckForm">
-            <label class="field" for="lotteryNumber">
-              <span data-i18n="lotteryNumberLabel">លេខឡូ</span>
-              <input id="lotteryNumber" type="text" maxlength="10" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="ឧ. 123456" data-i18n-placeholder="lotteryPlaceholder">
-            </label>
-            <button class="primary-button" id="lotteryCheckButton" type="submit" data-i18n="lotteryCheckButton" disabled>ឆែកលទ្ធផល</button>
-          </form>
-          <div class="lottery-category-picker">
-            <button class="lottery-category-button" id="lotteryCategoryButton" type="button" aria-haspopup="menu" aria-expanded="false">
-              <span data-i18n="lotteryCategoryLabel">ជ្រើសប្រភេទ</span>
-              <span id="lotteryCategoryName" data-i18n="lotteryCategoryNone">មិនទាន់ជ្រើស</span>
-              <span aria-hidden="true">▾</span>
-            </button>
-            <div class="lottery-category-menu" id="lotteryCategoryMenu" role="menu" hidden>
-              <button type="button" role="menuitem" data-lottery-category="bottle" data-i18n="lotteryBottle">ប្រភេទដប</button>
-              <button type="button" role="menuitem" data-lottery-category="soap" data-i18n="lotterySoap">ប្រភេទសាប៊ូ</button>
-            </div>
-          </div>
-          <div class="lottery-result" id="lotteryResult" aria-live="polite">
-            <span data-i18n="lotteryPending">មុខងារនេះនឹងអាប់ដេតឆាប់ៗនេះ។</span>
-          </div>
-        </section>
-      </div>
 
       <div class="app-view" id="expGuideView" hidden>
         <button class="app-back-button" type="button" data-app-back>
@@ -1682,7 +1671,7 @@
       <span data-i18n="copyrightNotice">© 2026 មួយនាទីក៏មានតម្លៃ · Dragon Calculator</span>
       <span class="site-version">
         <span data-i18n="websiteVersionLabel">កំណែគេហទំព័រ</span>
-        <strong>1.00.00</strong>
+        <strong>1.00.10</strong>
       </span>
     </footer>
   </main>

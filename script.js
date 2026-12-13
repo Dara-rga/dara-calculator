@@ -112,13 +112,11 @@ const appsDescription = document.getElementById("appsDescription");
 const appPicker = document.getElementById("appPicker");
 const openWheelAppButton = document.getElementById("openWheelApp");
 const openStockAppButton = document.getElementById("openStockApp");
-const openLotteryAppButton = document.getElementById("openLotteryApp");
 const openExpGuideAppButton = document.getElementById("openExpGuideApp");
 const openInventoryCatalogAppButton = document.getElementById("openInventoryCatalogApp");
 const openBabyArtworkStudioButton = document.getElementById("openBabyArtworkStudio");
 const luckyWheelView = document.getElementById("luckyWheelView");
 const stockSupervisorView = document.getElementById("stockSupervisorView");
-const lotteryAppView = document.getElementById("lotteryAppView");
 const expGuideView = document.getElementById("expGuideView");
 const stockSupervisorOverview = document.getElementById("stockSupervisorOverview");
 const stockFeaturePicker = document.getElementById("stockFeaturePicker");
@@ -131,6 +129,15 @@ const stockAlertsView = document.getElementById("stockAlertsView");
 const inventoryReportsButton = document.getElementById("inventoryReportsButton");
 const inventoryMenuGroup = document.querySelector(".inventory-menu-group");
 const inventorySubmenu = document.getElementById("inventorySubmenu");
+const gamesMenuButton = document.getElementById("gamesMenuButton");
+const gamesSubmenu = document.getElementById("gamesSubmenu");
+const klaKloukGameMenuItem = document.getElementById("klaKloukGameMenuItem");
+const klaKloukGameView = document.getElementById("klaKloukGameView");
+const klaKloukGameFrame = document.getElementById("klaKloukGameFrame");
+const klaKloukGameHeading = document.getElementById("klaKloukGameHeading");
+const klaKloukFullscreenButton = document.getElementById("klaKloukFullscreenButton");
+const klaKloukFullscreenLabel = document.getElementById("klaKloukFullscreenLabel");
+const klaKloukFullscreenStatus = document.getElementById("klaKloukFullscreenStatus");
 const sidebarInventoryItems = document.querySelectorAll(".sidebar-submenu-item[data-inventory-target]");
 const inventoryReportsMenuItem = document.querySelector('[data-inventory-target="reports"]');
 const inventoryCatalogMenuItem = document.querySelector('[data-inventory-target="catalog"]');
@@ -1634,6 +1641,12 @@ const translations = {
     appsTabNote: "ឧបករណ៍បន្ថែម",
     appsHeading: "កម្មវិធីផ្សេងៗ",
     appsDescription: "ជ្រើសរើសកម្មវិធីដែលអ្នកចង់ប្រើ",
+    gamesNavTitle: "ហ្គេម",
+    klaKloukTitle: "ខ្លាឃ្លោកខ្មែរ",
+    klaKloukDescription: "លេងខ្លាឃ្លោកជាមួយអ្នកលេង AI ដោយប្រើប្រាក់និម្មិត។",
+    enterGameFullscreen: "ពេញអេក្រង់",
+    exitGameFullscreen: "ចាកចេញពីពេញអេក្រង់",
+    gameFullscreenUnavailable: "មិនអាចបើកផ្ទាំងហ្គេមពេញអេក្រង់បានទេ។",
     backToApps: "ត្រឡប់ទៅជម្រើសមុខងារ",
     artworkStudioNav: "ស្ទូឌីយោរចនា Artwork",
     babyStudioTitle: "Baby Artwork Studio",
@@ -1921,20 +1934,6 @@ const translations = {
     inventoryExported: "បាន Export បញ្ជីជា CSV រួចហើយ។",
     expGuideTitle: "របៀបយកថ្ងៃ EXP",
     expGuideDescription: "របៀបរាប់ខែសម្រាប់កត់ត្រា EXP ប្រចាំខែ",
-    lotteryTitle: "ឆែកលេខឡូ",
-    lotteryDescription: "បញ្ចូលលេខឡូ ដើម្បីត្រួតពិនិត្យលទ្ធផល។ មុខងារនេះកំពុង Update ទិន្នន័យ។",
-    lotteryEyebrow: "មុខងារថ្មី",
-    lotteryStatus: "កំពុង Update",
-    lotteryNumberLabel: "លេខឡូ",
-    lotteryPlaceholder: "ឧ. 123456",
-    lotteryCheckButton: "ឆែកលទ្ធផល",
-    lotteryPending: "មុខងារនេះនឹងអាប់ដេតឆាប់ៗនេះ។",
-    lotteryCategoryLabel: "ជ្រើសប្រភេទ",
-    lotteryCategoryNone: "មិនទាន់ជ្រើស",
-    lotteryBottle: "ប្រភេទដប",
-    lotterySoap: "ប្រភេទសាប៊ូ",
-    lotteryBottlePending: "បានជ្រើសប្រភេទដប។ ការគណនានឹងអាប់ដេតពេលក្រោយ។",
-    lotterySoapPending: "បានជ្រើសប្រភេទសាប៊ូ។ ការគណនានឹងអាប់ដេតពេលក្រោយ។",
     wheelEyebrow: "ហ្គេមសំណាង",
     wheelTitle: "កងបង្វិលសំណាង",
     wheelDescription: "បញ្ចូលឈ្មោះអ្នកចូលរួមរហូតដល់ 30 នាក់។ អ្នកឈ្នះនឹងត្រូវដកចេញពីកងបង្វិល។",
@@ -2292,6 +2291,12 @@ const translations = {
     appsTabNote: "More tools",
     appsHeading: "Other apps",
     appsDescription: "Choose an app to use.",
+    gamesNavTitle: "Games",
+    klaKloukTitle: "Khmer Kla Klouk",
+    klaKloukDescription: "Play Kla Klouk with AI players using virtual money.",
+    enterGameFullscreen: "Full screen",
+    exitGameFullscreen: "Exit full screen",
+    gameFullscreenUnavailable: "Could not open the game in full screen.",
     backToApps: "Back to app choices",
     artworkStudioNav: "Artwork Studio",
     babyStudioTitle: "Baby Artwork Studio",
@@ -2579,20 +2584,6 @@ const translations = {
     inventoryExported: "The list was exported as CSV.",
     expGuideTitle: "How to Select EXP Dates",
     expGuideDescription: "How to count months when recording monthly EXP",
-    lotteryTitle: "Check Lottery Number",
-    lotteryDescription: "Enter a lottery number to check the result. Data updates are in progress.",
-    lotteryEyebrow: "NEW APP",
-    lotteryStatus: "Updating",
-    lotteryNumberLabel: "Lottery number",
-    lotteryPlaceholder: "e.g. 123456",
-    lotteryCheckButton: "Check result",
-    lotteryPending: "This feature will be updated soon.",
-    lotteryCategoryLabel: "Select category",
-    lotteryCategoryNone: "Not selected",
-    lotteryBottle: "Bottle type",
-    lotterySoap: "Soap type",
-    lotteryBottlePending: "Bottle type selected. Calculation will be updated later.",
-    lotterySoapPending: "Soap type selected. Calculation will be updated later.",
     wheelEyebrow: "LUCKY GAME",
     wheelTitle: "Lucky Spin Wheel",
     wheelDescription: "Enter up to 30 participant names. Each winner is removed from the wheel.",
@@ -2950,6 +2941,12 @@ const translations = {
     appsTabNote: "更多工具",
     appsHeading: "其他应用",
     appsDescription: "选择要使用的应用。",
+    gamesNavTitle: "游戏",
+    klaKloukTitle: "柬埔寨骰子游戏",
+    klaKloukDescription: "使用虚拟货币与 AI 玩家一起玩柬埔寨骰子游戏。",
+    enterGameFullscreen: "全屏",
+    exitGameFullscreen: "退出全屏",
+    gameFullscreenUnavailable: "无法全屏显示游戏。",
     backToApps: "返回应用选项",
     artworkStudioNav: "Artwork Studio",
     babyStudioTitle: "Baby Artwork Studio",
@@ -3235,20 +3232,6 @@ const translations = {
     inventoryExported: "列表已导出为 CSV。",
     expGuideTitle: "如何选择 EXP 日期",
     expGuideDescription: "记录每月 EXP 时的月份计算方法",
-    lotteryTitle: "彩票号码查询",
-    lotteryDescription: "输入彩票号码以查询结果。数据正在更新。",
-    lotteryEyebrow: "新应用",
-    lotteryStatus: "正在更新",
-    lotteryNumberLabel: "彩票号码",
-    lotteryPlaceholder: "例如：123456",
-    lotteryCheckButton: "查询结果",
-    lotteryPending: "此功能即将更新。",
-    lotteryCategoryLabel: "选择类型",
-    lotteryCategoryNone: "尚未选择",
-    lotteryBottle: "瓶装类型",
-    lotterySoap: "肥皂类型",
-    lotteryBottlePending: "已选择瓶装类型。计算功能将在稍后更新。",
-    lotterySoapPending: "已选择肥皂类型。计算功能将在稍后更新。",
     wheelEyebrow: "幸运游戏",
     wheelTitle: "幸运转盘",
     wheelDescription: "最多输入 30 位参与者的姓名。每位获胜者都会从转盘中移除。",
@@ -4454,7 +4437,6 @@ function setLanguage(language) {
   companyConditionsRows.querySelectorAll("[data-label-key]").forEach((cell) => {
     cell.dataset.label = translate(cell.dataset.labelKey);
   });
-  updateLotteryCategoryName();
   document.querySelectorAll("[data-i18n-aria-label]").forEach((element) => {
     element.setAttribute("aria-label", translate(element.dataset.i18nAriaLabel));
   });
@@ -4596,10 +4578,10 @@ function setSidebarCollapsed(isCollapsed) {
   sidebarCollapseLabel.dataset.i18n = labelKey;
   sidebarCollapseLabel.textContent = translate(labelKey);
   if (isCollapsed) {
-    [calculateTab, appsTab, inventoryReportsButton, settingsButton].forEach((button) => {
+    [calculateTab, appsTab, inventoryReportsButton, gamesMenuButton, settingsButton].forEach((button) => {
       button.setAttribute("aria-expanded", "false");
     });
-    [calculatorSubmenu, appsSubmenu, inventorySubmenu, settingsSubmenu].forEach((submenu) => {
+    [calculatorSubmenu, appsSubmenu, inventorySubmenu, gamesSubmenu, settingsSubmenu].forEach((submenu) => {
       submenu.hidden = true;
     });
   }
@@ -5072,22 +5054,23 @@ function showAppChoices() {
   animateEntrance(appPicker);
   luckyWheelView.hidden = true;
   stockSupervisorView.hidden = true;
-  lotteryAppView.hidden = true;
   expGuideView.hidden = true;
   inventoryReportsView.hidden = true;
   inventoryCatalogView.hidden = true;
   babyArtworkStudioView.hidden = true;
   stockAlertsView.hidden = true;
+  klaKloukGameView.hidden = true;
   showStockFeatureChoices();
   openWheelAppButton.setAttribute("aria-expanded", "false");
   openStockAppButton.setAttribute("aria-expanded", "false");
-  openLotteryAppButton.setAttribute("aria-expanded", "false");
   openExpGuideAppButton.setAttribute("aria-expanded", "false");
   openInventoryCatalogAppButton.setAttribute("aria-expanded", "false");
   openBabyArtworkStudioButton.setAttribute("aria-expanded", "false");
   inventoryReportsButton.setAttribute("aria-expanded", "false");
   setMobileNavigation(null);
   inventorySubmenu.hidden = true;
+  klaKloukGameMenuItem.classList.remove("active");
+  klaKloukGameMenuItem.removeAttribute("aria-current");
   sidebarAppItems.forEach((item) => {
     item.classList.remove("active");
     item.removeAttribute("aria-current");
@@ -5107,12 +5090,12 @@ function showAppView(view, selectedButton) {
   appPicker.hidden = true;
   luckyWheelView.hidden = view !== luckyWheelView;
   stockSupervisorView.hidden = view !== stockSupervisorView;
-  lotteryAppView.hidden = view !== lotteryAppView;
   expGuideView.hidden = view !== expGuideView;
   inventoryReportsView.hidden = view !== inventoryReportsView;
   inventoryCatalogView.hidden = view !== inventoryCatalogView;
   babyArtworkStudioView.hidden = view !== babyArtworkStudioView;
   stockAlertsView.hidden = view !== stockAlertsView;
+  klaKloukGameView.hidden = view !== klaKloukGameView;
   setMobileNavigation(
     view === inventoryCatalogView
       ? "inventory"
@@ -5123,7 +5106,6 @@ function showAppView(view, selectedButton) {
   animateEntrance(view);
   openWheelAppButton.setAttribute("aria-expanded", String(selectedButton === openWheelAppButton));
   openStockAppButton.setAttribute("aria-expanded", String(selectedButton === openStockAppButton));
-  openLotteryAppButton.setAttribute("aria-expanded", String(selectedButton === openLotteryAppButton));
   openExpGuideAppButton.setAttribute("aria-expanded", String(selectedButton === openExpGuideAppButton));
   openInventoryCatalogAppButton.setAttribute("aria-expanded", String(selectedButton === openInventoryCatalogAppButton));
   openBabyArtworkStudioButton.setAttribute("aria-expanded", String(selectedButton === openBabyArtworkStudioButton));
@@ -5140,6 +5122,10 @@ function showAppView(view, selectedButton) {
     if (selected) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
   });
+  const gameSelected = selectedButton === klaKloukGameMenuItem;
+  klaKloukGameMenuItem.classList.toggle("active", gameSelected);
+  if (gameSelected) klaKloukGameMenuItem.setAttribute("aria-current", "page");
+  else klaKloukGameMenuItem.removeAttribute("aria-current");
 }
 
 function openInventoryReports(selectedButton) {
@@ -8896,7 +8882,7 @@ document.addEventListener("click", (event) => {
 });
 functionToolbar.addEventListener("click", (event) => {
   const clickedButton = event.target instanceof Element ? event.target.closest("button") : null;
-  if (clickedButton && !["inventoryReportsButton", "sidebarUserButton"].includes(clickedButton.id)) {
+  if (clickedButton && !["inventoryReportsButton", "gamesMenuButton", "sidebarUserButton"].includes(clickedButton.id)) {
     setMobileMenuOpen(false);
   }
 });
@@ -8971,7 +8957,6 @@ openStockAppButton.addEventListener("click", () => {
   showAppView(stockSupervisorView, openStockAppButton);
   showStockFeature(incomingExpView, openIncomingExpButton);
 });
-openLotteryAppButton.addEventListener("click", () => showAppView(lotteryAppView, openLotteryAppButton));
 openExpGuideAppButton.addEventListener("click", () => showAppView(expGuideView, openExpGuideAppButton));
 openInventoryCatalogAppButton.addEventListener("click", () => {
   openInventoryCatalog(inventoryCatalogMenuItem);
@@ -8987,6 +8972,50 @@ sidebarAppItems.forEach((item) => {
   });
 });
 inventoryReportsButton.addEventListener("click", () => toggleSidebarSubmenu(inventoryReportsButton, inventorySubmenu));
+gamesMenuButton.addEventListener("click", () => toggleSidebarSubmenu(gamesMenuButton, gamesSubmenu));
+let klaKloukWasFullscreen = false;
+function updateKlaKloukFullscreenButton() {
+  const isFullscreen = document.fullscreenElement === klaKloukGameFrame;
+  const labelKey = isFullscreen ? "exitGameFullscreen" : "enterGameFullscreen";
+  klaKloukFullscreenButton.setAttribute("aria-pressed", String(isFullscreen));
+  klaKloukFullscreenLabel.dataset.i18n = labelKey;
+  klaKloukFullscreenLabel.textContent = translate(labelKey);
+  if (isFullscreen) klaKloukFullscreenStatus.hidden = true;
+  if (klaKloukWasFullscreen && !isFullscreen) showAppChoices();
+  klaKloukWasFullscreen = isFullscreen;
+}
+
+async function toggleKlaKloukFullscreen() {
+  klaKloukFullscreenStatus.hidden = true;
+  try {
+    if (document.fullscreenElement === klaKloukGameFrame) {
+      await document.exitFullscreen();
+      return;
+    }
+    if (typeof klaKloukGameFrame.requestFullscreen !== "function") {
+      throw new Error("Fullscreen API is not supported in this browser.");
+    }
+    await klaKloukGameFrame.requestFullscreen();
+  } catch (error) {
+    console.error("Could not toggle the Kla Klouk game fullscreen mode.", error);
+    klaKloukFullscreenStatus.textContent = translate("gameFullscreenUnavailable");
+    klaKloukFullscreenStatus.hidden = false;
+  }
+}
+
+klaKloukFullscreenButton.addEventListener("click", () => {
+  void toggleKlaKloukFullscreen();
+});
+document.addEventListener("fullscreenchange", updateKlaKloukFullscreenButton);
+klaKloukGameMenuItem.addEventListener("click", () => {
+  if (klaKloukGameFrame.dataset.loaded !== "true") {
+    klaKloukGameFrame.src = klaKloukGameFrame.dataset.src;
+    klaKloukGameFrame.dataset.loaded = "true";
+  }
+  selectTool(appsTab);
+  showAppView(klaKloukGameView, klaKloukGameMenuItem);
+  klaKloukGameHeading.focus();
+});
 sidebarInventoryItems.forEach((item) => {
   item.addEventListener("click", () => {
     if (item.dataset.inventoryTarget === "reports") openInventoryReports(item);
@@ -9136,7 +9165,6 @@ document.querySelectorAll("[data-app-back]").forEach((button) => {
   button.addEventListener("click", () => {
     let selectedButton = openWheelAppButton;
     if (button.closest("#stockSupervisorView")) selectedButton = openStockAppButton;
-    if (button.closest("#lotteryAppView")) selectedButton = openLotteryAppButton;
     if (button.closest("#expGuideView")) selectedButton = openExpGuideAppButton;
     if (button.closest("#inventoryReportsView")) selectedButton = inventoryReportsButton;
     if (button.closest("#stockAlertsView")) selectedButton = inventoryReportsButton;
@@ -9150,67 +9178,12 @@ document.querySelectorAll("[data-app-back]").forEach((button) => {
         ? inventoryReportsButton
         : openInventoryCatalogAppButton;
     }
+    if (button.closest("#klaKloukGameView")) selectedButton = klaKloukGameMenuItem;
     showAppChoices();
     selectedButton.focus();
   });
 });
 
-const lotteryCheckForm = document.getElementById("lotteryCheckForm");
-const lotteryNumber = document.getElementById("lotteryNumber");
-const lotteryCategoryButton = document.getElementById("lotteryCategoryButton");
-const lotteryCategoryMenu = document.getElementById("lotteryCategoryMenu");
-const lotteryCategoryName = document.getElementById("lotteryCategoryName");
-const lotteryResult = document.getElementById("lotteryResult");
-let selectedLotteryCategory = "";
-
-lotteryNumber?.addEventListener("input", () => {
-  lotteryNumber.value = lotteryNumber.value.replace(/\D/g, "");
-});
-
-lotteryCheckForm?.addEventListener("submit", (event) => {
-  event.preventDefault();
-});
-
-function closeLotteryCategoryMenu() {
-  lotteryCategoryMenu.hidden = true;
-  lotteryCategoryButton.setAttribute("aria-expanded", "false");
-}
-
-function updateLotteryCategoryName() {
-  if (!lotteryCategoryName) return;
-  lotteryCategoryName.textContent = translate(
-    selectedLotteryCategory === "bottle"
-      ? "lotteryBottle"
-      : selectedLotteryCategory === "soap"
-        ? "lotterySoap"
-        : "lotteryCategoryNone"
-  );
-}
-
-lotteryCategoryButton?.addEventListener("click", () => {
-  const willOpen = lotteryCategoryMenu.hidden;
-  lotteryCategoryMenu.hidden = !willOpen;
-  lotteryCategoryButton.setAttribute("aria-expanded", String(willOpen));
-});
-
-document.querySelectorAll("[data-lottery-category]").forEach((option) => {
-  option.addEventListener("click", () => {
-    selectedLotteryCategory = option.dataset.lotteryCategory;
-    updateLotteryCategoryName();
-    lotteryResult.textContent = translate(
-      selectedLotteryCategory === "bottle"
-        ? "lotteryBottlePending"
-        : "lotterySoapPending"
-    );
-    closeLotteryCategoryMenu();
-  });
-});
-
-document.addEventListener("click", (event) => {
-  if (!event.target.closest(".lottery-category-picker")) {
-    closeLotteryCategoryMenu();
-  }
-});
 
 function formatExpDate(date) {
   const day = String(date.getDate()).padStart(2, "0");
