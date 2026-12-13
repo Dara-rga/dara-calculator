@@ -32,6 +32,9 @@
     list: getDomElement("babyStudioTemplateList"),
     newArtwork: getDomElement("babyStudioNewArtwork"),
     layerList: getDomElement("babyStudioLayerList"),
+    layerStatus: getDomElement("babyStudioLayerStatus"),
+    groupSelected: getDomElement("babyStudioGroupSelected"),
+    ungroupSelected: getDomElement("babyStudioUngroupSelected"),
     count: getDomElement("babyStudioTemplateCount"),
     search: getDomElement("babyStudioTemplateSearch"),
     emptyState: getDomElement("babyStudioEmptyState"),
@@ -54,6 +57,7 @@
     previewMount: getDomElement("babyStudioPreviewMount"),
     closePreview: getDomElement("babyStudioClosePreview"),
     fullscreenPreview: getDomElement("babyStudioFullscreenPreview"),
+    toggleFullscreen: getDomElement("babyStudioToggleFullscreen"),
     customDimensions: getDomElement("babyStudioCustomDimensions"),
     customWidth: getDomElement("babyStudioCustomWidth"),
     customHeight: getDomElement("babyStudioCustomHeight"),
@@ -173,8 +177,17 @@
       duplicateElement: "ស្ទួន Element",
       deleteElement: "លុប Element ដែលបានជ្រើស",
       removeImage: "លុបរូបភាពដែលបានជ្រើស",
+      multiSelectHelp: "សង្កត់ Ctrl/Shift រួចចុចលើ Element ឬ Layer ដើម្បីជ្រើសច្រើន។",
+      groupElements: "ដាក់ជាក្រុម",
+      ungroupElements: "បំបែកក្រុម",
+      selectedElementsCount: "បានជ្រើស {count} Element",
+      groupCreated: "បានដាក់ Element ទៅជាក្រុម។",
+      groupRemoved: "បានបំបែកក្រុមរួចរាល់។",
       previewTitle: "មើល Artwork ជាមុន",
       closePreview: "បិទការមើលជាមុន",
+      fullScreenStudio: "ពេញអេក្រង់",
+      exitFullScreenStudio: "ចេញពីពេញអេក្រង់",
+      fullScreenError: "មិនអាចប្ដូរទម្រង់ពេញអេក្រង់បានទេ។ សូមសាកម្ដងទៀត។",
       customCanvas: "កំណត់ផ្ទាល់ខ្លួន",
       customCanvasWidth: "ទទឹង (100–4096 px)",
       customCanvasHeight: "កម្ពស់ (100–4096 px)",
@@ -321,8 +334,17 @@
       duplicateElement: "Duplicate element",
       deleteElement: "Delete selected",
       removeImage: "Remove selected image",
+      multiSelectHelp: "Hold Ctrl/Shift and click elements or layers to select multiple.",
+      groupElements: "Group selected",
+      ungroupElements: "Ungroup selected",
+      selectedElementsCount: "{count} elements selected",
+      groupCreated: "Elements grouped.",
+      groupRemoved: "Group removed.",
       previewTitle: "Artwork preview",
       closePreview: "Close preview",
+      fullScreenStudio: "Full screen studio",
+      exitFullScreenStudio: "Exit full screen",
+      fullScreenError: "Could not change full screen mode. Please try again.",
       customCanvas: "Custom",
       customCanvasWidth: "Width (100–4096 px)",
       customCanvasHeight: "Height (100–4096 px)",
@@ -469,8 +491,17 @@
       duplicateElement: "复制元素",
       deleteElement: "删除所选元素",
       removeImage: "删除所选图片",
+      multiSelectHelp: "按住 Ctrl/Shift 并单击元素或图层以进行多选。",
+      groupElements: "组合所选项",
+      ungroupElements: "取消组合",
+      selectedElementsCount: "已选择 {count} 个元素",
+      groupCreated: "元素已组合。",
+      groupRemoved: "已取消组合。",
       previewTitle: "作品预览",
       closePreview: "关闭预览",
+      fullScreenStudio: "工作室全屏",
+      exitFullScreenStudio: "退出全屏",
+      fullScreenError: "无法切换全屏模式，请重试。",
       customCanvas: "自定义",
       customCanvasWidth: "宽度（100–4096 像素）",
       customCanvasHeight: "高度（100–4096 像素）",
@@ -613,6 +644,7 @@
   let categoryFilter = "all";
   let selectedTemplateId = library.templates[0].id;
   let selectedElementId = null;
+  let selectedElementIds = [];
   const zoomLevels = [50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300, 325, 350, 375, 400];
   let zoom = 100;
   let canvasPan = null;
@@ -623,6 +655,7 @@
   const redoStack = [];
   const fieldInputs = new Map();
   let statusKey = "";
+  let layerStatusKey = "";
   let isExporting = false;
 
   const canvas = new Canvas({
@@ -632,6 +665,9 @@
     onSelect: (id) => {
       selectedElementId = id;
       syncSelectionPanel();
+    },
+    onSelectionChange: (ids) => {
+      selectedElementIds = ids;
     },
     onEditStart: beginTransaction,
     onChange: markTransactionChanged,
@@ -767,6 +803,17 @@
     return selectedElementId ? getElement(selectedElementId) : null;
   }
 
+  function getSelectedElements() {
+    return selectedElementIds.map((id) => getElement(id)).filter(Boolean);
+  }
+
+  function setSelectedElements(ids, primaryId = ids[ids.length - 1] || null) {
+    selectedElementIds = [...new Set(ids.filter((id) => getElement(id)))];
+    selectedElementId = selectedElementIds.includes(primaryId)
+      ? primaryId
+      : selectedElementIds[selectedElementIds.length - 1] || null;
+  }
+
   function getFieldElement(field) {
     return state.elements.find((element) => element.type === "text" && element.field === field);
   }
@@ -781,6 +828,11 @@
     }
     if (key === "templateSelected") text += `: ${localized(getTemplate(selectedTemplateId).name)}`;
     elements.status.textContent = text;
+  }
+
+  function setLayerStatus(key) {
+    layerStatusKey = key;
+    elements.layerStatus.textContent = localize(key);
   }
 
   function beginTransaction() {
@@ -946,8 +998,9 @@
       select.className = "baby-studio-layer-item";
       select.type = "button";
       select.dataset.layerElementId = element.id;
+      select.classList.toggle("is-grouped", Boolean(element.groupId));
       select.classList.toggle("is-hidden", element.visible === false);
-      select.setAttribute("aria-pressed", String(element.id === selectedElementId));
+      select.setAttribute("aria-pressed", String(selectedElementIds.includes(element.id)));
       select.textContent = label;
 
       const controls = document.createElement("div");
@@ -999,7 +1052,7 @@
   }
 
   function renderCanvas() {
-    canvas.render(state, selectedElementId);
+    canvas.render(state, selectedElementId, selectedElementIds);
     elements.canvasSize.textContent = `${state.width} × ${state.height} px`;
     renderLayers();
   }
@@ -1040,14 +1093,23 @@
   }
 
   function syncSelectionPanel() {
-    const selected = getSelectedElement();
+    const isMultiSelection = selectedElementIds.length > 1;
+    const selected = isMultiSelection ? null : getSelectedElement();
     const isText = selected && selected.type === "text";
     const isImage = selected && selected.type === "image";
     const isShape = selected && selected.type === "shape";
     const isLocked = Boolean(selected && selected.locked);
+    const selectedElements = getSelectedElements();
+    const selectedGroupId = selectedElements[0] && selectedElements[0].groupId;
+    const selectionAlreadyGrouped = Boolean(
+      selectedGroupId && selectedElements.length > 1 &&
+      selectedElements.every((element) => element.groupId === selectedGroupId)
+    );
     elements.textToolbar.hidden = !isText;
     elements.shapeStyleControls.hidden = !isShape;
-    elements.selectedName.textContent = selected ? getCanvasElementName(selected) : localize("emptySelection");
+    elements.selectedName.textContent = isMultiSelection
+      ? localize("selectedElementsCount").replace("{count}", String(selectedElementIds.length))
+      : selected ? getCanvasElementName(selected) : localize("emptySelection");
     elements.selectedText.disabled = !isText || isLocked || Boolean(selected.field);
     elements.selectedText.value = isText && !selected.field ? selected.text : "";
     elements.fontSize.disabled = !isText || isLocked;
@@ -1082,11 +1144,13 @@
     [elements.x, elements.y, elements.width, elements.height].forEach((input) => {
       input.disabled = !selected || isLocked;
     });
-    elements.duplicate.disabled = !selected || isLocked;
-    elements.delete.disabled = !selected || isLocked;
-    elements.removeImage.disabled = !isImage;
+    elements.duplicate.disabled = !selected || isLocked || isMultiSelection;
+    elements.delete.disabled = !selected || isLocked || isMultiSelection;
+    elements.removeImage.disabled = !isImage || isMultiSelection;
+    elements.groupSelected.disabled = selectedElements.length < 2 || selectionAlreadyGrouped;
+    elements.ungroupSelected.disabled = !selectedElements.some((element) => element.groupId);
     document.querySelectorAll("[data-align-canvas]").forEach((button) => {
-      button.disabled = !selected || isLocked;
+      button.disabled = !selected || isLocked || isMultiSelection;
     });
     elements.uploadButton.textContent = isImage ? localize("uploadImage") : localize("uploadImage");
     elements.uploadButton.disabled = isImage && isLocked;
@@ -1115,8 +1179,10 @@
       input.placeholder = localeMessages[`${key}Placeholder`] || "";
     });
     if (statusKey) setStatus(statusKey);
+    if (layerStatusKey) setLayerStatus(layerStatusKey);
     syncSelectionPanel();
     syncFullscreenControl();
+    syncStudioFullscreenControl();
     syncExportControls();
   }
 
@@ -1152,7 +1218,7 @@
     beginTransaction();
     state = createDefaultState(template, language);
     selectedTemplateId = template.id;
-    selectedElementId = state.elements.length ? state.elements[0].id : null;
+    setSelectedElements(state.elements.length ? [state.elements[0].id] : []);
     markTransactionChanged();
     finishTransaction();
     renderTemplates();
@@ -1169,7 +1235,7 @@
     const template = getTemplate(state.templateId);
     performEdit(() => {
       state = createDefaultState(template, language);
-      selectedElementId = state.elements.length ? state.elements[0].id : null;
+      setSelectedElements(state.elements.length ? [state.elements[0].id] : []);
     });
     setStatus("templateReset");
   }
@@ -1180,7 +1246,7 @@
     redoStack.push(cloneState(state));
     const previousTemplateId = state.templateId;
     state = undoStack.pop();
-    if (selectedElementId && !getElement(selectedElementId)) selectedElementId = null;
+    setSelectedElements(selectedElementIds, selectedElementId);
     if (previousTemplateId !== state.templateId) {
       selectedTemplateId = state.templateId;
       renderTemplates();
@@ -1194,7 +1260,7 @@
     undoStack.push(cloneState(state));
     const previousTemplateId = state.templateId;
     state = redoStack.pop();
-    if (selectedElementId && !getElement(selectedElementId)) selectedElementId = null;
+    setSelectedElements(selectedElementIds, selectedElementId);
     if (previousTemplateId !== state.templateId) {
       selectedTemplateId = state.templateId;
       renderTemplates();
@@ -1301,7 +1367,7 @@
         y: Math.min(100 - selected.height, selected.y + 3)
       };
       state.elements.push(duplicate);
-      selectedElementId = duplicate.id;
+      setSelectedElements([duplicate.id]);
     });
   }
 
@@ -1330,7 +1396,7 @@
         color: state.textColor,
         visible: true
       });
-      selectedElementId = id;
+      setSelectedElements([id]);
     });
     setActiveStudioTab("text");
     elements.selectedText.focus();
@@ -1361,7 +1427,7 @@
         visible: true,
         locked: false
       });
-      selectedElementId = id;
+      setSelectedElements([id]);
     });
     setActiveStudioTab("elements");
     setStatus("shapeAdded");
@@ -1393,6 +1459,44 @@
     });
   }
 
+  function groupSelectedElements() {
+    const selectedElements = getSelectedElements();
+    if (selectedElements.length < 2) return;
+    const selectedIds = new Set(selectedElements.map((element) => element.id));
+    const selectedGroupIds = new Set(selectedElements.map((element) => element.groupId).filter(Boolean));
+    const groupElements = state.elements.filter((element) => (
+      selectedIds.has(element.id) || selectedGroupIds.has(element.groupId)
+    ));
+    const groupId = `group-${window.crypto && typeof window.crypto.randomUUID === "function"
+      ? window.crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
+    performEdit(() => {
+      groupElements.forEach((element) => {
+        element.groupId = groupId;
+      });
+      setSelectedElements(groupElements.map((element) => element.id), selectedElementId);
+    });
+    setLayerStatus("groupCreated");
+  }
+
+  function ungroupSelectedElements() {
+    const selectedElements = getSelectedElements();
+    const selectedGroupIds = new Set(selectedElements.map((element) => element.groupId).filter(Boolean));
+    if (!selectedGroupIds.size) return;
+    const groupElements = state.elements.filter((element) => selectedGroupIds.has(element.groupId));
+    const nextSelection = [...new Set([
+      ...selectedElements.map((element) => element.id),
+      ...groupElements.map((element) => element.id)
+    ])];
+    performEdit(() => {
+      groupElements.forEach((element) => {
+        delete element.groupId;
+      });
+      setSelectedElements(nextSelection, selectedElementId);
+    });
+    setLayerStatus("groupRemoved");
+  }
+
   function alignSelectedToCanvas(alignment) {
     const selected = getSelectedElement();
     if (!selected || selected.locked) return;
@@ -1408,16 +1512,20 @@
   }
 
   function deleteSelectedElement(removeImage = false) {
-    const selected = getSelectedElement();
-    if (!selected) {
+    const selected = getSelectedElements();
+    if (!selected.length) {
       setStatus("noSelectedElement");
       return;
     }
-    if (selected.locked || (removeImage && selected.type !== "image")) return;
+    const removable = selected.filter((element) => !element.locked && (!removeImage || element.type === "image"));
+    if (!removable.length) return;
     performEdit(() => {
-      if (selected.field) selected.visible = false;
-      else state.elements = state.elements.filter((element) => element.id !== selected.id);
-      selectedElementId = null;
+      const removableIds = new Set(removable.map((element) => element.id));
+      removable.forEach((element) => {
+        if (element.field) element.visible = false;
+      });
+      state.elements = state.elements.filter((element) => element.field || !removableIds.has(element.id));
+      setSelectedElements([]);
     });
     if (removeImage) setStatus("imageRemoved");
   }
@@ -1438,7 +1546,7 @@
         target.name = "productImage";
         target.aspectRatio = aspectRatio;
         target.visible = true;
-        selectedElementId = target.id;
+        setSelectedElements([target.id]);
       } else {
         const id = `product-image-${Date.now()}`;
         state.elements.push({
@@ -1454,7 +1562,7 @@
           height: productImageLayout.height,
           visible: true
         });
-        selectedElementId = id;
+        setSelectedElements([id]);
       }
     });
     setStatus("imageUploaded");
@@ -1512,6 +1620,25 @@
     const isFullscreen = elements.previewDialog.classList.contains("is-fullscreen");
     elements.fullscreenPreview.textContent = localize(isFullscreen ? "exitFullScreenPreview" : "fullScreenPreview");
     elements.fullscreenPreview.setAttribute("aria-pressed", String(isFullscreen));
+  }
+
+  function syncStudioFullscreenControl() {
+    const isFullscreen = document.fullscreenElement === elements.root;
+    elements.toggleFullscreen.setAttribute("aria-label", localize(isFullscreen ? "exitFullScreenStudio" : "fullScreenStudio"));
+    elements.toggleFullscreen.setAttribute("aria-pressed", String(isFullscreen));
+  }
+
+  async function toggleStudioFullscreen() {
+    try {
+      if (document.fullscreenElement === elements.root) {
+        await document.exitFullscreen();
+      } else {
+        await elements.root.requestFullscreen();
+      }
+    } catch (error) {
+      console.error("Baby Artwork Studio fullscreen change failed:", error);
+      setStatus("fullScreenError");
+    }
   }
 
   function fitPreviewToDialog() {
@@ -1687,6 +1814,11 @@
         throw new Error("Invalid project element identifier.");
       }
       ids.add(element.id);
+      if (element.groupId !== undefined && (
+        typeof element.groupId !== "string" || !element.groupId || element.groupId.length > 120
+      )) {
+        throw new Error("Invalid project element group.");
+      }
       const geometry = ["x", "y", "width", "height"].map((key) => Number(element[key]));
       const [x, y, elementWidth, elementHeight] = geometry;
       if (geometry.some((value) => !Number.isFinite(value)) || x < 0 || y < 0 || elementWidth <= 0 || elementHeight <= 0
@@ -1701,7 +1833,8 @@
         width: elementWidth,
         height: elementHeight,
         visible: element.visible !== false,
-        locked: Boolean(element.locked)
+        locked: Boolean(element.locked),
+        ...(element.groupId === undefined ? {} : { groupId: element.groupId })
       };
 
       if (element.type === "shape") {
@@ -1850,7 +1983,7 @@
         state = importedState;
         selectedTemplateId = state.templateId;
         const topVisibleElement = [...state.elements].reverse().find((element) => element.visible !== false);
-        selectedElementId = topVisibleElement ? topVisibleElement.id : null;
+        setSelectedElements(topVisibleElement ? [topVisibleElement.id] : []);
       });
       renderTemplates();
       setStatus("projectLoaded");
@@ -1868,7 +2001,7 @@
 
   renderFieldControls();
   state = createDefaultState(getTemplate(selectedTemplateId), language);
-  selectedElementId = state.elements.length ? state.elements[0].id : null;
+  setSelectedElements(state.elements.length ? [state.elements[0].id] : []);
   renderEditor();
   syncEditorLanguage();
   renderTemplates();
@@ -1888,8 +2021,12 @@
       return;
     }
     const button = event.target.closest("button[data-layer-element-id]");
-    if (button && elements.layerList.contains(button)) canvas.selectElement(button.dataset.layerElementId);
+    if (button && elements.layerList.contains(button)) {
+      canvas.selectElement(button.dataset.layerElementId, event.ctrlKey || event.metaKey || event.shiftKey);
+    }
   });
+  elements.groupSelected.addEventListener("click", groupSelectedElements);
+  elements.ungroupSelected.addEventListener("click", ungroupSelectedElements);
   document.querySelectorAll("[data-add-shape]").forEach((button) => {
     button.addEventListener("click", () => addShape(button.dataset.addShape));
   });
@@ -1930,6 +2067,22 @@
   elements.download.addEventListener("click", openExportSettings);
   elements.closePreview.addEventListener("click", () => elements.previewDialog.close());
   elements.fullscreenPreview.addEventListener("click", toggleFullscreenPreview);
+  elements.toggleFullscreen.addEventListener("click", toggleStudioFullscreen);
+  document.addEventListener("fullscreenchange", syncStudioFullscreenControl);
+  document.addEventListener("keydown", (event) => {
+    if (
+      event.key !== "Escape" ||
+      event.defaultPrevented ||
+      document.fullscreenElement !== elements.root ||
+      elements.previewDialog.open ||
+      elements.exportDialog.open
+    ) return;
+    event.preventDefault();
+    document.exitFullscreen().catch((error) => {
+      console.error("Baby Artwork Studio fullscreen exit failed:", error);
+      setStatus("fullScreenError");
+    });
+  });
   elements.previewDialog.addEventListener("close", () => {
     elements.previewDialog.classList.remove("is-fullscreen");
     syncFullscreenControl();
@@ -2135,6 +2288,7 @@
         target.name = "productImage";
         delete target.aspectRatio;
         target.visible = true;
+        setSelectedElements([target.id]);
       } else {
         const id = `product-image-${Date.now()}`;
         state.elements.push({
@@ -2149,7 +2303,7 @@
           height: productImageLayout.height,
           visible: true
         });
-        selectedElementId = id;
+        setSelectedElements([id]);
       }
     });
   });

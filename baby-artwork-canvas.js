@@ -12,17 +12,19 @@
   ]);
 
   class BabyArtworkCanvas {
-    constructor({ poster, layer, getElementName, onSelect, onEditStart, onChange, onEditEnd }) {
+    constructor({ poster, layer, getElementName, onSelect, onSelectionChange, onEditStart, onChange, onEditEnd }) {
       if (!poster || !layer) throw new Error("Baby Artwork canvas elements are required.");
       this.poster = poster;
       this.layer = layer;
       this.getElementName = getElementName;
       this.onSelect = onSelect;
+      this.onSelectionChange = onSelectionChange;
       this.onEditStart = onEditStart;
       this.onChange = onChange;
       this.onEditEnd = onEditEnd;
       this.state = null;
       this.selectedId = null;
+      this.selectedIds = new Set();
       this.drag = null;
 
       this.layer.addEventListener("pointerdown", (event) => this.handlePointerDown(event));
@@ -39,19 +41,22 @@
         if (!event.target.closest("[data-element-id]")) this.selectElement(null);
       });
       this.resizeObserver = new ResizeObserver(() => {
-        if (this.state) this.render(this.state, this.selectedId);
+        if (this.state) this.render(this.state, this.selectedId, [...this.selectedIds]);
       });
       this.resizeObserver.observe(this.poster);
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => {
-          if (this.state) this.render(this.state, this.selectedId);
+          if (this.state) this.render(this.state, this.selectedId, [...this.selectedIds]);
         });
       }
     }
 
-    render(state, selectedId) {
+    render(state, selectedId, selectedIds = selectedId ? [selectedId] : []) {
       this.state = state;
       this.selectedId = selectedId;
+      const validIds = new Set(state.elements.map((element) => element.id));
+      this.selectedIds = new Set(selectedIds.filter((id) => validIds.has(id)));
+      if (selectedId && validIds.has(selectedId)) this.selectedIds.add(selectedId);
       this.poster.dataset.layout = state.layout;
       this.poster.dataset.canvasWidth = String(state.width);
       this.poster.dataset.canvasHeight = String(state.height);
@@ -76,10 +81,11 @@
         node.dataset.elementId = element.id;
         node.dataset.elementType = element.type;
         node.tabIndex = 0;
-        node.classList.toggle("is-selected", element.id === selectedId);
+        node.classList.toggle("is-selected", this.selectedIds.has(element.id));
+        node.classList.toggle("is-multi-selected", this.selectedIds.size > 1 && this.selectedIds.has(element.id));
         node.classList.toggle("is-locked", Boolean(element.locked));
         node.setAttribute("role", "button");
-        node.setAttribute("aria-pressed", String(element.id === selectedId));
+        node.setAttribute("aria-pressed", String(this.selectedIds.has(element.id)));
         const elementName = this.getElementName(element);
         node.setAttribute("aria-label", element.type === "image"
           ? `${elementName}: ${element.alt || ""}`
@@ -197,17 +203,53 @@
       return value || "";
     }
 
-    selectElement(id) {
-      if (this.selectedId === id) return;
-      this.selectedId = id;
+    selectElement(id, extend = false) {
+      if (!id) {
+        this.setSelection([], null);
+        return;
+      }
+      const element = this.state.elements.find((candidate) => candidate.id === id);
+      if (!element) throw new Error(`Canvas element not found: ${id}`);
+      const groupIds = element.groupId
+        ? this.state.elements.filter((candidate) => candidate.groupId === element.groupId).map((candidate) => candidate.id)
+        : [id];
+      if (extend) {
+        const groupSelected = groupIds.every((groupId) => this.selectedIds.has(groupId));
+        const nextIds = groupSelected
+          ? [...this.selectedIds].filter((selectedId) => !groupIds.includes(selectedId))
+          : [...new Set([...this.selectedIds, ...groupIds])];
+        const primaryId = nextIds.includes(id) ? id : nextIds[nextIds.length - 1] || null;
+        this.setSelection(nextIds, primaryId);
+        return;
+      }
+      const nextIds = this.selectedIds.has(id)
+        ? [...new Set([...this.selectedIds, ...groupIds])]
+        : groupIds;
+      const primaryId = this.selectedIds.has(id) && nextIds.includes(this.selectedId) ? this.selectedId : id;
+      this.setSelection(nextIds, primaryId);
+    }
+
+    setSelection(ids, primaryId) {
+      const availableIds = new Set(this.state.elements.map((element) => element.id));
+      const nextIds = [...new Set(ids.filter((id) => availableIds.has(id)))];
+      const nextPrimaryId = nextIds.includes(primaryId) ? primaryId : nextIds[nextIds.length - 1] || null;
+      if (
+        nextPrimaryId === this.selectedId &&
+        nextIds.length === this.selectedIds.size &&
+        nextIds.every((id) => this.selectedIds.has(id))
+      ) return;
+      this.selectedId = nextPrimaryId;
+      this.selectedIds = new Set(nextIds);
       this.updateSelectionStyles();
-      this.onSelect(id);
+      this.onSelectionChange(nextIds, nextPrimaryId);
+      this.onSelect(nextPrimaryId);
     }
 
     updateSelectionStyles() {
       this.layer.querySelectorAll("[data-element-id]").forEach((node) => {
-        const selected = node.dataset.elementId === this.selectedId;
+        const selected = this.selectedIds.has(node.dataset.elementId);
         node.classList.toggle("is-selected", selected);
+        node.classList.toggle("is-multi-selected", selected && this.selectedIds.size > 1);
         node.setAttribute("aria-pressed", String(selected));
       });
     }
@@ -227,17 +269,32 @@
       const element = this.state.elements.find((candidate) => candidate.id === node.dataset.elementId);
       if (!element) throw new Error(`Canvas element not found: ${node.dataset.elementId}`);
 
-      this.selectElement(element.id);
-      if (element.locked) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) {
+        this.selectElement(element.id, true);
         event.preventDefault();
         return;
       }
+      if (!this.selectedIds.has(element.id)) this.selectElement(element.id);
+      const selectedElements = this.state.elements.filter((candidate) => this.selectedIds.has(candidate.id));
+      if (selectedElements.some((candidate) => candidate.locked)) {
+        event.preventDefault();
+        return;
+      }
+      const nodes = [...this.layer.querySelectorAll("[data-element-id]")];
       this.onEditStart();
       this.drag = {
         id: element.id,
         node,
+        items: selectedElements.map((candidate) => ({
+          id: candidate.id,
+          node: nodes.find((candidateNode) => candidateNode.dataset.elementId === candidate.id),
+          x: candidate.x,
+          y: candidate.y,
+          width: candidate.width,
+          height: candidate.height
+        })),
         pointerId: event.pointerId,
-        resize: Boolean(event.target.closest("[data-resize-handle]")),
+        resize: selectedElements.length === 1 && Boolean(event.target.closest("[data-resize-handle]")),
         startX: event.clientX,
         startY: event.clientY,
         initialX: element.x,
@@ -257,13 +314,18 @@
       const rect = this.poster.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
 
-      const deltaX = (event.clientX - this.drag.startX) / rect.width * 100;
-      const deltaY = (event.clientY - this.drag.startY) / rect.height * 100;
+      let deltaX = (event.clientX - this.drag.startX) / rect.width * 100;
+      let deltaY = (event.clientY - this.drag.startY) / rect.height * 100;
       if (Math.abs(deltaX) < 0.01 && Math.abs(deltaY) < 0.01) return;
       const previousX = element.x;
       const previousY = element.y;
       const previousWidth = element.width;
       const previousHeight = element.height;
+      const dragItems = this.drag.items.map((item) => {
+        const current = this.state.elements.find((candidate) => candidate.id === item.id);
+        if (!current) throw new Error(`Canvas element not found during drag: ${item.id}`);
+        return { item, current };
+      });
 
       if (this.drag.resize) {
         const minWidth = 3;
@@ -277,14 +339,8 @@
           element.width = clamp(this.drag.initialWidth + deltaX, minWidth, 100 - element.x);
           element.height = clamp(this.drag.initialHeight + deltaY, minHeight, 100 - element.y);
         }
-      } else {
-        element.x = clamp(this.drag.initialX + deltaX, 0, 100 - element.width);
-        element.y = clamp(this.drag.initialY + deltaY, 0, 100 - element.height);
-      }
-
-      if (this.state.snapToGrid) {
-        const gridStep = 5;
-        if (this.drag.resize) {
+        if (this.state.snapToGrid) {
+          const gridStep = 5;
           const snappedWidth = Math.round(element.width / gridStep) * gridStep;
           if (element.type === "image" && element.aspectRatio) {
             const heightPerWidth = rect.width / (element.aspectRatio * rect.height);
@@ -295,16 +351,33 @@
             element.width = clamp(snappedWidth, 3, 100 - element.x);
             element.height = clamp(Math.round(element.height / gridStep) * gridStep, 2, 100 - element.y);
           }
-        } else {
-          element.x = clamp(Math.round(element.x / gridStep) * gridStep, 0, 100 - element.width);
-          element.y = clamp(Math.round(element.y / gridStep) * gridStep, 0, 100 - element.height);
         }
+
+        if (element.x === previousX && element.y === previousY && element.width === previousWidth && element.height === previousHeight) return;
+      } else {
+        const left = Math.min(...this.drag.items.map((item) => item.x));
+        const top = Math.min(...this.drag.items.map((item) => item.y));
+        const right = Math.max(...this.drag.items.map((item) => item.x + item.width));
+        const bottom = Math.max(...this.drag.items.map((item) => item.y + item.height));
+        deltaX = clamp(deltaX, -left, 100 - right);
+        deltaY = clamp(deltaY, -top, 100 - bottom);
+        if (this.state.snapToGrid) {
+          const gridStep = 5;
+          deltaX = clamp(Math.round((left + deltaX) / gridStep) * gridStep - left, -left, 100 - right);
+          deltaY = clamp(Math.round((top + deltaY) / gridStep) * gridStep - top, -top, 100 - bottom);
+        }
+        if (deltaX === 0 && deltaY === 0) return;
+        dragItems.forEach(({ item, current }) => {
+          current.x = item.x + deltaX;
+          current.y = item.y + deltaY;
+        });
       }
 
-      if (element.x === previousX && element.y === previousY && element.width === previousWidth && element.height === previousHeight) return;
       this.drag.changed = true;
       this.onChange();
-      this.applyGeometry(this.drag.node, element, this.drag.resize && element.type === "text");
+      dragItems.forEach(({ item, current }) => {
+        if (item.node) this.applyGeometry(item.node, current, this.drag.resize && current.type === "text");
+      });
     }
 
     finishPointerEdit(event) {
@@ -322,24 +395,35 @@
       if (!node) return;
       const element = this.state.elements.find((candidate) => candidate.id === node.dataset.elementId);
       if (!element) throw new Error(`Canvas element not found for keyboard movement: ${node.dataset.elementId}`);
-      if (element.locked) {
+      const selectedElements = this.state.elements.filter((candidate) => this.selectedIds.has(candidate.id));
+      const elementsToMove = this.selectedIds.has(element.id) ? selectedElements : [element];
+      if (elementsToMove.some((candidate) => candidate.locked)) {
         event.preventDefault();
         return;
       }
 
       const step = event.shiftKey ? 5 : 1;
-      const initialX = element.x;
-      const initialY = element.y;
+      const left = Math.min(...elementsToMove.map((candidate) => candidate.x));
+      const top = Math.min(...elementsToMove.map((candidate) => candidate.y));
+      const right = Math.max(...elementsToMove.map((candidate) => candidate.x + candidate.width));
+      const bottom = Math.max(...elementsToMove.map((candidate) => candidate.y + candidate.height));
+      const deltaX = clamp(event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0, -left, 100 - right);
+      const deltaY = clamp(event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0, -top, 100 - bottom);
+      if (deltaX === 0 && deltaY === 0) {
+        event.preventDefault();
+        return;
+      }
+      const nodes = [...this.layer.querySelectorAll("[data-element-id]")];
       this.onEditStart();
-      if (event.key === "ArrowLeft") element.x = clamp(element.x - step, 0, 100 - element.width);
-      if (event.key === "ArrowRight") element.x = clamp(element.x + step, 0, 100 - element.width);
-      if (event.key === "ArrowUp") element.y = clamp(element.y - step, 0, 100 - element.height);
-      if (event.key === "ArrowDown") element.y = clamp(element.y + step, 0, 100 - element.height);
-      const changed = element.x !== initialX || element.y !== initialY;
-      if (changed) this.onChange();
-      this.applyGeometry(node, element);
+      elementsToMove.forEach((candidate) => {
+        candidate.x += deltaX;
+        candidate.y += deltaY;
+        const candidateNode = nodes.find((layerNode) => layerNode.dataset.elementId === candidate.id);
+        if (candidateNode) this.applyGeometry(candidateNode, candidate);
+      });
+      this.onChange();
       this.onEditEnd();
-      if (changed) this.onSelect(this.selectedId);
+      this.onSelect(this.selectedId);
       event.preventDefault();
     }
   }

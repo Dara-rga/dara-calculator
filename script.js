@@ -132,12 +132,20 @@ const inventorySubmenu = document.getElementById("inventorySubmenu");
 const gamesMenuButton = document.getElementById("gamesMenuButton");
 const gamesSubmenu = document.getElementById("gamesSubmenu");
 const klaKloukGameMenuItem = document.getElementById("klaKloukGameMenuItem");
+const typingGameMenuItem = document.getElementById("typingGameMenuItem");
 const klaKloukGameView = document.getElementById("klaKloukGameView");
 const klaKloukGameFrame = document.getElementById("klaKloukGameFrame");
 const klaKloukGameHeading = document.getElementById("klaKloukGameHeading");
 const klaKloukFullscreenButton = document.getElementById("klaKloukFullscreenButton");
 const klaKloukFullscreenLabel = document.getElementById("klaKloukFullscreenLabel");
 const klaKloukFullscreenStatus = document.getElementById("klaKloukFullscreenStatus");
+const typingGameView = document.getElementById("typingGameView");
+const typingGameFrame = document.getElementById("typingGameFrame");
+const typingGameFrameStatus = document.getElementById("typingGameFrameStatus");
+const typingGameFullscreenButton = document.getElementById("typingGameFullscreenButton");
+const typingGameFullscreenLabel = document.getElementById("typingGameFullscreenLabel");
+const typingGameFullscreenStatus = document.getElementById("typingGameFullscreenStatus");
+const typingGameLoading = document.getElementById("typingGameLoading");
 const sidebarInventoryItems = document.querySelectorAll(".sidebar-submenu-item[data-inventory-target]");
 const inventoryReportsMenuItem = document.querySelector('[data-inventory-target="reports"]');
 const inventoryCatalogMenuItem = document.querySelector('[data-inventory-target="catalog"]');
@@ -1647,6 +1655,10 @@ const translations = {
     enterGameFullscreen: "ពេញអេក្រង់",
     exitGameFullscreen: "ចាកចេញពីពេញអេក្រង់",
     gameFullscreenUnavailable: "មិនអាចបើកផ្ទាំងហ្គេមពេញអេក្រង់បានទេ។",
+    gameLoadFailed: "មិនអាចបើកហ្គេមបានទេ។ សូមត្រឡប់ក្រោយ ហើយសាកល្បងម្ដងទៀត។",
+    typingGameTitle: "ហ្គេមវាយអក្សរ ខ្មែរ-អង់គ្លេស",
+    typingGameLoading: "កំពុងផ្ទុកហ្គេម…",
+    typingGameLoadFailed: "មិនអាចបើកហ្គេមវាយអក្សរបានទេ។ សូមត្រឡប់ក្រោយ ហើយសាកល្បងម្ដងទៀត។",
     backToApps: "ត្រឡប់ទៅជម្រើសមុខងារ",
     artworkStudioNav: "ស្ទូឌីយោរចនា Artwork",
     babyStudioTitle: "Baby Artwork Studio",
@@ -2297,6 +2309,10 @@ const translations = {
     enterGameFullscreen: "Full screen",
     exitGameFullscreen: "Exit full screen",
     gameFullscreenUnavailable: "Could not open the game in full screen.",
+    gameLoadFailed: "The game could not load. Go back and try opening it again.",
+    typingGameTitle: "Khmer & English Typing Master",
+    typingGameLoading: "Loading game…",
+    typingGameLoadFailed: "The typing game could not load. Go back and try opening it again.",
     backToApps: "Back to app choices",
     artworkStudioNav: "Artwork Studio",
     babyStudioTitle: "Baby Artwork Studio",
@@ -2947,6 +2963,10 @@ const translations = {
     enterGameFullscreen: "全屏",
     exitGameFullscreen: "退出全屏",
     gameFullscreenUnavailable: "无法全屏显示游戏。",
+    gameLoadFailed: "游戏加载失败。请返回后重试。",
+    typingGameTitle: "高棉语与英语打字大师",
+    typingGameLoading: "游戏加载中…",
+    typingGameLoadFailed: "打字游戏加载失败。请返回后重试。",
     backToApps: "返回应用选项",
     artworkStudioNav: "Artwork Studio",
     babyStudioTitle: "Baby Artwork Studio",
@@ -5060,6 +5080,8 @@ function showAppChoices() {
   babyArtworkStudioView.hidden = true;
   stockAlertsView.hidden = true;
   klaKloukGameView.hidden = true;
+  unloadTypingGameFrame();
+  typingGameView.hidden = true;
   showStockFeatureChoices();
   openWheelAppButton.setAttribute("aria-expanded", "false");
   openStockAppButton.setAttribute("aria-expanded", "false");
@@ -5069,8 +5091,10 @@ function showAppChoices() {
   inventoryReportsButton.setAttribute("aria-expanded", "false");
   setMobileNavigation(null);
   inventorySubmenu.hidden = true;
-  klaKloukGameMenuItem.classList.remove("active");
-  klaKloukGameMenuItem.removeAttribute("aria-current");
+  [klaKloukGameMenuItem, typingGameMenuItem].forEach((item) => {
+    item.classList.remove("active");
+    item.removeAttribute("aria-current");
+  });
   sidebarAppItems.forEach((item) => {
     item.classList.remove("active");
     item.removeAttribute("aria-current");
@@ -5083,6 +5107,7 @@ function showAppChoices() {
 
 function showAppView(view, selectedButton) {
   const isBabyArtworkStudio = view === babyArtworkStudioView;
+  if (view !== typingGameView) unloadTypingGameFrame();
   document.body.classList.toggle("baby-studio-open", isBabyArtworkStudio);
   document.documentElement.classList.toggle("baby-studio-open", isBabyArtworkStudio);
   appsHeading.hidden = true;
@@ -5096,6 +5121,7 @@ function showAppView(view, selectedButton) {
   babyArtworkStudioView.hidden = view !== babyArtworkStudioView;
   stockAlertsView.hidden = view !== stockAlertsView;
   klaKloukGameView.hidden = view !== klaKloukGameView;
+  typingGameView.hidden = view !== typingGameView;
   setMobileNavigation(
     view === inventoryCatalogView
       ? "inventory"
@@ -5103,7 +5129,8 @@ function showAppView(view, selectedButton) {
         ? "reports"
         : null
   );
-  animateEntrance(view);
+  if (view === typingGameView) view.classList.remove("view-enter");
+  else animateEntrance(view);
   openWheelAppButton.setAttribute("aria-expanded", String(selectedButton === openWheelAppButton));
   openStockAppButton.setAttribute("aria-expanded", String(selectedButton === openStockAppButton));
   openExpGuideAppButton.setAttribute("aria-expanded", String(selectedButton === openExpGuideAppButton));
@@ -5126,6 +5153,10 @@ function showAppView(view, selectedButton) {
   klaKloukGameMenuItem.classList.toggle("active", gameSelected);
   if (gameSelected) klaKloukGameMenuItem.setAttribute("aria-current", "page");
   else klaKloukGameMenuItem.removeAttribute("aria-current");
+  const typingGameSelected = selectedButton === typingGameMenuItem;
+  typingGameMenuItem.classList.toggle("active", typingGameSelected);
+  if (typingGameSelected) typingGameMenuItem.setAttribute("aria-current", "page");
+  else typingGameMenuItem.removeAttribute("aria-current");
 }
 
 function openInventoryReports(selectedButton) {
@@ -9007,15 +9038,155 @@ klaKloukFullscreenButton.addEventListener("click", () => {
   void toggleKlaKloukFullscreen();
 });
 document.addEventListener("fullscreenchange", updateKlaKloukFullscreenButton);
+function isKlaKloukGameLoaded() {
+  const expectedUrl = new URL(klaKloukGameFrame.dataset.src, document.baseURI).href;
+  try {
+    const gameDocument = klaKloukGameFrame.contentDocument;
+    return Boolean(
+      gameDocument &&
+      gameDocument.URL === expectedUrl &&
+      gameDocument.readyState === "complete" &&
+      gameDocument.getElementById("roundNumber")
+    );
+  } catch {
+    return false;
+  }
+}
+
+function finishKlaKloukGameLoad() {
+  if (klaKloukGameFrame.dataset.loading !== "true") return;
+  const loaded = isKlaKloukGameLoaded();
+  klaKloukGameFrame.dataset.loaded = String(loaded);
+  klaKloukGameFrame.dataset.loading = "false";
+  klaKloukFullscreenStatus.hidden = loaded;
+  if (!loaded) klaKloukFullscreenStatus.textContent = translate("gameLoadFailed");
+}
+
+klaKloukGameFrame.addEventListener("load", finishKlaKloukGameLoad);
+klaKloukGameFrame.addEventListener("error", finishKlaKloukGameLoad);
 klaKloukGameMenuItem.addEventListener("click", () => {
-  if (klaKloukGameFrame.dataset.loaded !== "true") {
+  if (!isKlaKloukGameLoaded() && klaKloukGameFrame.dataset.loading !== "true") {
+    klaKloukFullscreenStatus.hidden = true;
+    klaKloukGameFrame.dataset.loading = "true";
     klaKloukGameFrame.src = klaKloukGameFrame.dataset.src;
-    klaKloukGameFrame.dataset.loaded = "true";
   }
   selectTool(appsTab);
   showAppView(klaKloukGameView, klaKloukGameMenuItem);
   klaKloukGameHeading.focus();
 });
+
+function isTypingGameLoaded() {
+  const expectedUrl = new URL(typingGameFrame.dataset.src, document.baseURI).href;
+  try {
+    const gameDocument = typingGameFrame.contentDocument;
+    return Boolean(
+      gameDocument &&
+      gameDocument.URL === expectedUrl &&
+      gameDocument.readyState === "complete" &&
+      gameDocument.getElementById("menuView")
+    );
+  } catch {
+    return false;
+  }
+}
+
+function finishTypingGameFrameLoad() {
+  if (typingGameFrame.dataset.loading !== "true") return;
+  const loaded = isTypingGameLoaded();
+  typingGameFrame.dataset.loaded = String(loaded);
+  typingGameFrame.dataset.loading = "false";
+  typingGameFrameStatus.hidden = loaded;
+  typingGameFullscreenButton.disabled = !loaded;
+  typingGameLoading.hidden = true;
+  if (loaded) {
+    attachTypingGameFullscreenEscapeHandler();
+    if (!typingGameView.hidden) typingGameFrame.focus();
+  } else {
+    typingGameFrameStatus.textContent = translate("typingGameLoadFailed");
+  }
+}
+
+function unloadTypingGameFrame() {
+  typingGameFrame.dataset.loaded = "false";
+  typingGameFrame.dataset.loading = "false";
+  typingGameFullscreenButton.disabled = true;
+  typingGameLoading.hidden = true;
+  if (typingGameFrame.hasAttribute("src") && typingGameFrame.getAttribute("src") !== "about:blank") {
+    typingGameFrame.src = "about:blank";
+  }
+  typingGameFrameStatus.hidden = true;
+}
+
+function preloadTypingGameFrame() {
+  if (typingGameFrame.dataset.loading === "true" || isTypingGameLoaded()) return;
+  typingGameFrameStatus.hidden = true;
+  typingGameFullscreenStatus.hidden = true;
+  typingGameFullscreenButton.disabled = true;
+  typingGameLoading.hidden = false;
+  typingGameFrame.dataset.loading = "true";
+  typingGameFrame.src = typingGameFrame.dataset.src;
+}
+
+function updateTypingGameFullscreenButton() {
+  const isFullscreen = document.fullscreenElement === typingGameFrame;
+  const labelKey = isFullscreen ? "exitGameFullscreen" : "enterGameFullscreen";
+  typingGameFullscreenButton.setAttribute("aria-pressed", String(isFullscreen));
+  typingGameFullscreenLabel.dataset.i18n = labelKey;
+  typingGameFullscreenLabel.textContent = translate(labelKey);
+  if (isFullscreen) typingGameFullscreenStatus.hidden = true;
+}
+
+function handleTypingGameFullscreenEscape(event) {
+  if (event.key !== "Escape" || document.fullscreenElement !== typingGameFrame) return;
+  event.preventDefault();
+  void document.exitFullscreen().catch((error) => {
+    console.error("Could not exit the typing game fullscreen mode.", error);
+    typingGameFullscreenStatus.textContent = translate("gameFullscreenUnavailable");
+    typingGameFullscreenStatus.hidden = false;
+  });
+}
+
+function attachTypingGameFullscreenEscapeHandler() {
+  const gameDocument = typingGameFrame.contentDocument;
+  if (!gameDocument || gameDocument.URL === "about:blank") return;
+  gameDocument.addEventListener("keydown", handleTypingGameFullscreenEscape, true);
+}
+
+async function toggleTypingGameFullscreen() {
+  typingGameFullscreenStatus.hidden = true;
+  try {
+    if (document.fullscreenElement === typingGameFrame) {
+      await document.exitFullscreen();
+      return;
+    }
+    attachTypingGameFullscreenEscapeHandler();
+    if (typeof typingGameFrame.requestFullscreen !== "function") {
+      throw new Error("Fullscreen API is not supported in this browser.");
+    }
+    await typingGameFrame.requestFullscreen();
+  } catch (error) {
+    console.error("Could not toggle the typing game fullscreen mode.", error);
+    typingGameFullscreenStatus.textContent = translate("gameFullscreenUnavailable");
+    typingGameFullscreenStatus.hidden = false;
+  }
+}
+
+typingGameFullscreenButton.addEventListener("click", () => {
+  void toggleTypingGameFullscreen();
+});
+document.addEventListener("keydown", handleTypingGameFullscreenEscape, true);
+document.addEventListener("fullscreenchange", updateTypingGameFullscreenButton);
+typingGameFrame.addEventListener("load", finishTypingGameFrameLoad);
+typingGameFrame.addEventListener("error", finishTypingGameFrameLoad);
+typingGameMenuItem.addEventListener("pointerenter", preloadTypingGameFrame);
+typingGameMenuItem.addEventListener("focus", preloadTypingGameFrame);
+typingGameMenuItem.addEventListener("click", () => {
+  preloadTypingGameFrame();
+  selectTool(appsTab);
+  showAppView(typingGameView, typingGameMenuItem);
+  typingGameFrame.focus();
+});
+
 sidebarInventoryItems.forEach((item) => {
   item.addEventListener("click", () => {
     if (item.dataset.inventoryTarget === "reports") openInventoryReports(item);
@@ -9179,6 +9350,7 @@ document.querySelectorAll("[data-app-back]").forEach((button) => {
         : openInventoryCatalogAppButton;
     }
     if (button.closest("#klaKloukGameView")) selectedButton = klaKloukGameMenuItem;
+    if (button.closest("#typingGameView")) selectedButton = typingGameMenuItem;
     showAppChoices();
     selectedButton.focus();
   });

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ហ្គេមចាក់ខ្លោក - ខ្លាឃ្លោកខ្មែរ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Kantumruy Pro & Moul for authentic Khmer festive look -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Moul&display=swap" rel="stylesheet">
+  <!-- Tone.js for procedural traditional dice & coin sound effects -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- Top Header -->
+  <header class="bg-gradient-to-r from-red-950 via-red-900 to-red-950 border-b-2 border-yellow-500 px-4 py-3 shadow-xl sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-yellow-500 flex items-center justify-center text-red-950 text-2xl shadow-inner border-2 border-yellow-200">
+          🎲
+        </div>
+        <div>
+          <h1 class="font-moul text-lg sm:text-xl text-yellow-400 tracking-wide drop-shadow">ខ្លាឃ្លោកមហាសំណាង</h1>
+          <p class="text-xs text-yellow-200/80">ជុំទី <span id="roundNumber" class="font-bold text-white">1</span> • អ្នកលេងនៅសល់ <span id="aliveCount" class="font-bold text-emerald-300">6</span>/6 នាក់</p>
+        </div>
+      </div>
+
+      <!-- Role Switcher & Sound Controls -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div class="bg-black/40 border border-yellow-500/40 rounded-xl p-1 flex items-center gap-1" id="roleSwitcherBox">
+          <button id="btnRoleBettor" onclick="requestRoleChange(false)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-yellow-500 text-red-950 shadow">
+            👤 ធ្វើជាអ្នកចាក់
+          </button>
+          <button id="btnRoleDealer" onclick="requestRoleChange(true)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-yellow-200 hover:bg-white/10">
+            👑 ធ្វើជាមេ
+          </button>
+        </div>
+
+        <button onclick="openRulesModal()" class="px-3 py-2 rounded-xl bg-black/40 border border-yellow-500/40 text-yellow-200 hover:bg-white/10 text-xs font-semibold">
+          📖 ច្បាប់លេង
+        </button>
+
+        <button onclick="openStatsModal()" class="px-3 py-2 rounded-xl bg-black/40 border border-yellow-500/40 text-yellow-200 hover:bg-white/10 text-xs font-semibold">
+          📊 ស្ថិតិ
+        </button>
+
+        <label for="aiDifficultySelect" class="sr-only">កម្រិត AI</label>
+        <select id="aiDifficultySelect" onchange="setAIDifficulty(this.value)" aria-label="កម្រិត AI" class="px-2.5 py-2 rounded-xl bg-black/40 border border-yellow-500/40 text-yellow-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-yellow-400">
+          <option value="easy">🤖 AI ងាយ</option>
+          <option value="medium" selected>🤖 AI មធ្យម</option>
+          <option value="hard">🤖 AI ពិបាក</option>
+        </select>
+
+        <button id="btnSound" onclick="toggleSound()" class="p-2 rounded-xl bg-black/40 border border-yellow-500/40 text-yellow-300 hover:bg-white/10 text-sm" title="បិទ/បើកសំឡេង">
+          🔊
+        </button>
+
+        <button onclick="confirmResetGame()" class="px-3 py-2 rounded-xl bg-red-800/80 hover:bg-red-700 border border-yellow-500/40 text-xs font-semibold text-yellow-100 transition">
+          🔄 លេងសារថ្មី
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Banner -->
+  <div id="toastBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 -translate-y-4">
+    <div id="toastContent" class="px-5 py-2.5 rounded-full bg-yellow-400 text-red-950 font-bold text-sm shadow-2xl border-2 border-white flex items-center gap-2">
+      <span>🔔</span>
+      <span id="toastText">សារជូនដំណឹង</span>
+    </div>
+  </div>
+
+  <!-- Main Game Container -->
+  <main class="game-main-layout max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- LEFT COLUMN: Players & AI Status -->
+    <section class="game-sidebar lg:col-span-4 flex flex-col gap-3">
+      <div class="player-panel gold-card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3 border-b border-yellow-500/30 pb-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-2xl" aria-hidden="true">💰</span>
+            <div class="min-w-0">
+              <h2 class="font-bold text-yellow-400 text-sm">លុយរបស់ខ្ញុំ</h2>
+              <div id="humanBalanceDisplay" class="text-xl sm:text-2xl font-extrabold text-emerald-300">2,000,000 ៛</div>
+            </div>
+          </div>
+          <button
+            id="btnTogglePlayers"
+            type="button"
+            onclick="togglePlayersList()"
+            aria-expanded="false"
+            aria-controls="playersList"
+            class="shrink-0 flex items-center gap-1.5 rounded-lg border border-yellow-500/40 bg-black/25 px-2.5 py-2 text-xs font-bold text-yellow-200 hover:bg-yellow-500/15 transition"
+          >
+            <span aria-hidden="true">👥</span>
+            <span data-toggle-label>បង្ហាញអ្នកលេង</span>
+            <span id="aliveCount" class="text-emerald-300">6</span>
+            <span data-toggle-icon aria-hidden="true">▼</span>
+          </button>
+        </div>
+        <div id="playersList" class="hidden space-y-2.5"></div>
+      </div>
+
+      <!-- Round History / Payout Log -->
+      <div class="history-panel gold-card rounded-2xl p-4 flex-1 flex flex-col min-h-[200px] max-h-[320px]">
+        <div class="flex items-center justify-between mb-2 border-b border-yellow-500/30 pb-2">
+          <h3 class="font-bold text-yellow-400 text-sm flex items-center gap-1.5">
+            <span>📜</span> កំណត់ត្រាសងប្រាក់ប្រចាំជុំ
+          </h3>
+          <span id="dealerPotInfo" class="text-xs text-yellow-200/80"></span>
+        </div>
+        <div id="roundLog" class="overflow-y-auto space-y-2 text-xs pr-1 flex-1">
+          <div class="text-yellow-100/70 italic text-center py-6">
+            សូមដាក់ប្រាក់ភ្នាល់ ឬចុច «ក្រឡុកគ្រាប់ឡុកឡាក់» ដើម្បីចាប់ផ្តើម!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENTER & RIGHT COLUMN: Dice Bowl + Betting Board + Controls -->
+    <section class="game-play-area lg:col-span-8 flex flex-col gap-4">
+
+      <!-- Top Stage: Bowl / Dice Area & Action Controls -->
+      <div class="game-stage-panel gold-card rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-5">
+
+          <!-- Traditional Bowl & 3 Dice Display -->
+          <div class="flex flex-col items-center justify-center">
+            <div class="game-bowl relative w-56 h-44 flex items-center justify-center">
+              <div class="game-bowl-body w-52 h-36 rounded-[100%] bg-gradient-to-b from-slate-100 to-slate-300 border-4 border-amber-500 shadow-2xl flex items-center justify-center relative">
+                <div class="w-44 h-28 rounded-[100%] border border-dashed border-amber-600/40 flex items-center justify-center gap-2 px-2" id="diceContainer">
+                  <div class="w-12 h-12 bg-white rounded-xl shadow-md border-2 border-amber-500 flex flex-col items-center justify-center text-2xl">🐅</div>
+                  <div class="w-12 h-12 bg-white rounded-xl shadow-md border-2 border-amber-500 flex flex-col items-center justify-center text-2xl">🍐</div>
+                  <div class="w-12 h-12 bg-white rounded-xl shadow-md border-2 border-amber-500 flex flex-col items-center justify-center text-2xl">🐓</div>
+                </div>
+              </div>
+
+              <div id="bowlLid" class="bowl-lid lifted absolute inset-0 flex items-center justify-center z-10">
+                <div class="game-bowl-lid w-48 h-36 rounded-t-full rounded-b-3xl bg-gradient-to-b from-red-700 via-red-800 to-red-950 border-4 border-yellow-400 shadow-2xl flex flex-col items-center justify-center relative">
+                  <div class="w-12 h-4 bg-yellow-400 rounded-full -mt-12 mb-4 border-2 border-red-900 shadow"></div>
+                  <span class="font-moul text-yellow-300 text-sm tracking-wider">ខ្លាឃ្លោក</span>
+                  <span class="text-[10px] text-yellow-200/80 mt-0.5" id="bowlStatusText">កំពុងក្រឡុក...</span>
+                </div>
+              </div>
+            </div>
+            <div id="lastResultBadges" class="mt-2 flex items-center gap-1.5 text-xs font-semibold text-yellow-200">
+              <span>លទ្ធផលចុងក្រោយ៖ មិនទាន់ក្រឡុក</span>
+            </div>
+          </div>
+
+          <!-- Center Status & Main Action Buttons -->
+          <div class="flex-1 w-full flex flex-col items-center md:items-stretch justify-between gap-3">
+            <div class="bg-black/35 rounded-xl p-3.5 border border-yellow-500/30 text-center md:text-left">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <span class="text-xs uppercase tracking-wider text-yellow-400 font-bold" id="phaseTitle">ដំណាក់កាល៖ ដាក់ប្រាក់ភ្នាល់</span>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-red-800 text-yellow-200 border border-yellow-500/40" id="currentDealerBadge">
+                  👑 មេបច្ចុប្បន្ន៖ ...
+                </span>
+              </div>
+              <p class="text-sm text-yellow-50 leading-relaxed" id="instructionText">
+                ជ្រើសរើសក្រដាសប្រាក់រៀលខ្មែរ រួចចុចលើរូបសត្វខាងក្រោមដើម្បីចាក់ (ឬមិនបាច់ចាក់ក៏បាន)។
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center md:justify-end gap-2.5">
+              <button id="btnClearBets" onclick="clearHumanBets()" class="px-4 py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm shadow-lg border border-slate-500 transition">
+                🗑️ លុបប្រាក់ចាក់
+              </button>
+
+              <button id="btnRollDice" onclick="startRoundRoll()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-yellow-400 via-amber-500 to-yellow-500 hover:from-yellow-300 hover:to-amber-400 text-red-950 font-extrabold text-sm sm:text-base shadow-xl border-2 border-yellow-200 transition transform active:scale-95 flex items-center gap-2">
+                <span>🎲</span> <span id="btnRollText">ក្រឡុកគ្រាប់ឡុកឡាក់</span>
+              </button>
+
+              <button id="btnOpenBowl" onclick="openBowlAndSettle()" class="hidden px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-green-600 hover:from-emerald-300 hover:to-green-500 text-slate-950 font-extrabold text-sm sm:text-base shadow-xl border-2 border-emerald-200 transition transform active:scale-95 flex items-center gap-2 animate-bounce">
+                <span>👐</span> បើកចានគោម!
+              </button>
+
+              <button id="btnNextRound" onclick="prepareNextRound()" class="hidden px-6 py-3 rounded-xl bg-gradient-to-r from-sky-400 to-blue-600 hover:from-sky-300 hover:to-blue-500 text-white font-extrabold text-sm sm:text-base shadow-xl border-2 border-sky-200 transition transform active:scale-95 flex items-center gap-2">
+                <span>➡️</span> ជុំបន្ទាប់
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Betting Amount Selector Bar -->
+      <div id="bettingControlsPanel" class="game-bet-panel gold-card rounded-2xl p-3.5 sm:p-4">
+        <div class="flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs text-yellow-300 font-bold flex items-center gap-1.5">
+              <span>💵</span> ជ្រើសរើសក្រដាសប្រាក់រៀលខ្មែរសម្រាប់ចាក់៖
+              <button
+                id="btnOpenBanknoteGallery"
+                type="button"
+                onclick="openBanknoteGallery()"
+                class="rounded-md border border-yellow-500/40 bg-black/25 px-2 py-1 text-[10px] font-bold text-yellow-200 hover:bg-yellow-500/15 transition"
+              >🔍 មើលធំ</button>
+            </div>
+            <div class="flex items-center gap-1.5 bg-black/45 px-2.5 py-1.5 rounded-xl border border-yellow-500/40">
+              <label for="customBetInput" class="text-[11px] sm:text-xs text-yellow-200 whitespace-nowrap font-semibold">ចាក់តាមចិត្ត (គ្មានកំណត់)៖</label>
+              <input
+                type="number"
+                id="customBetInput"
+                min="0"
+                step="1000"
+                value="10000"
+                oninput="handleCustomBetInput(this.value)"
+                class="w-28 sm:w-36 bg-emerald-950 border border-yellow-500/60 rounded-lg px-2 py-1 text-yellow-300 font-bold text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                placeholder="បញ្ចូលទឹកប្រាក់..."
+              />
+              <span class="text-xs text-yellow-400 font-bold">៛</span>
+            </div>
+          </div>
+
+          <!-- Khmer-Inspired Play Banknotes Selector Grid -->
+          <div id="banknoteSelectorGrid" class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-7 gap-2"></div>
+        </div>
+
+        <div class="mt-2.5 pt-2 border-t border-yellow-500/20 flex flex-wrap items-center justify-between text-xs gap-2">
+          <span class="text-yellow-100/80">ទឹកប្រាក់កំពុងជ្រើសរើស៖ <strong id="selectedChipDisplay" class="text-yellow-400 text-sm">10,000 ៛</strong></span>
+          <span class="text-yellow-100/80">សរុបប្រាក់បានចាក់ជុំនេះ៖ <strong id="humanTotalBetDisplay" class="text-emerald-300 text-sm">0 ៛</strong></span>
+        </div>
+      </div>
+
+      <!-- 6-Symbol Kla Klouk Betting Board -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4" id="bettingBoard"></div>
+
+    </section>
+  </main>
+
+  <div
+    id="banknoteGalleryModal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-5"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="banknoteGalleryTitle"
+    onclick="if (event.target === this) closeBanknoteGallery()"
+    onkeydown="if (event.key === 'Escape') closeBanknoteGallery()"
+  >
+    <div class="gold-card max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border-2 border-yellow-400 p-4 sm:p-6 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between border-b border-yellow-500/30 pb-3">
+        <h2 id="banknoteGalleryTitle" class="font-bold text-lg text-yellow-300">💵 មើលក្រដាសប្រាក់ឱ្យធំ</h2>
+        <button
+          type="button"
+          data-gallery-close
+          onclick="closeBanknoteGallery()"
+          class="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-lg font-bold text-yellow-100 hover:bg-white/20"
+          aria-label="បិទ"
+        >✕</button>
+      </div>
+      <div id="banknoteGalleryGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      <button
+        type="button"
+        onclick="selectAllInChip(); closeBanknoteGallery()"
+        class="mt-4 w-full rounded-xl border-2 border-yellow-300 bg-gradient-to-r from-amber-500 to-red-600 px-4 py-3 font-extrabold text-white shadow-lg hover:brightness-110"
+      >🔥 ចាក់ទាំងអស់</button>
+    </div>
+  </div>
+
+  <!-- Detailed Round Result Summary Modal -->
+  <div id="roundResultModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="gold-card max-w-lg w-full rounded-3xl p-5 sm:p-6 border-2 border-yellow-400 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-yellow-500/30 pb-3 mb-3">
+        <div>
+          <span class="text-xs text-yellow-300 font-bold uppercase tracking-wider">លទ្ធផលប្រចាំជុំទី <span id="resModalRound">1</span></span>
+          <h3 class="font-moul text-lg sm:text-xl text-yellow-400 mt-0.5">សរុបការឈ្នះ-ចាញ់ប្រាក់</h3>
+        </div>
+        <button onclick="closeRoundResultModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-yellow-200 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div id="resModalDice" class="flex items-center justify-center gap-3 bg-black/40 rounded-2xl py-3 px-4 mb-3 border border-yellow-500/30"></div>
+      <div id="resModalPersonalBanner" class="rounded-xl p-3 mb-3 text-center font-bold text-sm sm:text-base border"></div>
+
+      <div class="text-xs text-yellow-200/80 font-semibold mb-1.5">បញ្ជីឈ្នះ-ចាញ់របស់អ្នកលេងទាំងអស់៖</div>
+      <div id="resModalPlayersList" class="space-y-1.5 max-h-60 overflow-y-auto pr-1 mb-4"></div>
+
+      <div class="flex gap-2.5">
+        <button onclick="closeRoundResultModal()" class="flex-1 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm border border-slate-500 transition">
+          មើលក្តារចាក់
+        </button>
+        <button onclick="closeRoundResultModal(); prepareNextRound();" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-red-950 font-extrabold text-sm shadow-lg border border-yellow-200 transition">
+          ➡️ បន្តទៅជុំបន្ទាប់
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over / Victory Modal -->
+  <div id="gameOverModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="gold-card max-w-md w-full rounded-3xl p-6 text-center border-2 border-yellow-400 shadow-2xl">
+      <div id="modalEmoji" class="text-6xl mb-3">🏆</div>
+      <h2 id="modalTitle" class="font-moul text-xl text-yellow-400 mb-2">ចប់ការប្រកួត!</h2>
+      <p id="modalMessage" class="text-sm text-yellow-100 mb-5 leading-relaxed">អ្នកលេងផ្សេងទៀតបានអស់លុយអស់ហើយ!</p>
+      <div id="finalStandings" class="bg-black/40 rounded-xl p-3 mb-5 text-left text-xs space-y-1.5 max-h-48 overflow-y-auto border border-yellow-500/30"></div>
+      <button onclick="resetFullGame()" class="w-full py-3 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-red-950 font-extrabold text-base shadow-lg">
+        🔄 ចាប់ផ្តើមលេងម្តងទៀត
+      </button>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal for Reset -->
+  <div id="resetConfirmModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="gold-card max-w-sm w-full rounded-2xl p-5 text-center border-2 border-yellow-400">
+      <div class="text-4xl mb-2">⚠️</div>
+      <h3 class="font-bold text-lg text-yellow-400 mb-2">តើអ្នកពិតជាចង់លេងសារថ្មីមែនទេ?</h3>
+      <p class="text-xs text-yellow-100/80 mb-5">ទឹកប្រាក់របស់អ្នកលេងទាំង ៦ នាក់នឹងត្រឡប់ទៅ ២,០០០,០០០ រៀល ឡើងវិញ។</p>
+      <div class="flex gap-3">
+        <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm">បោះបង់</button>
+        <button onclick="resetFullGame()" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm">យល់ព្រម</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Rules Modal -->
+  <div id="rulesModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="closeRulesModal()">
+    <section role="dialog" aria-modal="true" aria-labelledby="rulesTitle" class="gold-card max-w-lg w-full rounded-3xl p-5 sm:p-6 border-2 border-yellow-400 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-yellow-500/30 pb-3 mb-4">
+        <h2 id="rulesTitle" class="font-moul text-lg text-yellow-400">📖 របៀបលេងខ្លាឃ្លោក</h2>
+        <button onclick="closeRulesModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-yellow-200 font-bold" aria-label="បិទច្បាប់លេង">✕</button>
+      </div>
+      <ol class="list-decimal list-inside space-y-3 text-sm text-yellow-50 leading-relaxed">
+        <li>ជ្រើសរើសចំនួនប្រាក់ ហើយចុចលើរូបសត្វដែលអ្នកចង់ភ្នាល់។ អ្នកអាចចាក់លើសត្វច្រើន ឬរំលងការភ្នាល់បាន។</li>
+        <li>ចុច «ក្រឡុកគ្រាប់ឡុកឡាក់» រួចចុច «បើកចានគោម» ដើម្បីបង្ហាញគ្រាប់ឡុកឡាក់ ៣ គ្រាប់។</li>
+        <li>បើសត្វដែលអ្នកចាក់ចេញ ១ គ្រាប់ អ្នកទទួលបាន ១ ដងនៃប្រាក់ភ្នាល់; ចេញ ២ ឬ ៣ គ្រាប់ ទទួលបាន ២ ឬ ៣ ដង។</li>
+        <li>បើសត្វដែលអ្នកចាក់មិនចេញទេ អ្នកចាញ់ប្រាក់ភ្នាល់នោះ។ មេជាអ្នកទទួលប្រាក់ពីអ្នកចាញ់ និងបង់ឱ្យអ្នកឈ្នះ។</li>
+        <li>អ្នកលេងដែលអស់ប្រាក់ត្រូវចេញពីការប្រកួត។ អ្នកអាចប្តូរតួនាទីជាអ្នកចាក់ ឬជាមេនៅពេលដាក់ភ្នាល់។</li>
+        <li>កម្រិត AI ងាយចាក់តិច, មធ្យមប្រើរបៀបសមតុល្យ, និងពិបាកចាក់ច្រើនលើសត្វតិច។ វាប្តូររបៀបភ្នាល់របស់ AI ប៉ុណ្ណោះ មិនប្តូរឱកាសចេញរបស់គ្រាប់ឡុកឡាក់ទេ។</li>
+      </ol>
+      <p class="mt-4 rounded-xl border border-yellow-500/30 bg-black/30 p-3 text-xs text-yellow-200">
+        💡 ប្រាក់ក្នុងហ្គេមនេះជាប្រាក់និម្មិតសម្រាប់កម្សាន្តប៉ុណ្ណោះ មិនមានតម្លៃជាប្រាក់ពិតទេ។ ហ្គេមរក្សាទុកស្ថានភាព និងប្រវត្តិជុំដោយស្វ័យប្រវត្តិនៅលើឧបករណ៍នេះ។
+      </p>
+      <button onclick="closeRulesModal()" class="mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 text-red-950 font-extrabold text-sm">
+        យល់ហើយ
+      </button>
+    </section>
+  </div>
+
+  <!-- Player Statistics Modal -->
+  <div id="statsModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="closeStatsModal()">
+    <section role="dialog" aria-modal="true" aria-labelledby="statsTitle" class="gold-card max-w-xl w-full rounded-3xl p-5 sm:p-6 border-2 border-yellow-400 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-yellow-500/30 pb-3 mb-4">
+        <div>
+          <h2 id="statsTitle" class="font-moul text-lg text-yellow-400">📊 ស្ថិតិអ្នកលេង</h2>
+          <p class="text-xs text-yellow-100/70 mt-1">ស្ថិតិចាប់ពីការចាប់ផ្តើមហ្គេមបច្ចុប្បន្ន</p>
+        </div>
+        <button onclick="closeStatsModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-yellow-200 font-bold" aria-label="បិទស្ថិតិ">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div class="rounded-xl border border-yellow-500/25 bg-black/35 p-3">
+          <div class="text-xs text-yellow-100/70">ជុំដែលបានលេង</div>
+          <div id="statsRoundsPlayed" class="text-2xl font-extrabold text-yellow-300 mt-1">0</div>
+        </div>
+        <div class="rounded-xl border border-yellow-500/25 bg-black/35 p-3">
+          <div class="text-xs text-yellow-100/70">ជុំដែលបានឈ្នះ</div>
+          <div id="statsRoundsWon" class="text-2xl font-extrabold text-emerald-300 mt-1">0</div>
+        </div>
+        <div class="rounded-xl border border-yellow-500/25 bg-black/35 p-3">
+          <div class="text-xs text-yellow-100/70">ចំណេញ / ខាតសរុប</div>
+          <div id="statsNetProfit" class="text-lg font-extrabold mt-1">0 ៛</div>
+        </div>
+        <div class="rounded-xl border border-yellow-500/25 bg-black/35 p-3">
+          <div class="text-xs text-yellow-100/70">ឈ្នះជាប់គ្នាបច្ចុប្បន្ន</div>
+          <div id="statsCurrentStreak" class="text-2xl font-extrabold text-yellow-300 mt-1">0</div>
+        </div>
+        <div class="rounded-xl border border-yellow-500/25 bg-black/35 p-3">
+          <div class="text-xs text-yellow-100/70">កំណត់ត្រាឈ្នះជាប់គ្នា</div>
+          <div id="statsBestStreak" class="text-2xl font-extrabold text-yellow-300 mt-1">0</div>
+        </div>
+        <div class="rounded-xl border border-yellow-500/25 bg-black/35 p-3">
+          <div class="text-xs text-yellow-100/70">ជុំដែលឈ្នះច្រើនបំផុត</div>
+          <div id="statsBestWin" class="text-lg font-extrabold text-emerald-300 mt-1">0 ៛</div>
+          <div id="statsBestWinRound" class="text-[11px] text-yellow-100/70 mt-1">មិនទាន់ឈ្នះ</div>
+        </div>
+      </div>
+
+      <button onclick="closeStatsModal()" class="mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 text-red-950 font-extrabold text-sm">
+        បិទ
+      </button>
+    </section>
+  </div>
+
+  <script src="js/game.js"></script>
+</body>
+</html>

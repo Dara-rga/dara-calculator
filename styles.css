@@ -1023,6 +1023,89 @@ body {
   background: #062115;
 }
 #klaKloukGameFrame:fullscreen::backdrop { background: #062115; }
+.typing-game-frame-shell {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #070b14;
+}
+.typing-game-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+.typing-game-fullscreen-button { gap: 8px; white-space: nowrap; }
+.typing-game-fullscreen-status {
+  margin: -8px 0 12px;
+  color: var(--error);
+  font-size: 0.84rem;
+}
+#typingGameFrame {
+  display: block;
+  width: 100%;
+  height: min(84vh, 1000px);
+  min-height: 640px;
+  border: 0;
+  background: #070b14;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+#typingGameFrame[data-loaded="true"] {
+  visibility: visible;
+  opacity: 1;
+}
+.typing-game-loading[hidden] { display: none; }
+.typing-game-loading {
+  position: absolute;
+  z-index: 1;
+  inset: 1px;
+  display: flex;
+  min-height: 640px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #e2e8f0;
+  background: #070b14;
+  font-size: 0.94rem;
+}
+.typing-game-loading-spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(148, 163, 184, 0.24);
+  border-top-color: #22d3ee;
+  border-radius: 50%;
+  animation: typing-game-spin 800ms linear infinite;
+}
+@keyframes typing-game-spin { to { transform: rotate(360deg); } }
+#typingGameFrame:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: #070b14;
+  visibility: visible;
+  opacity: 1;
+  transition: none;
+}
+#typingGameFrame:fullscreen::backdrop { background: #070b14; }
+.typing-game-frame-status {
+  margin: 0;
+  color: var(--error);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .typing-game-loading-spinner { animation: none; }
+  #typingGameFrame { transition: none; }
+}
 
 .function-toolbar {
   grid-column: 1;

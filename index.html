@@ -16,8 +16,8 @@
   <meta name="apple-mobile-web-app-title" content="Dragon Calculator">
   <link rel="apple-touch-icon" href="icons/icon-192.png?v=dragon-logo-v1">
   <link rel="preload" href="fonts/NotoSansKhmer-Khmer.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=mobile-app-shell-v1">
-  <link rel="stylesheet" href="baby-artwork-studio.css?v=baby-artwork-text-toolbar-v1">
+  <link rel="stylesheet" href="styles.css?v=typing-game-smooth-v1">
+  <link rel="stylesheet" href="baby-artwork-studio.css?v=baby-artwork-groups-v1">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dragon Calculator">
   <meta property="og:title" content="Dragon Calculator | កម្មវិធីគណនាតម្លៃ និងការលក់">
@@ -200,6 +200,10 @@
           <button class="sidebar-submenu-item" id="klaKloukGameMenuItem" type="button">
             <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
             <span data-i18n="klaKloukTitle">ខ្លាឃ្លោកខ្មែរ</span>
+          </button>
+          <button class="sidebar-submenu-item" id="typingGameMenuItem" type="button">
+            <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
+            <span data-i18n="typingGameTitle">ហ្គេមវាយអក្សរ</span>
           </button>
         </div>
       </div>
@@ -637,12 +641,18 @@
               <header class="baby-studio-panel-heading">
                 <div><h3 id="babyStudioElementsTitle" data-i18n="babyStudioTabElements">Elements</h3><p data-i18n="babyStudioElementsDescription">ជ្រើសរើស និងរៀបចំ Element លើផ្ទាំង</p></div>
               </header>
+              <p class="baby-studio-selection-help" data-editor-i18n="multiSelectHelp">Hold Ctrl/Shift and click elements or layers to select multiple.</p>
               <div class="baby-studio-shape-tools" role="group" aria-label="Add vector shapes" data-editor-i18n-aria="addShapeGroup">
                 <button class="baby-studio-button" type="button" data-add-shape="rect" data-editor-i18n="addRectangle">Rectangle</button>
                 <button class="baby-studio-button" type="button" data-add-shape="ellipse" data-editor-i18n="addEllipse">Ellipse</button>
                 <button class="baby-studio-button" type="button" data-add-shape="line" data-editor-i18n="addLine">Line</button>
               </div>
               <div class="baby-studio-layer-list" id="babyStudioLayerList" role="list" aria-label="Canvas elements" data-i18n-aria-label="babyStudioTabElements"></div>
+              <div class="baby-studio-element-actions">
+                <button class="baby-studio-button" id="babyStudioGroupSelected" type="button" disabled data-editor-i18n="groupElements">Group selected</button>
+                <button class="baby-studio-button" id="babyStudioUngroupSelected" type="button" disabled data-editor-i18n="ungroupElements">Ungroup selected</button>
+              </div>
+              <p class="baby-studio-layer-status" id="babyStudioLayerStatus" role="status" aria-live="polite"></p>
               <div class="baby-studio-align-tools" role="group" aria-label="Align to canvas" data-editor-i18n-aria="alignCanvasGroup">
                 <button class="baby-studio-button" type="button" data-align-canvas="left" data-editor-i18n="alignCanvasLeft">Align left</button>
                 <button class="baby-studio-button" type="button" data-align-canvas="center-x" data-editor-i18n="alignCanvasCenterX">Center horizontally</button>
@@ -889,6 +899,9 @@
                   <output id="babyStudioZoomValue" aria-live="polite">100%</output>
                   <button class="baby-studio-button baby-studio-icon-button" id="babyStudioZoomIn" type="button" aria-label="Zoom in" data-editor-i18n-aria="zoomIn">+</button>
                 </div>
+                <button class="baby-studio-button baby-studio-icon-button" id="babyStudioToggleFullscreen" type="button" aria-label="Full screen studio" aria-pressed="false" data-editor-i18n-aria="fullScreenStudio">
+                  <span aria-hidden="true">⛶</span>
+                </button>
               </div>
               <div class="baby-studio-canvas-area" id="babyStudioCanvasArea">
                 <div class="baby-studio-canvas-zoom" id="babyStudioCanvasZoom">
@@ -1053,10 +1066,34 @@
             id="klaKloukGameFrame"
             title="ខ្លាឃ្លោកខ្មែរ"
             data-src="games/kla-klouk-khmer/kla_klouk_khmer.html"
-            loading="lazy"
             allow="autoplay"
           ></iframe>
         </section>
+      </div>
+
+      <div class="app-view" id="typingGameView" hidden>
+        <button class="app-back-button" type="button" data-app-back data-i18n="backToApps">ត្រឡប់ទៅជម្រើសមុខងារ</button>
+        <p class="typing-game-frame-status" id="typingGameFrameStatus" role="status" aria-live="polite" hidden></p>
+        <div class="typing-game-toolbar">
+          <button class="secondary-button typing-game-fullscreen-button" id="typingGameFullscreenButton" type="button" aria-pressed="false" disabled>
+            <span aria-hidden="true">⛶</span>
+            <span id="typingGameFullscreenLabel" data-i18n="enterGameFullscreen">ពេញអេក្រង់</span>
+          </button>
+        </div>
+        <p class="typing-game-fullscreen-status" id="typingGameFullscreenStatus" role="status" aria-live="polite" hidden></p>
+        <div class="typing-game-frame-shell">
+          <iframe
+            id="typingGameFrame"
+            title="Khmer and English Typing Master"
+            data-src="games/typing-master/khmer_english_typing_game.html?v=typing-master-v2"
+            allow="autoplay"
+            allowfullscreen
+          ></iframe>
+          <div class="typing-game-loading" id="typingGameLoading" role="status" aria-live="polite" hidden>
+            <span class="typing-game-loading-spinner" aria-hidden="true"></span>
+            <span data-i18n="typingGameLoading">កំពុងផ្ទុកហ្គេម…</span>
+          </div>
+        </div>
       </div>
 
       <div class="app-view" id="luckyWheelView" hidden>
@@ -2075,7 +2112,7 @@
   <script src="baby-artwork-export.js?v=baby-artwork-export-v6" defer></script>
   <script src="baby-artwork-templates.js?v=baby-artwork-text-toolbar-v1" defer></script>
   <script src="baby-artwork-canvas.js?v=baby-artwork-canvas-v6" defer></script>
-  <script src="script.js?v=baby-artwork-user-templates-v1" defer></script>
-  <script src="baby-artwork-studio.js?v=baby-artwork-text-toolbar-v1" defer></script>
+  <script src="script.js?v=typing-game-smooth-v1" defer></script>
+  <script src="baby-artwork-studio.js?v=baby-artwork-groups-v1" defer></script>
 </body>
 </html>

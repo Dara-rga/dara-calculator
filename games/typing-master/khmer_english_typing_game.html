@@ -1,0 +1,2497 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ហ្គេមវាយអក្សរ ខ្មែរ-អង់គ្លេស | Typing Master KH/EN</title>
+
+  <!-- Google Fonts: Kantumruy Pro & Noto Sans Khmer for crisp Khmer Unicode rendering, JetBrains Mono & Inter for English -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Kantumruy+Pro:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            khmer: ['"Kantumruy Pro"', '"Noto Sans Khmer"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', '"Kantumruy Pro"', 'monospace'],
+            sans: ['"Kantumruy Pro"', '"Inter"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* =========================================================
+       THEME CSS VARIABLES (4 SELECTABLE VISUAL THEMES)
+       ========================================================= */
+    :root, [data-theme="cyber"] {
+      --bg-base: #070b14;
+      --bg-grad-1: rgba(6, 182, 212, 0.16);
+      --bg-grad-2: rgba(139, 92, 246, 0.16);
+      --panel-bg: rgba(15, 23, 42, 0.78);
+      --card-bg: rgba(30, 41, 59, 0.58);
+      --input-bg: rgba(9, 13, 22, 0.92);
+      --border-color: rgba(148, 163, 184, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-primary: #06b6d4;
+      --accent-secondary: #8b5cf6;
+      --accent-glow: rgba(6, 182, 212, 0.35);
+    }
+
+    [data-theme="royal"] {
+      --bg-base: #0c0a24;
+      --bg-grad-1: rgba(245, 158, 11, 0.18);
+      --bg-grad-2: rgba(79, 70, 229, 0.24);
+      --panel-bg: rgba(23, 20, 56, 0.84);
+      --card-bg: rgba(41, 35, 92, 0.62);
+      --input-bg: rgba(14, 11, 38, 0.94);
+      --border-color: rgba(251, 191, 36, 0.24);
+      --text-main: #fffbeb;
+      --text-muted: #cbd5e1;
+      --accent-primary: #f59e0b;
+      --accent-secondary: #818cf8;
+      --accent-glow: rgba(245, 158, 11, 0.35);
+    }
+
+    [data-theme="paper"] {
+      --bg-base: #f1f5f9;
+      --bg-grad-1: rgba(14, 165, 233, 0.10);
+      --bg-grad-2: rgba(99, 102, 241, 0.10);
+      --panel-bg: rgba(255, 255, 255, 0.92);
+      --card-bg: rgba(248, 250, 252, 0.95);
+      --input-bg: #ffffff;
+      --border-color: rgba(15, 23, 42, 0.14);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent-primary: #0284c7;
+      --accent-secondary: #4f46e5;
+      --accent-glow: rgba(2, 132, 199, 0.25);
+    }
+
+    [data-theme="matrix"] {
+      --bg-base: #020804;
+      --bg-grad-1: rgba(16, 185, 129, 0.16);
+      --bg-grad-2: rgba(5, 150, 105, 0.14);
+      --panel-bg: rgba(6, 20, 12, 0.85);
+      --card-bg: rgba(12, 36, 22, 0.65);
+      --input-bg: rgba(2, 10, 5, 0.95);
+      --border-color: rgba(16, 185, 129, 0.26);
+      --text-main: #ecfdf5;
+      --text-muted: #6ee7b7;
+      --accent-primary: #10b981;
+      --accent-secondary: #34d399;
+      --accent-glow: rgba(16, 185, 129, 0.38);
+    }
+
+    body {
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 15%, var(--bg-grad-1) 0%, transparent 42%),
+        radial-gradient(circle at 85% 80%, var(--bg-grad-2) 0%, transparent 45%);
+      color: var(--text-main);
+      font-family: 'Kantumruy Pro', 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Light Paper Theme Overrides for Tailwind Text Classes */
+    [data-theme="paper"] .text-white { color: #0f172a !important; }
+    [data-theme="paper"] .text-slate-200 { color: #1e293b !important; }
+    [data-theme="paper"] .text-slate-300 { color: #334155 !important; }
+    [data-theme="paper"] .text-slate-400 { color: #64748b !important; }
+    [data-theme="paper"] .bg-slate-900\/70,
+    [data-theme="paper"] .bg-slate-900\/85,
+    [data-theme="paper"] .bg-slate-950\/80,
+    [data-theme="paper"] .bg-slate-950\/70 { background-color: rgba(241, 245, 249, 0.9) !important; }
+    [data-theme="paper"] .bg-slate-800,
+    [data-theme="paper"] .bg-slate-800\/90 { background-color: #e2e8f0 !important; color: #0f172a !important; }
+    [data-theme="paper"] .border-slate-800,
+    [data-theme="paper"] .border-slate-700 { border-color: #cbd5e1 !important; }
+
+    .glass-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 12px 35px -10px rgba(0, 0, 0, 0.35);
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .glass-card:hover {
+      border-color: var(--accent-primary);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px -5px var(--accent-glow);
+    }
+
+    /* Fire Combo Mode Glow */
+    .fire-combo-active {
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.45), inset 0 0 15px rgba(244, 63, 94, 0.2) !important;
+      border-color: #f59e0b !important;
+    }
+
+    /* Freeze Time Effect */
+    .freeze-active {
+      box-shadow: 0 0 32px rgba(56, 189, 248, 0.65), inset 0 0 24px rgba(186, 230, 253, 0.25) !important;
+      border-color: #38bdf8 !important;
+    }
+
+    /* Typing Word & Grapheme Cluster Styling */
+    .word-token {
+      display: inline-block;
+      padding: 4px 10px;
+      margin: 4px 5px;
+      border-radius: 10px;
+      line-height: 1.95;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+    }
+
+    .word-current {
+      background: rgba(6, 182, 212, 0.15);
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 15px var(--accent-glow);
+      transform: scale(1.03);
+    }
+
+    .word-correct {
+      color: #10b981;
+      opacity: 0.78;
+    }
+
+    .word-incorrect {
+      color: #f43f5e;
+      background: rgba(244, 63, 94, 0.15);
+      text-decoration: line-through;
+    }
+
+    .word-mismatch-live {
+      background: rgba(244, 63, 94, 0.22) !important;
+      border-color: rgba(244, 63, 94, 0.8) !important;
+      animation: shake 0.28s ease-in-out;
+    }
+
+    .cluster-matched { color: #34d399; }
+    .cluster-wrong { color: #fb7185; text-decoration: underline wavy #f43f5e; }
+    .cluster-pending { opacity: 0.92; }
+
+    /* Font size variants for Typing Arena */
+    .stream-font-sm { font-size: 1.15rem; }
+    .stream-font-md { font-size: 1.45rem; }
+    .stream-font-lg { font-size: 1.85rem; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    @keyframes bossHit {
+      0%, 100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+      30% { transform: scale(0.92) rotate(-4deg); filter: brightness(1.8) hue-rotate(-30deg); }
+      70% { transform: scale(1.04) rotate(3deg); }
+    }
+
+    .animate-boss-hit {
+      animation: bossHit 0.32s ease-out;
+    }
+
+    /* Falling Word Capsule for Defense Mode */
+    .falling-word {
+      position: absolute;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      padding: 6px 14px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(6, 182, 212, 0.55);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+      font-weight: 600;
+      line-height: 1.75;
+      color: #f8fafc !important;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      user-select: none;
+    }
+
+    .falling-word.targeted {
+      border-color: #f59e0b;
+      background: rgba(30, 27, 75, 0.96);
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.5);
+      z-index: 20;
+    }
+
+    .falling-word.danger {
+      border-color: #f43f5e;
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.5);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.25); }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.45); border-radius: 9999px; }
+
+    /* Virtual Keyboard Key Styling */
+    .kbd-key {
+      background: rgba(30, 41, 59, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-bottom-width: 3px;
+      border-radius: 8px;
+      color: #f8fafc !important;
+      transition: all 0.08s ease;
+    }
+    .kbd-key.active-key {
+      background: rgba(6, 182, 212, 0.42);
+      border-color: #22d3ee;
+      transform: translateY(1px);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.55);
+    }
+    .kbd-key.shift-needed {
+      background: rgba(245, 158, 11, 0.35);
+      border-color: #fbbf24;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.5);
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between selection:bg-cyan-500 selection:text-white">
+
+  <!-- TOP NAVIGATION HEADER -->
+  <header class="w-full border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="returnToMenu()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 via-blue-600 to-purple-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 text-white font-bold text-xl">
+          កA
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base sm:text-lg font-bold bg-gradient-to-r from-cyan-300 via-white to-purple-300 bg-clip-text text-transparent leading-tight">
+              ហ្គេមវាយអក្សរ ខ្មែរ-អង់គ្លេស
+            </h1>
+            <span class="px-1.5 py-0.5 text-[10px] font-extrabold rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">PRO</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Khmer & English Typing Master</p>
+        </div>
+      </div>
+
+      <!-- Quick Controls & Coins -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- Player Coins Balance -->
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/35 text-xs font-bold text-amber-300" title="កាក់សម្រាប់ទិញជំនួយពិសេស (Power-Ups)">
+          <span>🪙</span>
+          <span id="headerCoinsCount">100</span>
+        </div>
+
+        <!-- Analytics / Profile Button -->
+        <button type="button" onclick="openStatsModal()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-cyan-300 flex items-center gap-1.5 transition" title="ស្ថិតិ ប្រវត្តិ និងមេដាយ">
+          <span>🏆</span>
+          <span class="hidden md:inline">ស្ថិតិ & មេដាយ</span>
+        </button>
+
+        <!-- Theme & Sound Settings Button -->
+        <button type="button" onclick="toggleSettingsDrawer()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-purple-300 flex items-center gap-1.5 transition" title="រចនាបថ សំឡេង និងទំហំអក្សរ">
+          <span>🎨</span>
+          <span class="hidden md:inline">រចនាបថ & សំឡេង</span>
+        </button>
+
+        <!-- Keyboard Guide Toggle -->
+        <button id="toggleKeyboardBtn" type="button" onclick="toggleKeyboardReference()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition" title="បង្ហាញ/លាក់ ក្តារចុចជំនួយ">
+          <span>⌨️</span>
+          <span class="hidden lg:inline">ក្តារចុច</span>
+        </button>
+
+        <!-- Home / Menu Button -->
+        <button id="homeMenuBtn" type="button" onclick="returnToMenu()" class="hidden px-3 py-1.5 rounded-xl bg-purple-600/25 hover:bg-purple-600/40 border border-purple-500/40 text-xs font-semibold text-purple-200 flex items-center gap-1.5 transition">
+          <span>🏠</span>
+          <span>ម៉ឺនុយដើម</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- COLLAPSIBLE SETTINGS BAR (THEME, SOUND PROFILE, FONT SIZE) -->
+    <div id="settingsDrawer" class="hidden border-t border-slate-800/80 bg-slate-950/90 px-4 py-3">
+      <div class="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <!-- Theme Selector -->
+        <div class="flex items-center justify-between sm:justify-start gap-2">
+          <span class="text-slate-400 font-semibold">🎨 រចនាបថ៖</span>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="setTheme('cyber')" data-theme-btn="cyber" class="theme-btn px-2.5 py-1 rounded-lg bg-cyan-500/25 border border-cyan-400 text-cyan-200 font-semibold">Cyber</button>
+            <button type="button" onclick="setTheme('royal')" data-theme-btn="royal" class="theme-btn px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300">រាជវង្សខ្មែរ</button>
+            <button type="button" onclick="setTheme('paper')" data-theme-btn="paper" class="theme-btn px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300">ក្រដាសស</button>
+            <button type="button" onclick="setTheme('matrix')" data-theme-btn="matrix" class="theme-btn px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300">Matrix</button>
+          </div>
+        </div>
+
+        <!-- Sound Profile Selector -->
+        <div class="flex items-center justify-between sm:justify-start gap-2">
+          <span class="text-slate-400 font-semibold">🔊 សំឡេង៖</span>
+          <select id="soundProfileSelect" onchange="setSoundProfile(this.value)" class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1 text-white focus:outline-none">
+            <option value="blue">Blue Switch (ច្បាស់ពិរោះ)</option>
+            <option value="thock">Soft Thock (ស្រទន់)</option>
+            <option value="typewriter">Typewriter (ម៉ាស៊ីនអង្គុលីលេខ)</option>
+            <option value="mute">បិទសំឡេង (Mute)</option>
+          </select>
+        </div>
+
+        <!-- Font Size Selector -->
+        <div class="flex items-center justify-between sm:justify-end gap-2">
+          <span class="text-slate-400 font-semibold">🔠 ទំហំអក្សរ៖</span>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="setStreamFontSize('sm')" data-font-btn="sm" class="font-btn px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300">តូច</button>
+            <button type="button" onclick="setStreamFontSize('md')" data-font-btn="md" class="font-btn px-2.5 py-1 rounded-lg bg-cyan-500/25 border border-cyan-400 text-cyan-200 font-semibold">មធ្យម</button>
+            <button type="button" onclick="setStreamFontSize('lg')" data-font-btn="lg" class="font-btn px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300">ធំ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APPLICATION CONTAINER -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-5 flex flex-col justify-center">
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: MAIN MENU / CONFIGURATION SCREEN                  -->
+    <!-- ========================================================= -->
+    <section id="menuView" class="space-y-5">
+      <!-- Compact Hero & Personal Best Summary -->
+      <div class="glass-panel rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row items-center justify-between gap-4">
+        <div class="text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-medium mb-2">
+            <span>⚡</span>
+            <span>វាយអក្សរខ្មែរ-អង់គ្លេស កម្រិតអាជីព • ឈ្នះ-ចាញ់ & វាយសេរី</span>
+          </div>
+          <h2 class="text-xl sm:text-3xl font-extrabold text-white leading-snug">
+            អភិវឌ្ឍល្បឿនវាយអក្សរ <span class="text-cyan-400">ខ្មែរ</span> និង <span class="text-purple-400">អង់គ្លេស</span> របស់អ្នក
+          </h2>
+          <p class="text-slate-300 text-xs sm:text-sm mt-1">
+            ជ្រើសរើសភាសា មេរៀនតាមកម្រិត អត្ថបទផ្ទាល់ខ្លួន ឬប្រកួតឈ្នះ-ចាញ់ជាមួយ AI, ការពារបន្ទាយ និងប្រយុទ្ធជាមួយមេធំ!
+          </p>
+        </div>
+
+        <!-- Mini Personal Best Card -->
+        <div class="grid grid-cols-3 gap-2.5 w-full lg:w-auto shrink-0">
+          <div class="bg-slate-900/75 border border-slate-800 rounded-2xl px-4 py-2.5 text-center">
+            <div class="text-[11px] text-slate-400">ល្បឿនខ្ពស់បំផុត</div>
+            <div id="menuBestWpm" class="text-lg sm:text-xl font-extrabold text-cyan-400 font-mono">0 WPM</div>
+          </div>
+          <div class="bg-slate-900/75 border border-slate-800 rounded-2xl px-4 py-2.5 text-center">
+            <div class="text-[11px] text-slate-400">ឈ្នះជាប់គ្នា</div>
+            <div id="menuWinStreak" class="text-lg sm:text-xl font-extrabold text-emerald-400 font-mono">0 🔥</div>
+          </div>
+          <div class="bg-slate-900/75 border border-slate-800 rounded-2xl px-4 py-2.5 text-center cursor-pointer hover:border-amber-400/50 transition" onclick="openStatsModal()">
+            <div class="text-[11px] text-slate-400">មេដាយសរុប</div>
+            <div id="menuBadgesCount" class="text-lg sm:text-xl font-extrabold text-amber-400 font-mono">0 / 6</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 1: Select Language & Content Source -->
+      <div class="glass-panel rounded-3xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-xs">១</span>
+            <span>ជ្រើសរើសភាសា និងប្រភពអត្ថបទ</span>
+          </h3>
+          <div class="flex gap-2">
+            <button type="button" onclick="openLessonsModal()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/45 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition">
+              <span>📚</span>
+              <span>មេរៀនតាមកម្រិត (Lessons)</span>
+            </button>
+            <button type="button" onclick="openCustomTextModal()" class="px-3 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/45 text-purple-200 text-xs font-semibold flex items-center gap-1.5 transition">
+              <span>✍️</span>
+              <span>អត្ថបទផ្ទាល់ខ្លួន (Custom)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button type="button" onclick="selectLanguage('km')" id="langBtn-km" class="lang-option glass-card rounded-2xl p-3.5 text-left border-2 border-cyan-400 bg-cyan-500/10">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xl">🇰🇭</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-semibold">Khmer Unicode</span>
+            </div>
+            <div class="font-bold text-white text-sm sm:text-base">ភាសាខ្មែរ (Khmer)</div>
+            <p class="text-xs text-slate-300 mt-0.5">ព្យញ្ជនៈ ជើង ស្រៈ សុភាសិត និងពាក្យទូទៅ</p>
+          </button>
+
+          <button type="button" onclick="selectLanguage('en')" id="langBtn-en" class="lang-option glass-card rounded-2xl p-3.5 text-left border-2 border-transparent">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xl">🇬🇧</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 font-semibold">English</span>
+            </div>
+            <div class="font-bold text-white text-sm sm:text-base">ភាសាអង់គ្លេស (English)</div>
+            <p class="text-xs text-slate-300 mt-0.5">ពាក្យបច្ចេកវិទ្យា ឃ្លាលើកទឹកចិត្ត និងពាក្យទូទៅ</p>
+          </button>
+
+          <button type="button" onclick="selectLanguage('mixed')" id="langBtn-mixed" class="lang-option glass-card rounded-2xl p-3.5 text-left border-2 border-transparent">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xl">🔄</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold">Bilingual</span>
+            </div>
+            <div class="font-bold text-white text-sm sm:text-base">លាយគ្នា (ខ្មែរ + អង់គ្លេស)</div>
+            <p class="text-xs text-slate-300 mt-0.5">ហ្វឹកហាត់វាយឆ្លាស់ភាសាខ្មែរ និងអង់គ្លេសយ៉ាងស្ទាត់</p>
+          </button>
+        </div>
+
+        <!-- Active Custom / Lesson Indicator Banner -->
+        <div id="activeContentSourceBanner" class="hidden mt-3 px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-between text-xs">
+          <span class="text-amber-200 font-medium" id="activeContentSourceText">📚 កំពុងប្រើមេរៀនពិសេស</span>
+          <button type="button" onclick="clearSpecialContentSource()" class="text-rose-300 hover:text-rose-200 underline font-semibold">ប្តូរទៅពាក្យទូទៅវិញ ✕</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Select Game Mode (Free + 3 Win/Lose Modes) -->
+      <div class="glass-panel rounded-3xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center text-xs">២</span>
+            <span>ជ្រើសរើសវគ្គលេង (វាយសេរី ឬ ប្រកួតឈ្នះ-ចាញ់)</span>
+          </h3>
+
+          <!-- Global Difficulty Selector for Win/Lose Modes -->
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="text-slate-400 mr-1">កម្រិតប្រកួត៖</span>
+            <button type="button" onclick="setDifficulty('easy')" data-diff="easy" class="diff-btn px-2.5 py-1 rounded-lg bg-cyan-500/25 border border-cyan-400 text-cyan-200 font-semibold">ងាយស្រួល</button>
+            <button type="button" onclick="setDifficulty('medium')" data-diff="medium" class="diff-btn px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300">មធ្យម</button>
+            <button type="button" onclick="setDifficulty('hard')" data-diff="hard" class="diff-btn px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300">ពិបាក</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <!-- Mode 1: Free Practice -->
+          <div class="glass-card rounded-2xl p-4 flex flex-col justify-between border border-emerald-500/30">
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xl">🧘</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold">វាយសេរី / Free</span>
+              </div>
+              <h4 class="text-base font-bold text-white">វគ្គវាយដោយសេរី</h4>
+              <p class="text-[11px] text-slate-300 mt-1 mb-3 leading-relaxed">
+                វាយហ្វឹកហាត់តាមសម្រួល គ្មានការចាញ់! អាចប្រើជាមួយមេរៀន និងអត្ថបទផ្ទាល់ខ្លួន។
+              </p>
+
+              <div class="grid grid-cols-4 gap-1 mb-3">
+                <button type="button" onclick="setFreeDuration(60)" data-dur="60" class="dur-btn py-1 rounded-lg bg-emerald-500/25 border border-emerald-400 text-emerald-200 text-[11px] font-semibold">១នាទី</button>
+                <button type="button" onclick="setFreeDuration(180)" data-dur="180" class="dur-btn py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-[11px]">៣នាទី</button>
+                <button type="button" onclick="setFreeDuration(300)" data-dur="300" class="dur-btn py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-[11px]">៥នាទី</button>
+                <button type="button" onclick="setFreeDuration(0)" data-dur="0" class="dur-btn py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-[11px]">សេរី∞</button>
+              </div>
+            </div>
+
+            <button type="button" onclick="startGame('free')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/20 transition active:scale-95">
+              ចាប់ផ្តើមវាយសេរី ▶
+            </button>
+          </div>
+
+          <!-- Mode 2: Win/Lose Race vs AI -->
+          <div class="glass-card rounded-2xl p-4 flex flex-col justify-between border border-cyan-500/30">
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-xl">🚀</span>
+                <span class="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 text-[11px] font-semibold">ឈ្នះ-ចាញ់ / Race</span>
+              </div>
+              <h4 class="text-base font-bold text-white">ប្រណាំងជាមួយ AI</h4>
+              <p class="text-[11px] text-slate-300 mt-1 mb-3 leading-relaxed">
+                ប្រណាំងល្បឿនជាមួយ AI! វាយដល់ទីមុន AI ដើម្បី <span class="text-emerald-400 font-bold">ឈ្នះ</span> បើយឺតជាងនឹង <span class="text-rose-400 font-bold">ចាញ់</span>។
+              </p>
+            </div>
+
+            <button type="button" onclick="startGame('race')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-bold text-xs shadow-lg shadow-cyan-500/20 transition active:scale-95">
+              ចាប់ផ្តើមប្រណាំង 🏁
+            </button>
+          </div>
+
+          <!-- Mode 3: Win/Lose Word Defense Survival -->
+          <div class="glass-card rounded-2xl p-4 flex flex-col justify-between border border-purple-500/30">
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center text-xl">🛡️</span>
+                <span class="px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 text-[11px] font-semibold">ឈ្នះ-ចាញ់ / Defense</span>
+              </div>
+              <h4 class="text-base font-bold text-white">ការពារបន្ទាយពាក្យ</h4>
+              <p class="text-[11px] text-slate-300 mt-1 mb-3 leading-relaxed">
+                វាយកម្ទេចពាក្យដែលធ្លាក់ចុះមកមុនពេលអស់បេះដូង ❤️ ៥ ដើម្បីឆ្លងផុត ៥ ដំណាក់កាល។
+              </p>
+            </div>
+
+            <button type="button" onclick="startGame('defense')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 text-white font-bold text-xs shadow-lg shadow-purple-500/20 transition active:scale-95">
+              ការពារបន្ទាយ ⚔️
+            </button>
+          </div>
+
+          <!-- Mode 4: NEW Boss Battle Mode -->
+          <div class="glass-card rounded-2xl p-4 flex flex-col justify-between border border-rose-500/35 relative overflow-hidden">
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-300 flex items-center justify-center text-xl">🐉</span>
+                <span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[11px] font-semibold">ថ្មី! Boss Battle</span>
+              </div>
+              <h4 class="text-base font-bold text-white">ប្រយុទ្ធជាមួយមេធំ</h4>
+              <p class="text-[11px] text-slate-300 mt-1 mb-3 leading-relaxed">
+                វាយពាក្យដើម្បីបាញ់កាំរស្មីកម្ទេចឈាមមេធំ (Boss HP) មុនពេលមេធំសាកថាមពលវាយបក!
+              </p>
+            </div>
+
+            <button type="button" onclick="startGame('boss')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-400 hover:to-amber-400 text-white font-bold text-xs shadow-lg shadow-rose-500/25 transition active:scale-95">
+              ប្រយុទ្ធជាមួយមេធំ 🔥
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: ACTIVE GAMEPLAY ARENA                             -->
+    <!-- ========================================================= -->
+    <section id="gameplayView" class="hidden space-y-4">
+
+      <!-- Top Live Stats Bar -->
+      <div id="liveStatsBar" class="glass-panel rounded-2xl p-3.5 grid grid-cols-2 sm:grid-cols-5 gap-2.5 items-center transition-all">
+        <!-- Mode Info -->
+        <div class="col-span-2 sm:col-span-1 flex items-center gap-2.5">
+          <div id="activeModeIcon" class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-xl">
+            🧘
+          </div>
+          <div>
+            <div id="activeModeTitle" class="text-sm font-bold text-white leading-tight">វគ្គវាយដោយសេរី</div>
+            <div id="activeModeSubtitle" class="text-[11px] text-slate-400">Free Practice</div>
+          </div>
+        </div>
+
+        <!-- WPM -->
+        <div class="bg-slate-900/70 rounded-xl p-2 text-center border border-slate-800">
+          <div class="text-[11px] text-slate-400">ល្បឿន (WPM)</div>
+          <div id="statWpm" class="text-xl sm:text-2xl font-extrabold text-cyan-400 font-mono">0</div>
+        </div>
+
+        <!-- Accuracy -->
+        <div class="bg-slate-900/70 rounded-xl p-2 text-center border border-slate-800">
+          <div class="text-[11px] text-slate-400">ភាពត្រឹមត្រូវ</div>
+          <div id="statAccuracy" class="text-xl sm:text-2xl font-extrabold text-emerald-400 font-mono">100%</div>
+        </div>
+
+        <!-- Score & Fire Combo -->
+        <div class="bg-slate-900/70 rounded-xl p-2 text-center border border-slate-800">
+          <div class="text-[11px] text-slate-400">ពិន្ទុ / Combo</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-amber-400 font-mono flex items-center justify-center gap-1">
+            <span id="statScore">0</span>
+            <span id="statCombo" class="text-xs px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">x1</span>
+          </div>
+        </div>
+
+        <!-- Timer or Progress -->
+        <div class="bg-slate-900/70 rounded-xl p-2 text-center border border-slate-800">
+          <div id="timerOrLivesLabel" class="text-[11px] text-slate-400">រយៈពេល</div>
+          <div id="statTimerOrLives" class="text-xl sm:text-2xl font-extrabold text-purple-400 font-mono">01:00</div>
+        </div>
+      </div>
+
+      <!-- POWER-UPS TOOLBAR (AVAILABLE IN WIN/LOSE MODES: RACE, DEFENSE, BOSS) -->
+      <div id="powerUpsToolbar" class="hidden glass-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border border-amber-500/30">
+        <div class="flex items-center gap-2 text-xs">
+          <span class="font-bold text-amber-300">⚡ ជំនួយពិសេស (Power-Ups):</span>
+          <span id="freezeStatusBadge" class="hidden px-2 py-0.5 rounded-full bg-sky-500/25 text-sky-300 font-bold animate-pulse">❄️ កំពុងបង្កកពេលវេលា!</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Freeze Time Power-Up -->
+          <button type="button" onclick="activatePowerUp('freeze')" id="btnPowerFreeze" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-sky-200 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+            <span>❄️ បង្កក 5s</span>
+            <span class="px-1.5 py-0.2 rounded bg-slate-950/70 text-amber-300 font-mono">30🪙</span>
+          </button>
+
+          <!-- Clear Screen / Heavy Strike Power-Up -->
+          <button type="button" onclick="activatePowerUp('strike')" id="btnPowerStrike" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+            <span id="powerStrikeLabel">💥 វាយប្រហារធ្ងន់</span>
+            <span class="px-1.5 py-0.2 rounded bg-slate-950/70 text-amber-300 font-mono">45🪙</span>
+          </button>
+
+          <!-- Heal / Extra Life Power-Up -->
+          <button type="button" onclick="activatePowerUp('heal')" id="btnPowerHeal" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+            <span id="powerHealLabel">❤️ បន្ថែមជីវិត</span>
+            <span class="px-1.5 py-0.2 rounded bg-slate-950/70 text-amber-300 font-mono">35🪙</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- AI RACE TRACK (Only visible in Race Mode) -->
+      <div id="raceTrackContainer" class="hidden glass-panel rounded-2xl p-4 space-y-2.5 border border-cyan-500/30">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-cyan-300">🏁 ទីលានប្រណាំងល្បឿន (ដល់ទីមុន = ឈ្នះ!)</span>
+          <span id="raceAiSpeedLabel" class="text-slate-400">ល្បឿន AI៖ 25 WPM</span>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <span class="font-semibold text-emerald-300">🧑‍🚀 អ្នកលេង (You)</span>
+            <span id="playerRacePct" class="font-mono text-emerald-300">0%</span>
+          </div>
+          <div class="w-full h-3.5 bg-slate-900 rounded-full overflow-hidden p-0.5 border border-slate-700">
+            <div id="playerRaceBar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 rounded-full transition-all duration-200" style="width: 2%"></div>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <span class="font-semibold text-rose-300">🤖 គូប្រជែង AI (Bot)</span>
+            <span id="aiRacePct" class="font-mono text-rose-300">0%</span>
+          </div>
+          <div class="w-full h-3.5 bg-slate-900 rounded-full overflow-hidden p-0.5 border border-slate-700">
+            <div id="aiRaceBar" class="h-full bg-gradient-to-r from-rose-500 to-amber-500 rounded-full transition-all duration-200" style="width: 2%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOSS BATTLE HUD (Only visible in Boss Battle Mode) -->
+      <div id="bossBattleHud" class="hidden glass-panel rounded-2xl p-4 sm:p-5 border border-rose-500/40 space-y-3">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <!-- Player Hero Status -->
+          <div class="w-full sm:w-5/12 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-emerald-300 flex items-center gap-1.5">🛡️ អ្នកការពារ (Hero)</span>
+              <span id="playerHpText" class="font-mono font-bold text-emerald-300">100 / 100 HP</span>
+            </div>
+            <div class="w-full h-4 bg-slate-900 rounded-full overflow-hidden p-0.5 border border-slate-700">
+              <div id="playerHpBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-200" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <!-- Center Boss Avatar & Charge Meter -->
+          <div class="flex flex-col items-center justify-center shrink-0">
+            <div id="bossAvatar" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-600/30 to-purple-800/40 border-2 border-rose-500/60 flex items-center justify-center text-4xl shadow-lg shadow-rose-500/20">
+              🐉
+            </div>
+            <div class="text-[11px] font-bold text-rose-300 mt-1" id="bossNameLabel">នាគភ្លើងអក្ខរា</div>
+          </div>
+
+          <!-- Boss HP & Attack Charge -->
+          <div class="w-full sm:w-5/12 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-rose-300">🐉 ឈាមមេធំ (Boss HP)</span>
+              <span id="bossHpText" class="font-mono font-bold text-rose-300">500 / 500 HP</span>
+            </div>
+            <div class="w-full h-4 bg-slate-900 rounded-full overflow-hidden p-0.5 border border-slate-700">
+              <div id="bossHpBar" class="h-full bg-gradient-to-r from-rose-600 via-red-500 to-amber-500 rounded-full transition-all duration-200" style="width: 100%"></div>
+            </div>
+            <!-- Boss Attack Charge Bar -->
+            <div class="flex items-center gap-2 pt-0.5">
+              <span class="text-[10px] text-amber-300 whitespace-nowrap">⚡ មេធំសាកថាមពល៖</span>
+              <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                <div id="bossChargeBar" class="h-full bg-amber-400 transition-all duration-100" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STANDARD WORD STREAM ARENA (For Free Mode, Race Mode & Boss Battle) -->
+      <div id="standardTypingArena" class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+        <!-- Prompt Display Box -->
+        <div id="wordStreamContainer" class="relative bg-slate-950/80 border border-slate-800 rounded-2xl p-4 sm:p-6 min-h-[150px] flex flex-wrap items-center content-start stream-font-md font-medium select-none">
+          <!-- Words injected here dynamically with grapheme-level highlighting -->
+        </div>
+
+        <!-- Input Field & Action Controls -->
+        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+          <div class="relative flex-grow">
+            <input
+              type="text"
+              id="typingInput"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="វាយអក្សរនៅទីនេះ... (ចុច Space ដើម្បីបញ្ជូនពាក្យ)"
+              class="w-full bg-slate-900/95 border-2 border-cyan-500/50 focus:border-cyan-400 rounded-2xl px-5 py-3.5 text-xl sm:text-2xl text-white placeholder-slate-500 focus:outline-none shadow-inner font-khmer"
+            />
+            <div id="inputLangIndicator" class="absolute right-4 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-semibold text-cyan-300 border border-slate-700 pointer-events-none">
+              ខ្មែរ
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" onclick="restartCurrentGame()" class="flex-1 sm:flex-none px-4 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-95">
+              <span>🔄</span>
+              <span>ចាប់ផ្តើមឡើងវិញ</span>
+            </button>
+            <button type="button" id="finishFreeBtn" onclick="endGame(true, 'manual')" class="hidden flex-1 sm:flex-none px-4 py-3.5 rounded-2xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/50 text-emerald-200 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+              <span>📊</span>
+              <span>បញ្ចប់ & មើលលទ្ធផល</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Next Word & Progress Hint -->
+        <div class="flex flex-wrap items-center justify-between text-xs text-slate-400 px-1 gap-2">
+          <span>ពាក្យបន្ទាប់៖ <strong class="text-white text-sm" id="nextWordPreview">-</strong></span>
+          <span>ពាក្យវាយត្រូវ៖ <strong class="text-emerald-400" id="wordsCompletedCount">0</strong></span>
+        </div>
+      </div>
+
+      <!-- WORD DEFENSE SURVIVAL ARENA (Only visible in Defense Mode) -->
+      <div id="defenseArena" class="hidden glass-panel rounded-3xl p-4 sm:p-5 space-y-3.5 border border-purple-500/35">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-200 text-xs font-bold">
+              🌊 ដំណាក់កាល (Wave): <span id="defenseWaveNum">1</span> / 5
+            </span>
+            <span class="text-xs text-slate-400" id="defenseWaveProgress">នៅសល់ 0 ពាក្យ</span>
+          </div>
+          <div class="flex items-center gap-1 text-lg" id="defenseHeartsDisplay" title="ជីវិតការពារបន្ទាយ">
+            ❤️❤️❤️❤️❤️
+          </div>
+        </div>
+
+        <div id="defenseSky" class="relative w-full h-[300px] sm:h-[340px] bg-gradient-to-b from-slate-950 via-slate-900/95 to-indigo-950/70 rounded-2xl border border-slate-800 overflow-hidden">
+          <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#38bdf8 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+          <div id="waveAnnouncement" class="hidden absolute inset-0 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm z-30 pointer-events-none">
+            <div class="text-center">
+              <div class="text-2xl sm:text-3xl font-extrabold text-purple-300" id="waveAnnouncementText">ដំណាក់កាលទី ១</div>
+              <div class="text-xs text-slate-300 mt-1">ត្រៀមខ្លួនការពារបន្ទាយ!</div>
+            </div>
+          </div>
+
+          <div class="absolute bottom-0 left-0 right-0 h-3 bg-gradient-to-r from-rose-600/40 via-purple-500/50 to-rose-600/40 border-t-2 border-rose-500/70 flex items-center justify-center">
+            <span class="text-[9px] uppercase tracking-widest text-rose-200 font-bold">ខ្សែបន្ទាត់ការពារបន្ទាយ (DANGER LINE)</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input
+            type="text"
+            id="defenseInput"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="វាយពាក្យដែលកំពុងធ្លាក់ រួចចុច Space ឬ Enter..."
+            class="flex-grow bg-slate-900 border-2 border-purple-500/60 focus:border-purple-400 rounded-2xl px-5 py-3 text-xl text-white placeholder-slate-500 focus:outline-none font-khmer"
+          />
+          <button type="button" onclick="restartCurrentGame()" class="px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-sm transition">
+            🔄 លេងម្ដងទៀត
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- COLLAPSIBLE VIRTUAL KEYBOARD GUIDE (KHMER NiDA / ENGLISH) -->
+    <!-- ========================================================= -->
+    <section id="keyboardReferencePanel" class="hidden mt-4 glass-panel rounded-3xl p-4 border border-slate-700/80">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-base">⌨️</span>
+          <h4 class="text-xs sm:text-sm font-bold text-white">ជំនួយប្លង់ក្តារចុចផ្ទាល់ (Real-Time Key Guide)</h4>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="switchKbdLayout('km')" id="kbdTabKm" class="px-2.5 py-1 rounded-lg bg-cyan-500/25 border border-cyan-400 text-cyan-200 text-xs font-semibold">ខ្មែរ (NiDA)</button>
+          <button type="button" onclick="switchKbdLayout('en')" id="kbdTabEn" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs">អង់គ្លេស (QWERTY)</button>
+          <button type="button" onclick="toggleKeyboardReference()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 text-xs">✕</button>
+        </div>
+      </div>
+
+      <div id="virtualKeyboardRows" class="space-y-1.5 overflow-x-auto pb-1 select-none"></div>
+      <p class="text-[11px] text-slate-400 mt-2 text-center">
+        ពណ៌ខៀវ = ចុចធម្មតា | ពណ៌លឿង = ត្រូវចុច <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-amber-300">Shift</kbd> + គ្រាប់ចុចនោះ
+      </p>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: WIN / LOSE / DETAILED POST-GAME REPORT           -->
+  <!-- ========================================================= -->
+  <div id="resultModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
+    <div class="glass-panel max-w-lg w-full rounded-3xl p-6 sm:p-7 text-center border-2 border-slate-700/80 shadow-2xl my-auto">
+      <div id="resultBadgeIcon" class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-4xl mb-3 shadow-lg">
+        🏆
+      </div>
+
+      <h2 id="resultHeadline" class="text-2xl font-extrabold text-emerald-400 mb-1">
+        អបអរសាទរ! អ្នកឈ្នះហើយ!
+      </h2>
+      <p id="resultSubtext" class="text-xs sm:text-sm text-slate-300 mb-4">
+        អ្នកបានយកឈ្នះគូប្រជែងដោយល្បឿន និងភាពត្រឹមត្រូវដ៏អស្ចារ្យ។
+      </p>
+
+      <!-- Metrics Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4 text-center">
+        <div class="bg-slate-900/85 p-3 rounded-2xl border border-slate-800">
+          <div class="text-[11px] text-slate-400">ល្បឿន</div>
+          <div id="resWpm" class="text-lg sm:text-xl font-extrabold text-cyan-400 font-mono mt-0.5">0 WPM</div>
+        </div>
+        <div class="bg-slate-900/85 p-3 rounded-2xl border border-slate-800">
+          <div class="text-[11px] text-slate-400">ភាពត្រឹមត្រូវ</div>
+          <div id="resAccuracy" class="text-lg sm:text-xl font-extrabold text-emerald-400 font-mono mt-0.5">100%</div>
+        </div>
+        <div class="bg-slate-900/85 p-3 rounded-2xl border border-slate-800">
+          <div class="text-[11px] text-slate-400">ពាក្យត្រូវ</div>
+          <div id="resWords" class="text-lg sm:text-xl font-bold text-white font-mono mt-0.5">0</div>
+        </div>
+        <div class="bg-slate-900/85 p-3 rounded-2xl border border-slate-800">
+          <div class="text-[11px] text-slate-400">កាក់ទទួលបាន</div>
+          <div id="resCoinsEarned" class="text-lg sm:text-xl font-bold text-amber-400 font-mono mt-0.5">+0 🪙</div>
+        </div>
+      </div>
+
+      <!-- WPM Sparkline Chart -->
+      <div class="bg-slate-900/85 p-3.5 rounded-2xl border border-slate-800 mb-4 text-left">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-semibold text-slate-300">📈 ក្រាហ្វល្បឿនវាយតាមពេលវេលា (WPM Timeline)</span>
+          <span class="text-[11px] text-cyan-400 font-mono" id="resBestCombo">Max Combo: x1</span>
+        </div>
+        <canvas id="wpmChartCanvas" class="w-full h-20 rounded-lg bg-slate-950/60"></canvas>
+      </div>
+
+      <!-- Weak Keys / Characters Report -->
+      <div class="bg-slate-900/85 p-3.5 rounded-2xl border border-slate-800 mb-5 text-left">
+        <div class="text-xs font-semibold text-slate-300 mb-1.5">🎯 អក្សរ/ពាក្យដែលត្រូវហ្វឹកហាត់បន្ថែម៖</div>
+        <div id="resWeakKeysList" class="flex flex-wrap gap-1.5 text-xs">
+          <span class="text-emerald-400">គ្មានកំហុសទេ! ល្អឥតខ្ចោះ ✨</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button type="button" onclick="restartCurrentGame()" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-bold text-sm shadow-lg transition active:scale-95">
+          🔄 លេងម្ដងទៀត
+        </button>
+        <button type="button" onclick="returnToMenu()" class="flex-1 py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-semibold text-sm transition active:scale-95">
+          🏠 ប្តូរវគ្គ / ភាសា
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: STRUCTURED LESSONS SELECTOR                      -->
+  <!-- ========================================================= -->
+  <div id="lessonsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+    <div class="glass-panel max-w-2xl w-full rounded-3xl p-6 border border-slate-700/80 shadow-2xl max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div>
+          <h3 class="text-lg font-bold text-white">📚 មេរៀនហ្វឹកហាត់តាមកម្រិត (Structured Lessons)</h3>
+          <p class="text-xs text-slate-400">ជ្រើសរើសមេរៀនណាមួយដើម្បីហ្វឹកហាត់វាយអក្សរឱ្យស្ទាត់ជំនាញ</p>
+        </div>
+        <button type="button" onclick="closeLessonsModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300">✕</button>
+      </div>
+
+      <div id="lessonsGridContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto py-4 pr-1">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: CUSTOM TEXT INPUT MODAL                          -->
+  <!-- ========================================================= -->
+  <div id="customTextModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+    <div class="glass-panel max-w-lg w-full rounded-3xl p-6 border border-slate-700/80 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">✍️ បញ្ចូលអត្ថបទផ្ទាល់ខ្លួន (Custom Text)</h3>
+        <button type="button" onclick="closeCustomTextModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-300">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        បិទភ្ជាប់ (Paste) ឬសរសេរអត្ថបទភាសាខ្មែរ ឬភាសាអង់គ្លេសដែលអ្នកចង់ហ្វឹកហាត់នៅខាងក្រោម (បំបែកពាក្យដោយដកឃ្លា Space)៖
+      </p>
+      <textarea id="customTextArea" rows="5" placeholder="ឧទាហរណ៍៖ ព្យាយាមគង់បានសម្រេច ការអប់រំជាពន្លឺនៃជីវិត Practice makes perfect..." class="w-full bg-slate-900 border border-slate-700 focus:border-purple-400 rounded-2xl p-3.5 text-sm text-white placeholder-slate-500 focus:outline-none font-khmer leading-relaxed"></textarea>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeCustomTextModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">បោះបង់</button>
+        <button type="button" onclick="applyCustomText()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-cyan-500 text-white text-xs font-bold shadow-lg">ប្រើអត្ថបទនេះ ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4: ANALYTICS, HISTORY & ACHIEVEMENTS MODAL          -->
+  <!-- ========================================================= -->
+  <div id="statsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+    <div class="glass-panel max-w-2xl w-full rounded-3xl p-6 border border-slate-700/80 shadow-2xl max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div>
+          <h3 class="text-lg font-bold text-white">🏆 ស្ថិតិលម្អិត សមិទ្ធផល និងប្រវត្តិលេង</h3>
+          <p class="text-xs text-slate-400">កំណត់ត្រាវាយអក្សរ និងមេដាយដែលអ្នកដោះសោបាន</p>
+        </div>
+        <button type="button" onclick="closeStatsModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-300">✕</button>
+      </div>
+
+      <div class="overflow-y-auto py-4 space-y-5 pr-1">
+        <!-- Lifetime Highlights -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-slate-900/80 p-3 rounded-2xl border border-slate-800 text-center">
+            <div class="text-[11px] text-slate-400">ល្បឿនខ្ពស់បំផុត</div>
+            <div id="statsBestWpm" class="text-xl font-extrabold text-cyan-400 font-mono">0 WPM</div>
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-2xl border border-slate-800 text-center">
+            <div class="text-[11px] text-slate-400">ភាពត្រឹមត្រូវខ្ពស់បំផុត</div>
+            <div id="statsBestAcc" class="text-xl font-extrabold text-emerald-400 font-mono">0%</div>
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-2xl border border-slate-800 text-center">
+            <div class="text-[11px] text-slate-400">ប្រកួតឈ្នះសរុប</div>
+            <div id="statsTotalWins" class="text-xl font-extrabold text-amber-400 font-mono">0</div>
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-2xl border border-slate-800 text-center">
+            <div class="text-[11px] text-slate-400">ពាក្យវាយត្រូវសរុប</div>
+            <div id="statsTotalWords" class="text-xl font-extrabold text-purple-400 font-mono">0</div>
+          </div>
+        </div>
+
+        <!-- Achievements Grid -->
+        <div>
+          <h4 class="text-sm font-bold text-white mb-2.5">🎖️ មេដាយសមិទ្ធផល (Achievements)</h4>
+          <div id="achievementsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Recent Match History -->
+        <div>
+          <h4 class="text-sm font-bold text-white mb-2">📜 ប្រវត្តិលេងថ្មីៗ (Recent Matches)</h4>
+          <div id="matchHistoryList" class="space-y-2 text-xs">
+            <div class="text-slate-400 text-center py-4">មិនទាន់មានប្រវត្តិលេងនៅឡើយទេ</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="w-full border-t border-slate-800/60 py-3 px-4 text-center text-xs text-slate-500">
+    បង្កើតឡើងសម្រាប់ការហ្វឹកហាត់វាយអក្សរ ភាសាខ្មែរ និង ភាសាអង់គ្លេស • Khmer & English Typing Master PRO
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT GAME ENGINE, GRAPHICS & AUDIO SYNTHESIZER      -->
+  <!-- ========================================================= -->
+  <script>
+    /**
+     * 1. WORD BANKS & STRUCTURED LESSONS (KHMER & ENGLISH)
+     */
+    const WORD_BANKS = {
+      km: {
+        easy: [
+          "កា", "កី", "កូ", "កែ", "កោ", "ខា", "គា", "ងា", "ចា", "ឆា",
+          "ដា", "តា", "ថា", "ទា", "នា", "បា", "ផា", "ពា", "មា", "យា",
+          "រា", "លា", "វា", "សា", "ហា", "ឡា", "អា", "ទឹក", "ដី", "ភ្លើង",
+          "ខ្យល់", "ផ្ទះ", "សាលា", "សៀវភៅ", "ប៊ិច", "តុ", "កៅអី", "មេឃ", "ផ្កាយ", "ព្រះចន្ទ",
+          "ថ្ងៃ", "យប់", "ព្រឹក", "ល្ងាច", "បាយ", "ម្ហូប", "ផ្លែឈើ", "ស្រូវ", "ត្រី", "សាច់",
+          "ឪពុក", "ម្តាយ", "បង", "ប្អូន", "មិត្ត", "គ្រូ", "សិស្ស", "ល្អ", "ស្អាត", "រៀន"
+        ],
+        medium: [
+          "កម្ពុជា", "ភ្នំពេញ", "អង្គរវត្ត", "ប្រាសាទ", "វប្បធម៌", "អរិយធម៌", "ភាសាខ្មែរ", "អក្សរសាស្ត្រ",
+          "បច្ចេកវិទ្យា", "កុំព្យូទ័រ", "ទូរស័ព្ទ", "អ៊ីនធឺណិត", "កម្មវិធី", "ព័ត៌មាន", "ការសិក្សា", "ចំណេះដឹង",
+          "សុខភាព", "កីឡា", "សុភមង្គល", "សេរីភាព", "សន្តិភាព", "អភិវឌ្ឍន៍", "សេដ្ឋកិច្ច", "ពាណិជ្ជកម្ម",
+          "ទេសចរណ៍", "ធម្មជាតិ", "បរិស្ថាន", "ព្រៃឈើ", "ទន្លេមេគង្គ", "បឹងទន្លេសាប", "សមុទ្រ", "ភ្នំគូលែន",
+          "ព្យាយាម", "អំណត់", "ជោគជ័យ", "ក្តីស្រមៃ", "អនាគត", "គោលដៅ", "ទំនួលខុសត្រូវ", "សាមគ្គីភាព",
+          "ប្រាជ្ញា", "គំនិត", "ច្នៃប្រឌិត", "ការងារ", "ក្រុមហ៊ុន", "ធនាគារ", "វិស្វករ", "វេជ្ជបណ្ឌិត"
+        ],
+        hard: [
+          "សុវណ្ណភូមិ", "ព្រះរាជាណាចក្រ", "បដិសណ្ឋារកិច្ច", "ទំនាក់ទំនង", "សហគ្រិនភាព", "នវានុវត្តន៍",
+          "បញ្ញាសិប្បនិម្មិត", "សន្តិសុខសាយប័រ", "ប្រព័ន្ធប្រតិបត្តិការ", "វិទ្យាសាស្ត្រ", "គណិតវិទ្យា",
+          "អក្ខរាវិរុទ្ធ", "វេយ្យាករណ៍", "ប្រវត្តិសាស្ត្រ", "ភូមិសាស្ត្រ", "ទស្សនវិជ្ជា", "ចិត្តវិទ្យា",
+          "សុភាសិតខ្មែរ", "ទុំទាវ", "រាមកេរ្តិ៍", "ព្រះបាទជ័យវរ្ម័ន", "បាយ័ន", "បន្ទាយស្រី",
+          "ព្យាយាមគង់បានសម្រេច", "ចេះពីរៀនមានពីរក", "សាមគ្គីរស់បែកបាក់ស្លាប់", "ទឹកត្រជាក់ត្រីកុំ",
+          "ធ្វើស្រែទាន់ក្តៅដី", "ស្រឡាញ់ខ្លួនឱ្យស្ងួនចំណី", "កុំបោះបង់ក្តីស្រមៃ", "ការអប់រំជាពន្លឺជីវិត"
+        ]
+      },
+      en: {
+        easy: [
+          "time", "work", "life", "good", "code", "play", "fast", "type", "word", "book",
+          "star", "moon", "sun", "tree", "rain", "wind", "fire", "water", "earth", "blue",
+          "home", "road", "city", "food", "love", "hope", "mind", "hand", "eyes", "door",
+          "game", "team", "goal", "plan", "idea", "lamp", "desk", "ship", "bird", "fish"
+        ],
+        medium: [
+          "keyboard", "computer", "program", "network", "digital", "science", "history", "culture",
+          "freedom", "journey", "success", "dreamer", "quality", "balance", "morning", "evening",
+          "project", "student", "teacher", "library", "airport", "mountain", "language", "victory",
+          "harmony", "courage", "wisdom", "future", "energy", "planet", "gallery", "creative"
+        ],
+        hard: [
+          "algorithm", "javascript", "architecture", "development", "intelligence", "synchronization",
+          "configuration", "achievement", "perseverance", "productivity", "transformation", "extraordinary",
+          "collaboration", "optimization", "cybersecurity", "documentation", "visualization", "infrastructure"
+        ]
+      }
+    };
+
+    const STRUCTURED_LESSONS = [
+      {
+        id: 'km_1', lang: 'km', level: 'កម្រិត ១ • មូលដ្ឋាន',
+        title: 'ព្យញ្ជនៈខ្មែរទាំង ៣៣ តួ',
+        desc: 'ហ្វឹកហាត់ទីតាំងព្យញ្ជនៈ ក ខ គ ឃ ង លើក្តារចុច NiDA',
+        words: ["ក", "ខ", "គ", "ឃ", "ង", "ច", "ឆ", "ជ", "ឈ", "ញ", "ដ", "ឋ", "ឌ", "ឍ", "ណ", "ត", "ថ", "ទ", "ធ", "ន", "ប", "ផ", "ព", "ភ", "ម", "យ", "រ", "ល", "វ", "ស", "ហ", "ឡ", "អ"]
+      },
+      {
+        id: 'km_2', lang: 'km', level: 'កម្រិត ២ • ស្រៈនិស្ស័យ',
+        title: 'ការផ្សំព្យញ្ជនៈ និងស្រៈ',
+        desc: 'ហ្វឹកហាត់ស្រៈ ា ិ ី ឹ ឺ ុ ូ ួ ើ ឿ ៀ េ ែ ៃ ោ ៅ',
+        words: ["កា", "កិ", "កី", "កឹ", "កឺ", "កុ", "កូ", "កួ", "កើ", "កឿ", "កៀ", "កេ", "កែ", "កៃ", "កោ", "កៅ", "កុំ", "កំ", "កាំ", "កះ"]
+      },
+      {
+        id: 'km_3', lang: 'km', level: 'កម្រិត ៣ • ជើងអក្សរខ្មែរ',
+        title: 'ពាក្យមានជើងអក្សរ (Subscripts)',
+        desc: 'ហ្វឹកហាត់ចុចគ្រាប់ចុច ្ (J) ដើម្បីផ្ញើជើងអក្សរខ្មែរ',
+        words: ["ខ្មែរ", "ស្ត្រី", "ព្រះ", "ភ្នំ", "ស្រុក", "ក្រុង", "ផ្ទះ", "ឆ្មា", "ខ្លា", "ស្វា", "ក្របី", "ប្រាសាទ", "សង្គ្រាម", "សន្តិភាព", "វប្បធម៌", "អក្សរសាស្ត្រ", "បច្ចេកវិទ្យា", "កុំព្យូទ័រ"]
+      },
+      {
+        id: 'km_4', lang: 'km', level: 'កម្រិត ៤ • សុភាសិតខ្មែរ',
+        title: 'សុភាសិត និងពាក្យអប់រំខ្មែរ',
+        desc: 'វាយឃ្លាសុភាសិតខ្មែរពេញលេញដើម្បីបង្កើនល្បឿន',
+        words: ["ព្យាយាម", "គង់", "បាន", "សម្រេច", "ចេះ", "ពី", "រៀន", "មាន", "ពី", "រក", "សាមគ្គី", "រស់", "បែកបាក់", "ស្លាប់", "ការអប់រំ", "ជា", "ពន្លឺ", "នៃ", "ជីវិត", "ស្រឡាញ់", "អក្សរសាស្ត្រ", "ជាតិ"]
+      },
+      {
+        id: 'en_1', lang: 'en', level: 'Level 1 • Home Row',
+        title: 'English Home Row Keys (ASDF JKL;)',
+        desc: 'Master the core finger placement on QWERTY keyboard',
+        words: ["ask", "sad", "lad", "fad", "all", "fall", "salad", "flask", "dad", "add", "glass", "shall", "half", "dash", "flash", "jacks"]
+      },
+      {
+        id: 'en_2', lang: 'en', level: 'Level 2 • Tech & Coding',
+        title: 'Programming & Technology Words',
+        desc: 'Essential English vocabulary for developers and students',
+        words: ["function", "variable", "internet", "software", "hardware", "database", "security", "network", "browser", "keyboard", "algorithm", "interface", "developer", "application", "framework"]
+      }
+    ];
+
+    /**
+     * 2. VIRTUAL KEYBOARD LAYOUTS (KHMER NiDA & ENGLISH QWERTY)
+     */
+    const KEYBOARD_LAYOUTS = {
+      km: [
+        [
+          { base: '«', shift: '»' }, { base: '១', shift: '!' }, { base: '២', shift: 'ៗ' }, { base: '៣', shift: '"' },
+          { base: '៤', shift: '៛' }, { base: '៥', shift: '%' }, { base: '៦', shift: '៍' }, { base: '៧', shift: '័' },
+          { base: '៨', shift: '៏' }, { base: '៩', shift: '(' }, { base: '០', shift: ')' }, { base: 'ឥ', shift: '៌' }, { base: 'ឲ', shift: '=' }
+        ],
+        [
+          { base: 'ឆ', shift: 'ឈ' }, { base: 'ឹ', shift: 'ឺ' }, { base: 'េ', shift: 'ែ' }, { base: 'រ', shift: 'ឬ' },
+          { base: 'ត', shift: 'ទ' }, { base: 'យ', shift: 'ួ' }, { base: 'ុ', shift: 'ូ' }, { base: 'ិ', shift: 'ី' },
+          { base: 'ោ', shift: 'ៅ' }, { base: 'ផ', shift: 'ភ' }, { base: 'ៀ', shift: 'ឿ' }, { base: 'ឪ', shift: 'ឧ' }
+        ],
+        [
+          { base: 'ា', shift: 'ាំ' }, { base: 'ស', shift: 'ៃ' }, { base: 'ដ', shift: 'ឌ' }, { base: 'ថ', shift: 'ធ' },
+          { base: 'ង', shift: 'អ' }, { base: 'ហ', shift: 'ះ' }, { base: '្', shift: 'ញ' }, { base: 'ក', shift: 'គ' },
+          { base: 'ល', shift: 'ឡ' }, { base: 'ើ', shift: 'ោះ' }, { base: '់', shift: '៉' }
+        ],
+        [
+          { base: 'ឋ', shift: 'ឍ' }, { base: 'ខ', shift: 'ឃ' }, { base: 'ច', shift: 'ជ' }, { base: 'វ', shift: 'េះ' },
+          { base: 'ប', shift: 'ព' }, { base: 'ន', shift: 'ណ' }, { base: 'ម', shift: 'ំ' }, { base: 'ុំ', shift: 'ុះ' },
+          { base: '។', shift: '៕' }, { base: '៊', shift: '?' }
+        ]
+      ],
+      en: [
+        [
+          { base: '`', shift: '~' }, { base: '1', shift: '!' }, { base: '2', shift: '@' }, { base: '3', shift: '#' },
+          { base: '4', shift: '$' }, { base: '5', shift: '%' }, { base: '6', shift: '^' }, { base: '7', shift: '&' },
+          { base: '8', shift: '*' }, { base: '9', shift: '(' }, { base: '0', shift: ')' }, { base: '-', shift: '_' }, { base: '=', shift: '+' }
+        ],
+        [
+          { base: 'q', shift: 'Q' }, { base: 'w', shift: 'W' }, { base: 'e', shift: 'E' }, { base: 'r', shift: 'R' },
+          { base: 't', shift: 'T' }, { base: 'y', shift: 'Y' }, { base: 'u', shift: 'U' }, { base: 'i', shift: 'I' },
+          { base: 'o', shift: 'O' }, { base: 'p', shift: 'P' }, { base: '[', shift: '{' }, { base: ']', shift: '}' }
+        ],
+        [
+          { base: 'a', shift: 'A' }, { base: 's', shift: 'S' }, { base: 'd', shift: 'D' }, { base: 'f', shift: 'F' },
+          { base: 'g', shift: 'G' }, { base: 'h', shift: 'H' }, { base: 'j', shift: 'J' }, { base: 'k', shift: 'K' },
+          { base: 'l', shift: 'L' }, { base: ';', shift: ':' }, { base: "'", shift: '"' }
+        ],
+        [
+          { base: 'z', shift: 'Z' }, { base: 'x', shift: 'X' }, { base: 'c', shift: 'C' }, { base: 'v', shift: 'V' },
+          { base: 'b', shift: 'B' }, { base: 'n', shift: 'N' }, { base: 'm', shift: 'M' }, { base: ',', shift: '<' },
+          { base: '.', shift: '>' }, { base: '/', shift: '?' }
+        ]
+      ]
+    };
+
+    /**
+     * 3. ACHIEVEMENTS DEFINITIONS
+     */
+    const ACHIEVEMENTS = [
+      { id: 'first_win', icon: '🥇', title: 'ជ័យជម្នះដំបូង', desc: 'ឈ្នះការប្រកួតណាមួយជាលើកដំបូង' },
+      { id: 'speed_30', icon: '⚡', title: 'រន្ទះអក្ខរា', desc: 'វាយបានល្បឿនចាប់ពី 30 WPM ឡើងទៅ' },
+      { id: 'speed_55', icon: '🚀', title: 'កំពូលអ្នកវាយលឿន', desc: 'វាយបានល្បឿនចាប់ពី 55 WPM ឡើងទៅ' },
+      { id: 'acc_98', icon: '🎯', title: 'សុក្រឹតភាពខ្ពស់', desc: 'បញ្ចប់វគ្គដោយភាពត្រឹមត្រូវ ≥ 98%' },
+      { id: 'boss_slayer', icon: '🐉', title: 'អ្នកកម្ទេចមេធំ', desc: 'យកឈ្នះក្នុងវគ្គ Boss Battle' },
+      { id: 'combo_15', icon: '🔥', title: 'អណ្តាតភ្លើង Combo', desc: 'វាយត្រូវជាប់គ្នា 15 ពាក្យដោយគ្មានខុស' }
+    ];
+
+    /**
+     * 4. PERSISTENT STORAGE (COINS, STATS, HISTORY, ACHIEVEMENTS)
+     */
+    const STORAGE_KEY = 'kh_en_typing_master_pro_v1';
+    let userProfile = {
+      coins: 120,
+      bestWpm: 0,
+      bestAcc: 0,
+      totalWins: 0,
+      winStreak: 0,
+      totalWords: 0,
+      unlockedBadges: [],
+      history: [],
+      theme: 'cyber',
+      soundProfile: 'blue',
+      fontSize: 'md'
+    };
+
+    function loadUserProfile() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          userProfile = { ...userProfile, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.warn('Storage read fallback', e);
+      }
+      applySavedPreferences();
+      updateProfileUI();
+    }
+
+    function saveUserProfile() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userProfile));
+      } catch (e) {
+        console.warn('Storage write fallback', e);
+      }
+      updateProfileUI();
+    }
+
+    function applySavedPreferences() {
+      setTheme(userProfile.theme || 'cyber', false);
+      const soundSel = document.getElementById('soundProfileSelect');
+      if (soundSel) soundSel.value = userProfile.soundProfile || 'blue';
+      SoundFX.profile = userProfile.soundProfile || 'blue';
+      setStreamFontSize(userProfile.fontSize || 'md', false);
+    }
+
+    function updateProfileUI() {
+      document.getElementById('headerCoinsCount').textContent = userProfile.coins;
+      document.getElementById('menuBestWpm').textContent = `${userProfile.bestWpm} WPM`;
+      document.getElementById('menuWinStreak').textContent = `${userProfile.winStreak} 🔥`;
+      document.getElementById('menuBadgesCount').textContent = `${userProfile.unlockedBadges.length} / ${ACHIEVEMENTS.length}`;
+    }
+
+    /**
+     * 5. WEB AUDIO API MULTI-PROFILE KEYBOARD SOUND SYNTHESIZER
+     */
+    const SoundFX = {
+      profile: 'blue', // 'blue' | 'thock' | 'typewriter' | 'mute'
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      playTone(freq, type = 'sine', duration = 0.08, gainVal = 0.12, delay = 0) {
+        if (this.profile === 'mute') return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      },
+      keyClick() {
+        if (this.profile === 'mute') return;
+        if (this.profile === 'blue') {
+          this.playTone(680 + Math.random() * 110, 'triangle', 0.035, 0.07);
+        } else if (this.profile === 'thock') {
+          this.playTone(210 + Math.random() * 35, 'sine', 0.055, 0.11);
+        } else if (this.profile === 'typewriter') {
+          this.playTone(950 + Math.random() * 160, 'square', 0.025, 0.05);
+        }
+      },
+      wordSuccess(combo = 1) {
+        const base = 523.25 + Math.min(combo, 12) * 22;
+        this.playTone(base, 'sine', 0.1, 0.12, 0);
+        this.playTone(base * 1.25, 'sine', 0.13, 0.12, 0.05);
+      },
+      powerUp() {
+        [587.33, 880, 1174.66].forEach((f, idx) => this.playTone(f, 'sine', 0.18, 0.13, idx * 0.06));
+      },
+      error() {
+        this.playTone(165, 'sawtooth', 0.16, 0.12, 0);
+      },
+      win() {
+        [523.25, 659.25, 783.99, 1046.50].forEach((f, idx) => {
+          this.playTone(f, 'triangle', 0.28, 0.15, idx * 0.11);
+        });
+      },
+      lose() {
+        [330, 293.66, 261.63, 220].forEach((f, idx) => {
+          this.playTone(f, 'sawtooth', 0.25, 0.12, idx * 0.13);
+        });
+      }
+    };
+
+    /**
+     * 6. GRAPHEME SEGMENTER FOR KHMER UNICODE CLUSTERS
+     * Ensures consonants + subscripts (ជើង) + vowels (ស្រៈ) stay grouped cleanly.
+     */
+    const graphemeSegmenter = (typeof Intl !== 'undefined' && Intl.Segmenter)
+      ? new Intl.Segmenter('km', { granularity: 'grapheme' })
+      : null;
+
+    function splitGraphemes(str) {
+      const norm = str.normalize('NFC');
+      if (graphemeSegmenter) {
+        return Array.from(graphemeSegmenter.segment(norm), s => s.segment);
+      }
+      return Array.from(norm);
+    }
+
+    /**
+     * 7. GLOBAL GAME STATE
+     */
+    const state = {
+      language: 'km',
+      mode: 'free',           // 'free' | 'race' | 'defense' | 'boss'
+      difficulty: 'easy',     // 'easy' | 'medium' | 'hard'
+      freeDuration: 60,
+      specialSource: null,    // { title: string, words: string[] } | null
+      isPlaying: false,
+      isComposing: false,
+      isFrozen: false,
+      freezeTimeout: null,
+
+      // Metrics
+      startTime: null,
+      elapsedSeconds: 0,
+      remainingSeconds: 60,
+      wordsTyped: 0,
+      wordsErrors: 0,
+      correctChars: 0,
+      score: 0,
+      combo: 1,
+      bestCombo: 1,
+      wpmHistorySamples: [],
+      mistakeItems: [],
+
+      // Standard Stream (Free, Race, Boss)
+      wordQueue: [],
+      currentWordIndex: 0,
+      raceTargetWords: 20,
+      aiProgress: 0,
+      aiTargetWpm: 20,
+
+      // Defense Mode
+      defenseWave: 1,
+      maxWaves: 5,
+      defenseLives: 5,
+      defenseWordsToSpawn: [],
+      activeFallingWords: [],
+      spawnTimer: 0,
+      lastFrameTime: 0,
+
+      // Boss Battle Mode
+      playerHp: 100,
+      maxPlayerHp: 100,
+      bossHp: 500,
+      maxBossHp: 500,
+      bossCharge: 0,
+      bossChargeRate: 12,
+
+      // Timers & Loops
+      timerInterval: null,
+      animFrameId: null
+    };
+
+    /**
+     * 8. SETTINGS, THEMES, LESSONS & CUSTOM TEXT HANDLERS
+     */
+    function toggleSettingsDrawer() {
+      document.getElementById('settingsDrawer').classList.toggle('hidden');
+      SoundFX.keyClick();
+    }
+
+    function setTheme(themeName, playSound = true) {
+      document.documentElement.setAttribute('data-theme', themeName);
+      userProfile.theme = themeName;
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        const active = btn.dataset.themeBtn === themeName;
+        btn.className = active
+          ? 'theme-btn px-2.5 py-1 rounded-lg bg-cyan-500/25 border border-cyan-400 text-cyan-200 font-semibold'
+          : 'theme-btn px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300';
+      });
+      if (playSound) {
+        saveUserProfile();
+        SoundFX.keyClick();
+      }
+    }
+
+    function setSoundProfile(profile) {
+      SoundFX.profile = profile;
+      userProfile.soundProfile = profile;
+      saveUserProfile();
+      SoundFX.keyClick();
+    }
+
+    function setStreamFontSize(size, playSound = true) {
+      userProfile.fontSize = size;
+      const container = document.getElementById('wordStreamContainer');
+      container.classList.remove('stream-font-sm', 'stream-font-md', 'stream-font-lg');
+      container.classList.add(`stream-font-${size}`);
+
+      document.querySelectorAll('.font-btn').forEach(btn => {
+        const active = btn.dataset.fontBtn === size;
+        btn.className = active
+          ? 'font-btn px-2.5 py-1 rounded-lg bg-cyan-500/25 border border-cyan-400 text-cyan-200 font-semibold'
+          : 'font-btn px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300';
+      });
+
+      if (playSound) {
+        saveUserProfile();
+        SoundFX.keyClick();
+      }
+    }
+
+    function selectLanguage(lang) {
+      state.language = lang;
+      document.querySelectorAll('.lang-option').forEach(btn => {
+        btn.classList.remove('border-cyan-400', 'bg-cyan-500/10');
+        btn.classList.add('border-transparent');
+      });
+      const activeBtn = document.getElementById(`langBtn-${lang}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('border-transparent');
+        activeBtn.classList.add('border-cyan-400', 'bg-cyan-500/10');
+      }
+      switchKbdLayout(lang === 'en' ? 'en' : 'km');
+      SoundFX.keyClick();
+    }
+
+    function setFreeDuration(seconds) {
+      state.freeDuration = seconds;
+      document.querySelectorAll('.dur-btn').forEach(btn => {
+        const isMatch = Number(btn.dataset.dur) === seconds;
+        btn.className = isMatch
+          ? 'dur-btn py-1 rounded-lg bg-emerald-500/25 border border-emerald-400 text-emerald-200 text-[11px] font-semibold'
+          : 'dur-btn py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-[11px]';
+      });
+      SoundFX.keyClick();
+    }
+
+    function setDifficulty(diff) {
+      state.difficulty = diff;
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        const isMatch = btn.dataset.diff === diff;
+        btn.className = isMatch
+          ? 'diff-btn px-2.5 py-1 rounded-lg bg-cyan-500/25 border border-cyan-400 text-cyan-200 font-semibold'
+          : 'diff-btn px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300';
+      });
+      SoundFX.keyClick();
+    }
+
+    // Structured Lessons Modal
+    function openLessonsModal() {
+      const container = document.getElementById('lessonsGridContainer');
+      container.innerHTML = STRUCTURED_LESSONS.map(lesson => `
+        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${lesson.lang === 'km' ? 'bg-cyan-500/20 text-cyan-300' : 'bg-purple-500/20 text-purple-300'}">
+                ${lesson.level}
+              </span>
+              <span>${lesson.lang === 'km' ? '🇰🇭' : '🇬🇧'}</span>
+            </div>
+            <h4 class="font-bold text-white text-sm mt-1">${lesson.title}</h4>
+            <p class="text-xs text-slate-400 mt-1 mb-3">${lesson.desc}</p>
+          </div>
+          <button type="button" onclick="selectLesson('${lesson.id}')" class="w-full py-2 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400/50 text-cyan-200 text-xs font-bold transition">
+            ជ្រើសរើសមេរៀននេះ ✓
+          </button>
+        </div>
+      `).join('');
+      document.getElementById('lessonsModal').classList.remove('hidden');
+      SoundFX.keyClick();
+    }
+
+    function closeLessonsModal() {
+      document.getElementById('lessonsModal').classList.add('hidden');
+    }
+
+    function selectLesson(lessonId) {
+      const lesson = STRUCTURED_LESSONS.find(l => l.id === lessonId);
+      if (!lesson) return;
+      state.specialSource = { title: `មេរៀន៖ ${lesson.title}`, words: lesson.words };
+      selectLanguage(lesson.lang);
+      updateSpecialSourceBanner();
+      closeLessonsModal();
+      SoundFX.powerUp();
+    }
+
+    // Custom Text Modal
+    function openCustomTextModal() {
+      document.getElementById('customTextModal').classList.remove('hidden');
+      SoundFX.keyClick();
+    }
+
+    function closeCustomTextModal() {
+      document.getElementById('customTextModal').classList.add('hidden');
+    }
+
+    function applyCustomText() {
+      const raw = document.getElementById('customTextArea').value.trim();
+      const tokens = raw.split(/\s+/).filter(Boolean);
+      if (tokens.length === 0) {
+        closeCustomTextModal();
+        return;
+      }
+      state.specialSource = {
+        title: `អត្ថបទផ្ទាល់ខ្លួន (${tokens.length} ពាក្យ)`,
+        words: tokens
+      };
+      updateSpecialSourceBanner();
+      closeCustomTextModal();
+      SoundFX.powerUp();
+    }
+
+    function updateSpecialSourceBanner() {
+      const banner = document.getElementById('activeContentSourceBanner');
+      if (state.specialSource) {
+        banner.classList.remove('hidden');
+        document.getElementById('activeContentSourceText').textContent = `📚 កំពុងប្រើ៖ ${state.specialSource.title}`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function clearSpecialContentSource() {
+      state.specialSource = null;
+      updateSpecialSourceBanner();
+      SoundFX.keyClick();
+    }
+
+    /**
+     * 9. VIRTUAL KEYBOARD GUIDE
+     */
+    function toggleKeyboardReference() {
+      const panel = document.getElementById('keyboardReferencePanel');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        renderVirtualKeyboard(state.language === 'en' ? 'en' : 'km');
+      }
+      SoundFX.keyClick();
+    }
+
+    function switchKbdLayout(layout) {
+      document.getElementById('kbdTabKm').className = layout === 'km'
+        ? 'px-2.5 py-1 rounded-lg bg-cyan-500/25 border border-cyan-400 text-cyan-200 text-xs font-semibold'
+        : 'px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs';
+      document.getElementById('kbdTabEn').className = layout === 'en'
+        ? 'px-2.5 py-1 rounded-lg bg-cyan-500/25 border border-cyan-400 text-cyan-200 text-xs font-semibold'
+        : 'px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs';
+      renderVirtualKeyboard(layout);
+    }
+
+    function renderVirtualKeyboard(layout) {
+      const container = document.getElementById('virtualKeyboardRows');
+      const rows = KEYBOARD_LAYOUTS[layout] || KEYBOARD_LAYOUTS.km;
+      container.innerHTML = rows.map((row, rIdx) => `
+        <div class="flex justify-center gap-1 sm:gap-1.5 min-w-[540px]" style="padding-left: ${rIdx * 10}px">
+          ${row.map(k => `
+            <div class="kbd-key w-10 sm:w-11 h-10 sm:h-11 flex flex-col justify-between p-1" data-base="${k.base}" data-shift="${k.shift}">
+              <span class="text-[10px] sm:text-[11px] text-amber-300 font-semibold self-end leading-none">${k.shift}</span>
+              <span class="text-xs sm:text-sm text-white font-bold self-start leading-none">${k.base}</span>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    function highlightNextCharacterKey(word) {
+      const panel = document.getElementById('keyboardReferencePanel');
+      if (panel.classList.contains('hidden') || !word) return;
+      const firstChar = Array.from(word)[0];
+      document.querySelectorAll('.kbd-key').forEach(el => {
+        el.classList.remove('active-key', 'shift-needed');
+        if (el.dataset.base === firstChar) {
+          el.classList.add('active-key');
+        } else if (el.dataset.shift === firstChar) {
+          el.classList.add('shift-needed');
+        }
+      });
+    }
+
+    /**
+     * 10. WORD GENERATOR (SUPPORTS LESSONS, CUSTOM TEXT, KM, EN, MIXED)
+     */
+    function generateWords(count) {
+      if (state.specialSource && state.specialSource.words.length > 0) {
+        const src = state.specialSource.words;
+        const result = [];
+        for (let i = 0; i < count; i++) {
+          result.push(src[i % src.length]);
+        }
+        return result;
+      }
+
+      const result = [];
+      const diff = state.mode === 'free' ? 'medium' : state.difficulty;
+
+      for (let i = 0; i < count; i++) {
+        let langPick = state.language;
+        if (langPick === 'mixed') {
+          langPick = i % 2 === 0 ? 'km' : 'en';
+        }
+
+        let pool = [];
+        if (state.mode === 'free') {
+          pool = [...WORD_BANKS[langPick].easy, ...WORD_BANKS[langPick].medium];
+          if (langPick === 'km') pool.push(...WORD_BANKS.km.hard.slice(0, 12));
+        } else {
+          pool = WORD_BANKS[langPick][diff] || WORD_BANKS[langPick].easy;
+        }
+
+        result.push(pool[Math.floor(Math.random() * pool.length)]);
+      }
+      return result;
+    }
+
+    /**
+     * 11. POWER-UPS SYSTEM (FREEZE, HEAVY STRIKE, HEAL)
+     */
+    function activatePowerUp(type) {
+      if (!state.isPlaying || state.mode === 'free') return;
+
+      const costs = { freeze: 30, strike: 45, heal: 35 };
+      const cost = costs[type];
+      if (userProfile.coins < cost) {
+        SoundFX.error();
+        return;
+      }
+
+      userProfile.coins -= cost;
+      saveUserProfile();
+      SoundFX.powerUp();
+
+      if (type === 'freeze') {
+        state.isFrozen = true;
+        document.getElementById('freezeStatusBadge').classList.remove('hidden');
+        document.getElementById('liveStatsBar').classList.add('freeze-active');
+        if (state.freezeTimeout) clearTimeout(state.freezeTimeout);
+        state.freezeTimeout = setTimeout(() => {
+          state.isFrozen = false;
+          document.getElementById('freezeStatusBadge').classList.add('hidden');
+          document.getElementById('liveStatsBar').classList.remove('freeze-active');
+        }, 5000);
+      }
+      else if (type === 'strike') {
+        if (state.mode === 'defense') {
+          // Clear all active falling words on screen!
+          while (state.activeFallingWords.length > 0) {
+            destroyFallingWord(0);
+          }
+        } else if (state.mode === 'boss') {
+          damageBoss(140);
+        } else if (state.mode === 'race') {
+          // Boost player forward by 3 words
+          for (let i = 0; i < 3; i++) {
+            if (state.wordsTyped < state.raceTargetWords) {
+              state.wordsTyped++;
+              state.currentWordIndex++;
+            }
+          }
+          renderWordStream();
+          updateRaceBars();
+          if (state.wordsTyped >= state.raceTargetWords) endGame(true, 'player_won');
+        }
+      }
+      else if (type === 'heal') {
+        if (state.mode === 'defense') {
+          state.defenseLives = Math.min(5, state.defenseLives + 2);
+          updateHeartsUI();
+        } else if (state.mode === 'boss') {
+          state.playerHp = Math.min(state.maxPlayerHp, state.playerHp + 40);
+          updateBossHud();
+        } else if (state.mode === 'race') {
+          // Slow down AI progress by 12%
+          state.aiProgress = Math.max(0, state.aiProgress - state.raceTargetWords * 0.12);
+          updateRaceBars();
+        }
+      }
+    }
+
+    /**
+     * 12. START / RESTART / NAVIGATION FLOW
+     */
+    function stopAllLoops() {
+      state.isPlaying = false;
+      state.isFrozen = false;
+      if (state.freezeTimeout) clearTimeout(state.freezeTimeout);
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+      if (state.animFrameId) {
+        cancelAnimationFrame(state.animFrameId);
+        state.animFrameId = null;
+      }
+      document.getElementById('freezeStatusBadge').classList.add('hidden');
+      document.getElementById('liveStatsBar').classList.remove('freeze-active', 'fire-combo-active');
+    }
+
+    function returnToMenu() {
+      stopAllLoops();
+      document.getElementById('resultModal').classList.add('hidden');
+      document.getElementById('gameplayView').classList.add('hidden');
+      document.getElementById('menuView').classList.remove('hidden');
+      document.getElementById('homeMenuBtn').classList.add('hidden');
+      updateProfileUI();
+    }
+
+    function restartCurrentGame() {
+      document.getElementById('resultModal').classList.add('hidden');
+      startGame(state.mode);
+    }
+
+    function startGame(mode) {
+      stopAllLoops();
+      SoundFX.init();
+      SoundFX.keyClick();
+
+      state.mode = mode;
+      state.isPlaying = true;
+      state.isComposing = false;
+      state.startTime = null;
+      state.elapsedSeconds = 0;
+      state.remainingSeconds = state.freeDuration;
+      state.wordsTyped = 0;
+      state.wordsErrors = 0;
+      state.correctChars = 0;
+      state.score = 0;
+      state.combo = 1;
+      state.bestCombo = 1;
+      state.wpmHistorySamples = [];
+      state.mistakeItems = [];
+
+      // Switch Views
+      document.getElementById('menuView').classList.add('hidden');
+      document.getElementById('resultModal').classList.add('hidden');
+      document.getElementById('gameplayView').classList.remove('hidden');
+      document.getElementById('homeMenuBtn').classList.remove('hidden');
+
+      // Hide all mode-specific panels first
+      const raceTrack = document.getElementById('raceTrackContainer');
+      const bossHud = document.getElementById('bossBattleHud');
+      const standardArena = document.getElementById('standardTypingArena');
+      const defenseArena = document.getElementById('defenseArena');
+      const finishFreeBtn = document.getElementById('finishFreeBtn');
+      const powerToolbar = document.getElementById('powerUpsToolbar');
+
+      raceTrack.classList.add('hidden');
+      bossHud.classList.add('hidden');
+      standardArena.classList.add('hidden');
+      defenseArena.classList.add('hidden');
+      finishFreeBtn.classList.add('hidden');
+      powerToolbar.classList.toggle('hidden', mode === 'free');
+
+      if (mode === 'free') {
+        document.getElementById('activeModeIcon').textContent = '🧘';
+        document.getElementById('activeModeTitle').textContent = 'វគ្គវាយដោយសេរី';
+        document.getElementById('activeModeSubtitle').textContent = state.specialSource ? state.specialSource.title : (state.freeDuration === 0 ? 'គ្មានកំណត់ពេល ∞' : `រយៈពេល ${state.freeDuration / 60} នាទី`);
+        document.getElementById('timerOrLivesLabel').textContent = 'រយៈពេល';
+        document.getElementById('statTimerOrLives').textContent = state.freeDuration === 0 ? '∞' : formatTime(state.freeDuration);
+
+        standardArena.classList.remove('hidden');
+        finishFreeBtn.classList.remove('hidden');
+        initStandardStream(60);
+      }
+      else if (mode === 'race') {
+        const diffConfig = {
+          easy: { words: 16, aiWpm: 14, label: 'ងាយស្រួល (Easy)' },
+          medium: { words: 24, aiWpm: 24, label: 'មធ្យម (Medium)' },
+          hard: { words: 32, aiWpm: 36, label: 'ពិបាក (Hard)' }
+        }[state.difficulty];
+
+        state.raceTargetWords = diffConfig.words;
+        state.aiTargetWpm = diffConfig.aiWpm;
+        state.aiProgress = 0;
+
+        document.getElementById('activeModeIcon').textContent = '🚀';
+        document.getElementById('activeModeTitle').textContent = 'ប្រណាំងជាមួយ AI';
+        document.getElementById('activeModeSubtitle').textContent = diffConfig.label;
+        document.getElementById('timerOrLivesLabel').textContent = 'វឌ្ឍនភាព';
+        document.getElementById('statTimerOrLives').textContent = `0/${state.raceTargetWords}`;
+        document.getElementById('raceAiSpeedLabel').textContent = `ល្បឿន AI៖ ~${diffConfig.aiWpm} WPM`;
+        document.getElementById('powerStrikeLabel').textContent = '💥 ស្ទុះទៅមុខ +3';
+        document.getElementById('powerHealLabel').textContent = '🐢 បន្ថយល្បឿន AI';
+
+        raceTrack.classList.remove('hidden');
+        standardArena.classList.remove('hidden');
+        updateRaceBars();
+        initStandardStream(state.raceTargetWords);
+      }
+      else if (mode === 'defense') {
+        const diffLabel = { easy: 'ងាយស្រួល', medium: 'មធ្យម', hard: 'ពិបាក' }[state.difficulty];
+        document.getElementById('activeModeIcon').textContent = '🛡️';
+        document.getElementById('activeModeTitle').textContent = 'ការពារបន្ទាយពាក្យ';
+        document.getElementById('activeModeSubtitle').textContent = `កម្រិត៖ ${diffLabel}`;
+        document.getElementById('timerOrLivesLabel').textContent = 'ដំណាក់កាល';
+        document.getElementById('statTimerOrLives').textContent = '1 / 5';
+        document.getElementById('powerStrikeLabel').textContent = '💥 កម្ទេចពាក្យទាំងអស់';
+        document.getElementById('powerHealLabel').textContent = '❤️ បន្ថែមបេះដូង +2';
+
+        defenseArena.classList.remove('hidden');
+        initDefenseMode();
+      }
+      else if (mode === 'boss') {
+        const bossCfg = {
+          easy: { hp: 320, chargeRate: 9, name: 'យក្សថ្មអក្ខរា (Lv.1)' },
+          medium: { hp: 500, chargeRate: 14, name: 'នាគភ្លើងអក្ខរា (Lv.2)' },
+          hard: { hp: 750, chargeRate: 20, name: 'ស្តេចអសុរាព្យញ្ជនៈ (Lv.3)' }
+        }[state.difficulty];
+
+        state.playerHp = 100;
+        state.maxPlayerHp = 100;
+        state.bossHp = bossCfg.hp;
+        state.maxBossHp = bossCfg.hp;
+        state.bossCharge = 0;
+        state.bossChargeRate = bossCfg.chargeRate;
+
+        document.getElementById('activeModeIcon').textContent = '🐉';
+        document.getElementById('activeModeTitle').textContent = 'ប្រយុទ្ធជាមួយមេធំ';
+        document.getElementById('activeModeSubtitle').textContent = bossCfg.name;
+        document.getElementById('bossNameLabel').textContent = bossCfg.name;
+        document.getElementById('timerOrLivesLabel').textContent = 'ឈាមមេធំ';
+        document.getElementById('statTimerOrLives').textContent = `${bossCfg.hp} HP`;
+        document.getElementById('powerStrikeLabel').textContent = '☄️ បាញ់កាំរស្មី -140HP';
+        document.getElementById('powerHealLabel').textContent = '💚 ស្តារឈាម +40HP';
+
+        bossHud.classList.remove('hidden');
+        standardArena.classList.remove('hidden');
+        updateBossHud();
+        initStandardStream(60);
+      }
+
+      updateLiveStatsUI();
+    }
+
+    /**
+     * 13. STANDARD STREAM ENGINE (FREE, AI RACE & BOSS BATTLE)
+     */
+    function initStandardStream(wordCount) {
+      state.wordQueue = generateWords(wordCount);
+      state.currentWordIndex = 0;
+      renderWordStream();
+
+      const input = document.getElementById('typingInput');
+      input.value = '';
+      input.focus();
+    }
+
+    function updateInputLangIndicator(word) {
+      if (!word) return;
+      const isKhmer = /[\u1780-\u17FF]/.test(word);
+      const badge = document.getElementById('inputLangIndicator');
+      badge.textContent = isKhmer ? '🇰🇭 ខ្មែរ' : '🇬🇧 EN';
+      badge.className = isKhmer
+        ? 'absolute right-4 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-cyan-500/20 text-xs font-bold text-cyan-300 border border-cyan-500/40 pointer-events-none'
+        : 'absolute right-4 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-purple-500/20 text-xs font-bold text-purple-300 border border-purple-500/40 pointer-events-none';
+    }
+
+    function renderWordStream(liveTyped = '') {
+      const container = document.getElementById('wordStreamContainer');
+      const windowStart = Math.max(0, state.currentWordIndex - 4);
+      const windowEnd = Math.min(state.wordQueue.length, windowStart + 22);
+
+      let html = '';
+      for (let i = windowStart; i < windowEnd; i++) {
+        const w = state.wordQueue[i];
+        if (i < state.currentWordIndex) {
+          html += `<span id="word-el-${i}" class="word-token word-correct">${w}</span>`;
+        } else if (i === state.currentWordIndex) {
+          // Render grapheme-by-grapheme highlighting for Khmer subscripts & vowels
+          const targetClusters = splitGraphemes(w);
+          const typedClusters = splitGraphemes(liveTyped);
+          const isPrefixValid = w.normalize('NFC').startsWith(liveTyped.normalize('NFC'));
+
+          const renderedClusters = targetClusters.map((cluster, idx) => {
+            if (idx < typedClusters.length) {
+              const match = typedClusters[idx] === cluster;
+              return `<span class="${match ? 'cluster-matched' : 'cluster-wrong'}">${cluster}</span>`;
+            }
+            return `<span class="cluster-pending">${cluster}</span>`;
+          }).join('');
+
+          const mismatchCls = (liveTyped.length > 0 && !isPrefixValid) ? ' word-mismatch-live' : '';
+          html += `<span id="word-el-${i}" class="word-token word-current text-white font-bold${mismatchCls}">${renderedClusters}</span>`;
+        } else {
+          html += `<span id="word-el-${i}" class="word-token text-slate-200">${w}</span>`;
+        }
+      }
+      container.innerHTML = html;
+
+      const currentWord = state.wordQueue[state.currentWordIndex] || '';
+      const nextWord = state.wordQueue[state.currentWordIndex + 1] || 'ចប់វគ្គ!';
+      document.getElementById('nextWordPreview').textContent = nextWord;
+      document.getElementById('wordsCompletedCount').textContent = state.wordsTyped;
+      updateInputLangIndicator(currentWord);
+
+      // Highlight the next remaining character on the virtual keyboard
+      const remainingPart = currentWord.normalize('NFC').startsWith(liveTyped.normalize('NFC'))
+        ? currentWord.normalize('NFC').slice(liveTyped.normalize('NFC').length)
+        : currentWord;
+      highlightNextCharacterKey(remainingPart || currentWord);
+    }
+
+    function updateRaceBars() {
+      const playerPct = Math.min(100, Math.round((state.wordsTyped / state.raceTargetWords) * 100));
+      const aiPct = Math.min(100, Math.round((state.aiProgress / state.raceTargetWords) * 100));
+      document.getElementById('playerRaceBar').style.width = `${Math.max(2, playerPct)}%`;
+      document.getElementById('playerRacePct').textContent = `${playerPct}%`;
+      document.getElementById('aiRaceBar').style.width = `${Math.max(2, aiPct)}%`;
+      document.getElementById('aiRacePct').textContent = `${aiPct}%`;
+      document.getElementById('statTimerOrLives').textContent = `${state.wordsTyped}/${state.raceTargetWords}`;
+    }
+
+    function updateBossHud() {
+      const pPct = Math.max(0, Math.round((state.playerHp / state.maxPlayerHp) * 100));
+      const bPct = Math.max(0, Math.round((state.bossHp / state.maxBossHp) * 100));
+      document.getElementById('playerHpBar').style.width = `${pPct}%`;
+      document.getElementById('playerHpText').textContent = `${Math.max(0, state.playerHp)} / ${state.maxPlayerHp} HP`;
+      document.getElementById('bossHpBar').style.width = `${bPct}%`;
+      document.getElementById('bossHpText').textContent = `${Math.max(0, state.bossHp)} / ${state.maxBossHp} HP`;
+      document.getElementById('bossChargeBar').style.width = `${Math.min(100, state.bossCharge)}%`;
+      document.getElementById('statTimerOrLives').textContent = `${Math.max(0, state.bossHp)} HP`;
+    }
+
+    function damageBoss(amount) {
+      state.bossHp = Math.max(0, state.bossHp - amount);
+      state.bossCharge = Math.max(0, state.bossCharge - 18); // Interrupt boss charge on hit!
+      const avatar = document.getElementById('bossAvatar');
+      avatar.classList.remove('animate-boss-hit');
+      void avatar.offsetWidth;
+      avatar.classList.add('animate-boss-hit');
+      updateBossHud();
+
+      if (state.bossHp <= 0) {
+        endGame(true, 'boss_defeated');
+      }
+    }
+
+    function ensureTimerStarted() {
+      if (state.startTime !== null) return;
+      state.startTime = Date.now();
+      let lastSampleSec = 0;
+
+      state.timerInterval = setInterval(() => {
+        if (!state.isPlaying) return;
+        state.elapsedSeconds = Math.floor((Date.now() - state.startTime) / 1000);
+
+        // Record WPM sample every 2 seconds for post-game sparkline chart
+        if (state.elapsedSeconds - lastSampleSec >= 2) {
+          lastSampleSec = state.elapsedSeconds;
+          const { wpm } = calculateStats();
+          state.wpmHistorySamples.push(wpm);
+        }
+
+        if (state.mode === 'free') {
+          if (state.freeDuration > 0) {
+            state.remainingSeconds = Math.max(0, state.freeDuration - state.elapsedSeconds);
+            document.getElementById('statTimerOrLives').textContent = formatTime(state.remainingSeconds);
+            if (state.remainingSeconds <= 0) {
+              endGame(true, 'timeup');
+            }
+          } else {
+            document.getElementById('statTimerOrLives').textContent = formatTime(state.elapsedSeconds);
+          }
+        }
+        else if (state.mode === 'race' && !state.isFrozen) {
+          const aiWordsPerSec = state.aiTargetWpm / 60;
+          state.aiProgress += aiWordsPerSec * 0.25;
+          updateRaceBars();
+
+          if (state.aiProgress >= state.raceTargetWords) {
+            endGame(false, 'ai_won');
+          }
+        }
+        else if (state.mode === 'boss' && !state.isFrozen) {
+          state.bossCharge += state.bossChargeRate * 0.25;
+          if (state.bossCharge >= 100) {
+            state.bossCharge = 0;
+            state.playerHp = Math.max(0, state.playerHp - 20);
+            SoundFX.error();
+            if (state.playerHp <= 0) {
+              updateBossHud();
+              endGame(false, 'boss_won');
+              return;
+            }
+          }
+          updateBossHud();
+        }
+
+        updateLiveStatsUI();
+      }, 250);
+    }
+
+    // Standard Typing Input Listeners (Khmer IME & Unicode Safe)
+    const typingInput = document.getElementById('typingInput');
+
+    typingInput.addEventListener('compositionstart', () => {
+      state.isComposing = true;
+    });
+
+    typingInput.addEventListener('compositionend', () => {
+      state.isComposing = false;
+      renderWordStream(typingInput.value);
+    });
+
+    typingInput.addEventListener('input', () => {
+      if (!state.isPlaying) return;
+      ensureTimerStarted();
+      SoundFX.keyClick();
+
+      const val = typingInput.value;
+      if (val.endsWith(' ')) {
+        submitStandardWord(val.trim());
+        return;
+      }
+
+      if (!state.isComposing) {
+        renderWordStream(val);
+      }
+    });
+
+    typingInput.addEventListener('keydown', (e) => {
+      if (!state.isPlaying) return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitStandardWord(typingInput.value.trim());
+      }
+    });
+
+    function submitStandardWord(rawTyped) {
+      const targetWord = state.wordQueue[state.currentWordIndex];
+      if (!targetWord || rawTyped.length === 0) {
+        typingInput.value = '';
+        return;
+      }
+
+      const normTarget = targetWord.normalize('NFC');
+      const normTyped = rawTyped.normalize('NFC');
+      const charLen = splitGraphemes(normTarget).length;
+
+      if (normTyped === normTarget) {
+        state.wordsTyped++;
+        state.correctChars += charLen;
+        state.combo++;
+        state.bestCombo = Math.max(state.bestCombo, state.combo);
+        const mult = Math.min(state.combo, 5);
+        state.score += charLen * 10 * mult;
+        SoundFX.wordSuccess(state.combo);
+
+        state.currentWordIndex++;
+        typingInput.value = '';
+
+        // Append more words dynamically for Free & Boss modes
+        if ((state.mode === 'free' || state.mode === 'boss') && state.currentWordIndex >= state.wordQueue.length - 10) {
+          state.wordQueue.push(...generateWords(30));
+        }
+
+        if (state.mode === 'race') {
+          updateRaceBars();
+          if (state.wordsTyped >= state.raceTargetWords) {
+            updateLiveStatsUI();
+            endGame(true, 'player_won');
+            return;
+          }
+        } else if (state.mode === 'boss') {
+          const dmg = (18 + charLen * 4) * (state.combo >= 5 ? 1.5 : 1);
+          damageBoss(Math.round(dmg));
+          if (!state.isPlaying) return;
+        }
+
+        renderWordStream('');
+      } else {
+        state.wordsErrors++;
+        state.combo = 1;
+        if (!state.mistakeItems.includes(normTarget)) {
+          state.mistakeItems.push(normTarget);
+        }
+        SoundFX.error();
+
+        if (state.mode === 'boss') {
+          state.bossCharge = Math.min(100, state.bossCharge + 12);
+          updateBossHud();
+        }
+
+        const currentEl = document.getElementById(`word-el-${state.currentWordIndex}`);
+        if (currentEl) {
+          currentEl.classList.add('word-mismatch-live');
+          setTimeout(() => currentEl.classList.remove('word-mismatch-live'), 300);
+        }
+        typingInput.value = '';
+        renderWordStream('');
+      }
+
+      updateLiveStatsUI();
+    }
+
+    /**
+     * 14. WORD DEFENSE SURVIVAL MODE (FALLING WORDS BATTLE)
+     */
+    function initDefenseMode() {
+      state.defenseWave = 1;
+      state.defenseLives = 5;
+      state.activeFallingWords = [];
+      state.startTime = Date.now();
+      updateHeartsUI();
+
+      const sky = document.getElementById('defenseSky');
+      sky.querySelectorAll('.falling-word').forEach(el => el.remove());
+
+      startDefenseWave(1);
+
+      const defInput = document.getElementById('defenseInput');
+      defInput.value = '';
+      defInput.focus();
+
+      state.lastFrameTime = performance.now();
+      state.animFrameId = requestAnimationFrame(defenseGameLoop);
+    }
+
+    function startDefenseWave(waveNum) {
+      state.defenseWave = waveNum;
+      document.getElementById('defenseWaveNum').textContent = waveNum;
+      document.getElementById('statTimerOrLives').textContent = `${waveNum} / ${state.maxWaves}`;
+
+      const wordsInWave = 6 + waveNum * 2;
+      state.defenseWordsToSpawn = generateWords(wordsInWave);
+      state.spawnTimer = 0.4;
+
+      const banner = document.getElementById('waveAnnouncement');
+      document.getElementById('waveAnnouncementText').textContent = `🌊 ដំណាក់កាលទី ${waveNum} / ${state.maxWaves}`;
+      banner.classList.remove('hidden');
+      setTimeout(() => banner.classList.add('hidden'), 1250);
+    }
+
+    function updateHeartsUI() {
+      const full = '❤️'.repeat(Math.max(0, state.defenseLives));
+      const empty = '🖤'.repeat(Math.max(0, 5 - state.defenseLives));
+      document.getElementById('defenseHeartsDisplay').textContent = full + empty;
+    }
+
+    function spawnFallingWord() {
+      if (state.defenseWordsToSpawn.length === 0) return;
+      const wordText = state.defenseWordsToSpawn.shift();
+      const sky = document.getElementById('defenseSky');
+      const skyWidth = sky.clientWidth || 600;
+
+      const margin = Math.min(110, skyWidth * 0.18);
+      const xPos = margin + Math.random() * (skyWidth - margin * 2);
+
+      const diffMult = { easy: 24, medium: 34, hard: 46 }[state.difficulty];
+      const speed = diffMult + state.defenseWave * 4.5;
+
+      const el = document.createElement('div');
+      el.className = 'falling-word text-base sm:text-lg font-khmer';
+      el.textContent = wordText;
+      el.style.left = `${xPos}px`;
+      el.style.top = `-36px`;
+      sky.appendChild(el);
+
+      state.activeFallingWords.push({ text: wordText, y: -36, speed, el });
+    }
+
+    function defenseGameLoop(now) {
+      if (!state.isPlaying || state.mode !== 'defense') return;
+
+      const dt = Math.min(0.1, (now - state.lastFrameTime) / 1000);
+      state.lastFrameTime = now;
+      state.elapsedSeconds = Math.floor((Date.now() - state.startTime) / 1000);
+
+      const sky = document.getElementById('defenseSky');
+      const dangerY = (sky.clientHeight || 320) - 38;
+
+      if (!state.isFrozen) {
+        if (state.defenseWordsToSpawn.length > 0) {
+          state.spawnTimer -= dt;
+          const spawnInterval = Math.max(1.3, 3.0 - state.defenseWave * 0.25);
+          if (state.spawnTimer <= 0) {
+            spawnFallingWord();
+            state.spawnTimer = spawnInterval;
+          }
+        }
+
+        for (let i = state.activeFallingWords.length - 1; i >= 0; i--) {
+          const item = state.activeFallingWords[i];
+          item.y += item.speed * dt;
+          item.el.style.top = `${item.y}px`;
+
+          if (item.y > dangerY * 0.72) item.el.classList.add('danger');
+
+          if (item.y >= dangerY) {
+            if (!state.mistakeItems.includes(item.text)) {
+              state.mistakeItems.push(item.text);
+            }
+            item.el.remove();
+            state.activeFallingWords.splice(i, 1);
+            state.defenseLives--;
+            state.wordsErrors++;
+            state.combo = 1;
+            updateHeartsUI();
+            SoundFX.error();
+
+            if (state.defenseLives <= 0) {
+              endGame(false, 'fortress_breached');
+              return;
+            }
+          }
+        }
+      }
+
+      const remainingInWave = state.defenseWordsToSpawn.length + state.activeFallingWords.length;
+      document.getElementById('defenseWaveProgress').textContent = `នៅសល់ ${remainingInWave} ពាក្យ`;
+
+      if (state.activeFallingWords.length > 0) {
+        highlightNextCharacterKey(state.activeFallingWords[0].text);
+      }
+
+      if (state.defenseWordsToSpawn.length === 0 && state.activeFallingWords.length === 0) {
+        if (state.defenseWave >= state.maxWaves) {
+          endGame(true, 'defense_cleared');
+          return;
+        } else {
+          startDefenseWave(state.defenseWave + 1);
+        }
+      }
+
+      updateLiveStatsUI();
+      state.animFrameId = requestAnimationFrame(defenseGameLoop);
+    }
+
+    const defenseInput = document.getElementById('defenseInput');
+    defenseInput.addEventListener('input', () => {
+      if (!state.isPlaying || state.mode !== 'defense') return;
+      SoundFX.keyClick();
+
+      const val = defenseInput.value;
+      const trimmed = val.trim().normalize('NFC');
+
+      state.activeFallingWords.forEach(item => {
+        if (trimmed.length > 0 && item.text.normalize('NFC').startsWith(trimmed)) {
+          item.el.classList.add('targeted');
+        } else {
+          item.el.classList.remove('targeted');
+        }
+      });
+
+      const exactIdx = state.activeFallingWords.findIndex(item => item.text.normalize('NFC') === trimmed);
+      if (exactIdx !== -1) {
+        destroyFallingWord(exactIdx);
+        defenseInput.value = '';
+      } else if (val.endsWith(' ')) {
+        defenseInput.value = '';
+      }
+    });
+
+    defenseInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const trimmed = defenseInput.value.trim().normalize('NFC');
+        const exactIdx = state.activeFallingWords.findIndex(item => item.text.normalize('NFC') === trimmed);
+        if (exactIdx !== -1) {
+          destroyFallingWord(exactIdx);
+        } else if (trimmed.length > 0) {
+          SoundFX.error();
+        }
+        defenseInput.value = '';
+      }
+    });
+
+    function destroyFallingWord(index) {
+      const item = state.activeFallingWords[index];
+      if (!item) return;
+
+      const charLen = splitGraphemes(item.text.normalize('NFC')).length;
+      state.wordsTyped++;
+      state.correctChars += charLen;
+      state.combo++;
+      state.bestCombo = Math.max(state.bestCombo, state.combo);
+      state.score += charLen * 15 * Math.min(state.combo, 5);
+      SoundFX.wordSuccess(state.combo);
+
+      item.el.style.transform = 'translateX(-50%) scale(1.25)';
+      item.el.style.opacity = '0';
+      setTimeout(() => item.el.remove(), 140);
+      state.activeFallingWords.splice(index, 1);
+
+      updateLiveStatsUI();
+    }
+
+    /**
+     * 15. LIVE METRICS, POST-GAME SPARKLINE CHART & ACHIEVEMENTS
+     */
+    function calculateStats() {
+      const minutes = Math.max(1 / 60, (Date.now() - (state.startTime || Date.now())) / 60000);
+      const charBasedWpm = Math.round((state.correctChars / 5) / minutes);
+      const wordBasedWpm = Math.round(state.wordsTyped / minutes);
+      const wpm = state.wordsTyped === 0 ? 0 : Math.max(charBasedWpm, wordBasedWpm);
+
+      const totalAttempts = state.wordsTyped + state.wordsErrors;
+      const accuracy = totalAttempts === 0 ? 100 : Math.round((state.wordsTyped / totalAttempts) * 100);
+
+      return { wpm, accuracy };
+    }
+
+    function updateLiveStatsUI() {
+      const { wpm, accuracy } = calculateStats();
+      document.getElementById('statWpm').textContent = wpm;
+      document.getElementById('statAccuracy').textContent = `${accuracy}%`;
+      document.getElementById('statScore').textContent = state.score;
+
+      const comboBadge = document.getElementById('statCombo');
+      comboBadge.textContent = state.combo >= 5 ? `🔥x${state.combo}` : `x${state.combo}`;
+      const statsBar = document.getElementById('liveStatsBar');
+      statsBar.classList.toggle('fire-combo-active', state.combo >= 5);
+    }
+
+    function formatTime(totalSec) {
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function drawWpmSparkline(samples, finalWpm) {
+      const canvas = document.getElementById('wpmChartCanvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = (rect.width || 400) * dpr;
+      canvas.height = (rect.height || 80) * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width || 400;
+      const h = rect.height || 80;
+      ctx.clearRect(0, 0, w, h);
+
+      const data = samples.length >= 2 ? [...samples, finalWpm] : [0, Math.round(finalWpm * 0.7), finalWpm];
+      const maxVal = Math.max(20, ...data);
+      const pad = 10;
+
+      // Gradient fill under line
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, 'rgba(6, 182, 212, 0.45)');
+      grad.addColorStop(1, 'rgba(6, 182, 212, 0.0)');
+
+      ctx.beginPath();
+      data.forEach((val, idx) => {
+        const x = pad + (idx / (data.length - 1)) * (w - pad * 2);
+        const y = h - pad - (val / maxVal) * (h - pad * 2);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.lineTo(w - pad, h - pad);
+      ctx.lineTo(pad, h - pad);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+
+    function checkAndUnlockAchievements(wpm, accuracy, isVictory) {
+      const unlock = (id) => {
+        if (!userProfile.unlockedBadges.includes(id)) {
+          userProfile.unlockedBadges.push(id);
+        }
+      };
+
+      if (isVictory && state.mode !== 'free') unlock('first_win');
+      if (wpm >= 30 && state.wordsTyped >= 5) unlock('speed_30');
+      if (wpm >= 55 && state.wordsTyped >= 10) unlock('speed_55');
+      if (accuracy >= 98 && state.wordsTyped >= 10) unlock('acc_98');
+      if (isVictory && state.mode === 'boss') unlock('boss_slayer');
+      if (state.bestCombo >= 15) unlock('combo_15');
+    }
+
+    function endGame(isVictory, reason) {
+      stopAllLoops();
+      const { wpm, accuracy } = calculateStats();
+
+      // Calculate coins earned
+      const coinsEarned = Math.max(5, Math.round(state.wordsTyped * 1.5 + (isVictory && state.mode !== 'free' ? 25 : 0)));
+      userProfile.coins += coinsEarned;
+      userProfile.totalWords += state.wordsTyped;
+      if (state.wordsTyped >= 3) {
+        userProfile.bestWpm = Math.max(userProfile.bestWpm, wpm);
+        userProfile.bestAcc = Math.max(userProfile.bestAcc, accuracy);
+      }
+
+      if (state.mode !== 'free') {
+        if (isVictory) {
+          userProfile.totalWins++;
+          userProfile.winStreak++;
+        } else {
+          userProfile.winStreak = 0;
+        }
+      }
+
+      checkAndUnlockAchievements(wpm, accuracy, isVictory);
+
+      // Save match history (keep latest 15)
+      const modeNames = { free: 'វាយសេរី', race: 'ប្រណាំង AI', defense: 'ការពារបន្ទាយ', boss: 'ប្រយុទ្ធមេធំ' };
+      userProfile.history.unshift({
+        mode: modeNames[state.mode] || state.mode,
+        wpm,
+        accuracy,
+        won: state.mode === 'free' ? null : isVictory,
+        date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      userProfile.history = userProfile.history.slice(0, 15);
+      saveUserProfile();
+
+      // Populate Result Modal
+      const badgeIcon = document.getElementById('resultBadgeIcon');
+      const headline = document.getElementById('resultHeadline');
+      const subtext = document.getElementById('resultSubtext');
+
+      if (state.mode === 'free') {
+        SoundFX.win();
+        badgeIcon.textContent = '📊';
+        headline.textContent = 'បញ្ចប់ការហ្វឹកហាត់!';
+        headline.className = 'text-2xl font-extrabold text-cyan-400 mb-1';
+        subtext.textContent = 'ល្អណាស់! បន្តហ្វឹកហាត់ជាប្រចាំដើម្បីបង្កើនល្បឿនវាយអក្សរ។';
+      } else if (isVictory) {
+        SoundFX.win();
+        badgeIcon.textContent = '🏆';
+        headline.textContent = 'ជ័យជម្នះ! អ្នកឈ្នះហើយ!';
+        headline.className = 'text-2xl font-extrabold text-emerald-400 mb-1';
+        const winMsgs = {
+          player_won: 'អស្ចារ្យ! អ្នកបានវាយអក្សរដល់ទីមុនគូប្រជែង AI។',
+          defense_cleared: 'អស្ចារ្យ! អ្នកបានការពារបន្ទាយពាក្យគ្រប់ទាំង ៥ ដំណាក់កាល។',
+          boss_defeated: 'កំពូលអ្នកចម្បាំង! អ្នកបានកម្ទេចមេធំដោយជោគជ័យ!'
+        };
+        subtext.textContent = winMsgs[reason] || 'អ្នកបានយកឈ្នះក្នុងការប្រកួតនេះ!';
+      } else {
+        SoundFX.lose();
+        badgeIcon.textContent = '💥';
+        headline.textContent = 'បរាជ័យ! អ្នកចាញ់ហើយ!';
+        headline.className = 'text-2xl font-extrabold text-rose-400 mb-1';
+        const loseMsgs = {
+          ai_won: 'គូប្រជែង AI បានទៅដល់ទីមុនអ្នកបន្តិច! សាកល្បងម្ដងទៀត!',
+          fortress_breached: 'ពាក្យបានធ្លាក់បំបែកបន្ទាយអស់ជីវិតហើយ! សាកល្បងម្ដងទៀត!',
+          boss_won: 'មេធំបានវាយបកអស់ឈាមហើយ! បង្កើនល្បឿនវាយដើម្បីរារាំងមេធំ!'
+        };
+        subtext.textContent = loseMsgs[reason] || 'សាកល្បងប្រកួតម្ដងទៀត!';
+      }
+
+      document.getElementById('resWpm').textContent = `${wpm} WPM`;
+      document.getElementById('resAccuracy').textContent = `${accuracy}%`;
+      document.getElementById('resWords').textContent = `${state.wordsTyped} ពាក្យ`;
+      document.getElementById('resCoinsEarned').textContent = `+${coinsEarned} 🪙`;
+      document.getElementById('resBestCombo').textContent = `Max Combo: x${state.bestCombo}`;
+
+      // Render Weak Keys / Mistake Words
+      const weakContainer = document.getElementById('resWeakKeysList');
+      if (state.mistakeItems.length === 0) {
+        weakContainer.innerHTML = '<span class="text-emerald-400 font-medium">គ្មានកំហុសទេ! ល្អឥតខ្ចោះ ✨</span>';
+      } else {
+        weakContainer.innerHTML = state.mistakeItems.slice(0, 10).map(item => `
+          <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-200 font-khmer font-semibold">${item}</span>
+        `).join('');
+      }
+
+      document.getElementById('resultModal').classList.remove('hidden');
+      setTimeout(() => drawWpmSparkline(state.wpmHistorySamples, wpm), 50);
+    }
+
+    /**
+     * 16. ANALYTICS & ACHIEVEMENTS MODAL
+     */
+    function openStatsModal() {
+      document.getElementById('statsBestWpm').textContent = `${userProfile.bestWpm} WPM`;
+      document.getElementById('statsBestAcc').textContent = `${userProfile.bestAcc}%`;
+      document.getElementById('statsTotalWins').textContent = userProfile.totalWins;
+      document.getElementById('statsTotalWords').textContent = userProfile.totalWords;
+
+      // Render Achievements
+      document.getElementById('achievementsGrid').innerHTML = ACHIEVEMENTS.map(ach => {
+        const unlocked = userProfile.unlockedBadges.includes(ach.id);
+        return `
+          <div class="p-3 rounded-2xl border ${unlocked ? 'bg-amber-500/15 border-amber-400/50' : 'bg-slate-900/60 border-slate-800 opacity-55'}">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-2xl">${ach.icon}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${unlocked ? 'bg-emerald-500/25 text-emerald-300' : 'bg-slate-800 text-slate-400'}">
+                ${unlocked ? 'ដោះសោរួច ✓' : 'ជាប់សោ 🔒'}
+              </span>
+            </div>
+            <div class="text-xs font-bold text-white">${ach.title}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${ach.desc}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Render History
+      const histEl = document.getElementById('matchHistoryList');
+      if (userProfile.history.length === 0) {
+        histEl.innerHTML = '<div class="text-slate-400 text-center py-4">មិនទាន់មានប្រវត្តិលេងនៅឡើយទេ</div>';
+      } else {
+        histEl.innerHTML = userProfile.history.map(h => {
+          const statusBadge = h.won === null
+            ? '<span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">វាយសេរី</span>'
+            : (h.won
+              ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">ឈ្នះ 🏆</span>'
+              : '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">ចាញ់</span>');
+          return `
+            <div class="flex items-center justify-between bg-slate-900/75 px-3.5 py-2.5 rounded-xl border border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-white">${h.mode}</span>
+                ${statusBadge}
+              </div>
+              <div class="flex items-center gap-3 font-mono">
+                <span class="text-cyan-400 font-bold">${h.wpm} WPM</span>
+                <span class="text-emerald-400">${h.accuracy}%</span>
+                <span class="text-slate-500 text-[11px]">${h.date}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('statsModal').classList.remove('hidden');
+      SoundFX.keyClick();
+    }
+
+    function closeStatsModal() {
+      document.getElementById('statsModal').classList.add('hidden');
+    }
+
+    // Initialize App on Load
+    loadUserProfile();
+    renderVirtualKeyboard('km');
+  </script>
+</body>
+</html>

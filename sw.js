@@ -1,12 +1,12 @@
-const CACHE_NAME = "dragon-calculator-v130";
+const CACHE_NAME = "dragon-calculator-v138";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=sticky-navigation-v1",
-  "./baby-artwork-studio.css?v=baby-artwork-studio-v8",
+  "./styles.css?v=typing-game-smooth-v1",
+  "./baby-artwork-studio.css?v=baby-artwork-groups-v1",
   "./baby-artwork-templates.js?v=baby-artwork-library-v1",
   "./baby-artwork-canvas.js?v=baby-artwork-canvas-v4",
-  "./baby-artwork-studio.js?v=baby-artwork-editor-v7",
+  "./baby-artwork-studio.js?v=baby-artwork-groups-v1",
   "./baby-artwork-export.js?v=baby-artwork-export-v5",
   "./vendor/html2canvas.min.js?v=html2canvas-1.4.1",
   "./assets/baby-artwork-products/baby-bottle.svg",
@@ -20,7 +20,8 @@ const APP_SHELL = [
   "./assets/regular-user-welcome/images/image_0.webp",
   "./assets/regular-user-welcome/images/image_1.webp",
   "./lock-unlock-key.mp4",
-  "./script.js?v=company-condition-row-order-v1",
+  "./games/typing-master/khmer_english_typing_game.html?v=typing-master-v2",
+  "./script.js?v=typing-game-smooth-v1",
   "./dragon-welcome.jpg",
   "./manifest.webmanifest",
   "./icons/icon-192.png?v=dragon-logo-v1",
