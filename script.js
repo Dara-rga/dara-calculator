@@ -1992,6 +1992,7 @@ const translations = {
     companyCategorySelect: "ជ្រើសរើសប្រភេទ",
     companyCategoryDialogTitle: "ជ្រើសរើសប្រភេទផលិតផល",
     companyCategoryGroup: "ប្រភេទផលិតផល",
+    companyCategoryAll: "គ្រប់ Brand និង Category ទាំងអស់",
     companyCategoryNoData: "មិនទាន់មានទិន្នន័យសម្រាប់ប្រភេទនេះទេ។",
     roleDialogTitle: "ជ្រើសរើសប្រភេទអ្នកប្រើ",
     roleDialogDescription: "ជ្រើសរើសសិទ្ធិដែលត្រូវប្រើលើគេហទំព័រ",
@@ -2646,6 +2647,7 @@ const translations = {
     companyCategorySelect: "Choose category",
     companyCategoryDialogTitle: "Choose a product category",
     companyCategoryGroup: "Product categories",
+    companyCategoryAll: "All Brands & Categories",
     companyCategoryNoData: "No data has been added for this category yet.",
     roleDialogTitle: "Choose your user type",
     roleDialogDescription: "Select how you want to use this website.",
@@ -3298,6 +3300,7 @@ const translations = {
     companyCategorySelect: "选择类别",
     companyCategoryDialogTitle: "选择产品类别",
     companyCategoryGroup: "产品类别",
+    companyCategoryAll: "所有品牌和类别",
     companyCategoryNoData: "此类别暂无数据。",
     roleDialogTitle: "选择用户类型",
     roleDialogDescription: "请选择您使用此网站的方式。",
@@ -3453,6 +3456,11 @@ function appendCompanyConditionActions(row, id) {
 }
 
 function renderCompanyConditions() {
+  if (selectedCompanyCategory === "all") {
+    renderAllCompanyConditions();
+    return;
+  }
+
   const tableBody = companyConditionsRows;
   const hasProductType = selectedCompanyCategory === "shampoo-lotion";
   companyTypeColumnHeader.hidden = !hasProductType;
@@ -3702,6 +3710,54 @@ function renderCompanyConditions() {
   filterCompanyConditions();
 }
 
+function renderAllCompanyConditions() {
+  const allRows = document.createDocumentFragment();
+  const search = companyConditionSearch.value;
+  const categories = Array.from(companyCategoryOptions).filter((option) =>
+    option.dataset.companyCategory !== "all"
+  );
+
+  companyConditionSearch.value = "";
+  categories.forEach((option) => {
+    const categoryKey = option.dataset.companyCategory;
+    const categoryTitle = option.dataset.companyCategoryTitle || option.textContent.trim();
+    selectedCompanyCategory = categoryKey;
+    companyCategoryHeading.textContent = categoryTitle;
+    companyMilkPowderNote.hidden = true;
+    renderCompanyConditions();
+
+    Array.from(companyConditionsRows.querySelectorAll("tr")).forEach((row) => {
+      if (row.querySelector(".company-conditions-empty")) return;
+
+      const categoryCell = row.querySelector(".company-conditions-category");
+      if (categoryCell) {
+        const subcategory = categoryCell.textContent.trim();
+        categoryCell.textContent = subcategory && subcategory !== categoryTitle
+          ? `${categoryTitle} · ${subcategory}`
+          : categoryTitle;
+      } else {
+        const noteCell = row.cells[0];
+        if (noteCell) noteCell.textContent = `${categoryTitle} · ${noteCell.textContent}`;
+      }
+
+      row.querySelectorAll(".company-conditions-type, .company-condition-actions").forEach((cell) => cell.remove());
+      if (row.cells[0] && row.cells[0].colSpan > 2) row.cells[0].colSpan -= 1;
+      row.dataset.searchText = `${categoryTitle} ${row.dataset.searchText || row.textContent}`.toLocaleLowerCase();
+      allRows.appendChild(row);
+    });
+  });
+
+  selectedCompanyCategory = "all";
+  companyCategoryHeading.textContent = translate("companyCategoryAll");
+  companyMilkPowderNote.hidden = true;
+  companyTypeColumnHeader.hidden = true;
+  companyActionsColumnHeader.hidden = true;
+  companyConditionsTableWrap.dataset.hasProductType = "false";
+  companyConditionsRows.replaceChildren(allRows);
+  companyConditionSearch.value = search;
+  filterCompanyConditions();
+}
+
 function getCompanyConditionHighlight(row, noteCell, conditionCell) {
   if (row.classList.contains("company-condition-alert")) return "alert";
   if (row.classList.contains("company-condition-success")) return "success";
@@ -3718,7 +3774,9 @@ function createDefaultCompanyConditionsDocument() {
   const previousSearch = companyConditionSearch.value;
 
   companyConditionSearch.value = "";
-  companyCategoryOptions.forEach((option) => {
+  Array.from(companyCategoryOptions).filter((option) =>
+    option.dataset.companyCategory !== "all"
+  ).forEach((option) => {
     const categoryKey = option.dataset.companyCategory;
     selectedCompanyCategory = categoryKey;
     companyCategoryHeading.textContent = option.dataset.companyCategoryTitle || option.textContent.trim();
@@ -3788,7 +3846,7 @@ function isValidCompanyConditionsDocument(value) {
   const allowedHighlights = new Set(["", "warning", "alert", "success", "info"]);
   const expectedCategories = new Set(Array.from(companyCategoryOptions, (option) =>
     option.dataset.companyCategory
-  ));
+  ).filter((category) => category !== "all"));
   const categoryKeys = Object.keys(value);
   if (categoryKeys.length !== expectedCategories.size
     || categoryKeys.some((key) => !expectedCategories.has(key))) return false;
@@ -3879,7 +3937,7 @@ function setCurrentUserRole(role) {
   if (role === "admin" && companyConditionsDocumentLoaded && !companyConditionsDocument) {
     ensureCompanyConditionsDocument();
   }
-  addCompanyConditionButton.hidden = role !== "admin";
+  addCompanyConditionButton.hidden = role !== "admin" || selectedCompanyCategory === "all";
   addCompanyConditionButton.disabled = role === "admin" && !companyConditionsDocumentLoaded;
   stockAdminEditor.hidden = role !== "admin";
   stockWithdrawalForm.hidden = false;
@@ -4426,8 +4484,11 @@ function selectCompanyCategory(option) {
   if (!option) throw new Error("Company category option was not found");
 
   selectedCompanyCategory = option.dataset.companyCategory;
-  companyCategoryHeading.textContent = option.dataset.companyCategoryTitle || option.textContent.trim();
+  companyCategoryHeading.textContent = selectedCompanyCategory === "all"
+    ? translate("companyCategoryAll")
+    : option.dataset.companyCategoryTitle || option.textContent.trim();
   companyMilkPowderNote.hidden = selectedCompanyCategory !== "milk-powder";
+  addCompanyConditionButton.hidden = currentUserRole !== "admin" || selectedCompanyCategory === "all";
   companyConditionSearch.value = "";
   companyCategoryOptions.forEach((candidate) => {
     candidate.setAttribute("aria-pressed", String(candidate === option));
@@ -4450,6 +4511,9 @@ function setLanguage(language) {
   document.querySelectorAll("[data-i18n]").forEach((element) => {
     element.textContent = translate(element.dataset.i18n);
   });
+  if (selectedCompanyCategory === "all") {
+    companyCategoryHeading.textContent = translate("companyCategoryAll");
+  }
   updateAdminPasswordToggle();
   document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
     element.setAttribute("placeholder", translate(element.dataset.i18nPlaceholder));
