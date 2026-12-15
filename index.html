@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="Dragon Calculator">
   <link rel="apple-touch-icon" href="icons/icon-192.png?v=dragon-logo-v1">
   <link rel="preload" href="fonts/NotoSansKhmer-Khmer.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=typing-game-smooth-v1">
+  <link rel="stylesheet" href="styles.css?v=galaxy-theme-v1">
   <link rel="stylesheet" href="baby-artwork-studio.css?v=baby-artwork-groups-v1">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dragon Calculator">
@@ -225,9 +225,27 @@
           <div class="sidebar-submenu settings-submenu" id="settingsSubmenu" role="group" aria-labelledby="settingsButton" hidden>
             <div class="settings-submenu-control">
               <span class="settings-submenu-label" data-i18n="themeSettingLabel">រូបរាង</span>
-              <button class="theme-button" id="sidebarThemeButton" type="button" aria-pressed="false">
+              <button class="theme-button" id="sidebarThemeButton" type="button">
                 <span class="theme-icon" id="sidebarThemeIcon" aria-hidden="true">☾</span>
                 <span id="sidebarThemeButtonLabel">របៀបងងឹត</span>
+              </button>
+            </div>
+            <div class="settings-submenu-control">
+              <button class="theme-button" id="sidebarNatureThemeButton" type="button" aria-pressed="false" aria-label="បើករូបរាងធម្មជាតិ" data-i18n-aria-label="enableNatureMode">
+                <span class="theme-icon" aria-hidden="true">🌿</span>
+                <span data-i18n="natureMode">រូបរាងធម្មជាតិ</span>
+              </button>
+            </div>
+            <div class="settings-submenu-control">
+              <button class="theme-button" id="sidebarKhmerThemeButton" type="button" aria-pressed="false" aria-label="បើករូបរាងខ្មែរ" data-i18n-aria-label="enableKhmerTheme">
+                <span class="theme-icon" aria-hidden="true">🛕</span>
+                <span data-i18n="khmerTheme">រូបរាងខ្មែរ</span>
+              </button>
+            </div>
+            <div class="settings-submenu-control">
+              <button class="theme-button" id="sidebarGalaxyThemeButton" type="button" aria-pressed="false" aria-label="បើករូបរាងកាឡាក់ស៊ី" data-i18n-aria-label="enableGalaxyTheme">
+                <span class="theme-icon" aria-hidden="true">🌌</span>
+                <span data-i18n="galaxyTheme">រូបរាងកាឡាក់ស៊ី</span>
               </button>
             </div>
             <div class="settings-submenu-control">
@@ -1961,12 +1979,18 @@
       <div class="settings-option">
         <div class="settings-copy">
           <strong data-i18n="themeSettingLabel">រូបរាង</strong>
-          <small data-i18n="themeSettingDescription">ប្តូររវាងរបៀបភ្លឺ និងរបៀបងងឹត</small>
+          <small data-i18n="themeSettingDescription">ជ្រើសរើសរបៀបភ្លឺ ឬរបៀបងងឹត។</small>
         </div>
-        <button class="theme-button" id="themeButton" type="button" aria-pressed="false">
-          <span class="theme-icon" id="themeIcon" aria-hidden="true">☾</span>
-          <span id="themeButtonLabel">របៀបងងឹត</span>
-        </button>
+        <div class="theme-options" id="themeOptions" role="group" aria-label="ជ្រើសរើសរូបរាង" data-i18n-aria-label="themeOptionsLabel">
+          <button class="theme-choice" type="button" data-theme-choice="light" aria-pressed="false">
+            <span aria-hidden="true">☼</span>
+            <span data-i18n="lightMode">របៀបភ្លឺ</span>
+          </button>
+          <button class="theme-choice" type="button" data-theme-choice="dark" aria-pressed="true">
+            <span aria-hidden="true">☾</span>
+            <span data-i18n="darkMode">របៀបងងឹត</span>
+          </button>
+        </div>
       </div>
       <div class="settings-option">
         <div class="settings-copy">
@@ -2113,7 +2137,7 @@
   <script src="baby-artwork-export.js?v=baby-artwork-export-v6" defer></script>
   <script src="baby-artwork-templates.js?v=baby-artwork-text-toolbar-v1" defer></script>
   <script src="baby-artwork-canvas.js?v=baby-artwork-canvas-v6" defer></script>
-  <script src="script.js?v=typing-game-smooth-v1" defer></script>
+  <script src="script.js?v=galaxy-theme-v1" defer></script>
   <script src="baby-artwork-studio.js?v=baby-artwork-groups-v1" defer></script>
 </body>
 </html>

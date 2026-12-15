@@ -250,6 +250,21 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 
 .theme-button:hover { transform: translateY(-1px); border-color: #9db8ce; background: #f8fbfd; }
+.settings-submenu #sidebarNatureThemeButton[aria-pressed="true"] {
+  border-color: var(--teal);
+  color: var(--teal-dark);
+  background: rgba(15, 135, 144, 0.1);
+}
+.settings-submenu #sidebarKhmerThemeButton[aria-pressed="true"] {
+  border-color: var(--teal);
+  color: var(--teal-dark);
+  background: rgba(177, 122, 47, 0.12);
+}
+.settings-submenu #sidebarGalaxyThemeButton[aria-pressed="true"] {
+  border-color: var(--teal);
+  color: var(--teal-dark);
+  background: rgba(169, 153, 255, 0.16);
+}
 .theme-icon { font-size: 1.1rem; line-height: 1; }
 
 .about-button:hover { transform: translateY(-1px); border-color: #9db8ce; background: #f8fbfd; }
@@ -674,6 +689,36 @@ button { -webkit-tap-highlight-color: transparent; }
 .settings-copy strong { color: var(--navy); font-size: 0.95rem; }
 .settings-copy small { color: var(--muted); font-size: 0.82rem; line-height: 1.5; }
 .settings-option .language-switch { margin: 0; }
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: min(100%, 390px);
+}
+.theme-choice {
+  display: grid;
+  min-height: 58px;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.theme-choice > span:first-child { font-size: 1.1rem; line-height: 1; }
+.theme-choice:hover { border-color: var(--teal); }
+.theme-choice[aria-pressed="true"] {
+  border-color: var(--teal);
+  color: var(--teal-dark);
+  background: rgba(15, 135, 144, 0.09);
+  box-shadow: 0 0 0 2px rgba(15, 135, 144, 0.1);
+}
+.theme-choice:focus-visible { outline: 3px solid rgba(15, 135, 144, 0.28); outline-offset: 2px; }
 
 .apps-grid { display: grid; gap: 18px; }
 .app-card {
@@ -3985,6 +4030,10 @@ body {
   width: min(460px, calc(100vw - 32px));
 }
 
+#roleDialog:has(#roleChoices:not([hidden])) {
+  background: url("./Photo/Gemini_Generated_Image_v8m5glv8m5glv8m5.jpeg") center / cover no-repeat;
+}
+
 .password-input-wrap {
   display: flex;
   align-items: stretch;
@@ -6810,5 +6859,303 @@ body {
       transform: translateY(0) scale(1);
     }
   }
+}
+
+:root[data-theme="nature"] {
+  color-scheme: light;
+  --navy: #194b35;
+  --navy-strong: #153d2d;
+  --teal: #27865d;
+  --teal-dark: #1d704b;
+  --ink: #263d31;
+  --muted: #647d6c;
+  --line: rgba(57, 111, 73, 0.2);
+  --surface: rgba(250, 255, 250, 0.9);
+  --canvas: #e8f5ed;
+  --success: #258358;
+  --error: #b94d47;
+  --shadow: 0 18px 48px rgba(27, 86, 57, 0.13);
+}
+
+:root[data-theme="nature"] body {
+  background:
+    linear-gradient(rgba(235, 248, 255, 0.12), rgba(235, 248, 239, 0.16)),
+    url("./Photo/Dragon Calculator_ Nature-Themed Khmer Dashboard.png") center / cover no-repeat fixed;
+  background-attachment: fixed;
+}
+
+:root[data-theme="nature"] .calculator .brand,
+:root[data-theme="nature"] .calculator .function-toolbar {
+  border-color: rgba(66, 126, 80, 0.2);
+  background: rgba(238, 250, 238, 0.82);
+  backdrop-filter: blur(18px);
+}
+
+:root[data-theme="nature"] .calculator .brand {
+  border-bottom: 1px solid rgba(66, 126, 80, 0.22);
+}
+
+:root[data-theme="nature"] .brand-copy strong,
+:root[data-theme="nature"] .brand-copy small,
+:root[data-theme="nature"] .about-button,
+:root[data-theme="nature"] .tool-tab {
+  color: var(--ink);
+}
+
+:root[data-theme="nature"] .about-button:hover,
+:root[data-theme="nature"] .tool-tab:hover,
+:root[data-theme="nature"] .function-toolbar .sidebar-submenu-item:hover {
+  background: rgba(94, 164, 103, 0.12);
+}
+
+:root[data-theme="nature"] .tool-tab.active,
+:root[data-theme="nature"] .function-toolbar .sidebar-action[aria-expanded="true"],
+:root[data-theme="nature"] .function-toolbar .sidebar-submenu-item.active {
+  color: #17613e;
+  background: rgba(113, 192, 117, 0.2);
+  box-shadow: inset 3px 0 #338b58;
+}
+
+:root[data-theme="nature"] .tool-panel,
+:root[data-theme="nature"] .app-card,
+:root[data-theme="nature"] .about-dialog,
+:root[data-theme="nature"] .calculator-dialog,
+:root[data-theme="nature"] .feedback-notification-dropdown,
+:root[data-theme="nature"] .sidebar-user-menu {
+  border-color: rgba(57, 111, 73, 0.2);
+  background: rgba(250, 255, 251, 0.88);
+  box-shadow: 0 18px 48px rgba(27, 86, 57, 0.13);
+  backdrop-filter: blur(16px);
+}
+
+:root[data-theme="nature"] .tool-panel h2,
+:root[data-theme="nature"] .about-header h2 {
+  color: var(--navy);
+}
+
+:root[data-theme="nature"] .field input,
+:root[data-theme="nature"] .field textarea,
+:root[data-theme="nature"] .field select {
+  border-color: rgba(57, 111, 73, 0.24);
+  background: rgba(255, 255, 255, 0.92);
+}
+
+:root[data-theme="nature"] .settings-option,
+:root[data-theme="nature"] .sidebar-submenu {
+  border-color: rgba(57, 111, 73, 0.2);
+  background: rgba(245, 253, 245, 0.94);
+}
+
+:root[data-theme="nature"] .result-card {
+  border-color: rgba(57, 111, 73, 0.2);
+  background: linear-gradient(145deg, rgba(237, 250, 238, 0.96), rgba(226, 244, 230, 0.88));
+}
+
+:root[data-theme="nature"] .site-footer {
+  color: #244b36;
+}
+
+:root[data-theme="nature"] .theme-choice[aria-pressed="true"] {
+  color: #185b3b;
+  background: rgba(83, 163, 91, 0.14);
+}
+
+:root[data-theme="khmer"] {
+  color-scheme: light;
+  --navy: #5a3924;
+  --navy-strong: #3e291d;
+  --teal: #b17a2f;
+  --teal-dark: #80551f;
+  --ink: #3e3429;
+  --muted: #796a55;
+  --line: rgba(133, 92, 40, 0.22);
+  --surface: rgba(255, 251, 241, 0.92);
+  --canvas: #f3ead8;
+  --success: #39704f;
+  --error: #a9473d;
+  --shadow: 0 18px 48px rgba(78, 51, 24, 0.16);
+}
+
+:root[data-theme="khmer"] body {
+  background:
+    linear-gradient(rgba(255, 248, 229, 0.12), rgba(255, 239, 209, 0.16)),
+    url("./Photo/Angkor Temple at Lotus Sunrise.png") center / cover no-repeat fixed;
+  background-attachment: fixed;
+}
+
+:root[data-theme="khmer"] .calculator .brand,
+:root[data-theme="khmer"] .calculator .function-toolbar {
+  border-color: rgba(133, 92, 40, 0.24);
+  background: rgba(255, 248, 232, 0.86);
+  backdrop-filter: blur(18px);
+}
+
+:root[data-theme="khmer"] .calculator .brand {
+  border-bottom: 1px solid rgba(133, 92, 40, 0.24);
+}
+
+:root[data-theme="khmer"] .brand-copy strong,
+:root[data-theme="khmer"] .brand-copy small,
+:root[data-theme="khmer"] .about-button,
+:root[data-theme="khmer"] .tool-tab {
+  color: var(--ink);
+}
+
+:root[data-theme="khmer"] .about-button:hover,
+:root[data-theme="khmer"] .tool-tab:hover,
+:root[data-theme="khmer"] .function-toolbar .sidebar-submenu-item:hover {
+  background: rgba(177, 122, 47, 0.12);
+}
+
+:root[data-theme="khmer"] .tool-tab.active,
+:root[data-theme="khmer"] .function-toolbar .sidebar-action[aria-expanded="true"],
+:root[data-theme="khmer"] .function-toolbar .sidebar-submenu-item.active {
+  color: #654219;
+  background: rgba(218, 172, 91, 0.24);
+  box-shadow: inset 3px 0 #b17a2f;
+}
+
+:root[data-theme="khmer"] .tool-panel,
+:root[data-theme="khmer"] .app-card,
+:root[data-theme="khmer"] .about-dialog,
+:root[data-theme="khmer"] .calculator-dialog,
+:root[data-theme="khmer"] .feedback-notification-dropdown,
+:root[data-theme="khmer"] .sidebar-user-menu {
+  border-color: rgba(133, 92, 40, 0.22);
+  background: rgba(255, 251, 241, 0.9);
+  box-shadow: 0 18px 48px rgba(78, 51, 24, 0.15);
+  backdrop-filter: blur(16px);
+}
+
+:root[data-theme="khmer"] .tool-panel h2,
+:root[data-theme="khmer"] .about-header h2 {
+  color: var(--navy);
+}
+
+:root[data-theme="khmer"] .field input,
+:root[data-theme="khmer"] .field textarea,
+:root[data-theme="khmer"] .field select {
+  border-color: rgba(133, 92, 40, 0.24);
+  background: rgba(255, 253, 247, 0.94);
+}
+
+:root[data-theme="khmer"] .settings-option,
+:root[data-theme="khmer"] .sidebar-submenu {
+  border-color: rgba(133, 92, 40, 0.22);
+  background: rgba(255, 247, 229, 0.96);
+}
+
+:root[data-theme="khmer"] .result-card {
+  border-color: rgba(164, 112, 44, 0.26);
+  background: linear-gradient(145deg, rgba(255, 247, 226, 0.97), rgba(245, 228, 193, 0.9));
+}
+
+:root[data-theme="khmer"] .site-footer {
+  color: #5a3924;
+}
+
+:root[data-theme="galaxy"] {
+  color-scheme: dark;
+  --navy: #e2e7ff;
+  --navy-strong: #090c22;
+  --teal: #a999ff;
+  --teal-dark: #c3b9ff;
+  --ink: #edf0ff;
+  --muted: #b7c0e0;
+  --line: rgba(164, 174, 255, 0.24);
+  --surface: rgba(13, 18, 45, 0.9);
+  --canvas: #080b21;
+  --success: #70d7ad;
+  --error: #ff91a9;
+  --shadow: 0 18px 48px rgba(0, 0, 0, 0.36);
+}
+
+:root[data-theme="galaxy"] body {
+  background:
+    linear-gradient(rgba(6, 8, 27, 0.28), rgba(7, 9, 29, 0.38)),
+    url("./Photo/Gemini_Generated_Image_5olxnf5olxnf5olx.jpeg") center / cover no-repeat fixed;
+  background-attachment: fixed;
+}
+
+:root[data-theme="galaxy"] .calculator .brand,
+:root[data-theme="galaxy"] .calculator .function-toolbar {
+  border-color: rgba(164, 174, 255, 0.24);
+  background: rgba(10, 14, 37, 0.86);
+  backdrop-filter: blur(18px);
+}
+
+:root[data-theme="galaxy"] .calculator .brand {
+  border-bottom: 1px solid rgba(164, 174, 255, 0.24);
+}
+
+:root[data-theme="galaxy"] .brand-copy strong,
+:root[data-theme="galaxy"] .brand-copy small,
+:root[data-theme="galaxy"] .about-button,
+:root[data-theme="galaxy"] .tool-tab {
+  color: var(--ink);
+}
+
+:root[data-theme="galaxy"] .about-button:hover,
+:root[data-theme="galaxy"] .tool-tab:hover,
+:root[data-theme="galaxy"] .function-toolbar .sidebar-submenu-item:hover {
+  background: rgba(169, 153, 255, 0.12);
+}
+
+:root[data-theme="galaxy"] .tool-tab.active,
+:root[data-theme="galaxy"] .function-toolbar .sidebar-action[aria-expanded="true"],
+:root[data-theme="galaxy"] .function-toolbar .sidebar-submenu-item.active {
+  color: #f0edff;
+  background: rgba(119, 98, 222, 0.26);
+  box-shadow: inset 3px 0 #ad9dff;
+}
+
+:root[data-theme="galaxy"] .tool-panel,
+:root[data-theme="galaxy"] .app-card,
+:root[data-theme="galaxy"] .about-dialog,
+:root[data-theme="galaxy"] .calculator-dialog,
+:root[data-theme="galaxy"] .feedback-notification-dropdown,
+:root[data-theme="galaxy"] .sidebar-user-menu {
+  border-color: rgba(164, 174, 255, 0.24);
+  background: rgba(12, 17, 43, 0.9);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.36);
+  backdrop-filter: blur(16px);
+}
+
+:root[data-theme="galaxy"] .tool-panel h2,
+:root[data-theme="galaxy"] .about-header h2 {
+  color: var(--navy);
+}
+
+:root[data-theme="galaxy"] .field input,
+:root[data-theme="galaxy"] .field textarea,
+:root[data-theme="galaxy"] .field select {
+  border-color: rgba(164, 174, 255, 0.28);
+  color: var(--ink);
+  background: rgba(9, 13, 34, 0.88);
+}
+
+:root[data-theme="galaxy"] .settings-option,
+:root[data-theme="galaxy"] .sidebar-submenu {
+  border-color: rgba(164, 174, 255, 0.22);
+  background: rgba(14, 19, 47, 0.96);
+}
+
+:root[data-theme="galaxy"] .result-card {
+  border-color: rgba(164, 174, 255, 0.24);
+  background: linear-gradient(145deg, rgba(33, 37, 79, 0.96), rgba(20, 25, 59, 0.92));
+}
+
+:root[data-theme="galaxy"] .site-footer {
+  color: #e2e7ff;
+}
+
+:root[data-theme="galaxy"] .theme-choice[aria-pressed="true"] {
+  color: #f0edff;
+  background: rgba(119, 98, 222, 0.28);
+}
+
+:root[data-theme="galaxy"] #roleDialog:has(#roleChoices:not([hidden])) {
+  --ink: #253247;
+  --muted: #718096;
 }
 

@@ -81,12 +81,13 @@ const adminFeedbackDetailContent = document.getElementById("adminFeedbackDetailC
 const adminFeedbackConfirmDialog = document.getElementById("adminFeedbackConfirmDialog");
 const adminFeedbackConfirmMessage = document.getElementById("adminFeedbackConfirmMessage");
 const adminFeedbackConfirmAccept = document.getElementById("adminFeedbackConfirmAccept");
-const themeButton = document.getElementById("themeButton");
-const themeButtonLabel = document.getElementById("themeButtonLabel");
-const themeIcon = document.getElementById("themeIcon");
+const themeChoiceButtons = document.querySelectorAll("[data-theme-choice]");
 const sidebarThemeButton = document.getElementById("sidebarThemeButton");
 const sidebarThemeButtonLabel = document.getElementById("sidebarThemeButtonLabel");
 const sidebarThemeIcon = document.getElementById("sidebarThemeIcon");
+const sidebarNatureThemeButton = document.getElementById("sidebarNatureThemeButton");
+const sidebarKhmerThemeButton = document.getElementById("sidebarKhmerThemeButton");
+const sidebarGalaxyThemeButton = document.getElementById("sidebarGalaxyThemeButton");
 const settingsButton = document.getElementById("settingsButton");
 const settingsSubmenu = document.getElementById("settingsSubmenu");
 const themeColor = document.getElementById("themeColor");
@@ -1528,13 +1529,20 @@ const translations = {
     settingsEyebrow: "ការកំណត់",
     settingsTitle: "ការកំណត់",
     themeSettingLabel: "រូបរាង",
-    themeSettingDescription: "ប្តូររវាងរបៀបភ្លឺ និងរបៀបងងឹត",
+    themeSettingDescription: "ជ្រើសរើសរបៀបភ្លឺ ឬរបៀបងងឹត។",
+    themeOptionsLabel: "ជ្រើសរើសរូបរាង",
     languageSettingLabel: "ភាសា",
     languageSettingDescription: "ជ្រើសរើសភាសាដែលប្រើក្នុងកម្មវិធី",
     darkMode: "របៀបងងឹត",
     lightMode: "របៀបភ្លឺ",
+    natureMode: "រូបរាងធម្មជាតិ",
+    khmerTheme: "រូបរាងខ្មែរ",
+    galaxyTheme: "រូបរាងកាឡាក់ស៊ី",
     enableDarkMode: "បើករបៀបងងឹត",
     enableLightMode: "បើករបៀបភ្លឺ",
+    enableNatureMode: "បើករូបរាងធម្មជាតិ",
+    enableKhmerTheme: "បើករូបរាងខ្មែរ",
+    enableGalaxyTheme: "បើករូបរាងកាឡាក់ស៊ី",
     openMenu: "បើកម៉ឺនុយ",
     closeMenu: "បិទម៉ឺនុយ",
     mobileNavLabel: "រុករកកម្មវិធី",
@@ -2183,13 +2191,20 @@ const translations = {
     settingsEyebrow: "PREFERENCES",
     settingsTitle: "Settings",
     themeSettingLabel: "Appearance",
-    themeSettingDescription: "Switch between light and dark mode.",
+    themeSettingDescription: "Choose between light and dark appearance.",
+    themeOptionsLabel: "Choose an appearance",
     languageSettingLabel: "Language",
     languageSettingDescription: "Choose the language used in the app.",
     darkMode: "Dark mode",
     lightMode: "Light mode",
+    natureMode: "Nature theme",
+    khmerTheme: "Khmer style",
+    galaxyTheme: "Galaxy theme",
     enableDarkMode: "Enable dark mode",
     enableLightMode: "Enable light mode",
+    enableNatureMode: "Enable Nature theme",
+    enableKhmerTheme: "Enable Khmer style",
+    enableGalaxyTheme: "Enable Galaxy theme",
     openMenu: "Open menu",
     closeMenu: "Close menu",
     mobileNavLabel: "App navigation",
@@ -2838,13 +2853,20 @@ const translations = {
     settingsEyebrow: "偏好设置",
     settingsTitle: "设置",
     themeSettingLabel: "外观",
-    themeSettingDescription: "在浅色和深色模式之间切换。",
+    themeSettingDescription: "选择浅色或深色外观。",
+    themeOptionsLabel: "选择外观",
     languageSettingLabel: "语言",
     languageSettingDescription: "选择应用使用的语言。",
     darkMode: "深色模式",
     lightMode: "浅色模式",
+    natureMode: "自然主题",
+    khmerTheme: "高棉风格",
+    galaxyTheme: "星系主题",
     enableDarkMode: "启用深色模式",
     enableLightMode: "启用浅色模式",
+    enableNatureMode: "启用自然主题",
+    enableKhmerTheme: "启用高棉风格",
+    enableGalaxyTheme: "启用星系主题",
     openMenu: "打开菜单",
     closeMenu: "关闭菜单",
     mobileNavLabel: "应用导航",
@@ -4588,15 +4610,21 @@ function setLanguage(language) {
 }
 
 function updateThemeButton() {
-  const isDark = document.documentElement.dataset.theme === "dark";
-  themeButtonLabel.textContent = translate(isDark ? "lightMode" : "darkMode");
-  themeButton.setAttribute("aria-label", translate(isDark ? "enableLightMode" : "enableDarkMode"));
-  themeButton.setAttribute("aria-pressed", String(isDark));
-  themeIcon.textContent = isDark ? "☀" : "☾";
-  sidebarThemeButtonLabel.textContent = themeButtonLabel.textContent;
-  sidebarThemeButton.setAttribute("aria-label", themeButton.getAttribute("aria-label"));
-  sidebarThemeButton.setAttribute("aria-pressed", String(isDark));
-  sidebarThemeIcon.textContent = themeIcon.textContent;
+  const theme = document.documentElement.dataset.theme;
+  const nextTheme = theme === "dark" ? "light" : "dark";
+  const icons = { light: "☼", dark: "☾" };
+  const modeKey = `${nextTheme}Mode`;
+  const ariaLabelKey = `enable${nextTheme[0].toUpperCase()}${nextTheme.slice(1)}Mode`;
+
+  sidebarThemeButtonLabel.textContent = translate(modeKey);
+  sidebarThemeIcon.textContent = icons[nextTheme];
+  sidebarThemeButton.setAttribute("aria-label", translate(ariaLabelKey));
+  sidebarNatureThemeButton.setAttribute("aria-pressed", String(theme === "nature"));
+  sidebarKhmerThemeButton.setAttribute("aria-pressed", String(theme === "khmer"));
+  sidebarGalaxyThemeButton.setAttribute("aria-pressed", String(theme === "galaxy"));
+  themeChoiceButtons.forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.themeChoice === theme));
+  });
 }
 
 function setMobileMenuOpen(isOpen) {
@@ -4673,10 +4701,18 @@ function setSidebarCollapsed(isCollapsed) {
 }
 
 function setTheme(theme) {
-  const isDark = theme === "dark";
-  document.documentElement.dataset.theme = isDark ? "dark" : "light";
-  themeColor.content = isDark ? "#101923" : "#10233f";
-  localStorage.setItem("dragon-calculator-theme", isDark ? "dark" : "light");
+  const selectedTheme = ["light", "nature", "khmer", "galaxy", "dark"].includes(theme) ? theme : "light";
+  document.documentElement.dataset.theme = selectedTheme;
+  themeColor.content = selectedTheme === "dark"
+    ? "#101923"
+    : selectedTheme === "nature"
+      ? "#2f7657"
+      : selectedTheme === "khmer"
+        ? "#8a5a2b"
+        : selectedTheme === "galaxy"
+          ? "#080b24"
+          : "#10233f";
+  localStorage.setItem("dragon-calculator-theme", selectedTheme);
   updateThemeButton();
   renderWheel();
 }
@@ -8994,13 +9030,15 @@ window.addEventListener("resize", () => {
     setMobileMenuOpen(false);
   }
 });
-themeButton.addEventListener("click", () => {
-  const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  setTheme(nextTheme);
-});
 sidebarThemeButton.addEventListener("click", () => {
   const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   setTheme(nextTheme);
+});
+sidebarNatureThemeButton.addEventListener("click", () => setTheme("nature"));
+sidebarKhmerThemeButton.addEventListener("click", () => setTheme("khmer"));
+sidebarGalaxyThemeButton.addEventListener("click", () => setTheme("galaxy"));
+themeChoiceButtons.forEach((button) => {
+  button.addEventListener("click", () => setTheme(button.dataset.themeChoice));
 });
 
 calculateTab.addEventListener("click", () => {
@@ -9596,7 +9634,8 @@ window.setTimeout(() => {
 initializeWheel();
 setLanguage("km");
 initializeStockExpiryNoticeDays();
-setTheme(localStorage.getItem("dragon-calculator-theme") === "light" ? "light" : "dark");
+const savedTheme = localStorage.getItem("dragon-calculator-theme");
+setTheme(["light", "nature", "khmer", "galaxy", "dark"].includes(savedTheme) ? savedTheme : "dark");
 void loadCompanyConditionsDocument();
 void initializeUserAccess();
 updateSidebarSubmenus(true);
