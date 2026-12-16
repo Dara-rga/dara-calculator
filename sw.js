@@ -1,8 +1,8 @@
-const CACHE_NAME = "dragon-calculator-v144";
+const CACHE_NAME = "dragon-calculator-v145";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=nature-bg-misty-lake-v1",
+  "./styles.css?v=mobile-feature-nav-v1",
   "./baby-artwork-studio.css?v=baby-artwork-groups-v1",
   "./baby-artwork-templates.js?v=baby-artwork-library-v1",
   "./baby-artwork-canvas.js?v=baby-artwork-canvas-v4",
@@ -21,7 +21,7 @@ const APP_SHELL = [
   "./assets/regular-user-welcome/images/image_1.webp",
   "./lock-unlock-key.mp4",
   "./games/typing-master/khmer_english_typing_game.html?v=typing-master-v2",
-  "./script.js?v=khmer-theme-v1",
+  "./script.js?v=mobile-feature-nav-v2",
   "./dragon-welcome.jpg",
   "./Photo/Dreamy Misty Mountain Lake Landscape.png",
   "./Photo/Gemini_Generated_Image_v8m5glv8m5glv8m5.jpeg",

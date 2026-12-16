@@ -4663,6 +4663,16 @@ function navigateMobileSection(section) {
     showAppChoices();
   } else if (section === "calculator") {
     openCalculatorChooser();
+  } else if (section === "conditions") {
+    selectTool(appsTab);
+    openStockAppButton.click();
+  } else if (section === "exp-guide") {
+    selectTool(appsTab);
+    openExpGuideAppButton.click();
+  } else if (section === "about") {
+    document.getElementById("aboutButton").click();
+  } else if (section === "feedback") {
+    document.getElementById("feedbackButton").click();
   }
 }
 
