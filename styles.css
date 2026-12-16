@@ -1701,11 +1701,6 @@ body {
   object-fit: contain;
   background: #eef9f4;
 }
-.company-category-option-image--all {
-  color: #07875f;
-  font-size: 2rem;
-  font-weight: 700;
-}
 .company-category-option-copy {
   display: grid;
   flex: 1 1 auto;
@@ -1764,9 +1759,6 @@ body {
 }
 :root[data-theme="dark"] .company-category-option-image {
   background: #243f3a;
-}
-:root[data-theme="dark"] .company-category-option-image--all {
-  color: #62d7ac;
 }
 @media (max-width: 600px) {
   .company-category-options {
