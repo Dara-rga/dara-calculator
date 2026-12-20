@@ -181,6 +181,9 @@ const klaKloukGameMenuItem = document.getElementById("klaKloukGameMenuItem");
 const typingGameMenuItem = document.getElementById("typingGameMenuItem");
 const luckySpinGameView = document.getElementById("luckySpinGameView");
 const luckySpinGameFrame = document.getElementById("luckySpinGameFrame");
+const luckySpinFullscreenButton = document.getElementById("luckySpinFullscreenButton");
+const luckySpinFullscreenLabel = document.getElementById("luckySpinFullscreenLabel");
+const luckySpinFullscreenStatus = document.getElementById("luckySpinFullscreenStatus");
 const klaKloukGameView = document.getElementById("klaKloukGameView");
 const klaKloukGameFrame = document.getElementById("klaKloukGameFrame");
 const klaKloukGameHeading = document.getElementById("klaKloukGameHeading");
@@ -9999,6 +10002,64 @@ function finishKlaKloukGameLoad() {
 
 klaKloukGameFrame.addEventListener("load", finishKlaKloukGameLoad);
 klaKloukGameFrame.addEventListener("error", finishKlaKloukGameLoad);
+function updateLuckySpinFullscreenButton() {
+  const isFullscreen = document.fullscreenElement === luckySpinGameFrame;
+  const labelKey = isFullscreen ? "exitGameFullscreen" : "enterGameFullscreen";
+  luckySpinFullscreenButton.setAttribute("aria-pressed", String(isFullscreen));
+  luckySpinFullscreenLabel.dataset.i18n = labelKey;
+  luckySpinFullscreenLabel.textContent = translate(labelKey);
+  if (isFullscreen) luckySpinFullscreenStatus.hidden = true;
+}
+
+function attachLuckySpinFullscreenEscapeHandler() {
+  try {
+    const gameDocument = luckySpinGameFrame.contentDocument;
+    if (!gameDocument || gameDocument.URL === "about:blank") return;
+    gameDocument.addEventListener("keydown", handleLuckySpinFullscreenEscape, true);
+  } catch (error) {
+    console.warn("Could not attach ESC handling inside the lucky spin frame.", error);
+  }
+}
+
+function handleLuckySpinFullscreenEscape(event) {
+  if (event.key !== "Escape" || document.fullscreenElement !== luckySpinGameFrame) return;
+  event.preventDefault();
+  void document.exitFullscreen().catch((error) => {
+    console.error("Could not exit lucky spin fullscreen mode.", error);
+    luckySpinFullscreenStatus.textContent = translate("gameFullscreenUnavailable");
+    luckySpinFullscreenStatus.hidden = false;
+  });
+}
+
+async function toggleLuckySpinFullscreen() {
+  luckySpinFullscreenStatus.hidden = true;
+  try {
+    if (document.fullscreenElement === luckySpinGameFrame) {
+      await document.exitFullscreen();
+      return;
+    }
+    attachLuckySpinFullscreenEscapeHandler();
+    if (typeof luckySpinGameFrame.requestFullscreen !== "function") {
+      throw new Error("Fullscreen API is not supported in this browser.");
+    }
+    await luckySpinGameFrame.requestFullscreen();
+  } catch (error) {
+    console.error("Could not toggle lucky spin fullscreen mode.", error);
+    luckySpinFullscreenStatus.textContent = translate("gameFullscreenUnavailable");
+    luckySpinFullscreenStatus.hidden = false;
+  }
+}
+
+luckySpinFullscreenButton.addEventListener("click", () => {
+  void toggleLuckySpinFullscreen();
+});
+document.addEventListener("keydown", handleLuckySpinFullscreenEscape, true);
+document.addEventListener("fullscreenchange", updateLuckySpinFullscreenButton);
+luckySpinGameFrame.addEventListener("load", () => {
+  luckySpinFullscreenButton.disabled = false;
+  attachLuckySpinFullscreenEscapeHandler();
+  if (!luckySpinGameView.hidden) luckySpinGameFrame.focus();
+});
 luckySpinGameMenuItem.addEventListener("click", () => {
   if (!luckySpinGameFrame.hasAttribute("src") || luckySpinGameFrame.getAttribute("src") === "about:blank") {
     luckySpinGameFrame.src = luckySpinGameFrame.dataset.src;

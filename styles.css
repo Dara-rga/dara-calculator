@@ -1332,6 +1332,20 @@ body {
   border-radius: 20px;
   background: #090d16;
 }
+.lucky-spin-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+.lucky-spin-fullscreen-button {
+  gap: 8px;
+  white-space: nowrap;
+}
+.lucky-spin-fullscreen-status {
+  margin: -8px 0 12px;
+  color: var(--error);
+  font-size: 0.84rem;
+}
 #luckySpinGameFrame {
   display: block;
   width: 100%;
@@ -1340,6 +1354,17 @@ body {
   border: 0;
   background: #090d16;
 }
+#luckySpinGameFrame:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  max-height: 100dvh;
+  border: 0;
+  border-radius: 0;
+  background: #090d16;
+}
+#luckySpinGameFrame:fullscreen::backdrop { background: #090d16; }
 @media (max-width: 760px) {
   #luckySpinGameFrame {
     height: calc(100dvh - 170px);
