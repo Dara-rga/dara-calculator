@@ -7927,12 +7927,10 @@ body {
     padding-bottom: calc(24px + env(safe-area-inset-bottom));
   }
 
-  .brand-actions,
-  #mobileMenuToggle,
-  #functionToolbar,
-  #mobileAppNavigation {
-    display: none !important;
-  }
+  .brand-actions { display: flex !important; }
+  #mobileMenuToggle { display: grid !important; }
+  #functionToolbar { display: none; }
+  #mobileAppNavigation { display: none !important; }
 
   #calculatePanel.calculator-dashboard.has-selected-calculator .mobile-home-dashboard {
     display: grid;
@@ -7981,6 +7979,266 @@ body {
 
   .mobile-app-only-choice {
     display: flex;
+  }
+}
+
+/* Figma-aligned mobile layout */
+@media (max-width: 760px) {
+  body {
+    background: #080f1c;
+  }
+
+  .calculator {
+    padding: 0 14px calc(18px + env(safe-area-inset-bottom));
+    background: #080f1c;
+  }
+
+  .calculator .brand {
+    width: calc(100% + 28px);
+    margin: 0 -14px 10px;
+  }
+
+  .landing-panel {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .home-clock-shell {
+    min-height: 154px;
+    padding: 13px 16px 12px;
+    border: 1px solid rgba(156, 184, 224, 0.14);
+    border-radius: 16px;
+    background:
+      radial-gradient(circle at 92% 18%, rgba(70, 137, 225, 0.18), transparent 90px),
+      linear-gradient(135deg, #17283f 0%, #111d2e 100%);
+    box-shadow: none;
+  }
+
+  .home-clock-heading {
+    min-height: 20px;
+    margin: 0;
+  }
+
+  .home-clock-heading > div {
+    width: 100%;
+  }
+
+  .home-clock-heading h2,
+  .home-clock-live {
+    display: none;
+  }
+
+  .home-clock-kicker {
+    display: flex;
+    margin: 0;
+    color: #86a8cb;
+    font-size: 0.66rem;
+  }
+
+  .home-clock-layout {
+    grid-template-columns: minmax(0, 1fr) 92px;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0 0;
+  }
+
+  .home-clock-analog {
+    order: 2;
+    width: 92px;
+  }
+
+  .home-clock-digital {
+    order: 1;
+    width: 100%;
+    align-items: flex-start;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    text-align: left;
+  }
+
+  .home-clock-digital::before {
+    display: none;
+  }
+
+  .home-clock-weekday,
+  .home-clock-seconds,
+  .home-clock-timezone,
+  .home-clock-controls {
+    display: none !important;
+  }
+
+  .home-clock-time-row {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .home-clock-time {
+    color: #edf5ff;
+    font-size: clamp(2.1rem, 11vw, 2.8rem);
+  }
+
+  .home-clock-time-meta {
+    padding: 0 0 8px;
+  }
+
+  .home-clock-period {
+    color: #aab9c9;
+  }
+
+  .home-clock-date {
+    margin: 2px 0 0;
+    color: #cbd7e7;
+    font-size: 0.78rem;
+  }
+
+  .mobile-home-section-heading {
+    margin: 1px 0 -4px;
+  }
+
+  .mobile-home-section-heading h3 {
+    color: #edf4ff;
+  }
+
+  .mobile-home-actions {
+    gap: 10px;
+  }
+
+  .mobile-home-actions button {
+    min-height: 76px;
+    border-color: rgba(139, 173, 216, 0.12);
+    border-radius: 11px;
+    background: linear-gradient(145deg, #17283e, #121d2d);
+  }
+
+  #calculatePanel.calculator-dashboard.has-selected-calculator {
+    min-height: calc(100dvh - 78px);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #080f1c;
+  }
+
+  #calculatePanel.calculator-dashboard.has-selected-calculator .mobile-home-dashboard {
+    display: none !important;
+  }
+
+  #calculatePanel.calculator-dashboard.has-selected-calculator > h2 {
+    display: block !important;
+    margin: 2px 0 12px;
+    color: #eef4fc;
+    font-size: 1.12rem;
+  }
+
+  #calculatePanel.calculator-dashboard.has-selected-calculator > .section-description {
+    display: block !important;
+    margin: -6px 0 14px;
+    color: #9baabd;
+  }
+
+  #calculatePanel.calculator-dashboard.has-selected-calculator .calculator-grid,
+  #calculatePanel.calculator-dashboard.has-selected-calculator .calculator-card {
+    display: block !important;
+  }
+
+  #calculatePanel.calculator-dashboard.has-selected-calculator .calculator-card {
+    padding: 18px 14px 14px;
+    border: 1px solid rgba(139, 173, 216, 0.12);
+    border-radius: 16px;
+    background: #0e1a2a;
+    box-shadow: none;
+  }
+
+  #calculatePanel.calculator-dashboard.has-selected-calculator .calculator-card > h2,
+  #calculatePanel.calculator-dashboard.has-selected-calculator .calculator-card > .section-description {
+    display: none;
+  }
+
+  #calculatePanel.calculator-dashboard.has-selected-calculator .tool-form {
+    display: grid;
+    gap: 12px;
+  }
+
+  #calculatePanel.calculator-dashboard.has-selected-calculator .field {
+    gap: 7px;
+    color: #aab8c9;
+  }
+
+  #calculatePanel.calculator-dashboard.has-selected-calculator .field input {
+    min-height: 54px;
+    border: 1px solid rgba(139, 173, 216, 0.22);
+    border-radius: 10px;
+    color: #f1f5fb;
+    background: #111f31;
+  }
+
+  #calculatePanel.calculator-dashboard.has-selected-calculator .result-card {
+    margin-top: 14px;
+    border: 1px solid rgba(139, 173, 216, 0.16);
+    border-radius: 16px;
+    background:
+      radial-gradient(circle at 100% 0, rgba(72, 152, 224, 0.12), transparent 170px),
+      #17263a;
+  }
+
+  #calculatePanel.calculator-dashboard.has-selected-calculator .result-value,
+  #calculatePanel.calculator-dashboard.has-selected-calculator .exp-result strong {
+    color: #69d6c8;
+  }
+
+  #calculatePanel.calculator-dashboard.has-selected-calculator .calculation-step {
+    border-top-color: rgba(139, 173, 216, 0.12);
+  }
+
+  .role-dialog {
+    max-height: calc(100dvh - 32px);
+  }
+
+  #roleDialog:has(#roleChoices:not([hidden])) {
+    width: calc(100vw - 32px);
+    max-width: 390px;
+    border: 0;
+    border-radius: 24px;
+    background: #fff;
+  }
+
+  #roleDialog:has(#roleChoices:not([hidden])) .calculator-dialog-header {
+    padding: 24px 24px 10px;
+  }
+
+  #roleDialog:has(#roleChoices:not([hidden])) .calculator-dialog-header h2 {
+    color: #234a73;
+  }
+
+  #roleDialog:has(#roleChoices:not([hidden])) .calculator-dialog-header p {
+    color: #75a4c9;
+  }
+
+  #roleChoices {
+    gap: 12px;
+    padding: 18px 24px 24px;
+  }
+
+  #roleChoices > button {
+    min-height: 58px;
+    border-radius: 13px;
+  }
+
+  #roleChoices > #regularUserButton {
+    border: 4px solid rgba(111, 205, 232, 0.55);
+    color: #fff;
+    background: linear-gradient(135deg, #42aee3, #2a75cb);
+  }
+
+  #roleChoices > #adminUserButton {
+    border: 2px solid #8ca1b5;
+    color: #f1f5fb;
+    background: #1d2b3d;
   }
 }
 
