@@ -43,6 +43,8 @@ Animation ពេលជ្រើសរើស «អ្នកប្រើធម្�
    ដើម្បីឱ្យ Admin អាចបន្ថែម និងកែព័ត៌មានកូតក្នុង Catalog សូមដំណើរការ migration `supabase/migrations/20261205023000_admin_product_catalog_edits.sql` ផងដែរ។
    ដើម្បីបើកសិទ្ធិលុបកូត សូមដំណើរការ migration `supabase/migrations/20261205030500_admin_product_catalog_soft_delete.sql` បន្ទាប់ពី migration Catalog ខាងលើ។
    ដើម្បីឱ្យ Admin អាចកែ និងលុបកំណត់ត្រាក្នុងបញ្ជីមតិត្រឡប់ឥវ៉ាន់ សូមដំណើរការ migration `supabase/migrations/20261205033000_admin_inventory_reports_edits.sql` ផងដែរ។ ការបន្ថែមមតិត្រឡប់សាធារណៈនៅតែអាចប្រើបានដដែល។
+   ដើម្បីឱ្យ Admin អាចកែ និងបន្ថែមការពិពណ៌នា ឬបញ្ជីក្នុង «របៀបយកថ្ងៃ EXP» សូមដំណើរការ migration `supabase/migrations/20261220010000_create_exp_guide_document.sql`។ អ្នកប្រើទាំងអស់អាចមើលមាតិកាដែលបានរក្សាទុក។
+   Admin ក៏អាចកែសម្រួលសេចក្តីសង្ខេបលក្ខខណ្ឌប្តូរមុនថ្ងៃផុតកំណត់ផងដែរ ដោយជ្រើសរើសប្រភេទមាតិកា **សេចក្តីសង្ខេបលក្ខខណ្ឌ** ហើយកែរជួរជាទម្រង់ `ប្រភេទ|ប្តូរមុន|លក្ខខណ្ឌផ្សេងៗ` មួយជួរក្នុងមួយបន្ទាត់។
 3. ក្នុង Supabase project ចម្លង **Project URL** និង **anon / publishable key**។
 4. ក្នុង **Authentication → Users** បង្កើត ឬអញ្ជើញអ្នកប្រើ Admin ដោយប្រើអ៊ីមែល `vondara61@gmail.com`។ អាចកំណត់ពាក្យសម្ងាត់តាម Supabase Dashboard ឬប្រើតំណ invitation/recovery ដើម្បីកំណត់ពាក្យសម្ងាត់ក្នុងគេហទំព័រ (កុំដាក់ពាក្យសម្ងាត់ក្នុង source code)។
 5. ក្រោយបង្កើតអ្នកប្រើរួច ដំណើរការកូដខាងក្រោមក្នុង SQL Editor ដើម្បីផ្ដល់សិទ្ធិ Admin តាម `app_metadata`៖
@@ -56,6 +58,21 @@ Animation ពេលជ្រើសរើស «អ្នកប្រើធម្�
 6. នៅក្នុង **Authentication → URL Configuration** កំណត់ **Site URL** និង **Redirect URLs** ទៅ URL គេហទំព័រ រួចបញ្ចូល Project URL និង `publishableKey` នៅក្នុង `supabase-config.js` និង deploy។ អ្នកប្រើគ្រប់គ្រងចូលដោយឈ្មោះ `Dara-VS` និងពាក្យសម្ងាត់របស់គណនី Supabase។ អ្នកប្រើធម្មតាជ្រើសរើសមើលដោយមិនចាំបាច់វាយឈ្មោះ។
 
 `publishable key` និងអ៊ីមែល Admin ត្រូវបានបង្ហាញក្នុងគេហទំព័រ។ កុំដាក់ពាក្យសម្ងាត់ ឬ `service_role`/secret key ក្នុង source code។ Supabase RLS អនុញ្ញាតឱ្យសាធារណជនមើលលក្ខខណ្ឌ និងទិន្នន័យស្តុក ប៉ុន្តែអនុញ្ញាតឱ្យកែប្រែឯកសារទាំងនេះតែចំពោះអ្នកដែលមាន `app_metadata.role = admin` ប៉ុណ្ណោះ។ អ្នកគ្រប់គ្រងអាចបន្ថែម កែ និងលុបជួរតារាងលក្ខខណ្ឌបាន; ការកែដំបូងនឹងរក្សាទុកទិន្នន័យដើមទៅ Supabase។ ការកំណត់ `user_metadata` មិនផ្ដល់សិទ្ធិ Admin ទេ។
+
+### តាមដានទំហំ Supabase Storage
+
+ផ្ទាំង **Admin → Storage** បង្ហាញទំហំឯកសារដែលប្រើសរុប និងតាម Bucket រួមជាមួយ progress bar និងការព្រមាននៅពេលប្រើដល់ 80%។ ដើម្បីបើកប្រើ៖
+
+1. ដំណើរការ migration `supabase/migrations/20261219180000_admin_storage_usage.sql` ក្នុង Supabase SQL Editor។
+2. នៅ Supabase Dashboard បើក **Edge Functions → Secrets** ហើយកំណត់ `STORAGE_QUOTA_BYTES` ជាចំនួន byte នៃ Storage quota តាម plan គម្រោង។ ឧទាហរណ៍ 1 GiB គឺ `1073741824`។ កែតម្លៃនេះបើ quota ឬ plan ផ្លាស់ប្តូរ។
+3. កំណត់ `STORAGE_USAGE_ALLOWED_ORIGIN` ជា origin គេហទំព័រ ដូចជា `https://dara-rga.github.io` (អាចដាក់ origin ច្រើនដោយបំបែកជាមួយ comma; កុំដាក់ path)។
+4. Deploy Edge Function ពីឫស repository៖
+
+   ```powershell
+   supabase functions deploy admin-storage-usage --no-verify-jwt
+   ```
+
+Function ផ្ទៀងផ្ទាត់ session និង `app_metadata.role = 'admin'` មុនអានទំហំ។ វាប្រើ `SUPABASE_SERVICE_ROLE_KEY` តែនៅ server-side ហើយ SQL function មិនអនុញ្ញាតឱ្យ role សាធារណៈ ឬ authenticated ហៅដោយផ្ទាល់ទេ។ របាយការណ៍រាប់ទំហំឯកសារក្នុង Supabase Storage តាម metadata របស់ object; វាមិនមែនជាទំហំ Database ឬការវាស់ទំហំ plan ពី Billing API ដោយស្វ័យប្រវត្តិទេ។ ដូច្នេះ `STORAGE_QUOTA_BYTES` ត្រូវផ្គូផ្គងនឹង quota Storage របស់ project ដោយដៃ។
 
 នៅក្នុងជម្រើសរង **ព័ត៌មានឥវ៉ាន់ → កត់ត្រាដកឥវ៉ាន់**, User ធម្មតាអាចបន្ថែមកំណត់ត្រា (ដោយមិនចាំបាច់ចូលគណនី) ប៉ុន្តែមិនអាចកែ ឬលុបបានទេ។ Admin អាចកែ និងលុបកំណត់ត្រា ហើយដាក់ស្ថានភាព **បានត្រួតពិនិត្យរួច** ឬ **មិនទាន់បានត្រួតពិនិត្យ**។ កំណត់ត្រាអាចស្វែងរកតាម Barcode/Description និងត្រងតាមប្រភេទបាន។ ការកត់ត្រានេះមិនកាត់បន្ថយចំនួនស្តុកដោយស្វ័យប្រវត្តិទេ។
 

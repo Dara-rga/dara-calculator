@@ -64,6 +64,7 @@ const adminFeedbackTitle = document.getElementById("adminFeedbackTitle");
 const adminFeedbackOverviewView = document.getElementById("adminFeedbackOverviewView");
 const adminFeedbackListView = document.getElementById("adminFeedbackListView");
 const adminFeedbackDetailView = document.getElementById("adminFeedbackDetailView");
+const adminFeedbackStorageView = document.getElementById("adminFeedbackStorageView");
 const adminFeedbackOverviewStatus = document.getElementById("adminFeedbackOverviewStatus");
 const adminFeedbackActivityStatus = document.getElementById("adminFeedbackActivityStatus");
 const adminFeedbackActivityList = document.getElementById("adminFeedbackActivityList");
@@ -81,6 +82,10 @@ const adminFeedbackDetailContent = document.getElementById("adminFeedbackDetailC
 const adminFeedbackConfirmDialog = document.getElementById("adminFeedbackConfirmDialog");
 const adminFeedbackConfirmMessage = document.getElementById("adminFeedbackConfirmMessage");
 const adminFeedbackConfirmAccept = document.getElementById("adminFeedbackConfirmAccept");
+const adminStorageStatus = document.getElementById("adminStorageStatus");
+const adminStorageRefresh = document.getElementById("adminStorageRefresh");
+const adminStorageBucketList = document.getElementById("adminStorageBucketList");
+const adminStorageBucketsEmpty = document.getElementById("adminStorageBucketsEmpty");
 const themeChoiceButtons = document.querySelectorAll("[data-theme-choice]");
 const sidebarThemeButton = document.getElementById("sidebarThemeButton");
 const sidebarThemeButtonLabel = document.getElementById("sidebarThemeButtonLabel");
@@ -99,13 +104,28 @@ const appsTab = document.getElementById("appsTab");
 const appsSubmenu = document.getElementById("appsSubmenu");
 const sidebarAppItems = document.querySelectorAll(".sidebar-submenu-item[data-app-target]");
 const babyArtworkStudioMenuItem = document.querySelector('[data-app-target="openBabyArtworkStudio"]');
+const homePanel = document.getElementById("homePanel");
+const homeClockTicks = document.getElementById("homeClockTicks");
+const homeClockHourHand = document.getElementById("homeClockHourHand");
+const homeClockMinuteHand = document.getElementById("homeClockMinuteHand");
+const homeClockSecondHand = document.getElementById("homeClockSecondHand");
+const homeClockAnalog = document.getElementById("homeClockAnalog");
+const homeClockDigital = document.getElementById("homeClockDigital");
+const homeClockWeekday = document.getElementById("homeClockWeekday");
+const homeClockHoursMinutes = document.getElementById("homeClockHoursMinutes");
+const homeClockPeriod = document.getElementById("homeClockPeriod");
+const homeClockDate = document.getElementById("homeClockDate");
+const homeClockModeButtons = document.querySelectorAll("[data-home-clock-mode]");
+const homeClockFormatButton = document.getElementById("homeClockFormatButton");
+const homeClockFormatValue = document.getElementById("homeClockFormatValue");
+const homeClockSecondsButton = document.getElementById("homeClockSecondsButton");
+const homeClockSecondsValue = document.getElementById("homeClockSecondsValue");
+const homeClockSeconds = document.getElementById("homeClockSeconds");
 const calculatePanel = document.getElementById("calculatePanel");
 const calculatorCards = document.querySelectorAll(".calculator-card");
 const calculatorOptions = document.querySelectorAll(".calculator-option");
 const calculatorGrid = document.getElementById("calculatorGrid");
-const calculatorWelcome = document.getElementById("calculatorWelcome");
 const calculatorDialog = document.getElementById("calculatorDialog");
-const openCalculatorChooserButton = document.getElementById("openCalculatorChooser");
 const changeCalculatorButton = document.getElementById("changeCalculatorButton");
 const appsPanel = document.getElementById("appsPanel");
 const appsHeading = document.getElementById("appsHeading");
@@ -119,6 +139,32 @@ const openBabyArtworkStudioButton = document.getElementById("openBabyArtworkStud
 const luckyWheelView = document.getElementById("luckyWheelView");
 const stockSupervisorView = document.getElementById("stockSupervisorView");
 const expGuideView = document.getElementById("expGuideView");
+const expGuideContent = document.getElementById("expGuideContent");
+const editExpGuideButton = document.getElementById("editExpGuideButton");
+const expGuideStatus = document.getElementById("expGuideStatus");
+const expGuideEditorDialog = document.getElementById("expGuideEditorDialog");
+const expGuideEditorForm = document.getElementById("expGuideEditorForm");
+const expGuideEditorBlocks = document.getElementById("expGuideEditorBlocks");
+const expGuideEditorStatus = document.getElementById("expGuideEditorStatus");
+const saveExpGuideEditorButton = document.getElementById("saveExpGuideEditor");
+const defaultExpGuideBlocks = [
+  { type: "lead", text: "សួស្តី! ខាងក្រោមនេះជារបៀបកត់ EXP ប្រចាំខែ។" },
+  { type: "paragraph", text: "សម្រាប់ថ្ងៃដែលអ្នកត្រូវស្រង់ចូល Report នោះជាដំបូង អ្នកត្រូវតែដឹងថាតើបច្ចុប្បន្នអ្នក កំពុងស្ថិតនៅក្នុងខែណា ឧទាហរណ៍ បច្ចុប្បន្នខ្ញុំស្ថិតក្នុងខែ 11 ឆ្នាំ2026 ដូចនេះ ការកត់ EXP ក្នុងខែ 11 នេះគឺមិនមែនកត់សម្រាប់ខែ 11 ទេគឺកត់សម្រាប់ខែបន្្ទាប់ទេ គឺខែ 12៕" },
+  { type: "heading", text: "គោលការណ៍រាប់ខែ" },
+  { type: "paragraph", text: "នេះជារបៀបរាប់ខែដែលអ្នកត្រូវដឹងគឺ រាប់ពីខែ" },
+  { type: "list", text: "ខែ 1 ឆ្នាំ 2027 ទៅថាមួយខែ\nខែ 2 ឆ្នាំ 2027 ទៅថាពីរខែ\nខែ 3 ឆ្នាំ 2027 ទៅថាបីខែ\nខែ 4 ឆ្នាំ 2027 ទៅថាបួនខែ\nខែ 5 ឆ្នាំ 2027 ទៅថាប្រាំខែ\nខែ 6 ឆ្នាំ 2027 ទៅថាប្រាំមួយខែ" },
+  { type: "paragraph", text: "ខែបន្ទាប់ៗទៀត រាប់បន្តតាមលំដាប់ដូចគ្នា។" },
+  { type: "heading", text: "ឧទាហរណ៍៖ ម្សៅទឹកដោះគោ (យក EXP មុន 6 ខែ)" },
+  { type: "paragraph", text: "ការគិតលំអិតគឺនូវទីនេះ: ខ្ញុំនិងចាប់ផ្តើមកត់ EXP សម្រាប់ម្សៅទឹកដោះគោ អ្នកត្រូវដឹងថា ម្សៅទឺកដោះគោ គឺយក EXP មុន 6ខែ" },
+  { type: "paragraph", text: "ដូចនេះអ្នកបានដឹងពីរខាងលើហើយថា កត់EXP ក្នុងខែ 11ឆ្នាំ 2026 នេះមិនមានកត់សម្រាប់ខែ 11 ទេគឺសម្រាប់ខែ12" },
+  { type: "paragraph", text: "ហើយអ្នកក៏បានដឹងពីរបៀបរាប់ខែដែរ គឺរាប់ពីខែបន្ទាប់នៃខែ 12 នោះថាមួយខែ ដូចនេះ ខែដែលអ្នកត្រូវយកសម្រាប់ប្រភេទម្សៅទឹកដោះគោនោះគឺ យកខែ 6ឆ្នាំ2027 ព្រោះយើងរាប់ពីរ រាប់ពីខែ 1ឆ្នាំ 2027 ទៅថាមួយខែ ខែ2ឆ្នាំ 2027 ទៅថាពីខែ ខែ3ឆ្នាំ 2027 ទៅថាបីខែ ខែ4ឆ្នាំ 2027 ទៅថាបួនខែ ខែ5ឆ្នាំ 2027 ទៅថាប្រាំខែ ខែ6ឆ្នាំ 2027 ទៅថាប្រាំមួយខែ។" },
+  { type: "heading", text: "ឧទាហរណ៍៖ ប្រភេទនំ (យក EXP មុន 4 ខែ)" },
+  { type: "paragraph", text: "ខ្ញុំនិងចាប់ផ្តើមកត់ EXP សម្រាប់ប្រភេទនំ អ្នកត្រូវដឹងថា ប្រភេទនំ គឺយក EXP មុន 4ខែ(ការកត់ EXP ក្នុង ឧទាហរណ៍នេះ ខ្ញុំស្ថិតក្នុងខែ 12ឆ្នាំ 2026)" },
+  { type: "paragraph", text: "ដូចនេះអ្នកបានដឹងពីរខាងលើហើយថា កត់EXP ក្នុងខែ 12ឆ្នាំ 2026 នេះមិនមានកត់សម្រាប់ខែ 12 ទេគឺសម្រាប់ខែ1ឆ្នាំ2027" },
+  { type: "paragraph", text: "ហើយអ្នកក៏បានដឹងពីរបៀបរាប់ខែដែរ គឺរាប់ពីខែបន្ទាប់នៃខែ 1ឆ្នាំ2027 នោះថាមួយខែ ដូចនេះ ខែដែលអ្នកត្រូវយកសម្រាប់ប្រភេទនំ នោះគឺ យកខែ 5ឆ្នាំ2027 ព្រោះយើងរាប់ពីរ រាប់ពីខែ 2ឆ្នាំ 2027 ទៅថាមួយខែ ខែ3ឆ្នាំ 2027 ទៅថាពីរខែ ខែ4ឆ្នាំ 2027 ទៅថាបីខែ ខែ5ឆ្នាំ 2027 ទៅថាបួនខែ។" },
+  { type: "summary", text: "ម្សៅទឹកដោះគោ|ប្តូរមុន 6ខែ\n- សម្រាប់ Brand ខាងក្រោមប្តូរមុន 10ខែ\n  - Primavita\n  - Pronuben\n  - En-Lac\n\nទឹកដោះគោស្រស់|ប្តូរមុន 4ខែ\n—\n\nខោទឹកនោម|ប្តូរមុន 6ខែ\n- សម្រាប់ Brand ខាងក្រោមប្តូរមុន 12ខែ\n  - Bippi\n\nទឹកបរិសុទ្ធ|ប្តូរមុន 6ខែ\n—\n\nនំគ្រប់ប្រភេទ|ប្តូរមុន 4ខែ\n—\n\nប្រេងអូលីវ គ្រាប់ជី និង Vitamin|ប្តូរមុន 6ខែ\n—\n\nសាប៊ូគ្រប់មុខ ឡេ Cream និងទឹកអនាម័យ|ប្តូរមុន 6ខែ\n- សម្រាប់ Brand ខាងក្រោមប្តូរមុន 7ខែ\n  - Dove\n  - Bio-Oil\n- សម្រាប់ Brand ខាងក្រោមប្តូរមុន 18ខែ\n  - GROWNSY\n  - GOONGBE\n- សម្រាប់ Brand ខាងក្រោមប្តូរមុន 12ខែ\n  - Moist Diane\n  - Kangaroo Mommy\n  - Tuoori\n\nសំឡីអនាម័យ និង Baby Pad|ប្តូរមុន 6ខែ\n- សម្រាប់ Brand ខាងក្រោមប្តូរមុន 12ខែ\n  - Fify\n- Libress: ប្តូរមុនថ្ងៃផុតកំណត់ 3ខែ (ថ្ងៃផុតកំណត់គឺ 4ឆ្នាំបន្ទាប់ពីថ្ងៃផលិត)\n\nក្រដាសសើម|ប្តូរមុន 6ខែ\n- សម្រាប់ Brand ខាងក្រោមប្តូរមុន 12ខែ\n  - Kangaroo Mommy\n- សម្រាប់ Brand ខាងក្រោមប្តូរមុន 18ខែ\n  - GOONGBE\n- សម្រាប់ Brand ខាងក្រោមប្តូរមុន 8ខែ\n  - TrioCare\n\nក្រដាសស្ងួត|ប្តូរមុន 6ខែ\n—\n\nថ្នាំដុសធ្មេញ ទឹកខ្ពុលមាត់ និងថ្នាំបន្តក់ធ្មេញ|ប្តូរមុន 6ខែ\n- សម្រាប់ Brand ខាងក្រោមប្តូរមុន 12ខែ\n  - Kangaroo Mommy\n- សម្រាប់ Brand ខាងក្រោមប្តូរមុន 18ខែ\n  - GOONGBE\n\nសេរ៉ូមប្រៃ សម្ភារៈពេទ្យ Vitamin បិតក្បាល និងប្រេងកូឡា|ប្តូរមុន 6ខែ\n- សម្រាប់ Brand ខាងក្រោមប្តូរមុន 18ខែ\n  - GROWNSY\n  - Bear\n\nថ្នាំបាញ់មូស ប្រភេទសម្លាប់មេរោគ ស្ព្រៃបាញ់បន្ទប់ និង Roll-On|ប្តូរមុន 6ខែ\n- សម្រាប់ Brand ខាងក្រោមប្តូរមុន 12ខែ\n  - Kangaroo Mommy\n- សម្រាប់ Brand ខាងក្រោមប្តូរមុន 18ខែ\n  - Bear\n\nទឹកផ្លែឈើ ភេសជ្ជៈ និងទឹកត្រជៀកកាំ|ប្តូរមុន 6ខែ\n—\n\nប្រភេទដប និងប្រភេទប្រើប្រាស់ផ្សេងៗ|ប្តូរមុន 6ខែ\n—" },
+  { type: "lead", text: "បើមិនយល់ សូមទាក់ទងខ្ញុំ។" }
+];
 const stockSupervisorOverview = document.getElementById("stockSupervisorOverview");
 const stockFeaturePicker = document.getElementById("stockFeaturePicker");
 const openIncomingExpButton = document.getElementById("openIncomingExp");
@@ -259,7 +305,6 @@ let inventoryScannerIsStarting = false;
 let inventoryScannerStopRequested = false;
 let inventoryScannerStopPromise;
 const openCompanyCategoryDialogButton = document.getElementById("openCompanyCategoryDialog");
-const openCompanyConditionsFromGuideButton = document.getElementById("openCompanyConditionsFromGuide");
 const companyCategoryDialog = document.getElementById("companyCategoryDialog");
 const closeCompanyCategoryDialogButton = document.getElementById("closeCompanyCategoryDialog");
 const companyCategoryHeading = document.getElementById("companyCategoryHeading");
@@ -328,6 +373,7 @@ let adminPasswordSetupSession = null;
 const adminFeedbackPageSize = 20;
 let adminFeedbackDashboardReturnState = null;
 let adminFeedbackDashboardView = "overview";
+let adminStorageRequestId = 0;
 let adminFeedbackCurrentPage = 1;
 let adminFeedbackTotalCount = 0;
 let adminFeedbackRows = [];
@@ -336,6 +382,11 @@ let adminFeedbackPendingAction = null;
 let adminFeedbackActionInProgress = false;
 let adminFeedbackSearchTimer = null;
 let adminFeedbackRequestId = 0;
+let expGuideBlocks = defaultExpGuideBlocks.map((block) => ({ ...block }));
+let expGuideEditorDraft = [];
+let expGuideDocumentLoaded = false;
+let expGuideLoadPromise = null;
+let expGuideSaveInProgress = false;
 let companyConditionsDocument = null;
 let companyConditionsDocumentLoaded = false;
 let companyConditionBeingEdited = null;
@@ -1576,6 +1627,21 @@ const translations = {
     adminPasswordChangeFailed: "មិនអាចប្តូរពាក្យសម្ងាត់បានទេ។ សូមពិនិត្យពាក្យសម្ងាត់បច្ចុប្បន្ន និងការតភ្ជាប់។",
     adminPasswordChangeNotAuthorized: "សូមចូលជា Admin ម្តងទៀត មុនពេលប្តូរពាក្យសម្ងាត់។",
     adminFeedbackNav: "គ្រប់គ្រងមតិត្រឡប់",
+    adminStorageNav: "ទំហំផ្ទុក",
+    adminStorageTitle: "ការប្រើប្រាស់ទំហំផ្ទុក",
+    adminStorageDescription: "តាមដានទំហំឯកសារក្នុង Supabase Storage និងកូតាគម្រោង។",
+    adminStorageUsed: "បានប្រើ",
+    adminStorageQuota: "កូតាផ្ទុក",
+    adminStorageRemaining: "នៅសល់",
+    adminStoragePercent: "{percent}% បានប្រើ",
+    adminStorageProgressLabel: "ភាគរយនៃទំហំផ្ទុកដែលបានប្រើ",
+    adminStorageWarning: "ការប្រើប្រាស់ដល់ {percent}% ហើយ។ សូមពិនិត្យកូតាផ្ទុករបស់គម្រោង។",
+    adminStorageBuckets: "ការប្រើប្រាស់តាម Bucket",
+    adminStorageBucketsDescription: "ទំហំសរុបនៃឯកសារក្នុង Bucket នីមួយៗ។",
+    adminStorageNoBuckets: "មិនទាន់មានឯកសារក្នុង Storage ទេ។",
+    adminStorageLoading: "កំពុងផ្ទុកទិន្នន័យទំហំផ្ទុក...",
+    adminStorageError: "មិនអាចផ្ទុកទំហំផ្ទុកបានទេ។ សូមពិនិត្យ Edge Function និងកូតា Storage ដែលបានកំណត់ រួចព្យាយាមម្ដងទៀត។",
+    adminStorageUpdated: "បានធ្វើបច្ចុប្បន្នភាព: {date}",
     adminFeedbackBrand: "Feedback Admin",
     adminFeedbackSubtitle: "មជ្ឈមណ្ឌលគ្រប់គ្រងមតិ",
     adminFeedbackNavLabel: "ម៉ឺនុយគ្រប់គ្រងមតិត្រឡប់",
@@ -1646,6 +1712,23 @@ const translations = {
     calculateTabNote: "មុខងារគណនា",
     calculateHeading: "មុខងារគណនា",
     calculateDescription: "មុខងារគណនាទាំងអស់ស្ថិតនៅទីនេះ",
+    homeClockKicker: "PHNOM PENH · GMT+7",
+    homeClockTitle: "នាឡិកាមិនដែលឈប់ដើរ ហេតុអ្វីយើងត្រូវឈប់",
+    homeClockLive: "ម៉ោងបច្ចុប្បន្ន",
+    homeClockTimezone: "ម៉ោងនៅភ្នំពេញ · GMT+7",
+    homeClockAnalogLabel: "នាឡិកាទ្រនិច",
+    homeClockModeLabel: "ទម្រង់នាឡិកា",
+    homeClockBoth: "ទាំងពីរ",
+    homeClockAnalog: "ទ្រនិច",
+    homeClockDigital: "ឌីជីថល",
+    homeClockFormat: "ទម្រង់ម៉ោង",
+    homeClock12Hour: "12 ម៉ោង",
+    homeClock24Hour: "24 ម៉ោង",
+    homeClockSeconds: "វិនាទី",
+    homeClockShowSeconds: "បង្ហាញ",
+    homeClockHideSeconds: "លាក់",
+    homeClockAM: "ព្រឹក",
+    homeClockPM: "ល្ងាច",
     calculatorPrompt: "សូមជ្រើសរើសមុខងារគណនាដែលអ្នកចង់ប្រើ",
     chooseCalculator: "ជ្រើសរើសមុខងារ",
     chooseDifferentCalculator: "ប្តូរមុខងារគណនា",
@@ -1954,6 +2037,29 @@ const translations = {
     inventoryExported: "បាន Export បញ្ជីជា CSV រួចហើយ។",
     expGuideTitle: "របៀបយកថ្ងៃ EXP",
     expGuideDescription: "របៀបរាប់ខែសម្រាប់កត់ត្រា EXP ប្រចាំខែ",
+    expGuideEdit: "កែសម្រួល",
+    expGuideEditorTitle: "កែសម្រួលមាតិការ EXP",
+    expGuideAddBlock: "បន្ថែមមាតិកា",
+    expGuideRemoveBlock: "លុបមាតិកានេះ",
+    expGuideBlockType: "ប្រភេទមាតិកា",
+    expGuideBlockLead: "អត្ថបទសំខាន់",
+    expGuideBlockParagraph: "ការពិពណ៌នា",
+    expGuideBlockHeading: "ចំណងជើង",
+    expGuideBlockList: "បញ្ជី",
+    expGuideBlockSummary: "សេចក្តីសង្ខេបលក្ខខណ្ឌ",
+    expSummaryHeading: "សេចក្តីសង្ខេបលក្ខខណ្ឌប្តូរមុនថ្ងៃផុតកំណត់",
+    expSummaryCategory: "ប្រភេទ",
+    expSummaryExpiry: "ប្តូរមុន",
+    expSummaryCondition: "លក្ខខណ្ឌផ្សេងៗ",
+    expGuideBlockText: "អត្ថបទ (បើជាបញ្ជី សូមសរសេរមួយបន្ទាត់ក្នុងមួយចំណុច)",
+    expSummaryEditorFormat: "មួយជួរ៖ ប្រភេទ|ប្តូរមុន។ បន្ទាប់ជាបញ្ជី ដោយសរសេរ «- » និង Brand ដាក់ «  - »",
+    expGuideInvalidContent: "សូមបញ្ចូលមាតិកាត្រឹមត្រូវយ៉ាងហោចណាស់មួយ។",
+    expGuideLoadError: "មិនអាចផ្ទុកមាតិកា EXP រួមបានទេ។ កំពុងបង្ហាញមាតិកាលំនាំដើម។",
+    expGuideSave: "រក្សាទុក",
+    expGuideCancel: "បោះបង់",
+    expGuideSaving: "កំពុងរក្សាទុក...",
+    expGuideSaveSuccess: "បានរក្សាទុកមគ្គុទ្ទេសក៍ EXP រួចហើយ។",
+    expGuideSaveError: "មិនអាចរក្សាទុកមគ្គុទ្ទេសក៍ EXP បានទេ។ សូមពិនិត្យសិទ្ធិ Admin និងការភ្ជាប់ Supabase។",
     wheelEyebrow: "ហ្គេមសំណាង",
     wheelTitle: "កងបង្វិលសំណាង",
     wheelDescription: "បញ្ចូលឈ្មោះអ្នកចូលរួមរហូតដល់ 30 នាក់។ អ្នកឈ្នះនឹងត្រូវដកចេញពីកងបង្វិល។",
@@ -2238,6 +2344,21 @@ const translations = {
     adminPasswordChangeFailed: "Could not change the password. Check your current password and connection.",
     adminPasswordChangeNotAuthorized: "Sign in as Admin again before changing the password.",
     adminFeedbackNav: "Manage feedback",
+    adminStorageNav: "Storage",
+    adminStorageTitle: "Storage usage",
+    adminStorageDescription: "Track file usage in Supabase Storage against the project quota.",
+    adminStorageUsed: "Used",
+    adminStorageQuota: "Storage quota",
+    adminStorageRemaining: "Remaining",
+    adminStoragePercent: "{percent}% used",
+    adminStorageProgressLabel: "Percentage of storage used",
+    adminStorageWarning: "Storage usage has reached {percent}%. Review the project's storage quota.",
+    adminStorageBuckets: "Usage by bucket",
+    adminStorageBucketsDescription: "Total file size stored in each bucket.",
+    adminStorageNoBuckets: "There are no files in Storage yet.",
+    adminStorageLoading: "Loading storage usage...",
+    adminStorageError: "Could not load storage usage. Check that the Edge Function and storage quota are configured, then try again.",
+    adminStorageUpdated: "Updated: {date}",
     adminFeedbackBrand: "Feedback Admin",
     adminFeedbackSubtitle: "Feedback management center",
     adminFeedbackNavLabel: "Feedback management navigation",
@@ -2308,6 +2429,23 @@ const translations = {
     calculateTabNote: "Calculator tools",
     calculateHeading: "Calculator tools",
     calculateDescription: "All calculator functions are available here.",
+    homeClockKicker: "PHNOM PENH · GMT+7",
+    homeClockTitle: "Modern Khmer clock",
+    homeClockLive: "Current time",
+    homeClockTimezone: "Phnom Penh time · GMT+7",
+    homeClockAnalogLabel: "Analog clock",
+    homeClockModeLabel: "Clock display",
+    homeClockBoth: "Both",
+    homeClockAnalog: "Analog",
+    homeClockDigital: "Digital",
+    homeClockFormat: "Time format",
+    homeClock12Hour: "12-hour",
+    homeClock24Hour: "24-hour",
+    homeClockSeconds: "Seconds",
+    homeClockShowSeconds: "Show",
+    homeClockHideSeconds: "Hide",
+    homeClockAM: "AM",
+    homeClockPM: "PM",
     calculatorPrompt: "Choose the calculator you want to use.",
     chooseCalculator: "Choose a calculator",
     chooseDifferentCalculator: "Choose another calculator",
@@ -2616,6 +2754,29 @@ const translations = {
     inventoryExported: "The list was exported as CSV.",
     expGuideTitle: "How to Select EXP Dates",
     expGuideDescription: "How to count months when recording monthly EXP",
+    expGuideEdit: "Edit guide",
+    expGuideEditorTitle: "Edit EXP guide",
+    expGuideAddBlock: "Add content",
+    expGuideRemoveBlock: "Remove this content",
+    expGuideBlockType: "Content type",
+    expGuideBlockLead: "Emphasis",
+    expGuideBlockParagraph: "Description",
+    expGuideBlockHeading: "Heading",
+    expGuideBlockList: "List",
+    expGuideBlockSummary: "Conditions summary",
+    expSummaryHeading: "Summary of return conditions before expiry",
+    expSummaryCategory: "Category",
+    expSummaryExpiry: "Return before",
+    expSummaryCondition: "Other conditions",
+    expGuideBlockText: "Text (for a list, enter one item per line)",
+    expSummaryEditorFormat: "One row: Category|Return before. Then use '- ' for conditions and '  - ' for brands.",
+    expGuideInvalidContent: "Enter at least one valid content block.",
+    expGuideLoadError: "Could not load the shared EXP guide. Showing the default content.",
+    expGuideSave: "Save",
+    expGuideCancel: "Cancel",
+    expGuideSaving: "Saving...",
+    expGuideSaveSuccess: "The EXP guide was saved.",
+    expGuideSaveError: "Could not save the EXP guide. Check administrator access and the Supabase connection.",
     wheelEyebrow: "LUCKY GAME",
     wheelTitle: "Lucky Spin Wheel",
     wheelDescription: "Enter up to 30 participant names. Each winner is removed from the wheel.",
@@ -2900,6 +3061,21 @@ const translations = {
     adminPasswordChangeFailed: "无法更改密码。请检查当前密码和网络连接。",
     adminPasswordChangeNotAuthorized: "请重新以管理员身份登录后再更改密码。",
     adminFeedbackNav: "管理反馈",
+    adminStorageNav: "存储空间",
+    adminStorageTitle: "存储空间使用情况",
+    adminStorageDescription: "查看 Supabase Storage 文件用量及项目存储配额。",
+    adminStorageUsed: "已使用",
+    adminStorageQuota: "存储配额",
+    adminStorageRemaining: "剩余空间",
+    adminStoragePercent: "已使用 {percent}%",
+    adminStorageProgressLabel: "存储空间使用百分比",
+    adminStorageWarning: "存储空间已使用 {percent}%。请检查项目存储配额。",
+    adminStorageBuckets: "各存储桶用量",
+    adminStorageBucketsDescription: "每个存储桶中已存储文件的总大小。",
+    adminStorageNoBuckets: "Storage 中尚无文件。",
+    adminStorageLoading: "正在加载存储使用情况...",
+    adminStorageError: "无法加载存储用量。请检查 Edge Function 和存储配额配置后重试。",
+    adminStorageUpdated: "更新时间：{date}",
     adminFeedbackBrand: "反馈管理",
     adminFeedbackSubtitle: "反馈管理中心",
     adminFeedbackNavLabel: "反馈管理导航",
@@ -2970,6 +3146,23 @@ const translations = {
     calculateTabNote: "计算工具",
     calculateHeading: "计算工具",
     calculateDescription: "所有计算功能都在这里。",
+    homeClockKicker: "金边 · GMT+7",
+    homeClockTitle: "现代高棉时钟",
+    homeClockLive: "当前时间",
+    homeClockTimezone: "金边时间 · GMT+7",
+    homeClockAnalogLabel: "指针时钟",
+    homeClockModeLabel: "时钟显示方式",
+    homeClockBoth: "两种",
+    homeClockAnalog: "指针",
+    homeClockDigital: "数字",
+    homeClockFormat: "时间格式",
+    homeClock12Hour: "12 小时制",
+    homeClock24Hour: "24 小时制",
+    homeClockSeconds: "秒",
+    homeClockShowSeconds: "显示",
+    homeClockHideSeconds: "隐藏",
+    homeClockAM: "上午",
+    homeClockPM: "下午",
     calculatorPrompt: "请选择您要使用的计算功能。",
     chooseCalculator: "选择计算功能",
     chooseDifferentCalculator: "更换计算功能",
@@ -3276,6 +3469,29 @@ const translations = {
     inventoryExported: "列表已导出为 CSV。",
     expGuideTitle: "如何选择 EXP 日期",
     expGuideDescription: "记录每月 EXP 时的月份计算方法",
+    expGuideEdit: "编辑指南",
+    expGuideEditorTitle: "编辑 EXP 指南",
+    expGuideAddBlock: "添加内容",
+    expGuideRemoveBlock: "删除此内容",
+    expGuideBlockType: "内容类型",
+    expGuideBlockLead: "重点文字",
+    expGuideBlockParagraph: "说明",
+    expGuideBlockHeading: "标题",
+    expGuideBlockList: "列表",
+    expGuideBlockSummary: "条件摘要",
+    expSummaryHeading: "到期前退换条件摘要",
+    expSummaryCategory: "类别",
+    expSummaryExpiry: "提前退换",
+    expSummaryCondition: "其他条件",
+    expGuideBlockText: "文本（列表请每行填写一项）",
+    expSummaryEditorFormat: "一行格式：类别|提前退换。条件使用 '- '，品牌使用 '  - '。",
+    expGuideInvalidContent: "请至少输入一条有效内容。",
+    expGuideLoadError: "无法加载共享 EXP 指南，正在显示默认内容。",
+    expGuideSave: "保存",
+    expGuideCancel: "取消",
+    expGuideSaving: "正在保存……",
+    expGuideSaveSuccess: "EXP 指南已保存。",
+    expGuideSaveError: "无法保存 EXP 指南。请检查管理员权限和 Supabase 连接。",
     wheelEyebrow: "幸运游戏",
     wheelTitle: "幸运转盘",
     wheelDescription: "最多输入 30 位参与者的姓名。每位获胜者都会从转盘中移除。",
@@ -3435,6 +3651,11 @@ const translations = {
 
 let currentLanguage = "km";
 let selectedCalculatorCard = null;
+let homeClockIs24Hour = false;
+let homeClockShowsSeconds = true;
+let homeClockMode = "both";
+const homeClockKhmerDays = ["ថ្ងៃអាទិត្យ", "ថ្ងៃច័ន្ទ", "ថ្ងៃអង្គារ", "ថ្ងៃពុធ", "ថ្ងៃព្រហស្បតិ៍", "ថ្ងៃសុក្រ", "ថ្ងៃសៅរ៍"];
+const homeClockKhmerMonths = ["មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"];
 let selectedCompanyCategory = "milk-powder";
 
 function translate(key, values) {
@@ -3956,6 +4177,8 @@ function setCurrentUserRole(role) {
     closeAdminFeedbackDashboard();
   }
   updateSidebarUserProfile(role);
+  editExpGuideButton.hidden = role !== "admin";
+  if (role !== "admin" && expGuideEditorDialog.open) expGuideEditorDialog.close();
   if (role === "admin" && companyConditionsDocumentLoaded && !companyConditionsDocument) {
     ensureCompanyConditionsDocument();
   }
@@ -4554,6 +4777,7 @@ function setLanguage(language) {
   });
 
   updateThemeButton();
+  updateHomeClock();
   updateDiscount();
   updateTarget();
   updateProfitLoss();
@@ -4599,6 +4823,9 @@ function setLanguage(language) {
     } else if (adminFeedbackDashboardView === "list") {
       adminFeedbackTitle.textContent = translate("adminFeedbackQueue");
       renderAdminFeedbackRows();
+    } else if (adminFeedbackDashboardView === "storage") {
+      adminFeedbackTitle.textContent = translate("adminStorageTitle");
+      void loadAdminStorageUsage();
     } else if (adminFeedbackSelectedRecord) {
       adminFeedbackTitle.textContent = adminFeedbackSelectedRecord.subject;
       renderAdminFeedbackDetail();
@@ -4648,8 +4875,7 @@ function setMobileNavigation(selectedSection) {
 function navigateMobileSection(section) {
   setMobileMenuOpen(false);
   if (section === "home") {
-    selectTool(calculateTab);
-    clearSelectedCalculator();
+    showLandingPanel();
   } else if (section === "scan") {
     openInventoryReports(inventoryReportsButton);
     setMobileNavigation("scan");
@@ -5087,6 +5313,7 @@ function selectTool(selectedTab) {
     document.documentElement.classList.remove("baby-studio-open");
   }
   setMobileNavigation(selectedTab === calculateTab ? "home" : null);
+  homePanel.hidden = true;
   [
     { tab: calculateTab, panel: calculatePanel },
     { tab: appsTab, panel: appsPanel }
@@ -5098,6 +5325,20 @@ function selectTool(selectedTab) {
     if (selected) animateEntrance(panel);
   });
   updateSidebarSubmenus(true);
+}
+
+function showLandingPanel() {
+  clearSelectedCalculator();
+  showAppChoices();
+  [calculateTab, appsTab].forEach((tab) => {
+    tab.classList.remove("active");
+    tab.setAttribute("aria-selected", "false");
+  });
+  calculatePanel.hidden = true;
+  appsPanel.hidden = true;
+  homePanel.hidden = false;
+  setMobileNavigation("home");
+  updateSidebarSubmenus();
 }
 
 function updateSidebarSubmenus(expandActive = false) {
@@ -5125,6 +5366,115 @@ function updateSettingsSubmenu() {
   settingsButton.setAttribute("aria-expanded", String(expanded));
 }
 
+function buildHomeClockTicks() {
+  const namespace = "http://www.w3.org/2000/svg";
+  const ticks = document.createDocumentFragment();
+  for (let index = 0; index < 60; index += 1) {
+    const isHourMark = index % 5 === 0;
+    const isCardinalMark = index % 15 === 0;
+    const tick = document.createElementNS(namespace, "line");
+    tick.setAttribute("x1", "150");
+    tick.setAttribute("x2", "150");
+    tick.setAttribute("y1", isCardinalMark ? "17" : isHourMark ? "20" : "24");
+    tick.setAttribute("y2", isCardinalMark ? "39" : isHourMark ? "35" : "29");
+    tick.setAttribute("stroke", isCardinalMark ? "var(--teal)" : "var(--muted)");
+    tick.setAttribute("stroke-width", isCardinalMark ? "4" : isHourMark ? "2.5" : "1.25");
+    tick.setAttribute("stroke-linecap", "round");
+    tick.setAttribute("opacity", isHourMark ? "1" : "0.5");
+    tick.setAttribute("transform", `rotate(${index * 6} 150 150)`);
+    ticks.append(tick);
+  }
+  homeClockTicks.replaceChildren(ticks);
+}
+
+function updateHomeClockControls() {
+  homeClockFormatValue.textContent = translate(homeClockIs24Hour ? "homeClock24Hour" : "homeClock12Hour");
+  homeClockFormatButton.setAttribute("aria-pressed", String(homeClockIs24Hour));
+  homeClockSecondsValue.textContent = translate(homeClockShowsSeconds ? "homeClockShowSeconds" : "homeClockHideSeconds");
+  homeClockSecondsButton.setAttribute("aria-pressed", String(homeClockShowsSeconds));
+}
+
+function updateHomeClock() {
+  const now = new Date();
+  const timeParts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Phnom_Penh",
+      calendar: "gregory",
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit"
+    }).formatToParts(now)
+      .filter((part) => part.type !== "literal")
+      .map((part) => [part.type, part.value])
+  );
+  const hour = Number(timeParts.hour) % 24;
+  const minute = Number(timeParts.minute);
+  const second = Number(timeParts.second);
+  const displayedHour = homeClockIs24Hour ? hour : hour % 12 || 12;
+
+  homeClockHourHand.style.transform = `rotate(${((hour % 12) + minute / 60) * 30}deg)`;
+  homeClockMinuteHand.style.transform = `rotate(${(minute + second / 60) * 6}deg)`;
+  homeClockSecondHand.style.transform = `rotate(${second * 6}deg)`;
+  homeClockHoursMinutes.textContent = `${String(displayedHour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+  homeClockSeconds.textContent = String(second).padStart(2, "0");
+  homeClockPeriod.textContent = translate(hour >= 12 ? "homeClockPM" : "homeClockAM");
+  homeClockPeriod.hidden = homeClockIs24Hour;
+  homeClockSecondHand.style.display = homeClockShowsSeconds ? "" : "none";
+  homeClockSeconds.hidden = !homeClockShowsSeconds;
+
+  const dateLocale = { en: "en-US", zh: "zh-CN" }[currentLanguage];
+  if (currentLanguage === "km") {
+    const monthIndex = Number(timeParts.month) - 1;
+    const dayOfWeek = new Date(Date.UTC(
+      Number(timeParts.year),
+      monthIndex,
+      Number(timeParts.day)
+    )).getUTCDay();
+    const toKhmerDigits = (value) => String(value)
+      .replace(/\d/g, (digit) => "០១២៣៤៥៦៧៨៩"[Number(digit)]);
+    homeClockWeekday.textContent = homeClockKhmerDays[dayOfWeek];
+    homeClockDate.textContent = `ទី${toKhmerDigits(Number(timeParts.day))} ខែ${homeClockKhmerMonths[monthIndex]} ឆ្នាំ${toKhmerDigits(timeParts.year)}`;
+  } else {
+    homeClockWeekday.textContent = new Intl.DateTimeFormat(dateLocale, {
+      timeZone: "Asia/Phnom_Penh",
+      calendar: "gregory",
+      weekday: "long"
+    }).format(now);
+    homeClockDate.textContent = new Intl.DateTimeFormat(dateLocale, {
+      timeZone: "Asia/Phnom_Penh",
+      calendar: "gregory",
+      dateStyle: "long"
+    }).format(now);
+  }
+  homeClockDate.dateTime = `${timeParts.year}-${timeParts.month}-${timeParts.day}`;
+  updateHomeClockControls();
+}
+
+function setHomeClockMode(mode) {
+  if (!["both", "analog", "digital"].includes(mode)) {
+    throw new Error(`Unknown home clock mode: ${mode}`);
+  }
+  homeClockMode = mode;
+  homeClockAnalog.hidden = mode === "digital";
+  homeClockDigital.hidden = mode === "analog";
+  homeClockModeButtons.forEach((button) => {
+    const selected = button.dataset.homeClockMode === mode;
+    button.classList.toggle("is-active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+}
+
+function initializeHomeClock() {
+  buildHomeClockTicks();
+  setHomeClockMode(homeClockMode);
+  updateHomeClock();
+  window.setInterval(updateHomeClock, 1000);
+}
+
 function openCalculatorChooser() {
   if (!calculatorDialog.open) calculatorDialog.showModal();
 }
@@ -5136,7 +5486,6 @@ function clearSelectedCalculator() {
     card.hidden = true;
   });
   calculatorGrid.hidden = true;
-  calculatorWelcome.hidden = false;
   changeCalculatorButton.hidden = true;
   sidebarCalculatorItems.forEach((item) => {
     item.classList.remove("active");
@@ -5154,7 +5503,6 @@ function selectCalculator(cardId) {
   calculatorCards.forEach((candidate) => {
     candidate.hidden = candidate !== card;
   });
-  calculatorWelcome.hidden = true;
   calculatorGrid.hidden = false;
   changeCalculatorButton.hidden = false;
   animateEntrance(card);
@@ -5267,6 +5615,335 @@ function showAppView(view, selectedButton) {
   typingGameMenuItem.classList.toggle("active", typingGameSelected);
   if (typingGameSelected) typingGameMenuItem.setAttribute("aria-current", "page");
   else typingGameMenuItem.removeAttribute("aria-current");
+}
+
+function isValidExpGuideDocument(data) {
+  const allowedTypes = new Set(["lead", "paragraph", "heading", "list", "summary"]);
+  return Array.isArray(data)
+    && data.length > 0
+    && data.length <= 100
+    && data.every((block) => {
+      if (!block || typeof block !== "object"
+        || !allowedTypes.has(block.type)
+        || typeof block.text !== "string"
+        || block.text.trim().length === 0
+        || block.text.length > 5000) return false;
+      if (block.type === "list" || block.type === "summary") {
+        return block.text.split(/\r?\n/).filter((line) => line.trim()).length <= 100;
+      }
+      return true;
+    });
+}
+
+function ensureExpGuideSummaryBlock(data) {
+  if (!Array.isArray(data)) return data;
+  if (data.some((block) => block && block.type === "summary")) return data;
+  const summary = defaultExpGuideBlocks.find((block) => block.type === "summary");
+  if (!summary) return data;
+  const blocks = data.map((block) => ({ ...block }));
+  const contactIndex = blocks.findIndex((block) =>
+    block.type === "lead" && /ទាក់ទង|Contact|联系/.test(block.text)
+  );
+  blocks.splice(contactIndex >= 0 ? contactIndex : blocks.length, 0, { ...summary });
+  return blocks;
+}
+
+function renderSummaryConditionList(lines, container) {
+  if (!lines.length) {
+    container.textContent = "—";
+    return;
+  }
+
+  const topList = document.createElement("ul");
+  topList.className = "exp-summary-exceptions";
+  let currentTopItem = null;
+  let currentNestedList = null;
+
+  lines.forEach((rawLine) => {
+    const indent = rawLine.match(/^ */)?.[0].length || 0;
+    const text = rawLine.replace(/^(\s*[-*]\s*)/, "").trim();
+    if (!text) return;
+
+    if (indent === 0) {
+      const item = document.createElement("li");
+      item.textContent = text;
+      topList.append(item);
+      currentTopItem = item;
+      currentNestedList = null;
+    } else if (currentTopItem) {
+      if (!currentNestedList) {
+        currentNestedList = document.createElement("ul");
+        currentTopItem.append(currentNestedList);
+      }
+      const item = document.createElement("li");
+      item.textContent = text;
+      currentNestedList.append(item);
+    }
+  });
+
+  container.append(topList);
+}
+
+function renderExpGuideContent() {
+  expGuideContent.replaceChildren();
+  expGuideBlocks.forEach((block) => {
+    if (block.type === "summary") {
+      const section = document.createElement("section");
+      section.className = "exp-summary-section";
+      const heading = document.createElement("h4");
+      heading.textContent = translate("expSummaryHeading");
+      section.append(heading);
+      const shortcut = document.createElement("button");
+      shortcut.type = "button";
+      shortcut.className = "exp-guide-shortcut";
+      shortcut.textContent = translate("stockSupervisorTitle");
+      shortcut.addEventListener("click", () => {
+        companyConditionSearch.value = "";
+        filterCompanyConditions();
+        showAppView(stockSupervisorView, openStockAppButton);
+        showStockFeature(incomingExpView, openIncomingExpButton);
+      });
+      section.append(shortcut);
+      const wrap = document.createElement("div");
+      wrap.className = "company-conditions-table-wrap exp-summary-table-wrap";
+      const table = document.createElement("table");
+      table.className = "company-conditions-table exp-summary-table";
+      const thead = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+      [translate("expSummaryCategory"), translate("expSummaryExpiry"), translate("expSummaryCondition")].forEach((label) => {
+        const th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = label;
+        headerRow.append(th);
+      });
+      thead.append(headerRow);
+      table.append(thead);
+      const tbody = document.createElement("tbody");
+      const summaryRows = block.text.includes("\n\n")
+        ? block.text.split(/\n\s*\n/).map((row) => row.trim()).filter(Boolean)
+        : block.text.split(/\r?\n/).map((line) => line.trim()).filter((line) => line.includes("|"));
+      summaryRows.forEach((summaryRow) => {
+        const lines = summaryRow.split(/\r?\n/).filter((line) => line.trim());
+        if (!lines.length) return;
+        let category = "";
+        let expiry = "";
+        let conditionLines = lines;
+        if (lines[0].includes("|")) {
+          const firstParts = lines.shift().split("|");
+          category = firstParts[0].trim();
+          expiry = firstParts[1].trim();
+          if (firstParts.length > 2) {
+            conditionLines = [firstParts.slice(2).join("|").trim()];
+          } else {
+            conditionLines = lines;
+          }
+        } else {
+          const legacyParts = lines[0].split("|");
+          if (legacyParts.length >= 2) {
+            category = legacyParts[0].trim();
+            expiry = legacyParts[1].trim();
+            conditionLines = legacyParts.length > 2 ? [legacyParts.slice(2).join("|").trim()] : [];
+          }
+        }
+        const row = document.createElement("tr");
+        const categoryCell = document.createElement("th");
+        categoryCell.scope = "row";
+        categoryCell.textContent = category;
+        const expiryCell = document.createElement("td");
+        expiryCell.textContent = expiry;
+        const conditionCell = document.createElement("td");
+        if (conditionLines.length === 1 && conditionLines[0] === "—") {
+          conditionCell.textContent = "—";
+        } else {
+          renderSummaryConditionList(conditionLines, conditionCell);
+        }
+        row.append(categoryCell, expiryCell, conditionCell);
+        tbody.append(row);
+      });
+      table.append(tbody);
+      wrap.append(table);
+      section.append(wrap);
+      expGuideContent.append(section);
+      return;
+    }
+    if (block.type === "list") {
+      const list = document.createElement("ol");
+      list.className = "exp-guide-months";
+      block.text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).forEach((line) => {
+        const item = document.createElement("li");
+        item.textContent = line;
+        list.append(item);
+      });
+      expGuideContent.append(list);
+      return;
+    }
+
+    const element = document.createElement(block.type === "heading" ? "h4" : "p");
+    if (block.type === "lead") {
+      const emphasis = document.createElement("strong");
+      emphasis.textContent = block.text;
+      element.append(emphasis);
+    } else {
+      element.textContent = block.text;
+    }
+    expGuideContent.append(element);
+  });
+}
+
+function renderExpGuideEditor() {
+  const typeLabels = {
+    lead: "expGuideBlockLead",
+    paragraph: "expGuideBlockParagraph",
+    heading: "expGuideBlockHeading",
+    list: "expGuideBlockList",
+    summary: "expGuideBlockSummary"
+  };
+  expGuideEditorBlocks.replaceChildren();
+  expGuideEditorDraft.forEach((block, index) => {
+    const fieldset = document.createElement("fieldset");
+    fieldset.className = "exp-guide-editor-block";
+
+    const legend = document.createElement("legend");
+    legend.textContent = `${translate("expGuideBlockType")} ${index + 1}`;
+    fieldset.append(legend);
+
+    const typeLabel = document.createElement("label");
+    typeLabel.className = "field";
+    const typeLabelText = document.createElement("span");
+    typeLabelText.textContent = translate("expGuideBlockType");
+    const typeSelect = document.createElement("select");
+    typeSelect.dataset.expGuideType = "";
+    Object.entries(typeLabels).forEach(([type, labelKey]) => {
+      const option = document.createElement("option");
+      option.value = type;
+      option.textContent = translate(labelKey);
+      typeSelect.append(option);
+    });
+    typeSelect.value = block.type;
+    typeSelect.addEventListener("change", () => {
+      const selectedType = typeSelect.value;
+      textarea.rows = selectedType === "list" || selectedType === "summary" ? 8 : 3;
+      textLabelText.textContent = selectedType === "summary"
+        ? translate("expSummaryEditorFormat")
+        : translate("expGuideBlockText");
+    });
+    typeLabel.append(typeLabelText, typeSelect);
+    fieldset.append(typeLabel);
+
+    const textLabel = document.createElement("label");
+    textLabel.className = "field";
+    const textLabelText = document.createElement("span");
+    textLabelText.textContent = block.type === "summary"
+      ? `${translate("expSummaryEditorFormat")}`
+      : translate("expGuideBlockText");
+    const textarea = document.createElement("textarea");
+    textarea.dataset.expGuideText = "";
+    textarea.maxLength = 5000;
+    textarea.required = true;
+    textarea.rows = block.type === "list" || block.type === "summary" ? 8 : 3;
+    textarea.value = block.text;
+    textLabel.append(textLabelText, textarea);
+    fieldset.append(textLabel);
+
+    const removeButton = document.createElement("button");
+    removeButton.className = "secondary-button exp-guide-remove-block";
+    removeButton.type = "button";
+    removeButton.textContent = translate("expGuideRemoveBlock");
+    removeButton.setAttribute("aria-label", `${translate("expGuideRemoveBlock")} ${index + 1}`);
+    removeButton.addEventListener("click", () => {
+      expGuideEditorDraft = readExpGuideEditorDraft();
+      expGuideEditorDraft.splice(index, 1);
+      renderExpGuideEditor();
+    });
+    fieldset.append(removeButton);
+    expGuideEditorBlocks.append(fieldset);
+  });
+}
+
+function readExpGuideEditorDraft() {
+  return Array.from(expGuideEditorBlocks.children).map((fieldset) => ({
+    type: fieldset.querySelector("[data-exp-guide-type]").value,
+    text: fieldset.querySelector("[data-exp-guide-text]").value
+  }));
+}
+
+function openExpGuideEditor() {
+  if (currentUserRole !== "admin" || !adminSession) {
+    expGuideStatus.textContent = translate("expGuideSaveError");
+    return;
+  }
+  expGuideEditorDraft = expGuideBlocks.map((block) => ({ ...block }));
+  expGuideEditorStatus.textContent = "";
+  renderExpGuideEditor();
+  expGuideEditorDialog.showModal();
+}
+
+async function loadExpGuideDocument() {
+  if (expGuideDocumentLoaded) return;
+  if (expGuideLoadPromise) return expGuideLoadPromise;
+  expGuideStatus.textContent = "";
+  expGuideLoadPromise = (async () => {
+    try {
+      const settings = getInventorySupabaseSettings();
+      if (!settings) throw new Error("Supabase is not configured");
+      const url = new URL(`${settings.projectUrl}/rest/v1/exp_guide_document`);
+      url.searchParams.set("id", "eq.1");
+      url.searchParams.set("select", "data");
+      const response = await fetch(url, {
+        headers: { apikey: settings.publishableKey }
+      });
+      if (!response.ok) {
+        throw new Error(`Could not load EXP guide: ${response.status} ${await response.text()}`);
+      }
+      const rows = await response.json();
+      if (!Array.isArray(rows) || rows.length > 1) {
+        throw new Error("Supabase returned an invalid EXP guide document");
+      }
+      if (rows.length === 1) {
+        if (!isValidExpGuideDocument(rows[0].data)) {
+          throw new Error("Supabase EXP guide document has an invalid shape");
+        }
+        expGuideBlocks = ensureExpGuideSummaryBlock(rows[0].data);
+        renderExpGuideContent();
+      }
+      expGuideDocumentLoaded = true;
+    } catch (error) {
+      console.error("Could not load the shared EXP guide.", error);
+      expGuideStatus.textContent = translate("expGuideLoadError");
+    } finally {
+      expGuideLoadPromise = null;
+    }
+  })();
+  return expGuideLoadPromise;
+}
+
+async function persistExpGuideDocument(data) {
+  if (currentUserRole !== "admin" || !adminSession || !adminSession.user) {
+    throw new Error("Only an authenticated administrator can save the EXP guide");
+  }
+  const settings = getInventorySupabaseSettings();
+  if (!settings) throw new Error("Supabase is not configured");
+  const accessToken = await getAdminAccessToken();
+  const url = new URL(`${settings.projectUrl}/rest/v1/exp_guide_document`);
+  url.searchParams.set("on_conflict", "id");
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      apikey: settings.publishableKey,
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+      Prefer: "resolution=merge-duplicates,return=minimal"
+    },
+    body: JSON.stringify({
+      id: 1,
+      data,
+      updated_at: new Date().toISOString(),
+      updated_by: adminSession.user.id
+    })
+  });
+  if (!response.ok) {
+    throw new Error(`Could not save EXP guide: ${response.status} ${await response.text()}`);
+  }
 }
 
 function openInventoryReports(selectedButton) {
@@ -7031,6 +7708,7 @@ function closeAdminFeedbackDashboard() {
   }
   adminFeedbackDashboardReturnState = null;
   adminFeedbackRequestId += 1;
+  adminStorageRequestId += 1;
   adminFeedbackRows = [];
   adminFeedbackSelectedRecord = null;
   adminFeedbackTotalCount = 0;
@@ -7055,6 +7733,7 @@ function showAdminFeedbackView(view) {
   adminFeedbackOverviewView.hidden = view !== "overview";
   adminFeedbackListView.hidden = view !== "list";
   adminFeedbackDetailView.hidden = view !== "detail";
+  adminFeedbackStorageView.hidden = view !== "storage";
   document.querySelectorAll("[data-admin-feedback-view]").forEach((button) => {
     const active = button.dataset.adminFeedbackView === view
       || (view === "detail" && button.dataset.adminFeedbackView === "list");
@@ -7072,6 +7751,9 @@ function showAdminFeedbackView(view) {
   } else if (view === "detail" && adminFeedbackSelectedRecord) {
     adminFeedbackTitle.textContent = adminFeedbackSelectedRecord.subject;
     renderAdminFeedbackDetail();
+  } else if (view === "storage") {
+    adminFeedbackTitle.textContent = translate("adminStorageTitle");
+    void loadAdminStorageUsage();
   }
 }
 
@@ -7097,7 +7779,7 @@ async function getAdminDashboardContext() {
   return { accessToken, userId: verifiedUser.id, email: verifiedUser.email || "" };
 }
 
-function handleAdminFeedbackRequestError(error, statusElement) {
+function handleAdminFeedbackRequestError(error, statusElement, errorMessageKey = "adminFeedbackError") {
   const message = String(error && error.message || "");
   const accessDenied = error?.code === "not_admin" || /\b(401|403)\b|not an administrator/i.test(message);
   if (accessDenied) {
@@ -7109,7 +7791,113 @@ function handleAdminFeedbackRequestError(error, statusElement) {
   }
   console.error("Could not load or update the administrator feedback dashboard.", error);
   statusElement.className = "admin-feedback-status is-error";
-  statusElement.textContent = translate("adminFeedbackError");
+  statusElement.textContent = translate(errorMessageKey);
+}
+
+function formatAdminStorageBytes(bytes) {
+  if (bytes === 0) return "0 B";
+  const units = ["B", "KiB", "MiB", "GiB", "TiB", "PiB"];
+  const unitIndex = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+  const value = bytes / (1024 ** unitIndex);
+  return `${new Intl.NumberFormat(getStockLocale(), { maximumFractionDigits: 2 }).format(value)} ${units[unitIndex]}`;
+}
+
+function renderAdminStorageUsage(usage) {
+  const usedBytes = Number(usage.used_bytes);
+  const quotaBytes = Number(usage.quota_bytes);
+  if (
+    !Number.isSafeInteger(usedBytes) ||
+    usedBytes < 0 ||
+    !Number.isSafeInteger(quotaBytes) ||
+    quotaBytes <= 0 ||
+    !Array.isArray(usage.buckets)
+  ) {
+    throw new Error("The storage usage response has an invalid shape");
+  }
+
+  const percent = usedBytes / quotaBytes * 100;
+  const formattedPercent = new Intl.NumberFormat(getStockLocale(), {
+    maximumFractionDigits: 1
+  }).format(percent);
+  document.getElementById("adminStorageUsed").textContent = formatAdminStorageBytes(usedBytes);
+  document.getElementById("adminStorageQuota").textContent = formatAdminStorageBytes(quotaBytes);
+  document.getElementById("adminStorageRemaining").textContent = formatAdminStorageBytes(
+    Math.max(quotaBytes - usedBytes, 0)
+  );
+  document.getElementById("adminStoragePercent").textContent = translate("adminStoragePercent", {
+    percent: formattedPercent
+  });
+
+  const progress = document.getElementById("adminStorageProgress");
+  const progressPercent = Math.min(percent, 100);
+  progress.style.width = `${progressPercent}%`;
+  progress.setAttribute("aria-valuenow", String(Math.round(progressPercent)));
+  progress.classList.toggle("is-warning", percent >= 80);
+  const warning = document.getElementById("adminStorageWarning");
+  warning.hidden = percent < 80;
+  warning.textContent = percent >= 80
+    ? translate("adminStorageWarning", { percent: formattedPercent })
+    : "";
+  document.getElementById("adminStorageUpdated").textContent = translate("adminStorageUpdated", {
+    date: new Intl.DateTimeFormat(getStockLocale(), {
+      dateStyle: "medium",
+      timeStyle: "short"
+    }).format(new Date())
+  });
+
+  adminStorageBucketList.replaceChildren();
+  const buckets = usage.buckets
+    .filter((bucket) => bucket && typeof bucket.name === "string")
+    .map((bucket) => {
+      const size = Number(bucket.used_bytes);
+      if (!Number.isSafeInteger(size) || size < 0) {
+        throw new Error("The storage usage response contains an invalid bucket size");
+      }
+      return { name: bucket.name, usedBytes: size };
+    })
+    .sort((left, right) => right.usedBytes - left.usedBytes);
+  adminStorageBucketsEmpty.hidden = buckets.length > 0;
+  buckets.forEach((bucket) => {
+    const entry = document.createElement("article");
+    entry.className = "admin-storage-bucket";
+    const name = document.createElement("strong");
+    name.textContent = bucket.name;
+    const size = document.createElement("span");
+    size.textContent = formatAdminStorageBytes(bucket.usedBytes);
+    entry.append(name, size);
+    adminStorageBucketList.append(entry);
+  });
+}
+
+async function loadAdminStorageUsage() {
+  const requestId = ++adminStorageRequestId;
+  adminStorageRefresh.disabled = true;
+  adminStorageStatus.className = "admin-feedback-status";
+  adminStorageStatus.textContent = translate("adminStorageLoading");
+  try {
+    const settings = getInventorySupabaseSettings();
+    if (!settings) throw new Error("Supabase is not configured");
+    const context = await getAdminDashboardContext();
+    const response = await fetch(`${settings.projectUrl}/functions/v1/admin-storage-usage`, {
+      headers: {
+        apikey: settings.publishableKey,
+        Authorization: `Bearer ${context.accessToken}`
+      }
+    });
+    if (!response.ok) {
+      throw new Error(`Storage usage request failed with HTTP ${response.status}: ${await response.text()}`);
+    }
+    const usage = await response.json();
+    if (requestId !== adminStorageRequestId || adminFeedbackDashboard.hidden) return;
+    renderAdminStorageUsage(usage);
+    adminStorageStatus.className = "admin-feedback-status";
+    adminStorageStatus.textContent = "";
+  } catch (error) {
+    if (requestId !== adminStorageRequestId || adminFeedbackDashboard.hidden) return;
+    handleAdminFeedbackRequestError(error, adminStorageStatus, "adminStorageError");
+  } finally {
+    if (requestId === adminStorageRequestId) adminStorageRefresh.disabled = false;
+  }
 }
 
 async function openAdminFeedbackDashboard() {
@@ -8964,6 +9752,9 @@ document.getElementById("adminFeedbackRefresh").addEventListener("click", () => 
   adminFeedbackCurrentPage = 1;
   void loadAdminFeedbackPage();
 });
+adminStorageRefresh.addEventListener("click", () => {
+  void loadAdminStorageUsage();
+});
 adminFeedbackSearch.addEventListener("input", () => {
   window.clearTimeout(adminFeedbackSearchTimer);
   adminFeedbackCurrentPage = 1;
@@ -9051,6 +9842,18 @@ themeChoiceButtons.forEach((button) => {
   button.addEventListener("click", () => setTheme(button.dataset.themeChoice));
 });
 
+homeClockModeButtons.forEach((button) => {
+  button.addEventListener("click", () => setHomeClockMode(button.dataset.homeClockMode));
+});
+homeClockFormatButton.addEventListener("click", () => {
+  homeClockIs24Hour = !homeClockIs24Hour;
+  updateHomeClock();
+});
+homeClockSecondsButton.addEventListener("click", () => {
+  homeClockShowsSeconds = !homeClockShowsSeconds;
+  updateHomeClock();
+});
+
 calculateTab.addEventListener("click", () => {
   const isDesktop = window.matchMedia("(min-width: 761px)").matches;
   if (isDesktop && calculateTab.classList.contains("active")) {
@@ -9067,7 +9870,6 @@ sidebarCalculatorItems.forEach((item) => {
     selectCalculator(item.dataset.calculatorTarget);
   });
 });
-openCalculatorChooserButton.addEventListener("click", openCalculatorChooser);
 changeCalculatorButton.addEventListener("click", openCalculatorChooser);
 calculatorOptions.forEach((option) => {
   option.addEventListener("click", () => {
@@ -9100,7 +9902,46 @@ openStockAppButton.addEventListener("click", () => {
   showAppView(stockSupervisorView, openStockAppButton);
   showStockFeature(incomingExpView, openIncomingExpButton);
 });
-openExpGuideAppButton.addEventListener("click", () => showAppView(expGuideView, openExpGuideAppButton));
+openExpGuideAppButton.addEventListener("click", () => {
+  showAppView(expGuideView, openExpGuideAppButton);
+  void loadExpGuideDocument();
+});
+editExpGuideButton.addEventListener("click", openExpGuideEditor);
+document.getElementById("closeExpGuideEditor").addEventListener("click", () => expGuideEditorDialog.close());
+document.getElementById("cancelExpGuideEditor").addEventListener("click", () => expGuideEditorDialog.close());
+document.getElementById("addExpGuideBlock").addEventListener("click", () => {
+  expGuideEditorDraft = readExpGuideEditorDraft();
+  expGuideEditorDraft.push({ type: "paragraph", text: "" });
+  renderExpGuideEditor();
+  expGuideEditorBlocks.lastElementChild.querySelector("textarea").focus();
+});
+expGuideEditorForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (expGuideSaveInProgress) return;
+  const blocks = readExpGuideEditorDraft().map((block) => ({ ...block, text: block.text.trim() }));
+  if (!isValidExpGuideDocument(blocks)) {
+    expGuideEditorStatus.textContent = translate("expGuideInvalidContent");
+    return;
+  }
+
+  expGuideSaveInProgress = true;
+  saveExpGuideEditorButton.disabled = true;
+  expGuideEditorStatus.textContent = translate("expGuideSaving");
+  try {
+    await persistExpGuideDocument(blocks);
+    expGuideBlocks = blocks;
+    expGuideDocumentLoaded = true;
+    renderExpGuideContent();
+    expGuideStatus.textContent = translate("expGuideSaveSuccess");
+    expGuideEditorDialog.close();
+  } catch (error) {
+    console.error("Could not save the EXP guide.", error);
+    expGuideEditorStatus.textContent = translate("expGuideSaveError");
+  } finally {
+    expGuideSaveInProgress = false;
+    saveExpGuideEditorButton.disabled = false;
+  }
+});
 openInventoryCatalogAppButton.addEventListener("click", () => {
   openInventoryCatalog(inventoryCatalogMenuItem);
 });
@@ -9422,12 +10263,6 @@ inventoryBarcode.addEventListener("keydown", (event) => {
 inventoryReportForm.addEventListener("submit", saveInventoryReport);
 inventorySearch.addEventListener("input", renderInventoryReports);
 document.getElementById("exportInventoryReports").addEventListener("click", exportInventoryReports);
-openCompanyConditionsFromGuideButton.addEventListener("click", () => {
-  companyConditionSearch.value = "";
-  filterCompanyConditions();
-  showAppView(stockSupervisorView, openStockAppButton);
-  showStockFeature(incomingExpView, openIncomingExpButton);
-});
 openIncomingExpButton.addEventListener("click", () => showStockFeature(incomingExpView, openIncomingExpButton));
 openCompanyCategoryDialogButton.addEventListener("click", () => {
   companyCategoryDialog.showModal();
@@ -9641,8 +10476,10 @@ window.setTimeout(() => {
   }
 }, 250);
 
+renderExpGuideContent();
 initializeWheel();
 setLanguage("km");
+initializeHomeClock();
 initializeStockExpiryNoticeDays();
 const savedTheme = localStorage.getItem("dragon-calculator-theme");
 setTheme(["light", "nature", "khmer", "galaxy", "dark"].includes(savedTheme) ? savedTheme : "dark");

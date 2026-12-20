@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="Dragon Calculator">
   <link rel="apple-touch-icon" href="icons/icon-192.png?v=dragon-logo-v1">
   <link rel="preload" href="fonts/NotoSansKhmer-Khmer.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=mobile-feature-nav-v1">
+  <link rel="stylesheet" href="styles.css?v=exp-editor-fullscreen-v1">
   <link rel="stylesheet" href="baby-artwork-studio.css?v=baby-artwork-groups-v1">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dragon Calculator">
@@ -140,7 +140,7 @@
       </div>
       <div class="tool-tabs" role="tablist" aria-label="ប្រភេទមុខងារ" data-i18n-aria-label="toolTabList">
         <div class="tool-group" role="presentation">
-          <button class="tool-tab active" id="calculateTab" type="button" role="tab" aria-selected="true" aria-expanded="false" aria-controls="calculatePanel calculatorSubmenu" aria-haspopup="dialog">
+          <button class="tool-tab" id="calculateTab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="calculatePanel calculatorSubmenu" aria-haspopup="dialog">
             <span class="tab-icon" aria-hidden="true">∑</span>
             <span class="tab-copy"><span data-i18n="calculateTab">គណនា</span><small data-i18n="calculateTabNote">មុខងារគណនា</small></span>
             <span class="tool-tab-chevron" aria-hidden="true">⌄</span>
@@ -278,6 +278,9 @@
             <button type="button" class="admin-feedback-nav-item" data-admin-feedback-view="list">
               <span aria-hidden="true">☷</span><span data-i18n="adminFeedbackQueue">បញ្ជីមតិ</span>
             </button>
+            <button type="button" class="admin-feedback-nav-item" data-admin-feedback-view="storage">
+              <span aria-hidden="true">▤</span><span data-i18n="adminStorageNav">ទំហំផ្ទុក</span>
+            </button>
           </nav>
           <button class="admin-feedback-back-link" id="adminFeedbackReturn" type="button">
             <span aria-hidden="true">←</span><span data-i18n="adminFeedbackReturn">ត្រឡប់ទៅកម្មវិធី</span>
@@ -313,6 +316,58 @@
               </div>
               <p class="admin-feedback-status" id="adminFeedbackActivityStatus" role="status" aria-live="polite"></p>
               <div class="admin-feedback-activity-list" id="adminFeedbackActivityList"></div>
+            </section>
+          </section>
+
+          <section class="admin-feedback-view" id="adminFeedbackStorageView" hidden>
+            <div class="admin-feedback-section-heading admin-storage-heading">
+              <div>
+                <h2 data-i18n="adminStorageTitle">ការប្រើប្រាស់ទំហំផ្ទុក</h2>
+                <p data-i18n="adminStorageDescription">តាមដានទំហំឯកសារក្នុង Supabase Storage និងកូតាគម្រោង។</p>
+              </div>
+              <button class="admin-feedback-refresh" id="adminStorageRefresh" type="button" data-i18n="adminFeedbackRefresh">ផ្ទុកឡើងវិញ</button>
+            </div>
+            <p class="admin-feedback-status" id="adminStorageStatus" role="status" aria-live="polite"></p>
+            <section class="admin-storage-card" aria-labelledby="adminStorageTitle">
+              <div class="admin-storage-summary">
+                <div>
+                  <span data-i18n="adminStorageUsed">បានប្រើ</span>
+                  <strong id="adminStorageUsed">—</strong>
+                </div>
+                <div>
+                  <span data-i18n="adminStorageQuota">កូតាផ្ទុក</span>
+                  <strong id="adminStorageQuota">—</strong>
+                </div>
+                <div>
+                  <span data-i18n="adminStorageRemaining">នៅសល់</span>
+                  <strong id="adminStorageRemaining">—</strong>
+                </div>
+                <strong class="admin-storage-percent" id="adminStoragePercent">—</strong>
+              </div>
+              <div class="admin-storage-progress-track">
+                <div
+                  class="admin-storage-progress"
+                  id="adminStorageProgress"
+                  role="progressbar"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="0"
+                  aria-label="Storage usage"
+                  data-i18n-aria-label="adminStorageProgressLabel"
+                ></div>
+              </div>
+              <p class="admin-storage-warning" id="adminStorageWarning" role="status" hidden></p>
+              <p class="admin-storage-updated" id="adminStorageUpdated"></p>
+            </section>
+            <section class="admin-storage-buckets" aria-labelledby="adminStorageBucketsTitle">
+              <div class="admin-feedback-section-heading">
+                <div>
+                  <h2 id="adminStorageBucketsTitle" data-i18n="adminStorageBuckets">ការប្រើប្រាស់តាម Bucket</h2>
+                  <p data-i18n="adminStorageBucketsDescription">ទំហំសរុបនៃឯកសារក្នុង Bucket នីមួយៗ។</p>
+                </div>
+              </div>
+              <p class="admin-feedback-status" id="adminStorageBucketsEmpty" data-i18n="adminStorageNoBuckets" hidden></p>
+              <div class="admin-storage-bucket-list" id="adminStorageBucketList"></div>
             </section>
           </section>
 
@@ -387,7 +442,70 @@
       </div>
     </section>
 
-    <section class="tool-panel calculator-dashboard" id="calculatePanel" role="tabpanel" aria-labelledby="calculateTab">
+    <section class="tool-panel landing-panel" id="homePanel" aria-labelledby="homeClockTitle">
+      <div class="home-clock-shell">
+        <header class="home-clock-heading">
+          <div>
+            <p class="home-clock-kicker" data-i18n="homeClockKicker">PHNOM PENH · GMT+7</p>
+            <h2 id="homeClockTitle" data-i18n="homeClockTitle">នាឡិកាមិនដែលឈប់ដើរ ហេតុអ្វីយើងត្រូវឈប់</h2>
+          </div>
+          <span class="home-clock-live">
+            <span class="home-clock-live-dot" aria-hidden="true"></span>
+            <span data-i18n="homeClockLive">ម៉ោងបច្ចុប្បន្ន</span>
+          </span>
+        </header>
+
+        <div class="home-clock-layout">
+          <div class="home-clock-analog" id="homeClockAnalog" role="img" aria-label="នាឡិកាទ្រនិច" data-i18n-aria-label="homeClockAnalogLabel">
+            <svg viewBox="0 0 300 300" aria-hidden="true">
+              <circle class="home-clock-dial-face" cx="150" cy="150" r="143"></circle>
+              <g id="homeClockTicks"></g>
+              <line id="homeClockHourHand" x1="150" y1="150" x2="150" y2="91"></line>
+              <line id="homeClockMinuteHand" x1="150" y1="150" x2="150" y2="55"></line>
+              <g id="homeClockSecondHand">
+                <line x1="150" y1="170" x2="150" y2="42"></line>
+                <circle cx="150" cy="42" r="3"></circle>
+              </g>
+              <circle class="home-clock-center-cap" cx="150" cy="150" r="7"></circle>
+            </svg>
+          </div>
+
+          <div class="home-clock-digital" id="homeClockDigital">
+            <div class="home-clock-weekday">
+              <span class="home-clock-live-dot" aria-hidden="true"></span>
+              <span id="homeClockWeekday">ថ្ងៃសៅរ៍</span>
+            </div>
+            <div class="home-clock-time-row">
+              <span class="home-clock-time" id="homeClockHoursMinutes">00:00</span>
+              <span class="home-clock-time-meta">
+                <span id="homeClockPeriod">ព្រឹក</span>
+                <span class="home-clock-seconds" id="homeClockSeconds">00</span>
+              </span>
+            </div>
+            <time class="home-clock-date" id="homeClockDate"></time>
+            <p class="home-clock-timezone" data-i18n="homeClockTimezone">ម៉ោងនៅភ្នំពេញ · GMT+7</p>
+          </div>
+        </div>
+
+        <div class="home-clock-controls">
+          <div class="home-clock-mode-group" role="group" aria-label="ទម្រង់នាឡិកា" data-i18n-aria-label="homeClockModeLabel">
+            <button type="button" class="home-clock-control is-active" data-home-clock-mode="both" aria-pressed="true" data-i18n="homeClockBoth">ទាំងពីរ</button>
+            <button type="button" class="home-clock-control" data-home-clock-mode="analog" aria-pressed="false" data-i18n="homeClockAnalog">ទ្រនិច</button>
+            <button type="button" class="home-clock-control" data-home-clock-mode="digital" aria-pressed="false" data-i18n="homeClockDigital">ឌីជីថល</button>
+          </div>
+          <button type="button" class="home-clock-control" id="homeClockFormatButton" aria-pressed="false">
+            <span data-i18n="homeClockFormat">ទម្រង់ម៉ោង</span>
+            <strong id="homeClockFormatValue">12 ម៉ោង</strong>
+          </button>
+          <button type="button" class="home-clock-control" id="homeClockSecondsButton" aria-pressed="true">
+            <span data-i18n="homeClockSeconds">វិនាទី</span>
+            <strong id="homeClockSecondsValue">បង្ហាញ</strong>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool-panel calculator-dashboard" id="calculatePanel" role="tabpanel" aria-labelledby="calculateTab" hidden>
       <section class="mobile-home-dashboard" aria-labelledby="mobileHomeTitle">
         <div class="mobile-home-section-heading">
           <h3 id="mobileHomeTitle" data-i18n="mobileHomeQuickActions">ចូលប្រើរហ័ស</h3>
@@ -413,12 +531,6 @@
       </section>
       <h2 data-i18n="calculateHeading">មុខងារគណនា</h2>
       <p class="section-description" data-i18n="calculateDescription">មុខងារគណនាទាំងអស់ស្ថិតនៅទីនេះ</p>
-      <div class="calculator-welcome" id="calculatorWelcome">
-        <p data-i18n="calculatorPrompt">សូមជ្រើសរើសមុខងារគណនាដែលអ្នកចង់ប្រើ</p>
-        <button class="primary-button" id="openCalculatorChooser" type="button" aria-haspopup="dialog" aria-controls="calculatorDialog">
-          <span data-i18n="chooseCalculator">ជ្រើសរើសមុខងារ</span>
-        </button>
-      </div>
       <div class="calculator-actions">
         <button class="secondary-button" id="changeCalculatorButton" type="button" data-i18n="chooseDifferentCalculator" hidden>ប្តូរមុខងារគណនា</button>
       </div>
@@ -1163,195 +1275,31 @@
               <span class="eyebrow" data-i18n="stockSupervisorEyebrow">ព័ត៌មាន</span>
               <h3 id="expGuideViewTitle" data-i18n="expGuideTitle">របៀបយកថ្ងៃ EXP</h3>
             </div>
+            <button class="secondary-button exp-guide-edit-button" id="editExpGuideButton" type="button" data-i18n="expGuideEdit" hidden>កែសម្រួល</button>
           </header>
-          <div class="exp-guide-content">
-            <p><strong>សួស្តី! ខាងក្រោមនេះជារបៀបកត់ EXP ប្រចាំខែ។</strong></p>
-            <p>សម្រាប់ថ្ងៃដែលអ្នកត្រូវស្រង់ចូល Report នោះជាដំបូង អ្នកត្រូវតែដឹងថាតើបច្ចុប្បន្នអ្នក កំពុងស្ថិតនៅក្នុងខែណា ឧទាហរណ៍ បច្ចុប្បន្នខ្ញុំស្ថិតក្នុងខែ 11 ឆ្នាំ2026 ដូចនេះ ការកត់ EXP ក្នុងខែ 11 នេះគឺមិនមែនកត់សម្រាប់ខែ 11 ទេគឺកត់សម្រាប់ខែបន្្ទាប់ទេ គឺខែ 12៕</p>
-            <h4>គោលការណ៍រាប់ខែ</h4>
-            <p>នេះជារបៀបរាប់ខែដែលអ្នកត្រូវដឹងគឺ រាប់ពីខែ</p>
-            <ol class="exp-guide-months">
-              <li>ខែ 1 ឆ្នាំ 2027 ទៅថាមួយខែ</li>
-              <li>ខែ 2 ឆ្នាំ 2027 ទៅថាពីរខែ</li>
-              <li>ខែ 3 ឆ្នាំ 2027 ទៅថាបីខែ</li>
-              <li>ខែ 4 ឆ្នាំ 2027 ទៅថាបួនខែ</li>
-              <li>ខែ 5 ឆ្នាំ 2027 ទៅថាប្រាំខែ</li>
-              <li>ខែ 6 ឆ្នាំ 2027 ទៅថាប្រាំមួយខែ</li>
-            </ol>
-            <p>ខែបន្ទាប់ៗទៀត រាប់បន្តតាមលំដាប់ដូចគ្នា។</p>
-            <h4>ឧទាហរណ៍៖ ម្សៅទឹកដោះគោ (យក EXP មុន 6 ខែ)</h4>
-            <p>ការគិតលំអិតគឺនូវទីនេះ: ខ្ញុំនិងចាប់ផ្តើមកត់ EXP សម្រាប់ម្សៅទឹកដោះគោ អ្នកត្រូវដឹងថា ម្សៅទឺកដោះគោ គឺយក EXP មុន 6ខែ</p>
-            <p>ដូចនេះអ្នកបានដឹងពីរខាងលើហើយថា កត់EXP ក្នុងខែ 11ឆ្នាំ 2026 នេះមិនមានកត់សម្រាប់ខែ 11 ទេគឺសម្រាប់ខែ12</p>
-            <p>ហើយអ្នកក៏បានដឹងពីរបៀបរាប់ខែដែរ គឺរាប់ពីខែបន្ទាប់នៃខែ 12 នោះថាមួយខែ ដូចនេះ ខែដែលអ្នកត្រូវយកសម្រាប់ប្រភេទម្សៅទឹកដោះគោនោះគឺ យកខែ 6ឆ្នាំ2027 ព្រោះយើងរាប់ពីរ រាប់ពីខែ 1ឆ្នាំ 2027 ទៅថាមួយខែ ខែ2ឆ្នាំ 2027 ទៅថាពីខែ ខែ3ឆ្នាំ 2027 ទៅថាបីខែ ខែ4ឆ្នាំ 2027 ទៅថាបួនខែ ខែ5ឆ្នាំ 2027 ទៅថាប្រាំខែ ខែ6ឆ្នាំ 2027 ទៅថាប្រាំមួយខែ។</p>
-            <h4>ឧទាហរណ៍៖ ប្រភេទនំ (យក EXP មុន 4 ខែ)</h4>
-            <p>ខ្ញុំនិងចាប់ផ្តើមកត់ EXP សម្រាប់ប្រភេទនំ អ្នកត្រូវដឹងថា ប្រភេទនំ គឺយក EXP មុន 4ខែ(ការកត់ EXP ក្នុង ឧទាហរណ៍នេះ ខ្ញុំស្ថិតក្នុងខែ 12ឆ្នាំ 2026)</p>
-            <p>ដូចនេះអ្នកបានដឹងពីរខាងលើហើយថា កត់EXP ក្នុងខែ 12ឆ្នាំ 2026 នេះមិនមានកត់សម្រាប់ខែ 12 ទេគឺសម្រាប់ខែ1ឆ្នាំ2027</p>
-            <p>ហើយអ្នកក៏បានដឹងពីរបៀបរាប់ខែដែរ គឺរាប់ពីខែបន្ទាប់នៃខែ 1ឆ្នាំ2027 នោះថាមួយខែ ដូចនេះ ខែដែលអ្នកត្រូវយកសម្រាប់ប្រភេទនំ នោះគឺ យកខែ 5ឆ្នាំ2027 ព្រោះយើងរាប់ពីរ រាប់ពីខែ 2ឆ្នាំ 2027 ទៅថាមួយខែ ខែ3ឆ្នាំ 2027 ទៅថាពីរខែ ខែ4ឆ្នាំ 2027 ទៅថាបីខែ ខែ5ឆ្នាំ 2027 ទៅថាបួនខែ។</p>
-            <p><strong>បើមិនយល់ សូមទាក់ទងខ្ញុំ។</strong></p>
-            <section class="exp-summary-section" aria-labelledby="expSummaryCaption">
-              <p class="exp-summary-intro">
-                នេះជាសេចក្តីសង្ខេបលក្ខខណ្ឌប្តូរទំនិញមុនថ្ងៃផុតកំណត់។ បើចង់មើលលម្អិត សូមចុច
-                <button class="exp-guide-shortcut" id="openCompanyConditionsFromGuide" type="button">លក្ខ័ណ ប្តូក្រុមហ៊ុន</button>។
-              </p>
-              <div class="company-conditions-table-wrap exp-summary-table-wrap" role="region" aria-label="សេចក្តីសង្ខេបលក្ខខណ្ឌប្តូរមុនថ្ងៃផុតកំណត់">
-                <table class="company-conditions-table exp-summary-table">
-                  <caption id="expSummaryCaption">សេចក្តីសង្ខេបលក្ខខណ្ឌប្តូរមុនថ្ងៃផុតកំណត់</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">ប្រភេទ</th>
-                      <th scope="col">ប្តូរមុន</th>
-                      <th scope="col">លក្ខខណ្ឌផ្សេងៗ</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <th scope="row">ម្សៅទឹកដោះគោ</th>
-                      <td>ប្តូរមុន 6ខែ</td>
-                      <td>
-                        <ul class="exp-summary-exceptions">
-                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 10ខែ
-                            <ul><li>Primavita</li><li>Pronuben</li><li>En-Lac</li></ul>
-                          </li>
-                        </ul>
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">ទឹកដោះគោស្រស់</th>
-                      <td>ប្តូរមុន 4ខែ</td>
-                      <td>—</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">ខោទឹកនោម</th>
-                      <td>ប្តូរមុន 6ខែ</td>
-                      <td>
-                        <ul class="exp-summary-exceptions">
-                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 12ខែ
-                            <ul><li>Bippi</li></ul>
-                          </li>
-                        </ul>
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">ទឹកបរិសុទ្ធ</th>
-                      <td>ប្តូរមុន 6ខែ</td>
-                      <td>—</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">នំគ្រប់ប្រភេទ</th>
-                      <td>ប្តូរមុន 4ខែ</td>
-                      <td>—</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">ប្រេងអូលីវ គ្រាប់ជី និង Vitamin</th>
-                      <td>ប្តូរមុន 6ខែ</td>
-                      <td>—</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">សាប៊ូគ្រប់មុខ ឡេ Cream និងទឹកអនាម័យ</th>
-                      <td>ប្តូរមុន 6ខែ</td>
-                      <td>
-                        <ul class="exp-summary-exceptions">
-                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 7ខែ
-                            <ul><li>Dove</li><li>Bio-Oil</li></ul>
-                          </li>
-                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 18ខែ
-                            <ul><li>GROWNSY</li><li>GOONGBE</li></ul>
-                          </li>
-                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 12ខែ
-                            <ul><li>Moist Diane</li><li>Kangaroo Mommy</li><li>Tuoori</li></ul>
-                          </li>
-                        </ul>
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">សំឡីអនាម័យ និង Baby Pad</th>
-                      <td>ប្តូរមុន 6ខែ</td>
-                      <td>
-                        <ul class="exp-summary-exceptions">
-                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 12ខែ
-                            <ul><li>Fify</li></ul>
-                          </li>
-                          <li>Libress: ប្តូរមុនថ្ងៃផុតកំណត់ 3ខែ (ថ្ងៃផុតកំណត់គឺ 4ឆ្នាំបន្ទាប់ពីថ្ងៃផលិត)</li>
-                        </ul>
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">ក្រដាសសើម</th>
-                      <td>ប្តូរមុន 6ខែ</td>
-                      <td>
-                        <ul class="exp-summary-exceptions">
-                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 12ខែ
-                            <ul><li>Kangaroo Mommy</li></ul>
-                          </li>
-                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 18ខែ
-                            <ul><li>GOONGBE</li></ul>
-                          </li>
-                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 8ខែ
-                            <ul><li>TrioCare</li></ul>
-                          </li>
-                        </ul>
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">ក្រដាសស្ងួត</th>
-                      <td>ប្តូរមុន 6ខែ</td>
-                      <td>—</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">ថ្នាំដុសធ្មេញ ទឹកខ្ពុលមាត់ និងថ្នាំបន្តក់ធ្មេញ</th>
-                      <td>ប្តូរមុន 6ខែ</td>
-                      <td>
-                        <ul class="exp-summary-exceptions">
-                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 12ខែ
-                            <ul><li>Kangaroo Mommy</li></ul>
-                          </li>
-                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 18ខែ
-                            <ul><li>GOONGBE</li></ul>
-                          </li>
-                        </ul>
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">សេរ៉ូមប្រៃ សម្ភារៈពេទ្យ Vitamin បិតក្បាល និងប្រេងកូឡា</th>
-                      <td>ប្តូរមុន 6ខែ</td>
-                      <td>
-                        <ul class="exp-summary-exceptions">
-                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 18ខែ
-                            <ul><li>GROWNSY</li><li>Bear</li></ul>
-                          </li>
-                        </ul>
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">ថ្នាំបាញ់មូស ប្រភេទសម្លាប់មេរោគ ស្ព្រៃបាញ់បន្ទប់ និង Roll-On</th>
-                      <td>ប្តូរមុន 6ខែ</td>
-                      <td>
-                        <ul class="exp-summary-exceptions">
-                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 12ខែ
-                            <ul><li>Kangaroo Mommy</li></ul>
-                          </li>
-                          <li>សម្រាប់ Brand ខាងក្រោមប្តូរមុន 18ខែ
-                            <ul><li>Bear</li></ul>
-                          </li>
-                        </ul>
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">ទឹកផ្លែឈើ ភេសជ្ជៈ និងទឹកត្រជៀកកាំ</th>
-                      <td>ប្តូរមុន 6ខែ</td>
-                      <td>—</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">ប្រភេទដប និងប្រភេទប្រើប្រាស់ផ្សេងៗ</th>
-                      <td>ប្តូរមុន 6ខែ</td>
-                      <td>—</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </section>
+          <div class="exp-guide-admin-toolbar">
+            <p id="expGuideStatus" role="status" aria-live="polite"></p>
           </div>
+          <div class="exp-guide-content" id="expGuideContent"></div>
         </section>
       </div>
+      <dialog class="calculator-dialog exp-guide-editor-dialog" id="expGuideEditorDialog" aria-labelledby="expGuideEditorTitle">
+        <form id="expGuideEditorForm">
+          <header class="calculator-dialog-header">
+            <div>
+              <h2 id="expGuideEditorTitle" data-i18n="expGuideEditorTitle">កែសម្រួលមាតិការ EXP</h2>
+            </div>
+            <button class="dialog-close" id="closeExpGuideEditor" type="button" aria-label="បិទ" data-i18n-aria-label="close">×</button>
+          </header>
+          <div class="exp-guide-editor-blocks" id="expGuideEditorBlocks"></div>
+          <button class="secondary-button" id="addExpGuideBlock" type="button" data-i18n="expGuideAddBlock">បន្ថែមមាតិកា</button>
+          <p class="exp-guide-editor-status" id="expGuideEditorStatus" role="status" aria-live="polite"></p>
+          <div class="dialog-actions">
+            <button class="secondary-button" id="cancelExpGuideEditor" type="button" data-i18n="expGuideCancel">បោះបង់</button>
+            <button class="primary-button" id="saveExpGuideEditor" type="submit" data-i18n="expGuideSave">រក្សាទុក</button>
+          </div>
+        </form>
+      </dialog>
 
       <div class="app-view" id="inventoryReportsView" hidden>
         <button class="app-back-button" type="button" data-app-back>
@@ -1655,67 +1603,67 @@
             </header>
             <div class="company-category-options" role="group" aria-label="ប្រភេទផលិតផល" data-i18n-aria-label="companyCategoryGroup">
               <button class="company-category-option" type="button" data-company-category="all" data-company-category-title="All Brands &amp; Categories" aria-pressed="false">
-                <img class="company-category-option-image" src="./assets/product-category-icons/baby-care.jpeg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="company-category-option-image" src="./assets/product-category-icons/baby-care.jpeg?v=category-icons-v1" alt="" aria-hidden="true" loading="eager" decoding="async">
                 <span class="company-category-option-copy"><strong data-i18n="companyCategoryAll">All Brands &amp; Categories</strong></span>
               </button>
               <button class="company-category-option" type="button" data-company-category="milk-powder" data-company-category-title="Milk Powder" aria-pressed="true">
-                <img class="company-category-option-image" src="./assets/product-category-icons/milk-powder.jpeg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="company-category-option-image" src="./assets/product-category-icons/milk-powder.jpeg?v=category-icons-v1" alt="" aria-hidden="true" loading="eager" decoding="async">
                 <span class="company-category-option-copy"><strong>Milk Powder</strong><small>ប្រភេទម្សៅទឹកដោះគោ</small></span>
               </button>
               <button class="company-category-option" type="button" data-company-category="fresh-milk" data-company-category-title="Fresh Milk" aria-pressed="false">
-                <img class="company-category-option-image" src="./assets/product-category-icons/fresh-milk.jpeg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="company-category-option-image" src="./assets/product-category-icons/fresh-milk.jpeg?v=category-icons-v1" alt="" aria-hidden="true" loading="eager" decoding="async">
                 <span class="company-category-option-copy"><strong>Fresh Milk</strong><small>ប្រភេទទឹកដោះគោស្រស់</small></span>
               </button>
               <button class="company-category-option" type="button" data-company-category="baby-diapers" data-company-category-title="Baby Diapers" aria-pressed="false">
-                <img class="company-category-option-image" src="./assets/product-category-icons/baby-diapers.jpeg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="company-category-option-image" src="./assets/product-category-icons/baby-diapers.jpeg?v=category-icons-v1" alt="" aria-hidden="true" loading="eager" decoding="async">
                 <span class="company-category-option-copy"><strong>Baby Diapers</strong><small>ប្រភេទខោទឹកនោម</small></span>
               </button>
               <button class="company-category-option" type="button" data-company-category="baby-wipe" data-company-category-title="Baby Wipe" aria-pressed="false">
-                <img class="company-category-option-image" src="./assets/product-category-icons/baby-wipe.jpeg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="company-category-option-image" src="./assets/product-category-icons/baby-wipe.jpeg?v=category-icons-v1" alt="" aria-hidden="true" loading="eager" decoding="async">
                 <span class="company-category-option-copy"><strong>Baby Wipe</strong><small>ប្រភេទក្រដាសសើម</small></span>
               </button>
               <button class="company-category-option" type="button" data-company-category="tissue" data-company-category-title="Tissue" aria-pressed="false">
-                <img class="company-category-option-image" src="./assets/product-category-icons/tissue.jpeg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="company-category-option-image" src="./assets/product-category-icons/tissue.jpeg?v=category-icons-v1" alt="" aria-hidden="true" loading="eager" decoding="async">
                 <span class="company-category-option-copy"><strong>Tissue</strong><small>ប្រភេទក្រដាសស្ងួត</small></span>
               </button>
               <button class="company-category-option" type="button" data-company-category="food" data-company-category-title="Food" aria-pressed="false">
-                <img class="company-category-option-image" src="./assets/product-category-icons/food.jpeg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="company-category-option-image" src="./assets/product-category-icons/food.jpeg?v=category-icons-v1" alt="" aria-hidden="true" loading="eager" decoding="async">
                 <span class="company-category-option-copy"><strong>Food</strong><small>ប្រភេទអាហារ</small></span>
               </button>
               <button class="company-category-option" type="button" data-company-category="water" data-company-category-title="Water" aria-pressed="false">
-                <img class="company-category-option-image" src="./assets/product-category-icons/water.jpeg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="company-category-option-image" src="./assets/product-category-icons/water.jpeg?v=category-icons-v1" alt="" aria-hidden="true" loading="eager" decoding="async">
                 <span class="company-category-option-copy"><strong>Water</strong><small>ប្រភេទទឹកសុទ្ធ</small></span>
               </button>
               <button class="company-category-option" type="button" data-company-category="dental-health" data-company-category-title="Dental Health" aria-pressed="false">
-                <img class="company-category-option-image" src="./assets/product-category-icons/dental-health.jpeg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="company-category-option-image" src="./assets/product-category-icons/dental-health.jpeg?v=category-icons-v1" alt="" aria-hidden="true" loading="eager" decoding="async">
                 <span class="company-category-option-copy"><strong>Dental Health</strong><small>ប្រភេទថ្នាំដុសធ្មេញ ទឹកខ្ពុលមាត់ នឹង ថ្នាំបន្តក់ធ្មេញ</small></span>
               </button>
               <button class="company-category-option" type="button" data-company-category="baby-fever-relief" data-company-category-title="Baby Fever Relief" aria-pressed="false">
-                <img class="company-category-option-image" src="./assets/product-category-icons/baby-fever-relief.jpeg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="company-category-option-image" src="./assets/product-category-icons/baby-fever-relief.jpeg?v=category-icons-v1" alt="" aria-hidden="true" loading="eager" decoding="async">
                 <span class="company-category-option-copy"><strong>Baby Fever Relief</strong><small>ប្រភេទសេរ៉ូមប្រៃ សំភារៈពេទ្យ Vitamin បិតក្បាល នឹងប្រេងកូឡា</small></span>
               </button>
               <button class="company-category-option" type="button" data-company-category="snack" data-company-category-title="Snack" aria-pressed="false">
-                <img class="company-category-option-image" src="./assets/product-category-icons/snack.jpeg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="company-category-option-image" src="./assets/product-category-icons/snack.jpeg?v=category-icons-v1" alt="" aria-hidden="true" loading="eager" decoding="async">
                 <span class="company-category-option-copy"><strong>Snack</strong><small>ប្រភេទនំគ្រប់ប្រភេទ និង ប្រភេទស្ករ</small></span>
               </button>
               <button class="company-category-option" type="button" data-company-category="insect-pest-control" data-company-category-title="Insect &amp; Pest Control" aria-pressed="false">
-                <img class="company-category-option-image" src="./assets/product-category-icons/insect-pest-control.jpeg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="company-category-option-image" src="./assets/product-category-icons/insect-pest-control.jpeg?v=category-icons-v1" alt="" aria-hidden="true" loading="eager" decoding="async">
                 <span class="company-category-option-copy"><strong>Insect &amp; Pest Control</strong><small>ប្រភេទថ្នាំបាញ់មូស ប្រភេទសំលាប់មេរោគ ស្ព្រៃបាញ់បន្ទប់ និង Roll-On</small></span>
               </button>
               <button class="company-category-option" type="button" data-company-category="shampoo-lotion" data-company-category-title="Shampoo &amp; Lotion" aria-pressed="false">
-                <img class="company-category-option-image" src="./assets/product-category-icons/shampoo-lotion.jpeg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="company-category-option-image" src="./assets/product-category-icons/shampoo-lotion.jpeg?v=category-icons-v1" alt="" aria-hidden="true" loading="eager" decoding="async">
                 <span class="company-category-option-copy"><strong>Shampoo &amp; Lotion</strong><small>ប្រភេទសាប៊ូគ្រប់មុខ ឡេ Cream និងទឹកអនាម័យ</small></span>
               </button>
               <button class="company-category-option" type="button" data-company-category="sanitary-pad" data-company-category-title="Sanitary Pad" aria-pressed="false">
-                <img class="company-category-option-image" src="./assets/product-category-icons/sanitary-pad.jpeg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="company-category-option-image" src="./assets/product-category-icons/sanitary-pad.jpeg?v=category-icons-v1" alt="" aria-hidden="true" loading="eager" decoding="async">
                 <span class="company-category-option-copy"><strong>Sanitary Pad</strong><small>ប្រភេទសំឡីអនាម័យ និង Baby Pad</small></span>
               </button>
               <button class="company-category-option" type="button" data-company-category="drink" data-company-category-title="Drink" aria-pressed="false">
-                <img class="company-category-option-image" src="./assets/product-category-icons/drink.jpeg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="company-category-option-image" src="./assets/product-category-icons/drink.jpeg?v=category-icons-v1" alt="" aria-hidden="true" loading="eager" decoding="async">
                 <span class="company-category-option-copy"><strong>Drink</strong><small>ប្រភេទទឹកផ្លែឈើ ភេសជ្ជៈ និងទឹកត្រជៀកកាំ</small></span>
               </button>
               <button class="company-category-option" type="button" data-company-category="feeding-bottle" data-company-category-title="Feeding Bottle" aria-pressed="false">
-                <img class="company-category-option-image" src="./assets/product-category-icons/feeding-bottle.jpeg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="company-category-option-image" src="./assets/product-category-icons/feeding-bottle.jpeg?v=category-icons-v1" alt="" aria-hidden="true" loading="eager" decoding="async">
                 <span class="company-category-option-copy"><strong>Feeding Bottle</strong><small>ប្រភេទដបនឹងប្រភេទប្រើប្រាស់ផ្សេងៗ</small></span>
               </button>
             </div>
@@ -2183,7 +2131,7 @@
   <script src="baby-artwork-export.js?v=baby-artwork-export-v6" defer></script>
   <script src="baby-artwork-templates.js?v=baby-artwork-text-toolbar-v1" defer></script>
   <script src="baby-artwork-canvas.js?v=baby-artwork-canvas-v6" defer></script>
-  <script src="script.js?v=mobile-feature-nav-v2" defer></script>
+  <script src="script.js?v=home-clock-title-v1" defer></script>
   <script src="baby-artwork-studio.js?v=baby-artwork-groups-v1" defer></script>
 </body>
 </html>
