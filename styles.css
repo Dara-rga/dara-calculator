@@ -1365,6 +1365,46 @@ body {
   background: #090d16;
 }
 #luckySpinGameFrame:fullscreen::backdrop { background: #090d16; }
+.lucky-spin-game-view.is-fullscreen,
+.lucky-spin-game-view:fullscreen {
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: #090d16;
+}
+.lucky-spin-game-view.is-fullscreen > .app-back-button,
+.lucky-spin-game-view.is-fullscreen > .lucky-spin-toolbar,
+.lucky-spin-game-view.is-fullscreen > .lucky-spin-fullscreen-status,
+.lucky-spin-game-view:fullscreen > .app-back-button,
+.lucky-spin-game-view:fullscreen > .lucky-spin-toolbar,
+.lucky-spin-game-view:fullscreen > .lucky-spin-fullscreen-status {
+  display: none;
+}
+.lucky-spin-game-view.is-fullscreen .lucky-spin-frame-shell,
+.lucky-spin-game-view:fullscreen .lucky-spin-frame-shell {
+  width: 100vw;
+  height: 100dvh;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
+.lucky-spin-game-view.is-fullscreen #luckySpinGameFrame,
+.lucky-spin-game-view:fullscreen #luckySpinGameFrame {
+  width: 100vw;
+  height: 100dvh;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
 @media (max-width: 760px) {
   #luckySpinGameFrame {
     height: calc(100dvh - 170px);

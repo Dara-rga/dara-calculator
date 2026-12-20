@@ -10003,11 +10003,12 @@ function finishKlaKloukGameLoad() {
 klaKloukGameFrame.addEventListener("load", finishKlaKloukGameLoad);
 klaKloukGameFrame.addEventListener("error", finishKlaKloukGameLoad);
 function updateLuckySpinFullscreenButton() {
-  const isFullscreen = document.fullscreenElement === luckySpinGameFrame;
+  const isFullscreen = document.fullscreenElement === luckySpinGameView;
   const labelKey = isFullscreen ? "exitGameFullscreen" : "enterGameFullscreen";
   luckySpinFullscreenButton.setAttribute("aria-pressed", String(isFullscreen));
   luckySpinFullscreenLabel.dataset.i18n = labelKey;
   luckySpinFullscreenLabel.textContent = translate(labelKey);
+  luckySpinGameView.classList.toggle("is-fullscreen", isFullscreen);
   if (isFullscreen) luckySpinFullscreenStatus.hidden = true;
 }
 
@@ -10022,7 +10023,7 @@ function attachLuckySpinFullscreenEscapeHandler() {
 }
 
 function handleLuckySpinFullscreenEscape(event) {
-  if (event.key !== "Escape" || document.fullscreenElement !== luckySpinGameFrame) return;
+  if (event.key !== "Escape" || document.fullscreenElement !== luckySpinGameView) return;
   event.preventDefault();
   void document.exitFullscreen().catch((error) => {
     console.error("Could not exit lucky spin fullscreen mode.", error);
@@ -10034,15 +10035,15 @@ function handleLuckySpinFullscreenEscape(event) {
 async function toggleLuckySpinFullscreen() {
   luckySpinFullscreenStatus.hidden = true;
   try {
-    if (document.fullscreenElement === luckySpinGameFrame) {
+    if (document.fullscreenElement === luckySpinGameView) {
       await document.exitFullscreen();
       return;
     }
     attachLuckySpinFullscreenEscapeHandler();
-    if (typeof luckySpinGameFrame.requestFullscreen !== "function") {
+    if (typeof luckySpinGameView.requestFullscreen !== "function") {
       throw new Error("Fullscreen API is not supported in this browser.");
     }
-    await luckySpinGameFrame.requestFullscreen();
+    await luckySpinGameView.requestFullscreen();
   } catch (error) {
     console.error("Could not toggle lucky spin fullscreen mode.", error);
     luckySpinFullscreenStatus.textContent = translate("gameFullscreenUnavailable");
