@@ -1325,6 +1325,27 @@ body {
   background: #062115;
 }
 #klaKloukGameFrame:fullscreen::backdrop { background: #062115; }
+.lucky-spin-frame-shell {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #090d16;
+}
+#luckySpinGameFrame {
+  display: block;
+  width: 100%;
+  height: calc(100dvh - 210px);
+  min-height: 620px;
+  border: 0;
+  background: #090d16;
+}
+@media (max-width: 760px) {
+  #luckySpinGameFrame {
+    height: calc(100dvh - 170px);
+    min-height: 520px;
+  }
+}
 .typing-game-frame-shell {
   position: relative;
   isolation: isolate;

@@ -1,4 +1,4 @@
-const CACHE_NAME = "dragon-calculator-v155";
+const CACHE_NAME = "dragon-calculator-v156";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -37,7 +37,8 @@ const APP_SHELL = [
   "./assets/product-category-icons/feeding-bottle.jpeg?v=category-icons-v1",
   "./lock-unlock-key.mp4",
   "./games/typing-master/khmer_english_typing_game.html?v=typing-master-v2",
-  "./script.js?v=home-clock-title-v1",
+  "./games/lucky-spin-wheel/lucky_spin_wheel.html?v=lucky-spin-v1",
+  "./script.js?v=lucky-spin-game-v1",
   "./dragon-welcome.jpg",
   "./Photo/Dreamy Misty Mountain Lake Landscape.png",
   "./Photo/Gemini_Generated_Image_v8m5glv8m5glv8m5.jpeg",

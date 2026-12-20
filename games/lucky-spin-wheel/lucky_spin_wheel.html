@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="km" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>កងបង្វិលសំណាង | Modern Lucky Spin Wheel</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Kantumruy Pro -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti for Birthday/Celebration Burst -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        khmer: ['"Kantumruy Pro"', 'sans-serif'],
+                    },
+                    colors: {
+                        darkBg: '#090d16',
+                        cardGlass: 'rgba(17, 25, 40, 0.72)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', sans-serif;
+            background-color: #090d16;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.25) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.22) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.15) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Card */
+        .glass-panel {
+            background: rgba(17, 25, 40, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 92, 246, 0.5);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(139, 92, 246, 0.8);
+        }
+
+        /* Wheel Outer Glow Ring */
+        .wheel-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 0 35px rgba(139, 92, 246, 0.35));
+        }
+
+        /* Pointer Triangle */
+        .pointer-wrapper {
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+            filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6));
+            transition: transform 0.08s ease;
+        }
+        .pointer-tick {
+            transform: translateX(-50%) rotate(-18deg);
+        }
+
+        /* Spin Button Pulse */
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(236, 72, 153, 0.5), 0 0 40px rgba(99, 102, 241, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(236, 72, 153, 0.8), 0 0 60px rgba(99, 102, 241, 0.6); }
+        }
+        .spin-btn-glow:not(:disabled) {
+            animation: pulse-glow 2.5s infinite;
+        }
+
+        /* Modal Pop-in Animation */
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.8) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-pop {
+            animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Tab Active Indicator */
+        .tab-active {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Subtle Float Animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .float-anim {
+            animation: float 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-pink-500 selection:text-white">
+
+    <!-- Top Navigation / Header -->
+    <header class="w-full max-w-7xl mx-auto px-4 pt-5 pb-3 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-500/30">
+                <i class="fa-solid fa-dharmachakra text-white text-2xl animate-spin" style="animation-duration: 12s;"></i>
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-indigo-300 via-purple-200 to-pink-300 bg-clip-text text-transparent">
+                    កងបង្វិលសំណាង
+                </h1>
+                <p class="text-xs text-slate-400">ចាប់រង្វាន់ដោយសេរី និងយុត្តិធម៌ • Lucky Spin Wheel</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+            <!-- Sound Toggle Button -->
+            <button id="soundToggleBtn" onclick="toggleSound()" class="glass-panel px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 hover:bg-white/10 transition active:scale-95 text-emerald-300 border-emerald-500/30" title="បិទ/បើកសំឡេង">
+                <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+                <span id="soundLabel" class="hidden sm:inline">សំឡេង: បើក</span>
+            </button>
+
+            <!-- Remaining Badge -->
+            <div class="glass-panel px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 border-indigo-500/30">
+                <i class="fa-solid fa-users text-indigo-400"></i>
+                <span class="text-slate-300">នៅសល់:</span>
+                <span id="remainingBadge" class="font-bold text-white bg-indigo-500/30 px-2 py-0.5 rounded-lg">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="w-full max-w-7xl mx-auto px-4 py-4 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left/Center Column: The Spin Wheel -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col items-center justify-center glass-panel rounded-3xl p-5 sm:p-8 relative overflow-hidden">
+            <!-- Decorative ambient blobs inside panel -->
+            <div class="absolute -top-24 -left-24 w-64 h-64 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-pink-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- Empty State Overlay (Shown when 0 names left) -->
+            <div id="emptyWheelBanner" class="hidden mb-4 w-full max-w-md bg-amber-500/15 border border-amber-500/40 rounded-2xl px-4 py-3 text-center text-amber-200 text-sm flex items-center justify-center gap-2 z-20">
+                <i class="fa-solid fa-circle-info text-amber-400 text-base"></i>
+                <span>ចាប់អស់ឈ្មោះហើយ! សូមបន្ថែមឈ្មោះថ្មី ឬចុច "ចាប់ផ្តើមឡើងវិញ"។</span>
+            </div>
+
+            <!-- Wheel Area -->
+            <div class="wheel-container w-full max-w-[440px] aspect-square mx-auto my-2 z-10">
+                <!-- Pointer Arrow -->
+                <div id="wheelPointer" class="pointer-wrapper">
+                    <svg width="46" height="52" viewBox="0 0 46 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M23 50L4 12C4 6.47715 12.5066 2 23 2C33.4934 2 42 6.47715 42 12L23 50Z" fill="url(#pointerGrad)" stroke="#ffffff" stroke-width="3"/>
+                        <circle cx="23" cy="14" r="5" fill="#1e1b4b"/>
+                        <defs>
+                            <linearGradient id="pointerGrad" x1="23" y1="2" x2="23" y2="50" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#f43f5e"/>
+                                <stop offset="1" stop-color="#fbbf24"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+
+                <!-- Canvas -->
+                <canvas id="wheelCanvas" class="w-full h-full rounded-full cursor-pointer" onclick="startSpin()"></canvas>
+
+                <!-- Center Hub Button -->
+                <button id="centerSpinBtn" onclick="startSpin()" class="absolute w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-slate-900 to-slate-800 border-4 border-white/90 shadow-2xl flex flex-col items-center justify-center text-white font-bold text-sm sm:text-base hover:scale-105 active:scale-95 transition z-20 disabled:opacity-60 disabled:cursor-not-allowed">
+                    <span class="bg-gradient-to-r from-pink-400 to-amber-300 bg-clip-text text-transparent tracking-wide">បង្វិល</span>
+                    <i class="fa-solid fa-play text-xs text-pink-400 mt-0.5"></i>
+                </button>
+            </div>
+
+            <!-- Main Spin Action Buttons -->
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3 w-full z-10">
+                <button id="spinBtn" onclick="startSpin()" class="spin-btn-glow px-8 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-400 hover:via-purple-400 hover:to-pink-400 text-white font-bold text-lg shadow-xl flex items-center gap-3 transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none">
+                    <i class="fa-solid fa-rotate"></i>
+                    <span>បង្វិលកងសំណាង!</span>
+                </button>
+
+                <button onclick="shuffleNames()" class="px-5 py-3.5 rounded-2xl glass-panel hover:bg-white/10 text-slate-200 font-medium text-sm sm:text-base flex items-center gap-2 transition active:scale-95" title="ច្របល់ឈ្មោះ">
+                    <i class="fa-solid fa-shuffle text-purple-400"></i>
+                    <span>ច្របល់ឈ្មោះ</span>
+                </button>
+
+                <button onclick="resetAllNames()" class="px-5 py-3.5 rounded-2xl glass-panel hover:bg-white/10 text-slate-200 font-medium text-sm sm:text-base flex items-center gap-2 transition active:scale-95" title="ចាប់ផ្តើមឡើងវិញ">
+                    <i class="fa-solid fa-arrows-rotate text-emerald-400"></i>
+                    <span>ចាប់ផ្តើមឡើងវិញ</span>
+                </button>
+            </div>
+
+            <p class="mt-4 text-xs text-slate-400 text-center z-10">
+                <i class="fa-regular fa-lightbulb text-amber-400 mr-1"></i>
+                ឈ្មោះដែលត្រូវចាប់បាន នឹងត្រូវដកចេញពីកងបង្វិលដោយស្វ័យប្រវត្តិ (អាចចាប់រហូតទាល់តែអស់ឈ្មោះ)
+            </p>
+        </section>
+
+        <!-- Right Column: Controls (Names Input & Winners History) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4 w-full">
+            <div class="glass-panel rounded-3xl p-5 flex flex-col h-[560px] lg:h-[620px]">
+
+                <!-- Tabs -->
+                <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-900/60 rounded-2xl mb-4 border border-white/5">
+                    <button id="tabNames" onclick="switchTab('names')" class="tab-active py-2.5 px-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-list-ul"></i>
+                        <span>បញ្ជីឈ្មោះ (<span id="tabNamesCount">0</span>)</span>
+                    </button>
+                    <button id="tabWinners" onclick="switchTab('winners')" class="text-slate-400 hover:text-white py-2.5 px-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-trophy text-amber-400"></i>
+                        <span>អ្នកឈ្នះ (<span id="tabWinnersCount">0</span>)</span>
+                    </button>
+                </div>
+
+                <!-- Tab Content 1: Names Management -->
+                <div id="panelNames" class="flex flex-col flex-1 overflow-hidden">
+                    <!-- Quick Single Add -->
+                    <form onsubmit="addSingleName(event)" class="flex gap-2 mb-3">
+                        <input id="singleNameInput" type="text" placeholder="វាយឈ្មោះអ្នកលេងថ្មី..." class="flex-1 bg-slate-900/70 border border-white/10 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition">
+                        <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm flex items-center gap-1.5 transition active:scale-95 shrink-0">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>បន្ថែម</span>
+                        </button>
+                    </form>
+
+                    <!-- Label & Helper -->
+                    <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5 px-1">
+                        <span>បញ្ជីឈ្មោះ (មួយឈ្មោះមួយបន្ទាត់)</span>
+                        <span class="text-emerald-400 font-medium">គ្មានដែនកំណត់</span>
+                    </div>
+
+                    <!-- Unlimited Names Textarea -->
+                    <textarea id="namesTextarea" oninput="handleTextareaInput()" placeholder="ដាក់ឈ្មោះអ្នកលេងទីនេះ (មួយឈ្មោះមួយបន្ទាត់)..." class="flex-1 w-full bg-slate-900/70 border border-white/10 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 rounded-2xl p-3.5 text-sm text-slate-100 leading-relaxed placeholder-slate-500 outline-none resize-none transition"></textarea>
+
+                    <!-- Action Row -->
+                    <div class="grid grid-cols-2 gap-2.5 mt-3">
+                        <button onclick="restoreSampleNames()" class="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-indigo-300 flex items-center justify-center gap-1.5 transition active:scale-95">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>ដាក់ឈ្មោះគំរូ</span>
+                        </button>
+                        <button onclick="clearAllNames()" class="py-2.5 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-medium text-rose-300 flex items-center justify-center gap-1.5 transition active:scale-95">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>លុបឈ្មោះទាំងអស់</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tab Content 2: Winners History -->
+                <div id="panelWinners" class="hidden flex-col flex-1 overflow-hidden">
+                    <div id="winnersEmptyState" class="flex-1 flex flex-col items-center justify-center text-center text-slate-400 px-4">
+                        <div class="w-16 h-16 rounded-full bg-slate-800/80 flex items-center justify-center mb-3 border border-white/5">
+                            <i class="fa-solid fa-trophy text-2xl text-slate-600"></i>
+                        </div>
+                        <p class="text-sm font-medium text-slate-300">មិនទាន់មានអ្នកឈ្នះនៅឡើយទេ</p>
+                        <p class="text-xs text-slate-500 mt-1">សូមចុចបង្វិលកងសំណាង ដើម្បីចាប់យកអ្នកឈ្នះដំបូង!</p>
+                    </div>
+
+                    <ul id="winnersList" class="hidden flex-1 overflow-y-auto space-y-2.5 pr-1">
+                        <!-- Dynamically filled winner items -->
+                    </ul>
+
+                    <div class="mt-3 pt-3 border-t border-white/10 flex gap-2">
+                        <button onclick="copyWinnersList()" class="flex-1 py-2.5 px-3 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-xs font-medium text-indigo-300 flex items-center justify-center gap-1.5 transition active:scale-95">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>ចម្លងបញ្ជីអ្នកឈ្នះ</span>
+                        </button>
+                        <button onclick="clearWinnersHistory()" class="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-300 flex items-center justify-center gap-1.5 transition active:scale-95" title="សម្អាតប្រវត្តិ">
+                            <i class="fa-solid fa-eraser"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+    </main>
+
+    <!-- Winner Celebration Modal -->
+    <div id="winnerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+        <div class="modal-pop glass-panel w-full max-w-md rounded-3xl p-6 sm:p-8 text-center relative border border-pink-500/40 shadow-[0_0_60px_rgba(236,72,153,0.35)]">
+            <!-- Floating Icon -->
+            <div class="w-20 h-20 mx-auto -mt-16 mb-4 rounded-full bg-gradient-to-br from-amber-300 via-pink-500 to-purple-600 p-1 shadow-2xl float-anim">
+                <div class="w-full h-full rounded-full bg-slate-900 flex items-center justify-center">
+                    <span class="text-4xl">🎉</span>
+                </div>
+            </div>
+
+            <p class="text-sm font-semibold tracking-wider text-pink-300 uppercase mb-1">
+                សូមអបអរសាទរ!
+            </p>
+            <h2 class="text-xs text-slate-400 mb-4">អ្នកដែលត្រូវចាប់បានគឺ៖</h2>
+
+            <!-- Winner Name Display -->
+            <div class="my-4 py-5 px-4 rounded-2xl bg-gradient-to-r from-indigo-500/20 via-purple-500/25 to-pink-500/20 border border-white/15">
+                <div id="modalWinnerName" class="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-amber-200 via-white to-pink-200 bg-clip-text text-transparent break-words leading-snug">
+                    សុខា
+                </div>
+            </div>
+
+            <p id="modalSubText" class="text-xs text-emerald-300 mb-6 flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>ឈ្មោះនេះត្រូវបានដកចេញពីកងបង្វិលដោយស្វ័យប្រវត្តិ</span>
+            </p>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="closeWinnerModalAndContinue()" class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-400 hover:to-pink-400 text-white font-bold text-base shadow-lg transition active:scale-95 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-check"></i>
+                    <span>យល់ព្រម / បន្តបង្វិល</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification (No alert() used) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-4">
+        <div class="glass-panel px-5 py-2.5 rounded-full text-sm font-medium text-white shadow-2xl border border-white/20 flex items-center gap-2">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toastMessage">សារជូនដំណឹង</span>
+        </div>
+    </div>
+
+    <script>
+        // ========================
+        // 1. STATE & CONFIG
+        // ========================
+        const DEFAULT_KHMER_NAMES = [
+            'សុខា', 'ដារ៉ា', 'វិចិត្រ', 'ស្រីល័ក្ខ',
+            'បញ្ញា', 'ម៉ាលី', 'ចន្ថា', 'រដ្ឋា'
+        ];
+
+        // Vibrant modern wheel palette
+        const SLICE_COLORS = [
+            '#6366f1', // Indigo
+            '#ec4899', // Pink
+            '#8b5cf6', // Violet
+            '#14b8a6', // Teal
+            '#f59e0b', // Amber
+            '#3b82f6', // Blue
+            '#f43f5e', // Rose
+            '#10b981', // Emerald
+            '#a855f7', // Purple
+            '#06b6d4', // Cyan
+            '#eab308', // Yellow
+            '#ef4444'  // Red
+        ];
+
+        let names = [...DEFAULT_KHMER_NAMES];
+        let initialSnapshot = [...DEFAULT_KHMER_NAMES]; // For "Reset/Restore all names"
+        let winners = []; // { name, time, order }
+        let soundEnabled = true;
+
+        // Wheel physics variables
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        let currentAngle = 0; // Radians
+        let isSpinning = false;
+        let lastTickIndex = -1;
+        let animationFrameId = null;
+
+        // Web Audio Context
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Play subtle tick sound when crossing a slice
+        function playTickSound() {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(520 + Math.random() * 140, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.045);
+
+                gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.045);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.05);
+
+                // Animate pointer flick
+                const pointer = document.getElementById('wheelPointer');
+                pointer.classList.add('pointer-tick');
+                setTimeout(() => pointer.classList.remove('pointer-tick'), 60);
+            } catch (e) {
+                // Ignore audio errors
+            }
+        }
+
+        // Play joyful celebration fanfare sound
+        function playWinnerSound() {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                const now = audioCtx.currentTime;
+
+                notes.forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.11);
+
+                    gain.gain.setValueAtTime(0.001, now + i * 0.11);
+                    gain.gain.linearRampToValueAtTime(0.22, now + i * 0.11 + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.55);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + i * 0.11);
+                    osc.stop(now + i * 0.11 + 0.6);
+                });
+
+                // Extra celebratory sparkle chord
+                setTimeout(() => {
+                    if (!soundEnabled) return;
+                    [783.99, 987.77, 1174.66, 1567.98].forEach(freq => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.8);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start();
+                        osc.stop(audioCtx.currentTime + 0.85);
+                    });
+                }, 420);
+            } catch (e) {}
+        }
+
+        // ========================
+        // 2. CANVAS & DRAWING
+        // ========================
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            const size = Math.min(container.clientWidth, 480);
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = size * dpr;
+            canvas.height = size * dpr;
+            canvas.style.width = size + 'px';
+            canvas.style.height = size + 'px';
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawWheel();
+        }
+
+        function drawWheel() {
+            const size = canvas.clientWidth || 400;
+            const centerX = size / 2;
+            const centerY = size / 2;
+            const radius = size / 2 - 8;
+
+            ctx.clearRect(0, 0, size, size);
+
+            // Outer glowing ring border
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius + 5, 0, Math.PI * 2);
+            const ringGrad = ctx.createLinearGradient(0, 0, size, size);
+            ringGrad.addColorStop(0, '#818cf8');
+            ringGrad.addColorStop(0.5, '#ec4899');
+            ringGrad.addColorStop(1, '#fbbf24');
+            ctx.strokeStyle = ringGrad;
+            ctx.lineWidth = 6;
+            ctx.stroke();
+            ctx.restore();
+
+            if (names.length === 0) {
+                // Draw empty wheel state
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#1e293b';
+                ctx.fill();
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = `600 ${Math.max(15, size * 0.045)}px "Kantumruy Pro", sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('ចាប់អស់ឈ្មោះហើយ!', centerX, centerY - 56);
+                ctx.restore();
+                return;
+            }
+
+            const numSlices = names.length;
+            const arc = (Math.PI * 2) / numSlices;
+
+            for (let i = 0; i < numSlices; i++) {
+                const startAngle = currentAngle + i * arc;
+                const endAngle = startAngle + arc;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                ctx.closePath();
+
+                // Color assignment avoiding adjacent duplicates
+                let colorIdx = i % SLICE_COLORS.length;
+                if (i === numSlices - 1 && numSlices > 1 && colorIdx === 0) {
+                    colorIdx = 3;
+                }
+                ctx.fillStyle = SLICE_COLORS[colorIdx];
+                ctx.fill();
+
+                // Subtle white divider line
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+                ctx.lineWidth = numSlices > 40 ? 0.5 : 2;
+                ctx.stroke();
+                ctx.restore();
+
+                // Draw text label
+                if (numSlices <= 60) {
+                    ctx.save();
+                    ctx.translate(centerX, centerY);
+                    ctx.rotate(startAngle + arc / 2);
+                    ctx.textAlign = 'right';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = '#ffffff';
+                    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+                    ctx.shadowBlur = 4;
+
+                    // Dynamic font size based on number of slices
+                    let fontSize = Math.floor(radius * 0.11);
+                    if (numSlices > 10) fontSize = Math.floor(radius * 0.088);
+                    if (numSlices > 20) fontSize = Math.floor(radius * 0.068);
+                    if (numSlices > 35) fontSize = Math.floor(radius * 0.05);
+                    fontSize = Math.max(10, Math.min(22, fontSize));
+
+                    ctx.font = `600 ${fontSize}px "Kantumruy Pro", sans-serif`;
+
+                    let label = names[i];
+                    const maxChars = numSlices > 24 ? 10 : 14;
+                    if (label.length > maxChars) {
+                        label = label.slice(0, maxChars - 1) + '…';
+                    }
+
+                    ctx.fillText(label, radius - 18, 0);
+                    ctx.restore();
+                }
+            }
+
+            // Inner ring shadow around center hub
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, size * 0.125, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0,0,0,0.25)';
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // ========================
+        // 3. SPIN LOGIC
+        // ========================
+        function startSpin() {
+            if (isSpinning) return;
+            if (names.length === 0) {
+                showToast('ចាប់អស់ឈ្មោះហើយ! សូមបន្ថែមឈ្មោះថ្មី។', 'warning');
+                return;
+            }
+
+            initAudio();
+            isSpinning = true;
+            updateControlsState();
+
+            // Determine random spin duration & rotation
+            const spinDuration = 4500 + Math.random() * 1500; // 4.5s - 6s
+            const extraSpins = 6 + Math.floor(Math.random() * 4); // 6 to 9 full rotations
+            const randomOffset = Math.random() * Math.PI * 2;
+            const startAngle = currentAngle;
+            const totalRotation = extraSpins * Math.PI * 2 + randomOffset;
+            const startTime = performance.now();
+
+            lastTickIndex = getIndexAtPointer(startAngle);
+
+            function easeOutCubic(t) {
+                return 1 - Math.pow(1 - t, 3);
+            }
+
+            function easeOutQuint(t) {
+                return 1 - Math.pow(1 - t, 5);
+            }
+
+            function animate(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / spinDuration, 1);
+                const easedProgress = easeOutQuint(progress);
+
+                currentAngle = startAngle + totalRotation * easedProgress;
+                drawWheel();
+
+                // Check tick crossing
+                const currentIndex = getIndexAtPointer(currentAngle);
+                if (currentIndex !== lastTickIndex) {
+                    lastTickIndex = currentIndex;
+                    playTickSound();
+                }
+
+                if (progress < 1) {
+                    animationFrameId = requestAnimationFrame(animate);
+                } else {
+                    finishSpin();
+                }
+            }
+
+            animationFrameId = requestAnimationFrame(animate);
+        }
+
+        // Pointer is fixed at the TOP (angle = 1.5 * PI = 270 deg)
+        function getIndexAtPointer(angle) {
+            if (names.length === 0) return -1;
+            const arc = (Math.PI * 2) / names.length;
+            const pointerAngle = (Math.PI * 3) / 2; // Top center
+            const normalized = ((pointerAngle - angle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+            return Math.floor(normalized / arc) % names.length;
+        }
+
+        function finishSpin() {
+            isSpinning = false;
+            const winnerIndex = getIndexAtPointer(currentAngle);
+            const winnerName = names[winnerIndex];
+
+            // Record winner
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('km-KH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            winners.unshift({
+                name: winnerName,
+                order: winners.length + 1,
+                time: timeStr
+            });
+
+            // Auto-remove winner from the wheel list
+            names.splice(winnerIndex, 1);
+
+            // Sync UI
+            syncTextareaFromNames();
+            updateCountsAndUI();
+            renderWinnersList();
+            drawWheel();
+
+            // Sound & Confetti Celebration!
+            playWinnerSound();
+            launchBirthdayFireworks();
+
+            // Show celebration modal
+            showWinnerModal(winnerName);
+            updateControlsState();
+        }
+
+        // ========================
+        // 4. CONFETTI / FIREWORKS
+        // ========================
+        function launchBirthdayFireworks() {
+            if (typeof confetti !== 'function') return;
+
+            const duration = 3200;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 35, spread: 360, ticks: 70, zIndex: 100 };
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            // Initial big center burst
+            confetti({
+                particleCount: 110,
+                spread: 85,
+                origin: { y: 0.6 },
+                colors: ['#f43f5e', '#fbbf24', '#8b5cf6', '#10b981', '#38bdf8', '#ffffff'],
+                zIndex: 100
+            });
+
+            // Continuous firework bursts
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                const particleCount = 45 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, {
+                    particleCount,
+                    origin: { x: randomInRange(0.15, 0.35), y: Math.random() - 0.1 }
+                }));
+                confetti(Object.assign({}, defaults, {
+                    particleCount,
+                    origin: { x: randomInRange(0.65, 0.85), y: Math.random() - 0.1 }
+                }));
+            }, 300);
+        }
+
+        // ========================
+        // 5. MODAL & NOTIFICATIONS
+        // ========================
+        function showWinnerModal(name) {
+            document.getElementById('modalWinnerName').textContent = name;
+            const subText = document.getElementById('modalSubText');
+            if (names.length === 0) {
+                subText.innerHTML = `<i class="fa-solid fa-flag-checkered text-amber-400"></i> <span class="text-amber-200">នេះជាឈ្មោះចុងក្រោយហើយ! ចាប់អស់ឈ្មោះពីកងបង្វិល។</span>`;
+            } else {
+                subText.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i> <span>ឈ្មោះនេះត្រូវបានដកចេញពីកងបង្វិលដោយស្វ័យប្រវត្តិ (នៅសល់ ${names.length} នាក់)</span>`;
+            }
+
+            const modal = document.getElementById('winnerModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeWinnerModalAndContinue() {
+            const modal = document.getElementById('winnerModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        let toastTimer = null;
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            document.getElementById('toastMessage').textContent = msg;
+
+            if (type === 'warning') {
+                icon.className = 'fa-solid fa-triangle-exclamation text-amber-400';
+            } else if (type === 'info') {
+                icon.className = 'fa-solid fa-circle-info text-indigo-400';
+            } else {
+                icon.className = 'fa-solid fa-circle-check text-emerald-400';
+            }
+
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2600);
+        }
+
+        // ========================
+        // 6. NAMES MANAGEMENT
+        // ========================
+        function syncTextareaFromNames() {
+            document.getElementById('namesTextarea').value = names.join('\n');
+        }
+
+        function handleTextareaInput() {
+            const raw = document.getElementById('namesTextarea').value;
+            names = raw
+                .split('\n')
+                .map(line => line.trim())
+                .filter(line => line.length > 0);
+            if (names.length > 0) {
+                initialSnapshot = [...names];
+            }
+            updateCountsAndUI();
+            drawWheel();
+        }
+
+        function addSingleName(e) {
+            e.preventDefault();
+            const input = document.getElementById('singleNameInput');
+            const val = input.value.trim();
+            if (!val) return;
+
+            names.push(val);
+            initialSnapshot = [...names];
+            input.value = '';
+            syncTextareaFromNames();
+            updateCountsAndUI();
+            drawWheel();
+            showToast(`បានបន្ថែមឈ្មោះ "${val}"`);
+        }
+
+        function shuffleNames() {
+            if (isSpinning || names.length < 2) return;
+            for (let i = names.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [names[i], names[j]] = [names[j], names[i]];
+            }
+            syncTextareaFromNames();
+            drawWheel();
+            showToast('បានច្របល់ឈ្មោះរួចរាល់!', 'info');
+        }
+
+        function resetAllNames() {
+            if (isSpinning) return;
+            if (initialSnapshot.length > 0) {
+                names = [...initialSnapshot];
+            } else {
+                names = [...DEFAULT_KHMER_NAMES];
+            }
+            syncTextareaFromNames();
+            updateCountsAndUI();
+            drawWheel();
+            showToast('បានស្ដារឈ្មោះទាំងអស់ឡើងវិញ!');
+        }
+
+        function restoreSampleNames() {
+            if (isSpinning) return;
+            names = [...DEFAULT_KHMER_NAMES];
+            initialSnapshot = [...DEFAULT_KHMER_NAMES];
+            syncTextareaFromNames();
+            updateCountsAndUI();
+            drawWheel();
+            showToast('បានដាក់ឈ្មោះខ្មែរគំរូរួចរាល់!');
+        }
+
+        function clearAllNames() {
+            if (isSpinning) return;
+            names = [];
+            syncTextareaFromNames();
+            updateCountsAndUI();
+            drawWheel();
+            showToast('បានលុបឈ្មោះទាំងអស់', 'info');
+        }
+
+        // ========================
+        // 7. WINNERS HISTORY
+        // ========================
+        function renderWinnersList() {
+            const listEl = document.getElementById('winnersList');
+            const emptyEl = document.getElementById('winnersEmptyState');
+            document.getElementById('tabWinnersCount').textContent = winners.length;
+
+            if (winners.length === 0) {
+                listEl.classList.add('hidden');
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            listEl.classList.remove('hidden');
+
+            listEl.innerHTML = winners.map(w => `
+                <li class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-900/60 border border-white/5 hover:border-purple-500/30 transition">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-pink-500 text-slate-950 font-bold text-xs flex items-center justify-center shrink-0">
+                            #${w.order}
+                        </span>
+                        <span class="font-semibold text-white truncate">${escapeHtml(w.name)}</span>
+                    </div>
+                    <span class="text-xs text-slate-400 shrink-0">${w.time}</span>
+                </li>
+            `).join('');
+        }
+
+        function clearWinnersHistory() {
+            winners = [];
+            renderWinnersList();
+            showToast('បានសម្អាតប្រវត្តិអ្នកឈ្នះ', 'info');
+        }
+
+        function copyWinnersList() {
+            if (winners.length === 0) {
+                showToast('មិនទាន់មានឈ្មោះអ្នកឈ្នះសម្រាប់ចម្លងទេ', 'warning');
+                return;
+            }
+            const ordered = [...winners].reverse();
+            const text = '🏆 បញ្ជីអ្នកឈ្នះកងបង្វិលសំណាង:\n' + ordered.map(w => `${w.order}. ${w.name} (${w.time})`).join('\n');
+
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('បានចម្លងបញ្ជីអ្នកឈ្នះរួចរាល់!');
+            } catch (e) {
+                showToast('មិនអាចចម្លងបានទេ', 'warning');
+            }
+            document.body.removeChild(temp);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ========================
+        // 8. UI HELPERS & INIT
+        // ========================
+        function updateCountsAndUI() {
+            document.getElementById('remainingBadge').textContent = names.length;
+            document.getElementById('tabNamesCount').textContent = names.length;
+
+            const emptyBanner = document.getElementById('emptyWheelBanner');
+            if (names.length === 0) {
+                emptyBanner.classList.remove('hidden');
+            } else {
+                emptyBanner.classList.add('hidden');
+            }
+            updateControlsState();
+        }
+
+        function updateControlsState() {
+            const spinBtn = document.getElementById('spinBtn');
+            const centerBtn = document.getElementById('centerSpinBtn');
+            const disabled = isSpinning || names.length === 0;
+            spinBtn.disabled = disabled;
+            centerBtn.disabled = disabled;
+        }
+
+        function switchTab(tab) {
+            const tabNames = document.getElementById('tabNames');
+            const tabWinners = document.getElementById('tabWinners');
+            const panelNames = document.getElementById('panelNames');
+            const panelWinners = document.getElementById('panelWinners');
+
+            if (tab === 'names') {
+                tabNames.classList.add('tab-active');
+                tabNames.classList.remove('text-slate-400');
+                tabWinners.classList.remove('tab-active');
+                tabWinners.classList.add('text-slate-400');
+                panelNames.classList.remove('hidden');
+                panelNames.classList.add('flex');
+                panelWinners.classList.add('hidden');
+                panelWinners.classList.remove('flex');
+            } else {
+                tabWinners.classList.add('tab-active');
+                tabWinners.classList.remove('text-slate-400');
+                tabNames.classList.remove('tab-active');
+                tabNames.classList.add('text-slate-400');
+                panelWinners.classList.remove('hidden');
+                panelWinners.classList.add('flex');
+                panelNames.classList.add('hidden');
+                panelNames.classList.remove('flex');
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            const label = document.getElementById('soundLabel');
+            const btn = document.getElementById('soundToggleBtn');
+
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+                label.textContent = 'សំឡេង: បើក';
+                btn.classList.add('text-emerald-300', 'border-emerald-500/30');
+                btn.classList.remove('text-slate-400', 'border-white/10');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark';
+                label.textContent = 'សំឡេង: បិទ';
+                btn.classList.remove('text-emerald-300', 'border-emerald-500/30');
+                btn.classList.add('text-slate-400', 'border-white/10');
+            }
+        }
+
+        // Initialize App
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('load', () => {
+            syncTextareaFromNames();
+            updateCountsAndUI();
+            renderWinnersList();
+            resizeCanvas();
+        });
+    </script>
+</body>
+</html>

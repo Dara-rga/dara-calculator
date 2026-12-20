@@ -131,12 +131,10 @@ const appsPanel = document.getElementById("appsPanel");
 const appsHeading = document.getElementById("appsHeading");
 const appsDescription = document.getElementById("appsDescription");
 const appPicker = document.getElementById("appPicker");
-const openWheelAppButton = document.getElementById("openWheelApp");
 const openStockAppButton = document.getElementById("openStockApp");
 const openExpGuideAppButton = document.getElementById("openExpGuideApp");
 const openInventoryCatalogAppButton = document.getElementById("openInventoryCatalogApp");
 const openBabyArtworkStudioButton = document.getElementById("openBabyArtworkStudio");
-const luckyWheelView = document.getElementById("luckyWheelView");
 const stockSupervisorView = document.getElementById("stockSupervisorView");
 const expGuideView = document.getElementById("expGuideView");
 const expGuideContent = document.getElementById("expGuideContent");
@@ -178,8 +176,11 @@ const inventoryMenuGroup = document.querySelector(".inventory-menu-group");
 const inventorySubmenu = document.getElementById("inventorySubmenu");
 const gamesMenuButton = document.getElementById("gamesMenuButton");
 const gamesSubmenu = document.getElementById("gamesSubmenu");
+const luckySpinGameMenuItem = document.getElementById("luckySpinGameMenuItem");
 const klaKloukGameMenuItem = document.getElementById("klaKloukGameMenuItem");
 const typingGameMenuItem = document.getElementById("typingGameMenuItem");
+const luckySpinGameView = document.getElementById("luckySpinGameView");
+const luckySpinGameFrame = document.getElementById("luckySpinGameFrame");
 const klaKloukGameView = document.getElementById("klaKloukGameView");
 const klaKloukGameFrame = document.getElementById("klaKloukGameFrame");
 const klaKloukGameHeading = document.getElementById("klaKloukGameHeading");
@@ -390,16 +391,6 @@ let expGuideSaveInProgress = false;
 let companyConditionsDocument = null;
 let companyConditionsDocumentLoaded = false;
 let companyConditionBeingEdited = null;
-const wheelNamesInput = document.getElementById("wheelNames");
-const saveWheelNamesButton = document.getElementById("saveWheelNames");
-const resetWheelButton = document.getElementById("resetWheel");
-const spinWheelButton = document.getElementById("spinWheel");
-const wheelCanvas = document.getElementById("wheelCanvas");
-const wheelContext = wheelCanvas.getContext("2d");
-const wheelStatus = document.getElementById("wheelStatus");
-const wheelRemaining = document.getElementById("wheelRemaining");
-const wheelWinners = document.getElementById("wheelWinners");
-const wheelStorageKey = "dragon-calculator-lucky-wheel-v1";
 const companyConditions = [
   ["A2 Milk Powder", "7.5", 6],
   ["APLUS", "7.5", 6],
@@ -1461,11 +1452,6 @@ const companyFirstAidConditions = [
   ["ទំនិញក្នុង Category First ទាំងអស់ប្រសិនជាមាន Expire ចាប់ពី១ឆ្នាំឡើងទើបទទួលយកលក់បាន", "១ឆ្នាំឡើង", "មិនប្តូរ", "warning"]
 ];
 const wheelColors = ["#0f8790", "#5267b8", "#d18225", "#6b55a5", "#208b72", "#c64b4b"];
-let wheelState = { participants: [], remaining: [], winners: [] };
-let wheelRotation = 0;
-let wheelIsSpinning = false;
-let wheelNotice = { key: "wheelEmpty" };
-let wheelSpinFallback;
 const originalPrice = document.getElementById("originalPrice");
 const discountRate = document.getElementById("discountRate");
 const discountedPrice = document.getElementById("discountedPrice");
@@ -4810,7 +4796,6 @@ function setLanguage(language) {
   renderInventoryReports();
   if (inventoryCatalogEntries.length) renderInventoryCatalog();
   renderCompanyConditions();
-  renderWheel();
   if (feedbackDialog.open && !feedbackWorkspace.hidden) {
     renderFeedbackHistory();
     if (feedbackActiveView === "detail" && feedbackSelectedSubmission) {
@@ -4950,7 +4935,6 @@ function setTheme(theme) {
           : "#10233f";
   localStorage.setItem("dragon-calculator-theme", selectedTheme);
   updateThemeButton();
-  renderWheel();
 }
 
 function formatMoney(value) {
@@ -5530,18 +5514,17 @@ function showAppChoices() {
   appsDescription.hidden = false;
   appPicker.hidden = false;
   animateEntrance(appPicker);
-  luckyWheelView.hidden = true;
   stockSupervisorView.hidden = true;
   expGuideView.hidden = true;
   inventoryReportsView.hidden = true;
   inventoryCatalogView.hidden = true;
   babyArtworkStudioView.hidden = true;
   stockAlertsView.hidden = true;
+  luckySpinGameView.hidden = true;
   klaKloukGameView.hidden = true;
   unloadTypingGameFrame();
   typingGameView.hidden = true;
   showStockFeatureChoices();
-  openWheelAppButton.setAttribute("aria-expanded", "false");
   openStockAppButton.setAttribute("aria-expanded", "false");
   openExpGuideAppButton.setAttribute("aria-expanded", "false");
   openInventoryCatalogAppButton.setAttribute("aria-expanded", "false");
@@ -5549,7 +5532,7 @@ function showAppChoices() {
   inventoryReportsButton.setAttribute("aria-expanded", "false");
   setMobileNavigation(null);
   inventorySubmenu.hidden = true;
-  [klaKloukGameMenuItem, typingGameMenuItem].forEach((item) => {
+  [luckySpinGameMenuItem, klaKloukGameMenuItem, typingGameMenuItem].forEach((item) => {
     item.classList.remove("active");
     item.removeAttribute("aria-current");
   });
@@ -5571,7 +5554,6 @@ function showAppView(view, selectedButton) {
   appsHeading.hidden = true;
   appsDescription.hidden = true;
   appPicker.hidden = true;
-  luckyWheelView.hidden = view !== luckyWheelView;
   stockSupervisorView.hidden = view !== stockSupervisorView;
   expGuideView.hidden = view !== expGuideView;
   inventoryReportsView.hidden = view !== inventoryReportsView;
@@ -5580,6 +5562,7 @@ function showAppView(view, selectedButton) {
   stockAlertsView.hidden = view !== stockAlertsView;
   klaKloukGameView.hidden = view !== klaKloukGameView;
   typingGameView.hidden = view !== typingGameView;
+  luckySpinGameView.hidden = view !== luckySpinGameView;
   setMobileNavigation(
     view === inventoryCatalogView
       ? "inventory"
@@ -5589,7 +5572,6 @@ function showAppView(view, selectedButton) {
   );
   if (view === typingGameView) view.classList.remove("view-enter");
   else animateEntrance(view);
-  openWheelAppButton.setAttribute("aria-expanded", String(selectedButton === openWheelAppButton));
   openStockAppButton.setAttribute("aria-expanded", String(selectedButton === openStockAppButton));
   openExpGuideAppButton.setAttribute("aria-expanded", String(selectedButton === openExpGuideAppButton));
   openInventoryCatalogAppButton.setAttribute("aria-expanded", String(selectedButton === openInventoryCatalogAppButton));
@@ -5615,6 +5597,10 @@ function showAppView(view, selectedButton) {
   typingGameMenuItem.classList.toggle("active", typingGameSelected);
   if (typingGameSelected) typingGameMenuItem.setAttribute("aria-current", "page");
   else typingGameMenuItem.removeAttribute("aria-current");
+  const luckySpinGameSelected = selectedButton === luckySpinGameMenuItem;
+  luckySpinGameMenuItem.classList.toggle("active", luckySpinGameSelected);
+  if (luckySpinGameSelected) luckySpinGameMenuItem.setAttribute("aria-current", "page");
+  else luckySpinGameMenuItem.removeAttribute("aria-current");
 }
 
 function isValidExpGuideDocument(data) {
@@ -9571,9 +9557,6 @@ document.getElementById("profitForm").addEventListener("submit", (event) => {
 profitDiscountModes.forEach((input) => {
   input.addEventListener("change", updateProfitDiscountMode);
 });
-saveWheelNamesButton.addEventListener("click", saveWheelNames);
-spinWheelButton.addEventListener("click", spinWheel);
-resetWheelButton.addEventListener("click", resetWheel);
 languageButtons.forEach((button) => {
   button.addEventListener("click", () => setLanguage(button.dataset.language));
 });
@@ -9897,7 +9880,6 @@ appsTab.addEventListener("click", () => {
   showAppChoices();
   selectTool(appsTab);
 });
-openWheelAppButton.addEventListener("click", () => showAppView(luckyWheelView, openWheelAppButton));
 openStockAppButton.addEventListener("click", () => {
   showAppView(stockSupervisorView, openStockAppButton);
   showStockFeature(incomingExpView, openIncomingExpButton);
@@ -10017,6 +9999,14 @@ function finishKlaKloukGameLoad() {
 
 klaKloukGameFrame.addEventListener("load", finishKlaKloukGameLoad);
 klaKloukGameFrame.addEventListener("error", finishKlaKloukGameLoad);
+luckySpinGameMenuItem.addEventListener("click", () => {
+  if (!luckySpinGameFrame.hasAttribute("src") || luckySpinGameFrame.getAttribute("src") === "about:blank") {
+    luckySpinGameFrame.src = luckySpinGameFrame.dataset.src;
+  }
+  selectTool(appsTab);
+  showAppView(luckySpinGameView, luckySpinGameMenuItem);
+  luckySpinGameFrame.focus();
+});
 klaKloukGameMenuItem.addEventListener("click", () => {
   if (!isKlaKloukGameLoaded() && klaKloukGameFrame.dataset.loading !== "true") {
     klaKloukFullscreenStatus.hidden = true;
@@ -10281,7 +10271,7 @@ companyCategoryOptions.forEach((option) => {
 companyConditionSearch.addEventListener("input", filterCompanyConditions);
 document.querySelectorAll("[data-app-back]").forEach((button) => {
   button.addEventListener("click", () => {
-    let selectedButton = openWheelAppButton;
+    let selectedButton = luckySpinGameMenuItem;
     if (button.closest("#stockSupervisorView")) selectedButton = openStockAppButton;
     if (button.closest("#expGuideView")) selectedButton = openExpGuideAppButton;
     if (button.closest("#inventoryReportsView")) selectedButton = inventoryReportsButton;
@@ -10298,6 +10288,7 @@ document.querySelectorAll("[data-app-back]").forEach((button) => {
     }
     if (button.closest("#klaKloukGameView")) selectedButton = klaKloukGameMenuItem;
     if (button.closest("#typingGameView")) selectedButton = typingGameMenuItem;
+    if (button.closest("#luckySpinGameView")) selectedButton = luckySpinGameMenuItem;
     showAppChoices();
     selectedButton.focus();
   });
@@ -10477,7 +10468,6 @@ window.setTimeout(() => {
 }, 250);
 
 renderExpGuideContent();
-initializeWheel();
 setLanguage("km");
 initializeHomeClock();
 initializeStockExpiryNoticeDays();

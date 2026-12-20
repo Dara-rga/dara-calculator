@@ -171,10 +171,6 @@
             <span class="tool-tab-chevron" aria-hidden="true">⌄</span>
           </button>
           <div class="sidebar-submenu" id="appsSubmenu" role="group" aria-labelledby="appsTab" hidden>
-            <button class="sidebar-submenu-item" type="button" data-app-target="openWheelApp">
-              <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
-              <span data-i18n="wheelTitle">កងបង្វិលសំណាង</span>
-            </button>
             <button class="sidebar-submenu-item" type="button" data-app-target="openStockApp">
               <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
               <span data-i18n="stockSupervisorTitle">លក្ខ័ណ ប្តូក្រុមហ៊ុន</span>
@@ -197,6 +193,10 @@
           <span class="tool-tab-chevron" aria-hidden="true">⌄</span>
         </button>
         <div class="sidebar-submenu" id="gamesSubmenu" role="group" aria-labelledby="gamesMenuButton" hidden>
+          <button class="sidebar-submenu-item" id="luckySpinGameMenuItem" type="button">
+            <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
+            <span data-i18n="wheelTitle">កងបង្វិលសំណាង</span>
+          </button>
           <button class="sidebar-submenu-item" id="klaKloukGameMenuItem" type="button">
             <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
             <span data-i18n="klaKloukTitle">ខ្លាឃ្លោកខ្មែរ</span>
@@ -672,14 +672,6 @@
       <h2 id="appsHeading" data-i18n="appsHeading" hidden>កម្មវិធីផ្សេងៗ</h2>
       <p class="section-description" id="appsDescription" data-i18n="appsDescription" hidden>ជ្រើសរើសកម្មវិធីដែលអ្នកចង់ប្រើ</p>
       <div class="app-picker" id="appPicker" role="group" data-i18n-aria-label="appsHeading">
-        <button class="app-choice" id="openWheelApp" type="button" aria-controls="luckyWheelView" aria-expanded="false">
-          <span class="app-choice-icon wheel-choice-icon" aria-hidden="true">↻</span>
-          <span class="app-choice-copy">
-            <strong data-i18n="wheelTitle">កងបង្វិលសំណាង</strong>
-            <small data-i18n="wheelDescription">បញ្ចូលឈ្មោះអ្នកចូលរួមរហូតដល់ 30 នាក់។ អ្នកឈ្នះនឹងត្រូវដកចេញពីកងបង្វិល។</small>
-          </span>
-          <span class="app-choice-arrow" aria-hidden="true">›</span>
-        </button>
         <button class="app-choice" id="openStockApp" type="button" aria-controls="stockSupervisorView" aria-expanded="false">
           <span class="app-choice-icon stock-choice-icon" aria-hidden="true">▦</span>
           <span class="app-choice-copy">
@@ -1224,43 +1216,17 @@
         </div>
       </div>
 
-      <div class="app-view" id="luckyWheelView" hidden>
+      <div class="app-view lucky-spin-game-view" id="luckySpinGameView" hidden>
         <button class="app-back-button" type="button" data-app-back data-i18n="backToApps">ត្រឡប់ទៅជម្រើសមុខងារ</button>
-        <section class="app-card lucky-wheel-card" aria-labelledby="wheelTitle">
-          <header class="app-card-header">
-            <div>
-              <span class="eyebrow" data-i18n="wheelEyebrow">ហ្គេមសំណាង</span>
-              <h3 id="wheelTitle" data-i18n="wheelTitle">កងបង្វិលសំណាង</h3>
-              <p data-i18n="wheelDescription">បញ្ចូលឈ្មោះអ្នកចូលរួមរហូតដល់ 30 នាក់។ អ្នកឈ្នះនឹងត្រូវដកចេញពីកងបង្វិល។</p>
-            </div>
-          </header>
-          <div class="wheel-layout">
-            <div class="wheel-setup">
-              <label class="field" for="wheelNames">
-                <span data-i18n="wheelNamesLabel">បញ្ជីឈ្មោះ (មួយឈ្មោះក្នុងមួយបន្ទាត់)</span>
-                <textarea id="wheelNames" rows="8" maxlength="2500" spellcheck="false" aria-describedby="wheelNamesHelp"></textarea>
-              </label>
-              <p class="wheel-help" id="wheelNamesHelp" data-i18n="wheelNamesHelp">អាចបញ្ចូលបានរហូតដល់ 30 ឈ្មោះ។ ឈ្មោះដែលឈ្នះរួច មិនអាចបញ្ចូលវិញបានទេ។</p>
-              <div class="wheel-actions">
-                <button class="primary-button" id="saveWheelNames" type="button" data-i18n="wheelSaveNames">រក្សាទុកបញ្ជីឈ្មោះ</button>
-                <button class="secondary-button" id="resetWheel" type="button" data-i18n="wheelReset">ចាប់ផ្ដើមជុំថ្មី</button>
-              </div>
-              <p class="wheel-status" id="wheelStatus" aria-live="polite" aria-atomic="true"></p>
-            </div>
-            <div class="wheel-game">
-              <div class="wheel-frame">
-                <span class="wheel-pointer" aria-hidden="true">▼</span>
-                <canvas id="wheelCanvas" width="500" height="500" role="img"></canvas>
-              </div>
-              <button class="primary-button spin-button" id="spinWheel" type="button" data-i18n="wheelSpin" disabled>បង្វិលឥឡូវនេះ</button>
-              <p class="wheel-remaining" id="wheelRemaining" aria-live="polite"></p>
-            </div>
-          </div>
-          <section class="winner-history" aria-labelledby="wheelWinnersHeading">
-            <h4 id="wheelWinnersHeading" data-i18n="wheelWinnersHeading">ឈ្មោះអ្នកឈ្នះ</h4>
-            <ol id="wheelWinners"></ol>
-          </section>
-        </section>
+        <div class="lucky-spin-frame-shell">
+          <iframe
+            id="luckySpinGameFrame"
+            title="កងបង្វិលសំណាង"
+            data-src="games/lucky-spin-wheel/lucky_spin_wheel.html?v=lucky-spin-v1"
+            allow="autoplay"
+            allowfullscreen
+          ></iframe>
+        </div>
       </div>
 
 
@@ -2131,7 +2097,7 @@
   <script src="baby-artwork-export.js?v=baby-artwork-export-v6" defer></script>
   <script src="baby-artwork-templates.js?v=baby-artwork-text-toolbar-v1" defer></script>
   <script src="baby-artwork-canvas.js?v=baby-artwork-canvas-v6" defer></script>
-  <script src="script.js?v=home-clock-title-v1" defer></script>
+  <script src="script.js?v=lucky-spin-game-v1" defer></script>
   <script src="baby-artwork-studio.js?v=baby-artwork-groups-v1" defer></script>
 </body>
 </html>
