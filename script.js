@@ -134,6 +134,7 @@ const appPicker = document.getElementById("appPicker");
 const openStockAppButton = document.getElementById("openStockApp");
 const openExpGuideAppButton = document.getElementById("openExpGuideApp");
 const openInventoryCatalogAppButton = document.getElementById("openInventoryCatalogApp");
+const openGiftSetSlowMoveAppButton = document.getElementById("openGiftSetSlowMoveApp");
 const openBabyArtworkStudioButton = document.getElementById("openBabyArtworkStudio");
 const stockSupervisorView = document.getElementById("stockSupervisorView");
 const expGuideView = document.getElementById("expGuideView");
@@ -168,6 +169,7 @@ const stockFeaturePicker = document.getElementById("stockFeaturePicker");
 const openIncomingExpButton = document.getElementById("openIncomingExp");
 const incomingExpView = document.getElementById("incomingExpView");
 const inventoryReportsView = document.getElementById("inventoryReportsView");
+const giftSetSlowMoveView = document.getElementById("giftSetSlowMoveView");
 const inventoryCatalogView = document.getElementById("inventoryCatalogView");
 const babyArtworkStudioView = document.getElementById("babyArtworkStudioView");
 const stockAlertsView = document.getElementById("stockAlertsView");
@@ -233,6 +235,13 @@ const inventorySolution = document.getElementById("inventorySolution");
 const inventoryStatus = document.getElementById("inventoryStatus");
 const inventoryReportsRows = document.getElementById("inventoryReportsRows");
 const inventorySearch = document.getElementById("inventorySearch");
+const giftSetSlowMoveForm = document.getElementById("giftSetSlowMoveForm");
+const giftSetReportDate = document.getElementById("giftSetReportDate");
+const giftSetReportBranch = document.getElementById("giftSetReportBranch");
+const giftSetReportPreparedBy = document.getElementById("giftSetReportPreparedBy");
+const giftSetReportNote = document.getElementById("giftSetReportNote");
+const giftSetSlowMoveRows = document.getElementById("giftSetSlowMoveRows");
+const giftSetSlowMoveStatus = document.getElementById("giftSetSlowMoveStatus");
 const stockAlertsStatus = document.getElementById("stockAlertsStatus");
 const stockAlertSummary = document.getElementById("stockAlertSummary");
 const stockAlertList = document.getElementById("stockAlertList");
@@ -1935,6 +1944,22 @@ const translations = {
     inventoryDescription: "ស្កេន Barcode ដើម្បីបំពេញព័ត៌មានផលិតផល រួចរក្សាទុកមតិត្រឡប់ក្នុងបញ្ជីរួម។",
     inventoryCatalogTitle: "ស្វែងរកកូតឥវ៉ាន់",
     inventoryCatalogDescription: "ស្វែងរកកូតក្នុង Catalog និងមើល Description, Category និង Brand។",
+    giftSetSlowMoveMenuTitle: "Gift Set for Product Slow Move -AP",
+    giftSetSlowMoveSubmenuTitle: "របាយការណ៍ Gift Set",
+    giftSetSlowMoveEyebrow: "របាយការណ៍លក់ AP",
+    giftSetSlowMoveTitle: "Gift Set for Product Slow Move -AP",
+    giftSetSlowMoveDescription: "បង្កើតរបាយការណ៍ Gift Set សម្រាប់ផលិតផល Slow Move និង Export ជា PDF។",
+    giftSetReportDate: "កាលបរិច្ឆេទ",
+    giftSetReportBranch: "សាខា / តំបន់",
+    giftSetReportPreparedBy: "អ្នករៀបចំរបាយការណ៍",
+    giftSetReportNote: "កំណត់ចំណាំ",
+    giftSetItemsTitle: "ផលិតផល Gift Set / Slow Move",
+    giftSetAddItem: "បន្ថែមផលិតផល",
+    giftSetSlowMoveReason: "មូលហេតុ Slow Move",
+    giftSetAction: "សកម្មភាព/ដំណោះស្រាយ",
+    giftSetExportPdf: "Export PDF",
+    giftSetClear: "សម្អាត",
+    giftSetPdfHint: "ជ្រើស Save as PDF ក្នុងផ្ទាំងបោះពុម្ព។",
     inventoryCatalogSearchLabel: "ស្វែងរកកូត, Description, Category ឬ Brand",
     inventoryCatalogSearchPlaceholder: "បញ្ចូលកូត ឬឈ្មោះផលិតផល",
     inventoryCatalogCode: "កូត / Barcode",
@@ -2652,6 +2677,22 @@ const translations = {
     inventoryDescription: "Scan a barcode to fill in product details, then save feedback to the shared list.",
     inventoryCatalogTitle: "Search Product Codes",
     inventoryCatalogDescription: "Browse and search every catalog code with its description, category, and brand.",
+    giftSetSlowMoveMenuTitle: "Gift Set for Product Slow Move -AP",
+    giftSetSlowMoveSubmenuTitle: "Gift Set Report",
+    giftSetSlowMoveEyebrow: "AP Sales Report",
+    giftSetSlowMoveTitle: "Gift Set for Product Slow Move -AP",
+    giftSetSlowMoveDescription: "Create a Gift Set report for slow-moving products and export it as PDF.",
+    giftSetReportDate: "Report date",
+    giftSetReportBranch: "Branch / Area",
+    giftSetReportPreparedBy: "Prepared by",
+    giftSetReportNote: "Notes",
+    giftSetItemsTitle: "Gift Set / Slow-Move Products",
+    giftSetAddItem: "Add product",
+    giftSetSlowMoveReason: "Slow-Move Reason",
+    giftSetAction: "Action / Solution",
+    giftSetExportPdf: "Export PDF",
+    giftSetClear: "Clear",
+    giftSetPdfHint: "Choose Save as PDF in the print dialog.",
     inventoryCatalogSearchLabel: "Search code, description, category, or brand",
     inventoryCatalogSearchPlaceholder: "Enter a code or product name",
     inventoryCatalogCode: "Code / Barcode",
@@ -3369,6 +3410,22 @@ const translations = {
     inventoryDescription: "扫描条码以填写商品信息，然后将反馈保存到共享列表。",
     inventoryCatalogTitle: "搜索商品代码",
     inventoryCatalogDescription: "浏览和搜索 Catalog 中的所有代码及其描述、类别和品牌。",
+    giftSetSlowMoveMenuTitle: "Gift Set for Product Slow Move -AP",
+    giftSetSlowMoveSubmenuTitle: "Gift Set 报表",
+    giftSetSlowMoveEyebrow: "AP 销售报表",
+    giftSetSlowMoveTitle: "Gift Set for Product Slow Move -AP",
+    giftSetSlowMoveDescription: "创建 Gift Set 滞销产品报表，并导出为 PDF。",
+    giftSetReportDate: "报表日期",
+    giftSetReportBranch: "分店 / 区域",
+    giftSetReportPreparedBy: "制表人",
+    giftSetReportNote: "备注",
+    giftSetItemsTitle: "Gift Set / 滞销产品",
+    giftSetAddItem: "添加产品",
+    giftSetSlowMoveReason: "滞销原因",
+    giftSetAction: "行动 / 解决方案",
+    giftSetExportPdf: "导出 PDF",
+    giftSetClear: "清除",
+    giftSetPdfHint: "请在打印窗口中选择“另存为 PDF”。",
     inventoryCatalogSearchLabel: "搜索代码、描述、类别或品牌",
     inventoryCatalogSearchPlaceholder: "输入代码或商品名称",
     inventoryCatalogCode: "代码 / 条码",
@@ -4883,6 +4940,9 @@ function navigateMobileSection(section) {
   } else if (section === "exp-guide") {
     selectTool(appsTab);
     openExpGuideAppButton.click();
+  } else if (section === "gift-set-slow-move") {
+    selectTool(appsTab);
+    openGiftSetSlowMoveAppButton.click();
   } else if (section === "about") {
     document.getElementById("aboutButton").click();
   } else if (section === "feedback") {
@@ -5520,6 +5580,7 @@ function showAppChoices() {
   stockSupervisorView.hidden = true;
   expGuideView.hidden = true;
   inventoryReportsView.hidden = true;
+  giftSetSlowMoveView.hidden = true;
   inventoryCatalogView.hidden = true;
   babyArtworkStudioView.hidden = true;
   stockAlertsView.hidden = true;
@@ -5531,6 +5592,7 @@ function showAppChoices() {
   openStockAppButton.setAttribute("aria-expanded", "false");
   openExpGuideAppButton.setAttribute("aria-expanded", "false");
   openInventoryCatalogAppButton.setAttribute("aria-expanded", "false");
+  openGiftSetSlowMoveAppButton.setAttribute("aria-expanded", "false");
   openBabyArtworkStudioButton.setAttribute("aria-expanded", "false");
   inventoryReportsButton.setAttribute("aria-expanded", "false");
   setMobileNavigation(null);
@@ -5560,6 +5622,7 @@ function showAppView(view, selectedButton) {
   stockSupervisorView.hidden = view !== stockSupervisorView;
   expGuideView.hidden = view !== expGuideView;
   inventoryReportsView.hidden = view !== inventoryReportsView;
+  giftSetSlowMoveView.hidden = view !== giftSetSlowMoveView;
   inventoryCatalogView.hidden = view !== inventoryCatalogView;
   babyArtworkStudioView.hidden = view !== babyArtworkStudioView;
   stockAlertsView.hidden = view !== stockAlertsView;
@@ -5578,6 +5641,7 @@ function showAppView(view, selectedButton) {
   openStockAppButton.setAttribute("aria-expanded", String(selectedButton === openStockAppButton));
   openExpGuideAppButton.setAttribute("aria-expanded", String(selectedButton === openExpGuideAppButton));
   openInventoryCatalogAppButton.setAttribute("aria-expanded", String(selectedButton === openInventoryCatalogAppButton));
+  openGiftSetSlowMoveAppButton.setAttribute("aria-expanded", String(selectedButton === openGiftSetSlowMoveAppButton));
   openBabyArtworkStudioButton.setAttribute("aria-expanded", String(selectedButton === openBabyArtworkStudioButton));
   sidebarAppItems.forEach((item) => {
     const selected = item.dataset.appTarget === selectedButton.id;
@@ -5941,6 +6005,12 @@ function openInventoryReports(selectedButton) {
   inventoryReportsView.querySelector("h3").focus();
   inventoryBarcode.focus();
   loadInventoryReports();
+}
+
+function openGiftSetSlowMove(selectedButton) {
+  selectTool(appsTab);
+  showAppView(giftSetSlowMoveView, selectedButton);
+  giftSetSlowMoveView.querySelector("iframe").focus();
 }
 
 function openInventoryCatalog(selectedButton) {
@@ -9330,6 +9400,75 @@ async function startInventoryBarcodeScanner() {
   }
 }
 
+const giftSetSlowMoveDraftKey = "gift-set-slow-move-report-draft-v1";
+
+function addGiftSetReportRow(values = {}) {
+  const row = document.createElement("tr");
+  row.innerHTML = `
+    <td class="gift-set-row-number"></td>
+    <td><input class="gift-set-cell-input" name="barcode" type="text" maxlength="50" value="${escapeGiftSetValue(values.barcode)}"></td>
+    <td><input class="gift-set-cell-input" name="description" type="text" maxlength="250" value="${escapeGiftSetValue(values.description)}"></td>
+    <td><input class="gift-set-cell-input" name="category" type="text" maxlength="120" value="${escapeGiftSetValue(values.category)}"></td>
+    <td><input class="gift-set-cell-input" name="brand" type="text" maxlength="120" value="${escapeGiftSetValue(values.brand)}"></td>
+    <td><input class="gift-set-cell-input" name="quantity" type="number" min="0" step="any" value="${escapeGiftSetValue(values.quantity)}"></td>
+    <td><textarea class="gift-set-cell-input" name="reason" rows="2" maxlength="500">${escapeGiftSetValue(values.reason)}</textarea></td>
+    <td><textarea class="gift-set-cell-input" name="action" rows="2" maxlength="500">${escapeGiftSetValue(values.action)}</textarea></td>
+    <td><button class="company-condition-action company-condition-delete gift-set-remove-row" type="button" aria-label="Remove">×</button></td>`;
+  giftSetSlowMoveRows.appendChild(row);
+  updateGiftSetReportRowNumbers();
+  saveGiftSetSlowMoveDraft();
+}
+
+function escapeGiftSetValue(value) {
+  return String(value ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+}
+
+function updateGiftSetReportRowNumbers() {
+  Array.from(giftSetSlowMoveRows.children).forEach((row, index) => {
+    row.querySelector(".gift-set-row-number").textContent = String(index + 1);
+  });
+}
+
+function saveGiftSetSlowMoveDraft() {
+  if (!giftSetSlowMoveForm) return;
+  const items = Array.from(giftSetSlowMoveRows.children).map((row) =>
+    Object.fromEntries(Array.from(row.querySelectorAll("[name]")).map((input) => [input.name, input.value]))
+  );
+  const draft = {
+    date: giftSetReportDate.value,
+    branch: giftSetReportBranch.value,
+    preparedBy: giftSetReportPreparedBy.value,
+    note: giftSetReportNote.value,
+    items
+  };
+  window.localStorage.setItem(giftSetSlowMoveDraftKey, JSON.stringify(draft));
+}
+
+function restoreGiftSetSlowMoveDraft() {
+  try {
+    const draft = JSON.parse(window.localStorage.getItem(giftSetSlowMoveDraftKey) || "null");
+    if (!draft) return;
+    giftSetReportDate.value = draft.date || "";
+    giftSetReportBranch.value = draft.branch || "";
+    giftSetReportPreparedBy.value = draft.preparedBy || "";
+    giftSetReportNote.value = draft.note || "";
+    if (Array.isArray(draft.items)) {
+      giftSetSlowMoveRows.replaceChildren();
+      draft.items.forEach((item) => addGiftSetReportRow(item));
+    }
+  } catch (error) {
+    console.warn("Could not restore Gift Set report draft.", error);
+  }
+}
+
+function exportGiftSetSlowMovePdf() {
+  if (!giftSetSlowMoveForm.reportValidity()) return;
+  if (!giftSetSlowMoveRows.children.length) addGiftSetReportRow();
+  saveGiftSetSlowMoveDraft();
+  giftSetSlowMoveStatus.textContent = translate("giftSetPdfHint");
+  window.requestAnimationFrame(() => window.print());
+}
+
 function exportInventoryReports() {
   if (!inventoryReports.length) {
     inventoryStatus.textContent = translate("inventoryNothingToExport");
@@ -9930,6 +10069,9 @@ expGuideEditorForm.addEventListener("submit", async (event) => {
 openInventoryCatalogAppButton.addEventListener("click", () => {
   openInventoryCatalog(inventoryCatalogMenuItem);
 });
+openGiftSetSlowMoveAppButton.addEventListener("click", () => {
+  openGiftSetSlowMove(openGiftSetSlowMoveAppButton);
+});
 openBabyArtworkStudioButton.addEventListener("click", () => {
   selectTool(appsTab);
   showAppView(babyArtworkStudioView, openBabyArtworkStudioButton);
@@ -10333,10 +10475,16 @@ companyCategoryOptions.forEach((option) => {
 companyConditionSearch.addEventListener("input", filterCompanyConditions);
 document.querySelectorAll("[data-app-back]").forEach((button) => {
   button.addEventListener("click", () => {
+    if (window.matchMedia("(max-width: 760px)").matches) {
+      showLandingPanel();
+      document.querySelector(".mobile-home-dashboard")?.scrollIntoView({ block: "start" });
+      return;
+    }
     let selectedButton = luckySpinGameMenuItem;
     if (button.closest("#stockSupervisorView")) selectedButton = openStockAppButton;
     if (button.closest("#expGuideView")) selectedButton = openExpGuideAppButton;
     if (button.closest("#inventoryReportsView")) selectedButton = inventoryReportsButton;
+    if (button.closest("#giftSetSlowMoveView")) selectedButton = openGiftSetSlowMoveAppButton;
     if (button.closest("#stockAlertsView")) selectedButton = inventoryReportsButton;
     if (button.closest("#babyArtworkStudioView")) {
       selectedButton = window.matchMedia("(min-width: 761px)").matches

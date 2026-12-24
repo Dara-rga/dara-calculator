@@ -836,16 +836,6 @@ button { -webkit-tap-highlight-color: transparent; }
 
 .about-dialog::backdrop { background: rgba(16, 35, 63, 0.42); backdrop-filter: blur(5px); }
 
-.about-profile-image {
-  display: block;
-  width: 100%;
-  max-height: 260px;
-  object-fit: cover;
-  object-position: center;
-  border-bottom: 1px solid var(--line);
-  background: var(--navy-strong);
-}
-
 .about-header {
   display: flex;
   align-items: center;
@@ -1686,6 +1676,7 @@ body {
 .stock-choice-icon { color: #188038; background: #e6f4ea; }
 .exp-guide-choice-icon { color: #0b57d0; background: #e8f0fe; font-size: 0.9rem; }
 .inventory-catalog-choice-icon { color: #0b57d0; background: #e8f0fe; }
+.gift-set-slow-move-choice-icon { color: #9a6700; background: #fff8c5; font-size: 0.82rem; }
 .app-choice-copy { display: grid; flex: 1 1 auto; min-width: 0; gap: 7px; }
 .app-choice-copy strong { color: var(--navy); font-size: 1rem; line-height: 1.5; }
 .app-choice-copy small { color: var(--muted); font-size: 0.82rem; font-weight: 400; line-height: 1.6; }
@@ -1720,6 +1711,7 @@ body {
 :root[data-theme="dark"] .stock-choice-icon { color: #81c995; background: #203b2b; }
 :root[data-theme="dark"] .exp-guide-choice-icon { color: #a8c7fa; background: #263b57; }
 :root[data-theme="dark"] .inventory-catalog-choice-icon { color: #a8c7fa; background: #263b57; }
+:root[data-theme="dark"] .gift-set-slow-move-choice-icon { color: #f9e2af; background: #4d3b1f; }
 :root[data-theme="dark"] .app-back-button:hover { background: #263b57; }
 
 .exp-guide-content {
@@ -3816,6 +3808,92 @@ body {
 }
 
 .inventory-barcode-field,
+.gift-set-report-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.gift-set-report-items,
+.gift-set-report-actions {
+  grid-column: 1 / -1;
+}
+.gift-set-report-items-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.gift-set-report-items-header h4 { margin: 0; }
+.gift-set-report-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.gift-set-report-table {
+  width: 100%;
+  min-width: 980px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.gift-set-report-table th,
+.gift-set-report-table td {
+  padding: 8px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.gift-set-report-table th { background: rgba(15, 135, 144, 0.08); }
+.gift-set-report-table th:last-child,
+.gift-set-report-table td:last-child { width: 44px; border-right: 0; text-align: center; }
+.gift-set-cell-input {
+  width: 100%;
+  min-height: 38px;
+  box-sizing: border-box;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  resize: vertical;
+  padding: 5px;
+}
+.gift-set-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+.gift-set-report-actions .inventory-status { flex: 1 1 240px; margin: 0; }
+.gift-set-report-frame {
+  width: 100%;
+  height: calc(100vh - 24px);
+  min-height: 720px;
+  border: 0;
+  display: block;
+  background: #f1f5f9;
+}
+
+@media (max-width: 760px) {
+  #giftSetSlowMoveView {
+    height: calc(100dvh - 84px);
+    min-height: 0;
+  }
+  .gift-set-report-frame {
+    height: calc(100dvh - 132px);
+    min-height: 0;
+  }
+  #giftSetSlowMoveView .app-back-button {
+    position: sticky;
+    top: 8px;
+    z-index: 30;
+  }
+  .mobile-home-icon-gift-set {
+    color: #9a6700;
+    background: rgba(255, 193, 7, 0.16);
+    font-size: 0.72rem;
+    font-weight: 750;
+  }
+}
+
 .inventory-form-actions {
   grid-column: 1 / -1;
 }
@@ -4013,6 +4091,7 @@ body {
 :root[data-theme="dark"] .inventory-table tbody tr:hover { background: rgba(70, 181, 179, 0.08); }
 
 @media (max-width: 600px) {
+  .gift-set-report-form { grid-template-columns: minmax(0, 1fr); }
   .inventory-form { grid-template-columns: minmax(0, 1fr); }
   .inventory-barcode-control { grid-template-columns: minmax(0, 1fr) auto; }
   #scanInventoryBarcode { grid-column: 1 / -1; }
@@ -6780,6 +6859,50 @@ body {
 :root[data-theme="dark"] dialog :is(input, select, textarea, button),
 :root[data-theme="dark"] :is(input, select, textarea) {
   scroll-margin-block: 16px;
+}
+
+@media print {
+  body * { visibility: hidden !important; }
+  #giftSetSlowMoveView,
+  #giftSetSlowMoveView * { visibility: visible !important; }
+  #giftSetSlowMoveView {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+  #giftSetSlowMoveView .app-back-button,
+  .gift-set-report-actions,
+  .gift-set-remove-row,
+  #addGiftSetItem,
+  #giftSetSlowMoveView .app-card-header p {
+    display: none !important;
+  }
+  .gift-set-report-card {
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+  .gift-set-report-form { display: block; }
+  .gift-set-report-form > .field {
+    display: inline-block;
+    width: 31%;
+    margin: 0 1% 12px 0;
+  }
+  .gift-set-report-items { margin-top: 10px; }
+  .gift-set-report-table-wrap { overflow: visible; border: 1px solid #777; }
+  .gift-set-report-table { min-width: 0; table-layout: fixed; }
+  .gift-set-report-table th,
+  .gift-set-report-table td {
+    border: 1px solid #777;
+    padding: 5px;
+    font-size: 8pt;
+  }
+  .gift-set-cell-input {
+    border: 0;
+    font-size: 8pt;
+  }
+  textarea.gift-set-cell-input { height: 34px; }
+  @page { size: landscape; margin: 10mm; }
 }
 
 :root[data-theme="dark"] .inventory-table-wrap,

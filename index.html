@@ -179,6 +179,10 @@
               <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
               <span data-i18n="expGuideTitle">របៀបយកថ្ងៃ EXP</span>
             </button>
+            <button class="sidebar-submenu-item" type="button" data-app-target="openGiftSetSlowMoveApp">
+              <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
+              <span data-i18n="giftSetSlowMoveSubmenuTitle">របាយការណ៍ Gift Set</span>
+            </button>
             <button class="sidebar-submenu-item" type="button" data-app-target="openBabyArtworkStudio">
               <span class="sidebar-submenu-bullet" aria-hidden="true">•</span>
               <span data-i18n="artworkStudioNav">ស្ទូឌីយោរចនា Artwork</span>
@@ -516,6 +520,10 @@
             <span class="mobile-home-action-icon mobile-home-icon-exp" aria-hidden="true">EXP</span>
             <span data-i18n="expGuideTitle">របៀបយកថ្ងៃ EXP</span>
           </button>
+          <button type="button" data-mobile-home-action="gift-set-slow-move">
+            <span class="mobile-home-action-icon mobile-home-icon-gift-set" aria-hidden="true">GS</span>
+            <span data-i18n="giftSetSlowMoveSubmenuTitle">របាយការណ៍ Gift Set</span>
+          </button>
           <button type="button" data-mobile-home-action="about">
             <span class="mobile-home-action-icon mobile-home-icon-about" aria-hidden="true">i</span>
             <span data-i18n="aboutEyebrow">អំពីខ្ញុំ</span>
@@ -541,6 +549,10 @@
           <button type="button" data-mobile-home-action="exp-guide">
             <span class="mobile-home-action-icon mobile-home-icon-exp" aria-hidden="true">EXP</span>
             <span data-i18n="expGuideTitle">របៀបយកថ្ងៃ EXP</span>
+          </button>
+          <button type="button" data-mobile-home-action="gift-set-slow-move">
+            <span class="mobile-home-action-icon mobile-home-icon-gift-set" aria-hidden="true">GS</span>
+            <span data-i18n="giftSetSlowMoveSubmenuTitle">របាយការណ៍ Gift Set</span>
           </button>
           <button type="button" data-mobile-home-action="about">
             <span class="mobile-home-action-icon mobile-home-icon-about" aria-hidden="true">i</span>
@@ -732,6 +744,14 @@
           <span class="app-choice-copy">
             <strong data-i18n="inventoryCatalogTitle">ស្វែងរកកូតឥវ៉ាន់</strong>
             <small data-i18n="inventoryCatalogDescription">ស្វែងរកកូតក្នុង Catalog និងមើល Category និង Brand។</small>
+          </span>
+          <span class="app-choice-arrow" aria-hidden="true">›</span>
+        </button>
+        <button class="app-choice" id="openGiftSetSlowMoveApp" type="button" aria-controls="giftSetSlowMoveView" aria-expanded="false">
+          <span class="app-choice-icon gift-set-slow-move-choice-icon" aria-hidden="true">GS</span>
+          <span class="app-choice-copy">
+            <strong data-i18n="giftSetSlowMoveSubmenuTitle">របាយការណ៍ Gift Set</strong>
+            <small data-i18n="giftSetSlowMoveDescription">បង្កើតរបាយការណ៍ Gift Set សម្រាប់ផលិតផល Slow Move និង Export ជា PDF។</small>
           </span>
           <span class="app-choice-arrow" aria-hidden="true">›</span>
         </button>
@@ -1383,6 +1403,19 @@
         </section>
       </div>
 
+      <div class="app-view" id="giftSetSlowMoveView" hidden>
+        <button class="app-back-button" type="button" data-app-back>
+          <span aria-hidden="true">←</span>
+          <span data-i18n="backToApps">ត្រឡប់ទៅជម្រើសមុខងារ</span>
+        </button>
+        <iframe
+          class="gift-set-report-frame"
+          title="Gift Set for Product Slow Move -AP"
+          src="gift-set-report.html"
+          loading="eager"
+        ></iframe>
+      </div>
+
       <div class="app-view" id="inventoryCatalogView" hidden>
         <button class="app-back-button" type="button" data-app-back>
           <span aria-hidden="true">←</span>
@@ -1906,7 +1939,6 @@
     </dialog>
 
   <dialog class="about-dialog" id="aboutDialog" aria-labelledby="aboutTitle">
-    <img class="about-profile-image" src="dragon-welcome.jpg" alt="រូបរបស់អង្គការធ្វើដោយ Dragon Calculator">
     <header class="about-header">
       <div>
         <span class="eyebrow" data-i18n="aboutEyebrow">អំពីខ្ញុំ</span>
