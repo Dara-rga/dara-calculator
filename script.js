@@ -5359,6 +5359,8 @@ function selectTool(selectedTab) {
     document.body.classList.remove("baby-studio-open");
     document.documentElement.classList.remove("baby-studio-open");
   }
+  document.body.classList.remove("gift-set-open");
+  document.documentElement.classList.remove("gift-set-open");
   setMobileNavigation(selectedTab === calculateTab ? "home" : null);
   homePanel.hidden = true;
   [
@@ -5573,6 +5575,8 @@ function animateEntrance(element) {
 function showAppChoices() {
   document.body.classList.remove("baby-studio-open");
   document.documentElement.classList.remove("baby-studio-open");
+  document.body.classList.remove("gift-set-open");
+  document.documentElement.classList.remove("gift-set-open");
   appsHeading.hidden = false;
   appsDescription.hidden = false;
   appPicker.hidden = false;
@@ -5613,9 +5617,12 @@ function showAppChoices() {
 
 function showAppView(view, selectedButton) {
   const isBabyArtworkStudio = view === babyArtworkStudioView;
+  const isGiftSetSlowMove = view === giftSetSlowMoveView;
   if (view !== typingGameView) unloadTypingGameFrame();
   document.body.classList.toggle("baby-studio-open", isBabyArtworkStudio);
   document.documentElement.classList.toggle("baby-studio-open", isBabyArtworkStudio);
+  document.body.classList.toggle("gift-set-open", isGiftSetSlowMove);
+  document.documentElement.classList.toggle("gift-set-open", isGiftSetSlowMove);
   appsHeading.hidden = true;
   appsDescription.hidden = true;
   appPicker.hidden = true;

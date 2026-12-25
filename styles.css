@@ -3874,17 +3874,36 @@ body {
 
 @media (max-width: 760px) {
   #giftSetSlowMoveView {
-    height: calc(100dvh - 84px);
+    height: 100dvh;
     min-height: 0;
   }
   .gift-set-report-frame {
-    height: calc(100dvh - 132px);
+    height: 100dvh;
     min-height: 0;
   }
   #giftSetSlowMoveView .app-back-button {
-    position: sticky;
-    top: 8px;
-    z-index: 30;
+    display: none !important;
+  }
+
+  .gift-set-open .brand,
+  .gift-set-open .site-footer,
+  .gift-set-open .mobile-app-nav {
+    display: none !important;
+  }
+  .gift-set-open .calculator {
+    padding: 0;
+  }
+  .gift-set-open #giftSetSlowMoveView {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    width: 100%;
+    height: 100dvh;
+    background: #f8fafc;
+  }
+  .gift-set-open #giftSetSlowMoveView .gift-set-report-frame {
+    width: 100%;
+    height: 100dvh;
   }
   .mobile-home-icon-gift-set {
     color: #9a6700;

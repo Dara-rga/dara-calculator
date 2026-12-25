@@ -1,874 +1,1312 @@
 <!DOCTYPE html>
 <html lang="km">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gift Set for Product Slow Move -AP</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Google Fonts: Noto Sans Khmer & Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- html2pdf.js for PDF Export -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Gift Set Report Builder | របាយការណ៍ Gift Set</title>
 
-    <style>
-        body {
-            font-family: 'Inter', 'Noto Sans Khmer', sans-serif;
-            background-color: #f1f5f9;
-            color: #0f172a;
-            -webkit-tap-highlight-color: transparent;
-        }
+  <!-- Google Fonts: Inter & Noto Sans Khmer -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-        /* Exact Google Sheet Table Styling */
-        .report-table {
-            width: 100%;
-            border-collapse: collapse;
-            background-color: #ffffff;
-            font-size: 12px;
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Khmer', 'sans-serif'],
+          }
         }
-        .report-table th,
-        .report-table td {
-            border: 1px solid #334155;
-            padding: 6px 8px;
-            vertical-align: middle;
-        }
-        .report-table thead th {
-            background-color: #1e293b;
-            color: #ffffff;
-            font-weight: 700;
-            text-align: center;
-            white-space: nowrap;
-        }
-        .report-table tbody td.num {
-            text-align: right;
-            font-variant-numeric: tabular-nums;
-        }
-        .report-table tbody td.center {
-            text-align: center;
-        }
-        .report-table tfoot td {
-            background-color: #e2e8f0;
-            font-weight: 700;
-            font-size: 13px;
-            color: #0f172a;
-        }
-        .set-photo-cell img {
-            width: 96px;
-            height: 96px;
-            object-fit: cover;
-            display: block;
-            margin: 0 auto;
-            border-radius: 4px;
-            border: 1px solid #cbd5e1;
-        }
+      }
+    }
+  </script>
 
-        /* Hide scrollbars cleanly */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+  <!-- SheetJS with Styling (xlsx-js-style) for Excel Import & Styled Export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 
-        /* Print Styles for A4 Landscape */
-        @media print {
-            @page {
-                size: A4 landscape;
-                margin: 8mm;
-            }
-            body {
-                background: #ffffff !important;
-                padding: 0 !important;
-                margin: 0 !important;
-            }
-            .no-print {
-                display: none !important;
-            }
-            #previewSection {
-                display: block !important;
-                padding: 0 !important;
-                margin: 0 !important;
-            }
-            #reportPaper {
-                box-shadow: none !important;
-                border: none !important;
-                padding: 0 !important;
-                width: 100% !important;
-                max-width: 100% !important;
-                overflow: visible !important;
-            }
-            .table-scroll-wrapper {
-                overflow: visible !important;
-            }
-            .report-table {
-                font-size: 11px;
-                width: 100% !important;
-            }
-            .report-table th,
-            .report-table td {
-                border: 1px solid #000000 !important;
-                padding: 5px 6px !important;
-            }
-            .report-table thead th {
-                background-color: #1e293b !important;
-                color: #ffffff !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-            .report-table tfoot td {
-                background-color: #e2e8f0 !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-            tr {
-                page-break-inside: avoid;
-            }
-        }
-    </style>
+  <!-- jsPDF + jspdf-autotable for crisp, vector A4 Landscape PDF Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Khmer', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Spreadsheet Table Preview */
+    .report-table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+    .report-table th, .report-table td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      vertical-align: middle;
+    }
+    .report-table thead th {
+      background: linear-gradient(135deg, #4338ca 0%, #6366f1 100%);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .set-group-alt td.merged-cell { background-color: #f8fafc; }
+    .set-group-normal td.merged-cell { background-color: #ffffff; }
+
+    /* Hide number input spinners */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] { -moz-appearance: textfield; }
+
+    /* Toast animation */
+    @keyframes slideInUp {
+      from { transform: translate(-50%, 20px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideInUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
 </head>
-<body class="pb-24">
+<body class="pb-20 md:pb-12">
 
-    <!-- Sticky Header & Tabs -->
-    <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
-        <div class="max-w-5xl mx-auto px-3 pt-3 pb-2">
-            <!-- Editable Report Title -->
-            <div class="flex items-center gap-2 mb-2.5">
-                <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-                    <i class="fa-solid fa-file-excel text-lg"></i>
+  <!-- Hidden file input for Excel Import -->
+  <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" class="hidden" />
+
+  <!-- Sticky Top Header & KPI Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+      <!-- Top Row: Brand + Editable Title + Desktop Actions -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-200 shrink-0">
+            <!-- Gift SVG -->
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="8" width="18" height="4" rx="1"/>
+              <path d="M12 8v13"/>
+              <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>
+              <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <input
+                type="text"
+                id="reportTitleInput"
+                value="Gift Set for Product Slow Move -AP"
+                class="w-full text-base sm:text-lg font-bold text-slate-900 bg-transparent border border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-white rounded-lg px-1.5 py-0.5 outline-none transition-all truncate"
+                title="ចុចដើម្បីកែចំណងជើង | Click to edit title"
+              />
+              <svg class="w-3.5 h-3.5 text-slate-400 shrink-0 hidden sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                <path d="m15 5 4 4"/>
+              </svg>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-500 px-1.5 flex items-center gap-1.5">
+              <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span>រក្សាទុកស្វ័យប្រវត្តិ • Auto-saved</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Desktop Action Toolbar -->
+        <div class="hidden md:flex items-center gap-2 shrink-0">
+          <button onclick="addNewGiftSet()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-200 transition-all active:scale-95">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            <span>បន្ថែម Set</span>
+          </button>
+          <button onclick="triggerImportExcel()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-medium shadow-sm transition-all active:scale-95">
+            <svg class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Import Excel</span>
+          </button>
+          <button onclick="exportToExcel()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm shadow-emerald-200 transition-all active:scale-95">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg>
+            <span>Export Excel</span>
+          </button>
+          <button onclick="exportToPDF()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm shadow-rose-200 transition-all active:scale-95">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+            <span>Export PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Bar -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 mt-3">
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-[11px] font-medium text-slate-500 truncate">សរុបឈុត (Total Sets)</p>
+            <p id="kpiTotalSets" class="text-base sm:text-lg font-extrabold text-slate-800">1</p>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-[11px] font-medium text-slate-500 truncate">លក់បាន (Sold QTY)</p>
+            <p id="kpiSoldQty" class="text-base sm:text-lg font-extrabold text-indigo-600">1</p>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-violet-100 text-violet-600 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </div>
+        </div>
+
+        <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-[11px] font-medium text-indigo-700 truncate">សរុបទឹកប្រាក់ (Grand Sale)</p>
+            <p id="kpiGrandSale" class="text-base sm:text-lg font-extrabold text-indigo-900">$21.40</p>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+        </div>
+
+        <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-[11px] font-medium text-emerald-700 truncate">ចំណេញសុទ្ធ (Net Profit)</p>
+            <p id="kpiNetProfit" class="text-base sm:text-lg font-extrabold text-emerald-700">$3.09</p>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4">
+    <!-- Controls Bar: View Switcher + Search + Filter + Reset -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+      <!-- View Switcher -->
+      <div class="inline-flex p-1 bg-slate-200/70 rounded-xl w-full sm:w-auto">
+        <button
+          id="btnCardView"
+          onclick="switchView('card')"
+          class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+          <span>ទម្រង់កាត (Card)</span>
+        </button>
+        <button
+          id="btnTableView"
+          onclick="switchView('table')"
+          class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>
+          <span>ទម្រង់តារាង (Table)</span>
+        </button>
+      </div>
+
+      <!-- Search & Filter -->
+      <div class="flex items-center gap-2 flex-1 sm:max-w-lg">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input
+            type="text"
+            id="searchInput"
+            oninput="render()"
+            placeholder="ស្វែងរក Barcode..."
+            class="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all"
+          />
+        </div>
+        <select
+          id="filterSelect"
+          onchange="render()"
+          class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:border-indigo-500"
+        >
+          <option value="all">ទាំងអស់ (All)</option>
+          <option value="sold">បានលក់ (Sold)</option>
+          <option value="unsold">មិនទាន់លក់ (Unsold)</option>
+        </select>
+        <button
+          onclick="confirmResetModal()"
+          title="កំណត់ទិន្នន័យដើមឡើងវិញ | Reset Sample Data"
+          class="p-2 bg-white border border-slate-200 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 text-slate-500 rounded-xl transition-all shrink-0"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Container for Card View -->
+    <div id="cardViewContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+
+    <!-- Container for Table View -->
+    <div id="tableViewContainer" class="hidden">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700">
+            <svg class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>មើលតារាងជាមុន (Google Sheet Preview)</span>
+          </div>
+          <span class="text-[11px] text-slate-500 sm:hidden">← អូសឆ្វេង/ស្តាំ →</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="report-table text-xs sm:text-sm">
+            <thead>
+              <tr>
+                <th class="w-10 text-center">#</th>
+                <th class="w-20 text-center">Photo</th>
+                <th class="text-left">Barcode</th>
+                <th class="text-right">Cost</th>
+                <th class="text-right">Price</th>
+                <th class="text-right">Other Mat.</th>
+                <th class="text-right">Total Cost</th>
+                <th class="text-right">Total Price</th>
+                <th class="text-right">Net Profit</th>
+                <th class="text-center">Sale QTY</th>
+                <th class="text-right">Total Sale</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+            <tfoot id="tableFooter"></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-14 bg-white rounded-2xl border border-dashed border-slate-300">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/><circle cx="18.5" cy="15.5" r="2.5"/><path d="M20.27 17.27 22 19"/></svg>
+      </div>
+      <h3 class="text-base font-bold text-slate-800">មិនមានទិន្នន័យត្រូវគ្នាទេ</h3>
+      <p class="text-sm text-slate-500 mt-1">សូមសាកល្បងស្វែងរកពាក្យផ្សេង ឬបន្ថែម Gift Set ថ្មី</p>
+      <button onclick="addNewGiftSet()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        <span>បន្ថែម Gift Set ថ្មី</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- Mobile Bottom Floating Action Bar -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-2 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+    <div class="grid grid-cols-4 gap-1.5">
+      <button onclick="addNewGiftSet()" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-indigo-600 text-white active:scale-95 transition-transform">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+        <span class="text-[10px] font-semibold mt-0.5">+ បន្ថែម</span>
+      </button>
+      <button onclick="triggerImportExcel()" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-100 text-slate-700 active:scale-95 transition-transform">
+        <svg class="w-5 h-5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span class="text-[10px] font-semibold mt-0.5">Import</span>
+      </button>
+      <button onclick="exportToExcel()" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-emerald-600 text-white active:scale-95 transition-transform">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg>
+        <span class="text-[10px] font-semibold mt-0.5">Excel</span>
+      </button>
+      <button onclick="exportToPDF()" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-rose-600 text-white active:scale-95 transition-transform">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+        <span class="text-[10px] font-semibold mt-0.5">PDF</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-100">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900">បញ្ជាក់ (Confirm)</h3>
+      </div>
+      <p id="confirmModalMessage" class="text-sm text-slate-600 mb-5"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition-colors">
+          បោះបង់ (Cancel)
+        </button>
+        <button id="confirmModalBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition-colors">
+          យល់ព្រម (Confirm)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // INLINE SVG ICONS (No external dependencies that could fail)
+    // =========================================================================
+    const SVG = {
+      camera: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>`,
+      copy: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
+      trash: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`,
+      plus: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>`,
+      minus: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>`,
+      x: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
+      chevronDown: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`,
+      chevronUp: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>`,
+      check: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+      alert: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+      info: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`
+    };
+
+    // =========================================================================
+    // DEFAULT DATA (Exactly 1 Example Gift Set)
+    // =========================================================================
+    const DEFAULT_TITLE = "Gift Set for Product Slow Move -AP";
+    const STORAGE_KEY = "giftset_report_v3";
+
+    const DEFAULT_SETS = [
+      {
+        id: 'set-1',
+        photo: '',
+        otherMaterial: 2.10,
+        saleQty: 1,
+        expanded: true,
+        items: [
+          { barcode: '10120018', cost: 8.40, price: 10.50 },
+          { barcode: '26003264', cost: 2.63, price: 3.50 },
+          { barcode: '10240080', cost: 1.33, price: 1.90 },
+          { barcode: '6976485670387', cost: 3.85, price: 5.50 }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    let state = {
+      title: DEFAULT_TITLE,
+      sets: JSON.parse(JSON.stringify(DEFAULT_SETS)),
+      view: 'card'
+    };
+
+    function generateId() {
+      return 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.sets) && parsed.sets.length > 0) {
+            state.title = parsed.title || DEFAULT_TITLE;
+            state.sets = parsed.sets;
+            return;
+          }
+        }
+      } catch (e) {
+        // Ignore storage errors in sandboxed iframes / WebViews
+      }
+      state.title = DEFAULT_TITLE;
+      state.sets = JSON.parse(JSON.stringify(DEFAULT_SETS));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          title: state.title,
+          sets: state.sets
+        }));
+      } catch (e) {
+        // Ignore quota / security errors
+      }
+    }
+
+    // =========================================================================
+    // CALCULATIONS
+    // =========================================================================
+    function calcSetMetrics(giftSet) {
+      const items = Array.isArray(giftSet.items) ? giftSet.items : [];
+      const totalCost = items.reduce((sum, item) => sum + (parseFloat(item.cost) || 0), 0);
+      const totalPrice = items.reduce((sum, item) => sum + (parseFloat(item.price) || 0), 0);
+      const otherMat = parseFloat(giftSet.otherMaterial) || 0;
+      const saleQty = parseInt(giftSet.saleQty) || 0;
+      const netProfit = totalPrice - totalCost - otherMat;
+      const totalSale = totalPrice * saleQty;
+      return { totalCost, totalPrice, otherMat, saleQty, netProfit, totalSale };
+    }
+
+    function fmtMoney(val) {
+      const num = parseFloat(val) || 0;
+      return '$' + num.toFixed(2);
+    }
+
+    // =========================================================================
+    // TOAST & CONFIRM MODAL
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const colors = {
+        success: 'bg-slate-900 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-300',
+        info: 'bg-indigo-600 text-white border-indigo-300'
+      };
+      const icon = type === 'error' ? SVG.alert : (type === 'info' ? SVG.info : SVG.check);
+      const el = document.createElement('div');
+      el.className = `toast-enter flex items-center gap-2 px-4 py-2.5 rounded-full shadow-lg border-l-4 text-xs sm:text-sm font-medium whitespace-nowrap ${colors[type] || colors.success}`;
+      el.innerHTML = `${icon}<span>${escapeHtml(message)}</span>`;
+      container.innerHTML = '';
+      container.appendChild(el);
+      setTimeout(() => {
+        if (container.contains(el)) {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 250);
+        }
+      }, 2800);
+    }
+
+    let pendingConfirmAction = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      pendingConfirmAction = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      pendingConfirmAction = null;
+    }
+
+    document.getElementById('confirmModalBtn').addEventListener('click', () => {
+      if (pendingConfirmAction) pendingConfirmAction();
+      closeConfirmModal();
+    });
+
+    function confirmResetModal() {
+      openConfirmModal(
+        'កំណត់ទិន្នន័យដើមឡើងវិញ',
+        'តើអ្នកពិតជាចង់កំណត់ទិន្នន័យត្រឡប់ទៅគំរូដើម (1 Set) វិញមែនទេ?',
+        () => {
+          state.title = DEFAULT_TITLE;
+          state.sets = JSON.parse(JSON.stringify(DEFAULT_SETS));
+          document.getElementById('reportTitleInput').value = state.title;
+          saveState();
+          render();
+          showToast('បានកំណត់ទិន្នន័យដើមឡើងវិញរួចរាល់!');
+        }
+      );
+    }
+
+    // =========================================================================
+    // VIEW SWITCHER & FILTERING
+    // =========================================================================
+    function switchView(viewMode) {
+      state.view = viewMode;
+      const btnCard = document.getElementById('btnCardView');
+      const btnTable = document.getElementById('btnTableView');
+      const cardContainer = document.getElementById('cardViewContainer');
+      const tableContainer = document.getElementById('tableViewContainer');
+
+      if (viewMode === 'card') {
+        btnCard.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm';
+        btnTable.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+        cardContainer.classList.remove('hidden');
+        tableContainer.classList.add('hidden');
+      } else {
+        btnTable.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm';
+        btnCard.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+        tableContainer.classList.remove('hidden');
+        cardContainer.classList.add('hidden');
+      }
+      render();
+    }
+
+    function getFilteredSets() {
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const filter = document.getElementById('filterSelect')?.value || 'all';
+      return state.sets
+        .map((s, originalIndex) => ({ set: s, originalIndex }))
+        .filter(({ set, originalIndex }) => {
+          const m = calcSetMetrics(set);
+          if (filter === 'sold' && m.saleQty <= 0) return false;
+          if (filter === 'unsold' && m.saleQty > 0) return false;
+          if (q) {
+            const matchNum = (`set ${originalIndex + 1}`).includes(q) || (`#${originalIndex + 1}`).includes(q);
+            const matchBarcode = set.items.some(it => String(it.barcode || '').toLowerCase().includes(q));
+            return matchNum || matchBarcode;
+          }
+          return true;
+        });
+    }
+
+    // =========================================================================
+    // RENDER KPI, CARD VIEW & TABLE VIEW
+    // =========================================================================
+    function updateKPIs() {
+      let soldQty = 0;
+      let grandSale = 0;
+      let netProfit = 0;
+      state.sets.forEach(s => {
+        const m = calcSetMetrics(s);
+        soldQty += m.saleQty;
+        grandSale += m.totalSale;
+        netProfit += m.netProfit;
+      });
+      document.getElementById('kpiTotalSets').textContent = String(state.sets.length);
+      document.getElementById('kpiSoldQty').textContent = String(soldQty);
+      document.getElementById('kpiGrandSale').textContent = fmtMoney(grandSale);
+      document.getElementById('kpiNetProfit').textContent = fmtMoney(netProfit);
+    }
+
+    function render() {
+      updateKPIs();
+      const filtered = getFilteredSets();
+      const emptyEl = document.getElementById('emptyState');
+      const cardContainer = document.getElementById('cardViewContainer');
+      const tableContainer = document.getElementById('tableViewContainer');
+
+      if (filtered.length === 0) {
+        emptyEl.classList.remove('hidden');
+        cardContainer.classList.add('hidden');
+        tableContainer.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      if (state.view === 'card') {
+        cardContainer.classList.remove('hidden');
+        tableContainer.classList.add('hidden');
+        renderCardView(filtered);
+      } else {
+        tableContainer.classList.remove('hidden');
+        cardContainer.classList.add('hidden');
+        renderTableView(filtered);
+      }
+    }
+
+    function renderCardView(filtered) {
+      const container = document.getElementById('cardViewContainer');
+      container.innerHTML = filtered.map(({ set, originalIndex }) => {
+        const m = calcSetMetrics(set);
+        const setNum = originalIndex + 1;
+        const isExpanded = set.expanded !== false;
+
+        const photoHtml = set.photo
+          ? `<img src="${set.photo}" alt="Set ${setNum}" class="w-full h-full object-cover rounded-xl" />`
+          : `<div class="flex flex-col items-center justify-center text-slate-400">
+               ${SVG.camera}
+               <span class="text-[9px] font-semibold mt-0.5">រូបភាព</span>
+             </div>`;
+
+        const itemsRowsHtml = set.items.map((item, iIdx) => `
+          <div class="grid grid-cols-12 gap-1.5 items-center py-1.5 border-b border-slate-100 last:border-b-0">
+            <div class="col-span-5">
+              <input
+                type="text"
+                value="${escapeHtml(item.barcode)}"
+                onchange="updateItem('${set.id}', ${iIdx}, 'barcode', this.value)"
+                placeholder="Barcode"
+                class="w-full px-2 py-1.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500 focus:bg-white"
+              />
+            </div>
+            <div class="col-span-3">
+              <div class="relative">
+                <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">$</span>
+                <input
+                  type="number"
+                  step="0.01"
+                  value="${item.cost}"
+                  oninput="updateItemLive('${set.id}', ${iIdx}, 'cost', this.value)"
+                  onchange="render()"
+                  class="w-full pl-4 pr-1.5 py-1.5 text-xs text-right bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500 focus:bg-white"
+                />
+              </div>
+            </div>
+            <div class="col-span-3">
+              <div class="relative">
+                <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-indigo-400">$</span>
+                <input
+                  type="number"
+                  step="0.01"
+                  value="${item.price}"
+                  oninput="updateItemLive('${set.id}', ${iIdx}, 'price', this.value)"
+                  onchange="render()"
+                  class="w-full pl-4 pr-1.5 py-1.5 text-xs text-right font-semibold text-indigo-700 bg-indigo-50/50 border border-indigo-200 rounded-lg focus:outline-none focus:border-indigo-500 focus:bg-white"
+                />
+              </div>
+            </div>
+            <div class="col-span-1 flex justify-end">
+              <button
+                onclick="removeItem('${set.id}', ${iIdx})"
+                class="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                title="Remove item"
+              >
+                ${SVG.x}
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+            <!-- Card Header -->
+            <div class="p-3.5 border-b border-slate-100 flex items-center gap-3">
+              <!-- Photo Upload Box -->
+              <label class="relative w-16 h-16 rounded-xl border-2 border-dashed ${set.photo ? 'border-indigo-300' : 'border-slate-300 hover:border-indigo-400'} bg-slate-50 flex items-center justify-center cursor-pointer overflow-hidden shrink-0 transition-colors">
+                ${photoHtml}
+                <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, '${set.id}')" />
+              </label>
+
+              <!-- Set Info & Quick Actions -->
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-bold">Set #${setNum}</span>
+                    <span class="text-[11px] font-medium text-slate-500">${set.items.length} items</span>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button onclick="duplicateSet('${set.id}')" title="Duplicate Set" class="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">${SVG.copy}</button>
+                    <button onclick="confirmDeleteSet('${set.id}', ${setNum})" title="Delete Set" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">${SVG.trash}</button>
+                  </div>
                 </div>
-                <div class="flex-1 min-w-0">
-                    <label for="reportTitleInput" class="sr-only">Report Title</label>
+
+                <!-- Sale QTY Stepper & Other Material -->
+                <div class="flex flex-wrap items-center gap-2 mt-2">
+                  <div class="inline-flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200">
+                    <button onclick="stepSaleQty('${set.id}', -1)" class="w-6 h-6 rounded-md bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-center shadow-sm active:scale-95">${SVG.minus}</button>
+                    <span class="px-2.5 text-xs font-bold text-slate-800">QTY: ${m.saleQty}</span>
+                    <button onclick="stepSaleQty('${set.id}', 1)" class="w-6 h-6 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-sm active:scale-95">${SVG.plus}</button>
+                  </div>
+                  <div class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">
+                    <span class="text-[10px] font-medium text-slate-500">Other Mat: $</span>
                     <input
-                        id="reportTitleInput"
-                        type="text"
-                        value="Gift Set for Product Slow Move -AP"
-                        oninput="updateTitle(this.value)"
-                        class="w-full text-sm sm:text-base font-bold text-slate-900 bg-transparent border border-transparent hover:border-slate-200 focus:border-blue-500 focus:bg-slate-50 rounded-lg px-2 py-1 outline-none transition"
-                        title="ចុចដើម្បីកែចំណងជើង"
-                    >
+                      type="number"
+                      step="0.01"
+                      value="${set.otherMaterial}"
+                      oninput="updateOtherMat('${set.id}', this.value)"
+                      class="w-12 text-xs font-semibold text-slate-800 bg-transparent outline-none text-right"
+                    />
+                  </div>
                 </div>
+              </div>
+            </div>
+
+            <!-- Summary Pills -->
+            <div class="grid grid-cols-4 divide-x divide-slate-100 bg-slate-50/70 border-b border-slate-100 text-center py-2 px-1">
+              <div>
+                <p class="text-[10px] text-slate-500">Total Cost</p>
+                <p class="text-xs font-bold text-slate-800">${fmtMoney(m.totalCost)}</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-indigo-600">Total Price</p>
+                <p class="text-xs font-bold text-indigo-700">${fmtMoney(m.totalPrice)}</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-emerald-600">Net Profit</p>
+                <p class="text-xs font-bold ${m.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtMoney(m.netProfit)}</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-slate-600">Total Sale</p>
+                <p class="text-xs font-extrabold text-slate-900">${fmtMoney(m.totalSale)}</p>
+              </div>
+            </div>
+
+            <!-- Collapsible Items Editor -->
+            <div class="p-3">
+              <button onclick="toggleExpand('${set.id}')" class="w-full flex items-center justify-between text-xs font-semibold text-slate-600 hover:text-slate-900 mb-2">
+                <span>បញ្ជីទំនិញក្នុងឈុត (${set.items.length})</span>
+                ${isExpanded ? SVG.chevronUp : SVG.chevronDown}
+              </button>
+              ${isExpanded ? `
+                <div class="grid grid-cols-12 gap-1.5 text-[10px] font-bold uppercase text-slate-400 pb-1 border-b border-slate-200">
+                  <div class="col-span-5">Barcode</div>
+                  <div class="col-span-3 text-right">Cost ($)</div>
+                  <div class="col-span-3 text-right">Price ($)</div>
+                  <div class="col-span-1"></div>
+                </div>
+                <div>${itemsRowsHtml}</div>
                 <button
-                    onclick="confirmResetData()"
-                    title="កំណត់ទិន្នន័យដើមឡើងវិញ"
-                    class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-500 hover:text-red-600 flex items-center justify-center shrink-0 transition"
+                  onclick="addItem('${set.id}')"
+                  class="mt-2.5 w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl border border-dashed border-indigo-300 text-indigo-600 hover:bg-indigo-50 text-xs font-semibold transition-colors"
                 >
-                    <i class="fa-solid fa-rotate-left text-sm"></i>
+                  ${SVG.plus}
+                  <span>បន្ថែមទំនិញ (Add Item)</span>
                 </button>
+              ` : ''}
             </div>
+          </div>
+        `;
+      }).join('');
+    }
 
-            <!-- Two Main Tabs -->
-            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
-                <button
-                    id="tabEditBtn"
-                    onclick="switchTab('edit')"
-                    class="flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-blue-700 shadow-sm"
-                >
-                    <i class="fa-solid fa-pen-to-square"></i>
-                    <span>កែទិន្នន័យ (Edit)</span>
-                </button>
-                <button
-                    id="tabPreviewBtn"
-                    onclick="switchTab('preview')"
-                    class="flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900"
-                >
-                    <i class="fa-solid fa-table"></i>
-                    <span>មើលតារាង (Preview)</span>
-                </button>
-            </div>
-        </div>
-    </header>
+    function renderTableView(filtered) {
+      const tbody = document.getElementById('tableBody');
+      const tfoot = document.getElementById('tableFooter');
 
-    <!-- Main Content -->
-    <main class="max-w-5xl mx-auto px-3 pt-4">
+      let grandCost = 0, grandPrice = 0, grandProfit = 0, grandQty = 0, grandSale = 0;
 
-        <!-- EDIT TAB -->
-        <section id="editSection" class="space-y-4">
-            <!-- Top Action Row -->
-            <div class="flex items-center justify-between gap-2">
-                <p class="text-xs sm:text-sm text-slate-600 font-medium">
-                    ចំនួន Gift Set សរុប៖ <span id="setCountLabel" class="font-bold text-slate-900">0</span>
-                </p>
-                <button
-                    onclick="addGiftSet()"
-                    class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm transition"
-                >
-                    <i class="fa-solid fa-plus"></i>
-                    <span>បន្ថែម Gift Set ថ្មី</span>
-                </button>
-            </div>
+      tbody.innerHTML = filtered.map(({ set, originalIndex }, gIdx) => {
+        const m = calcSetMetrics(set);
+        grandCost += m.totalCost;
+        grandPrice += m.totalPrice;
+        grandProfit += m.netProfit;
+        grandQty += m.saleQty;
+        grandSale += m.totalSale;
 
-            <!-- Gift Set Cards Container -->
-            <div id="setsContainer" class="space-y-4"></div>
+        const items = set.items.length > 0 ? set.items : [{ barcode: '-', cost: 0, price: 0 }];
+        const rs = items.length;
+        const rowClass = gIdx % 2 === 0 ? 'set-group-normal' : 'set-group-alt';
 
-            <!-- Bottom Add Button for convenience -->
-            <button
-                onclick="addGiftSet()"
-                class="w-full py-3 rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/60 hover:bg-blue-50 text-blue-700 font-semibold text-sm flex items-center justify-center gap-2 transition"
-            >
-                <i class="fa-solid fa-circle-plus"></i>
-                <span>+ បន្ថែម Gift Set ថ្មី</span>
-            </button>
-        </section>
+        const photoCell = set.photo
+          ? `<img src="${set.photo}" class="w-12 h-12 object-cover rounded-lg mx-auto border border-slate-200" />`
+          : `<span class="text-slate-300 text-xs">-</span>`;
 
-        <!-- PREVIEW TAB -->
-        <section id="previewSection" class="hidden space-y-3">
-            <!-- Export Actions Bar -->
-            <div class="no-print flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
-                <div class="text-xs text-slate-500">
-                    <i class="fa-solid fa-circle-info text-blue-500 mr-1"></i>
-                    ទម្រង់តារាងផ្ដេក (A4 Landscape)
-                </div>
-                <div class="flex items-center gap-2 w-full sm:w-auto">
-                    <button
-                        id="exportPdfBtn"
-                        onclick="exportToPDF()"
-                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition"
-                    >
-                        <i class="fa-solid fa-file-pdf"></i>
-                        <span>ទាញយក PDF</span>
-                    </button>
-                    <button
-                        onclick="printReport()"
-                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-900 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition"
-                    >
-                        <i class="fa-solid fa-print"></i>
-                        <span>Print / Save PDF</span>
-                    </button>
-                </div>
-            </div>
+        return items.map((item, i) => `
+          <tr class="${rowClass}">
+            ${i === 0 ? `<td rowspan="${rs}" class="merged-cell text-center font-bold text-slate-800">${originalIndex + 1}</td>` : ''}
+            ${i === 0 ? `<td rowspan="${rs}" class="merged-cell text-center">${photoCell}</td>` : ''}
+            <td class="font-mono text-xs text-slate-700">${escapeHtml(item.barcode || '-')}</td>
+            <td class="text-right text-slate-700">${fmtMoney(item.cost)}</td>
+            <td class="text-right font-semibold text-indigo-700">${fmtMoney(item.price)}</td>
+            ${i === 0 ? `<td rowspan="${rs}" class="merged-cell text-right text-slate-700">${fmtMoney(m.otherMat)}</td>` : ''}
+            ${i === 0 ? `<td rowspan="${rs}" class="merged-cell text-right font-bold text-slate-800">${fmtMoney(m.totalCost)}</td>` : ''}
+            ${i === 0 ? `<td rowspan="${rs}" class="merged-cell text-right font-bold text-indigo-700">${fmtMoney(m.totalPrice)}</td>` : ''}
+            ${i === 0 ? `<td rowspan="${rs}" class="merged-cell text-right font-bold ${m.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtMoney(m.netProfit)}</td>` : ''}
+            ${i === 0 ? `<td rowspan="${rs}" class="merged-cell text-center font-bold ${m.saleQty > 0 ? 'text-slate-900' : 'text-slate-400'}">${m.saleQty}</td>` : ''}
+            ${i === 0 ? `<td rowspan="${rs}" class="merged-cell text-right font-extrabold text-slate-900">${fmtMoney(m.totalSale)}</td>` : ''}
+          </tr>
+        `).join('');
+      }).join('');
 
-            <!-- Printable Paper Area -->
-            <div id="reportPaper" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-5">
-                <div class="mb-3 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-1 border-b-2 border-slate-800 pb-2">
-                    <h2 id="previewReportTitle" class="text-base sm:text-xl font-bold text-slate-900">
-                        Gift Set for Product Slow Move -AP
-                    </h2>
-                    <p class="text-[11px] text-slate-500">
-                        Date: <span id="reportDateLabel"></span>
-                    </p>
-                </div>
+      tfoot.innerHTML = `
+        <tr class="bg-indigo-50 font-bold text-slate-900">
+          <td colspan="6" class="text-right uppercase tracking-wide text-xs">Total Amount</td>
+          <td class="text-right">${fmtMoney(grandCost)}</td>
+          <td class="text-right text-indigo-700">${fmtMoney(grandPrice)}</td>
+          <td class="text-right text-emerald-700">${fmtMoney(grandProfit)}</td>
+          <td class="text-center">${grandQty}</td>
+          <td class="text-right text-indigo-900 text-sm">${fmtMoney(grandSale)}</td>
+        </tr>
+      `;
+    }
 
-                <div class="table-scroll-wrapper overflow-x-auto">
-                    <table class="report-table">
-                        <thead>
-                            <tr>
-                                <th style="width: 112px;">Photo</th>
-                                <th>Barcode</th>
-                                <th>Cost</th>
-                                <th>Price</th>
-                                <th>Other Material</th>
-                                <th>Total Cost</th>
-                                <th>Total Price</th>
-                                <th>Net Profit</th>
-                                <th>Sale QTY</th>
-                                <th>Total Sale</th>
-                            </tr>
-                        </thead>
-                        <tbody id="previewTableBody"></tbody>
-                        <tfoot>
-                            <tr>
-                                <td colspan="9" style="text-align: right; padding-right: 12px;">Total Amount:</td>
-                                <td id="previewGrandTotal" style="text-align: right; font-variant-numeric: tabular-nums;">$0.00</td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
-            </div>
-        </section>
-    </main>
+    // =========================================================================
+    // CRUD ACTIONS
+    // =========================================================================
+    function addNewGiftSet() {
+      state.sets.push({
+        id: generateId(),
+        photo: '',
+        otherMaterial: 2.10,
+        saleQty: 0,
+        expanded: true,
+        items: [{ barcode: '', cost: 0, price: 0 }]
+      });
+      saveState();
+      render();
+      showToast('បានបន្ថែម Gift Set ថ្មី!');
+    }
 
-    <!-- Bottom Sticky Grand Total Bar -->
-    <div class="no-print fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_12px_rgba(15,23,42,0.06)]">
-        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <div>
-                <div class="text-[11px] font-medium text-slate-500">Grand Total Amount</div>
-                <div id="bottomGrandTotal" class="text-lg sm:text-xl font-bold text-blue-700 tabular-nums leading-tight">$0.00</div>
-            </div>
-            <button
-                id="quickActionBtn"
-                onclick="switchTab('preview')"
-                class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition"
-            >
-                <i class="fa-solid fa-eye"></i>
-                <span>មើលតារាង / PDF</span>
-            </button>
-        </div>
-    </div>
+    function duplicateSet(setId) {
+      const idx = state.sets.findIndex(s => s.id === setId);
+      if (idx === -1) return;
+      const copy = JSON.parse(JSON.stringify(state.sets[idx]));
+      copy.id = generateId();
+      copy.expanded = true;
+      state.sets.splice(idx + 1, 0, copy);
+      saveState();
+      render();
+      showToast('បានចម្លង Gift Set រួចរាល់!');
+    }
 
-    <!-- Custom Modal for Confirmations & Messages (No alert/confirm) -->
-    <div id="customModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-4">
-            <div class="flex items-start gap-3">
-                <div id="modalIconWrap" class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-                    <i id="modalIcon" class="fa-solid fa-triangle-exclamation"></i>
-                </div>
-                <div>
-                    <h3 id="modalTitle" class="text-sm font-bold text-slate-900">បញ្ជាក់</h3>
-                    <p id="modalMessage" class="text-xs text-slate-600 mt-1 leading-relaxed"></p>
-                </div>
-            </div>
-            <div class="flex items-center justify-end gap-2">
-                <button id="modalCancelBtn" onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
-                    បោះបង់
-                </button>
-                <button id="modalConfirmBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-red-600 hover:bg-red-700 transition">
-                    យល់ព្រម
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Toast Notification -->
-    <div id="toast" class="no-print pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200">
-        <div class="bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
-            <i class="fa-solid fa-circle-check text-emerald-400"></i>
-            <span id="toastText">រក្សាទុករួចរាល់</span>
-        </div>
-    </div>
-
-    <script>
-        const STORAGE_KEY = 'gift_set_slow_move_ap_v1';
-        let currentTab = 'edit';
-        let toastTimer = null;
-
-        // Default sample data matching the Google Sheet exactly
-        function getDefaultState() {
-            return {
-                title: 'Gift Set for Product Slow Move -AP',
-                sets: [
-                    {
-                        id: 'set_' + Date.now() + '_1',
-                        photo: '',
-                        otherMaterial: 2.10,
-                        saleQty: 1,
-                        items: [
-                            { id: 'item_1_1', barcode: '10120018', cost: 8.40, price: 10.50 },
-                            { id: 'item_1_2', barcode: '26003264', cost: 2.63, price: 3.50 },
-                            { id: 'item_1_3', barcode: '10240080', cost: 1.33, price: 1.90 },
-                            { id: 'item_1_4', barcode: '6976485670387', cost: 3.85, price: 5.50 }
-                        ]
-                    },
-                    {
-                        id: 'set_' + Date.now() + '_2',
-                        photo: '',
-                        otherMaterial: 2.10,
-                        saleQty: 1,
-                        items: [
-                            { id: 'item_2_1', barcode: '6939549685666', cost: 11.13, price: 15.90 },
-                            { id: 'item_2_2', barcode: '25004004', cost: 2.63, price: 3.50 },
-                            { id: 'item_2_3', barcode: '12345668', cost: 2.10, price: 3.50 },
-                            { id: 'item_2_4', barcode: '12345628', cost: 2.10, price: 3.50 },
-                            { id: 'item_2_5', barcode: '6949722423701', cost: 2.94, price: 4.90 },
-                            { id: 'item_2_6', barcode: '25004124', cost: 4.55, price: 6.50 }
-                        ]
-                    }
-                ]
-            };
+    function confirmDeleteSet(setId, setNum) {
+      openConfirmModal(
+        `លុប Set #${setNum}`,
+        `តើអ្នកពិតជាចង់លុប Gift Set #${setNum} នេះមែនទេ?`,
+        () => {
+          state.sets = state.sets.filter(s => s.id !== setId);
+          saveState();
+          render();
+          showToast(`បានលុប Set #${setNum}`);
         }
+      );
+    }
 
-        let state = loadState();
+    function toggleExpand(setId) {
+      const s = state.sets.find(x => x.id === setId);
+      if (!s) return;
+      s.expanded = !(s.expanded !== false);
+      saveState();
+      render();
+    }
 
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && Array.isArray(parsed.sets)) {
-                        return parsed;
-                    }
-                }
-            } catch (e) {
-                console.warn('Could not load saved state:', e);
-            }
-            return getDefaultState();
-        }
+    function stepSaleQty(setId, delta) {
+      const s = state.sets.find(x => x.id === setId);
+      if (!s) return;
+      s.saleQty = Math.max(0, (parseInt(s.saleQty) || 0) + delta);
+      saveState();
+      render();
+    }
 
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (e) {
-                console.warn('Storage quota exceeded:', e);
-                showToast('ទំហំរូបភាពធំពេក សូមលុបរូបភាពខ្លះ');
-            }
-        }
+    function updateOtherMat(setId, val) {
+      const s = state.sets.find(x => x.id === setId);
+      if (!s) return;
+      s.otherMaterial = parseFloat(val) || 0;
+      saveState();
+      updateKPIs();
+    }
 
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            const toastText = document.getElementById('toastText');
-            toastText.textContent = msg;
-            toast.classList.remove('opacity-0');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('opacity-0');
-            }, 2200);
-        }
+    function addItem(setId) {
+      const s = state.sets.find(x => x.id === setId);
+      if (!s) return;
+      s.items.push({ barcode: '', cost: 0, price: 0 });
+      saveState();
+      render();
+    }
 
-        function openConfirmModal(title, message, onConfirm) {
-            document.getElementById('modalTitle').textContent = title;
-            document.getElementById('modalMessage').textContent = message;
-            const confirmBtn = document.getElementById('modalConfirmBtn');
-            confirmBtn.onclick = () => {
-                closeModal();
-                onConfirm();
-            };
-            document.getElementById('customModal').classList.remove('hidden');
-        }
+    function removeItem(setId, itemIdx) {
+      const s = state.sets.find(x => x.id === setId);
+      if (!s) return;
+      s.items.splice(itemIdx, 1);
+      saveState();
+      render();
+    }
 
-        function closeModal() {
-            document.getElementById('customModal').classList.add('hidden');
-        }
+    function updateItem(setId, itemIdx, field, val) {
+      const s = state.sets.find(x => x.id === setId);
+      if (!s || !s.items[itemIdx]) return;
+      s.items[itemIdx][field] = val;
+      saveState();
+      updateKPIs();
+    }
 
-        function formatMoney(num) {
-            const val = Number(num);
-            if (!isFinite(val)) return '$0.00';
-            return '$' + val.toFixed(2);
-        }
+    function updateItemLive(setId, itemIdx, field, val) {
+      const s = state.sets.find(x => x.id === setId);
+      if (!s || !s.items[itemIdx]) return;
+      s.items[itemIdx][field] = parseFloat(val) || 0;
+      saveState();
+      updateKPIs();
+    }
 
-        function escapeHtml(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
-
-        function calcSetTotals(set) {
-            const items = Array.isArray(set.items) ? set.items : [];
-            const totalCost = items.reduce((sum, item) => sum + (parseFloat(item.cost) || 0), 0);
-            const totalPrice = items.reduce((sum, item) => sum + (parseFloat(item.price) || 0), 0);
-            const otherMaterial = parseFloat(set.otherMaterial) || 0;
-            const saleQty = parseFloat(set.saleQty) || 0;
-            const netProfit = totalPrice - totalCost - otherMaterial;
-            const totalSale = totalPrice * saleQty;
-            return { totalCost, totalPrice, otherMaterial, saleQty, netProfit, totalSale };
-        }
-
-        function calcGrandTotal() {
-            return state.sets.reduce((sum, set) => sum + calcSetTotals(set).totalSale, 0);
-        }
-
-        function updateTitle(value) {
-            state.title = value;
-            document.getElementById('previewReportTitle').textContent = value || 'Gift Set for Product Slow Move -AP';
+    function handlePhotoUpload(event, setId) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          // Compress thumbnail to keep localStorage & PDF fast
+          const canvas = document.createElement('canvas');
+          const maxDim = 240;
+          let w = img.width, h = img.height;
+          if (w > h && w > maxDim) { h = (h * maxDim) / w; w = maxDim; }
+          else if (h > maxDim) { w = (w * maxDim) / h; h = maxDim; }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          const s = state.sets.find(x => x.id === setId);
+          if (s) {
+            s.photo = dataUrl;
             saveState();
-        }
+            render();
+            showToast('បានបញ្ចូលរូបភាពរួចរាល់!');
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
 
-        function switchTab(tab) {
-            currentTab = tab;
-            const editSection = document.getElementById('editSection');
-            const previewSection = document.getElementById('previewSection');
-            const tabEditBtn = document.getElementById('tabEditBtn');
-            const tabPreviewBtn = document.getElementById('tabPreviewBtn');
-            const quickActionBtn = document.getElementById('quickActionBtn');
+    // =========================================================================
+    // EXCEL IMPORT & EXPORT (SheetJS xlsx-js-style)
+    // =========================================================================
+    function triggerImportExcel() {
+      const input = document.getElementById('excelFileInput');
+      input.value = '';
+      input.click();
+    }
 
-            if (tab === 'edit') {
-                editSection.classList.remove('hidden');
-                previewSection.classList.add('hidden');
-                tabEditBtn.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-blue-700 shadow-sm';
-                tabPreviewBtn.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900';
-                quickActionBtn.innerHTML = '<i class="fa-solid fa-eye"></i><span>មើលតារាង / PDF</span>';
-                quickActionBtn.onclick = () => switchTab('preview');
-            } else {
-                editSection.classList.add('hidden');
-                previewSection.classList.remove('hidden');
-                tabPreviewBtn.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-blue-700 shadow-sm';
-                tabEditBtn.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900';
-                quickActionBtn.innerHTML = '<i class="fa-solid fa-pen-to-square"></i><span>ត្រឡប់ទៅកែ</span>';
-                quickActionBtn.onclick = () => switchTab('edit');
-                renderPreviewTable();
-            }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+    document.getElementById('excelFileInput').addEventListener('change', function (e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        try {
+          if (typeof XLSX === 'undefined') {
+            showToast('មិនអាចដំណើរការ SheetJS បានទេ!', 'error');
+            return;
+          }
+          const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
 
-        function addGiftSet() {
-            const newSet = {
-                id: 'set_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          // Find header row containing "Barcode"
+          let headerIdx = rows.findIndex(r =>
+            r.some(cell => String(cell).toLowerCase().includes('barcode'))
+          );
+          if (headerIdx === -1) headerIdx = 0;
+
+          const importedSets = [];
+          let currentSet = null;
+
+          for (let i = headerIdx + 1; i < rows.length; i++) {
+            const row = rows[i];
+            if (!row || row.every(c => String(c).trim() === '')) continue;
+            const joined = row.join(' ').toLowerCase();
+            if (joined.includes('total amount') || joined.includes('grand total')) break;
+
+            const noCell = String(row[0] ?? '').trim();
+            const barcode = String(row[2] ?? '').trim();
+            const cost = parseFloat(String(row[3] ?? '').replace(/[^0-9.-]/g, '')) || 0;
+            const price = parseFloat(String(row[4] ?? '').replace(/[^0-9.-]/g, '')) || 0;
+            const otherMat = parseFloat(String(row[5] ?? '').replace(/[^0-9.-]/g, ''));
+            const saleQty = parseInt(String(row[9] ?? '').replace(/[^0-9-]/g, ''));
+
+            if (noCell !== '' || !currentSet) {
+              currentSet = {
+                id: generateId(),
                 photo: '',
-                otherMaterial: 2.10,
-                saleQty: 1,
-                items: [
-                    { id: 'item_' + Date.now(), barcode: '', cost: 0, price: 0 }
-                ]
-            };
-            state.sets.push(newSet);
-            saveState();
-            renderEditCards();
-            updateTotalsUI();
-            showToast('បានបន្ថែម Gift Set ថ្មី');
-        }
-
-        function deleteGiftSet(setId) {
-            if (state.sets.length <= 1) {
-                openConfirmModal('មិនអាចលុបបានទេ', 'ត្រូវមានយ៉ាងហោចណាស់ Gift Set ចំនួន ១ នៅក្នុងរបាយការណ៍។', () => {});
-                return;
+                otherMaterial: !isNaN(otherMat) ? otherMat : 0,
+                saleQty: !isNaN(saleQty) ? saleQty : 0,
+                expanded: true,
+                items: []
+              };
+              importedSets.push(currentSet);
             }
-            openConfirmModal('លុប Gift Set', 'តើអ្នកពិតជាចង់លុប Gift Set នេះមែនទេ?', () => {
-                state.sets = state.sets.filter(s => s.id !== setId);
-                saveState();
-                renderEditCards();
-                updateTotalsUI();
-                showToast('បានលុប Gift Set');
-            });
-        }
-
-        function addItemRow(setId) {
-            const set = state.sets.find(s => s.id === setId);
-            if (!set) return;
-            set.items.push({
-                id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                barcode: '',
-                cost: 0,
-                price: 0
-            });
-            saveState();
-            renderEditCards();
-            updateTotalsUI();
-        }
-
-        function deleteItemRow(setId, itemId) {
-            const set = state.sets.find(s => s.id === setId);
-            if (!set) return;
-            if (set.items.length <= 1) {
-                showToast('ត្រូវមានទំនិញយ៉ាងហោចណាស់ ១');
-                return;
+            if (barcode !== '' || cost > 0 || price > 0) {
+              currentSet.items.push({ barcode, cost, price });
             }
-            set.items = set.items.filter(i => i.id !== itemId);
+          }
+
+          if (importedSets.length > 0) {
+            state.sets = importedSets;
             saveState();
-            renderEditCards();
-            updateTotalsUI();
+            render();
+            showToast(`បាននាំចូល ${importedSets.length} Gift Sets រួចរាល់!`);
+          } else {
+            showToast('រកមិនឃើញទិន្នន័យត្រឹមត្រូវក្នុង Excel ទេ!', 'error');
+          }
+        } catch (err) {
+          console.error(err);
+          showToast('មានបញ្ហាក្នុងការអានឯកសារ Excel!', 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    function exportToExcel() {
+      try {
+        if (typeof XLSX === 'undefined') {
+          showToast('មិនអាចដំណើរការ SheetJS បានទេ!', 'error');
+          return;
         }
 
-        function updateSetField(setId, field, value) {
-            const set = state.sets.find(s => s.id === setId);
-            if (!set) return;
-            set[field] = value === '' ? 0 : parseFloat(value);
-            saveState();
-            updateCardSummary(setId);
-            updateTotalsUI();
-        }
+        const aoa = [
+          [state.title || DEFAULT_TITLE],
+          ['#', 'Photo', 'Barcode', 'Cost', 'Price', 'Other Mat.', 'Total Cost', 'Total Price', 'Net Profit', 'Sale QTY', 'Total Sale']
+        ];
+        const merges = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 10 } }];
 
-        function updateItemField(setId, itemId, field, value) {
-            const set = state.sets.find(s => s.id === setId);
-            if (!set) return;
-            const item = set.items.find(i => i.id === itemId);
-            if (!item) return;
-            if (field === 'barcode') {
-                item.barcode = value;
+        let grandCost = 0, grandPrice = 0, grandProfit = 0, grandQty = 0, grandSale = 0;
+
+        state.sets.forEach((s, gIdx) => {
+          const m = calcSetMetrics(s);
+          grandCost += m.totalCost;
+          grandPrice += m.totalPrice;
+          grandProfit += m.netProfit;
+          grandQty += m.saleQty;
+          grandSale += m.totalSale;
+
+          const items = s.items.length > 0 ? s.items : [{ barcode: '-', cost: 0, price: 0 }];
+          const startRow = aoa.length;
+
+          items.forEach((item, i) => {
+            const isFirst = i === 0;
+            aoa.push([
+              isFirst ? gIdx + 1 : '',
+              '',
+              String(item.barcode || '-'),
+              Number((parseFloat(item.cost) || 0).toFixed(2)),
+              Number((parseFloat(item.price) || 0).toFixed(2)),
+              isFirst ? Number(m.otherMat.toFixed(2)) : '',
+              isFirst ? Number(m.totalCost.toFixed(2)) : '',
+              isFirst ? Number(m.totalPrice.toFixed(2)) : '',
+              isFirst ? Number(m.netProfit.toFixed(2)) : '',
+              isFirst ? m.saleQty : '',
+              isFirst ? Number(m.totalSale.toFixed(2)) : ''
+            ]);
+          });
+
+          const endRow = aoa.length - 1;
+          if (endRow > startRow) {
+            [0, 1, 5, 6, 7, 8, 9, 10].forEach(c => {
+              merges.push({ s: { r: startRow, c }, e: { r: endRow, c } });
+            });
+          }
+        });
+
+        const totalRowIdx = aoa.length;
+        aoa.push([
+          'TOTAL AMOUNT', '', '', '', '', '',
+          Number(grandCost.toFixed(2)),
+          Number(grandPrice.toFixed(2)),
+          Number(grandProfit.toFixed(2)),
+          grandQty,
+          Number(grandSale.toFixed(2))
+        ]);
+        merges.push({ s: { r: totalRowIdx, c: 0 }, e: { r: totalRowIdx, c: 5 } });
+
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws['!merges'] = merges;
+        ws['!cols'] = [
+          { wch: 6 }, { wch: 10 }, { wch: 18 }, { wch: 10 }, { wch: 10 },
+          { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 14 }
+        ];
+
+        const borderAll = {
+          top: { style: 'thin', color: { rgb: 'CBD5E1' } },
+          bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
+          left: { style: 'thin', color: { rgb: 'CBD5E1' } },
+          right: { style: 'thin', color: { rgb: 'CBD5E1' } }
+        };
+
+        for (let r = 0; r < aoa.length; r++) {
+          for (let c = 0; c <= 10; c++) {
+            const addr = XLSX.utils.encode_cell({ r, c });
+            if (!ws[addr]) ws[addr] = { t: 's', v: '' };
+
+            if (r === 0) {
+              ws[addr].s = {
+                font: { bold: true, sz: 14, color: { rgb: 'FFFFFF' } },
+                fill: { fgColor: { rgb: '312E81' } },
+                alignment: { horizontal: 'center', vertical: 'center' }
+              };
+            } else if (r === 1) {
+              ws[addr].s = {
+                font: { bold: true, sz: 11, color: { rgb: 'FFFFFF' } },
+                fill: { fgColor: { rgb: '4F46E5' } },
+                alignment: { horizontal: 'center', vertical: 'center' },
+                border: borderAll
+              };
+            } else if (r === totalRowIdx) {
+              ws[addr].s = {
+                font: { bold: true, sz: 11, color: { rgb: '1E1B4B' } },
+                fill: { fgColor: { rgb: 'E0E7FF' } },
+                alignment: { horizontal: c <= 5 ? 'right' : (c === 9 ? 'center' : 'right'), vertical: 'center' },
+                border: borderAll
+              };
+              if ([6, 7, 8, 10].includes(c)) ws[addr].z = '$#,##0.00';
             } else {
-                item[field] = value === '' ? 0 : parseFloat(value);
+              ws[addr].s = {
+                font: { sz: 10, bold: [0, 6, 7, 8, 9, 10].includes(c), color: { rgb: c === 8 ? '047857' : '0F172A' } },
+                alignment: { horizontal: (c === 0 || c === 1 || c === 9) ? 'center' : (c === 2 ? 'left' : 'right'), vertical: 'center' },
+                border: borderAll
+              };
+              if ([3, 4, 5, 6, 7, 8, 10].includes(c) && typeof ws[addr].v === 'number') {
+                ws[addr].z = '$#,##0.00';
+              }
             }
-            saveState();
-            updateCardSummary(setId);
-            updateTotalsUI();
+          }
         }
 
-        // Compress uploaded photo to max 800px JPEG 0.75 for safe localStorage
-        function handlePhotoUpload(setId, input) {
-            const file = input.files && input.files[0];
-            if (!file) return;
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Gift Set Report');
+        const safeName = (state.title || 'Gift_Set_Report').replace(/[^a-zA-Z0-9_\- ]/g, '').trim().replace(/\s+/g, '_');
+        XLSX.writeFile(wb, `${safeName}.xlsx`);
+        showToast('បានទាញយក Excel រួចរាល់!');
+      } catch (err) {
+        console.error(err);
+        showToast('មានបញ្ហាក្នុងការ Export Excel!', 'error');
+      }
+    }
 
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                const img = new Image();
-                img.onload = function () {
-                    const maxSize = 800;
-                    let width = img.width;
-                    let height = img.height;
-
-                    if (width > height) {
-                        if (width > maxSize) {
-                            height = Math.round((height * maxSize) / width);
-                            width = maxSize;
-                        }
-                    } else {
-                        if (height > maxSize) {
-                            width = Math.round((width * maxSize) / height);
-                            height = maxSize;
-                        }
-                    }
-
-                    const canvas = document.createElement('canvas');
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(0, 0, width, height);
-                    ctx.drawImage(img, 0, 0, width, height);
-
-                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.75);
-                    const set = state.sets.find(s => s.id === setId);
-                    if (set) {
-                        set.photo = compressedDataUrl;
-                        saveState();
-                        renderEditCards();
-                        showToast('បានបញ្ចូលរូបភាពរួចរាល់');
-                    }
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-            input.value = '';
+    // =========================================================================
+    // PDF EXPORT (Crisp Vector A4 Landscape via jsPDF + jspdf-autotable)
+    // =========================================================================
+    function exportToPDF() {
+      try {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          showToast('មិនអាចដំណើរការ jsPDF បានទេ!', 'error');
+          return;
         }
+        showToast('កំពុងរៀបចំឯកសារ PDF...', 'info');
 
-        function removePhoto(setId) {
-            const set = state.sets.find(s => s.id === setId);
-            if (!set) return;
-            set.photo = '';
-            saveState();
-            renderEditCards();
-            showToast('បានលុបរូបភាព');
-        }
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const marginX = 12;
 
-        function updateCardSummary(setId) {
-            const set = state.sets.find(s => s.id === setId);
-            if (!set) return;
-            const totals = calcSetTotals(set);
-            const tcEl = document.getElementById(`sum_cost_${setId}`);
-            const tpEl = document.getElementById(`sum_price_${setId}`);
-            const npEl = document.getElementById(`sum_profit_${setId}`);
-            const tsEl = document.getElementById(`sum_sale_${setId}`);
+        let grandTotalCost = 0, grandTotalPrice = 0, grandNetProfit = 0, grandSaleQty = 0, grandTotalSale = 0;
+        state.sets.forEach(s => {
+          const m = calcSetMetrics(s);
+          grandTotalCost += m.totalCost;
+          grandTotalPrice += m.totalPrice;
+          grandNetProfit += m.netProfit;
+          grandSaleQty += m.saleQty;
+          grandTotalSale += m.totalSale;
+        });
 
-            if (tcEl) tcEl.textContent = formatMoney(totals.totalCost);
-            if (tpEl) tpEl.textContent = formatMoney(totals.totalPrice);
-            if (npEl) {
-                npEl.textContent = formatMoney(totals.netProfit);
-                npEl.className = 'text-xs sm:text-sm font-bold tabular-nums ' + (totals.netProfit >= 0 ? 'text-emerald-700' : 'text-red-600');
+        doc.setFillColor(79, 70, 229);
+        doc.rect(marginX, 10, 4, 16, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(16);
+        doc.setTextColor(30, 27, 75);
+        doc.text(state.title || DEFAULT_TITLE, marginX + 7, 16);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.setTextColor(100, 116, 139);
+        doc.text(
+          `Generated: ${new Date().toLocaleDateString()}   |   Total Sets: ${state.sets.length}   |   Sold QTY: ${grandSaleQty}   |   Total Cost: ${fmtMoney(grandTotalCost)}   |   Total Sale: ${fmtMoney(grandTotalSale)}   |   Net Profit: ${fmtMoney(grandNetProfit)}`,
+          marginX + 7, 23
+        );
+        doc.setDrawColor(203, 213, 225);
+        doc.setLineWidth(0.4);
+        doc.line(marginX, 28, pageWidth - marginX, 28);
+
+        const tableBody = [];
+        const photoMap = {};
+
+        state.sets.forEach((s, gIdx) => {
+          const m = calcSetMetrics(s);
+          const items = s.items.length > 0 ? s.items : [{ barcode: '-', cost: 0, price: 0 }];
+          const rowSpan = items.length;
+          const groupBg = gIdx % 2 === 0 ? [255, 255, 255] : [248, 250, 252];
+
+          items.forEach((item, i) => {
+            const isFirst = i === 0;
+            const rowIndex = tableBody.length;
+            const row = [];
+
+            if (isFirst) {
+              if (s.photo) photoMap[rowIndex] = s.photo;
+              row.push({ content: String(gIdx + 1), rowSpan, styles: { halign: 'center', valign: 'middle', fontStyle: 'bold', fillColor: groupBg, textColor: [30, 27, 75] } });
+              row.push({ content: s.photo ? '' : '-', rowSpan, styles: { halign: 'center', valign: 'middle', fillColor: groupBg, textColor: [148, 163, 184], minCellHeight: s.photo ? 14 : undefined } });
             }
-            if (tsEl) tsEl.textContent = formatMoney(totals.totalSale);
-        }
 
-        function updateTotalsUI() {
-            const grandTotal = calcGrandTotal();
-            document.getElementById('bottomGrandTotal').textContent = formatMoney(grandTotal);
-            document.getElementById('setCountLabel').textContent = state.sets.length;
-            const previewGrandTotal = document.getElementById('previewGrandTotal');
-            if (previewGrandTotal) {
-                previewGrandTotal.textContent = formatMoney(grandTotal);
+            row.push({ content: String(item.barcode || '-'), styles: { halign: 'left', valign: 'middle', font: 'courier', fontSize: 8.5, fillColor: groupBg } });
+            row.push({ content: fmtMoney(item.cost), styles: { halign: 'right', valign: 'middle', fillColor: groupBg } });
+            row.push({ content: fmtMoney(item.price), styles: { halign: 'right', valign: 'middle', textColor: [67, 56, 202], fontStyle: 'bold', fillColor: groupBg } });
+
+            if (isFirst) {
+              row.push({ content: fmtMoney(m.otherMat), rowSpan, styles: { halign: 'right', valign: 'middle', fillColor: groupBg } });
+              row.push({ content: fmtMoney(m.totalCost), rowSpan, styles: { halign: 'right', valign: 'middle', fontStyle: 'bold', fillColor: groupBg } });
+              row.push({ content: fmtMoney(m.totalPrice), rowSpan, styles: { halign: 'right', valign: 'middle', fontStyle: 'bold', textColor: [67, 56, 202], fillColor: groupBg } });
+              row.push({ content: fmtMoney(m.netProfit), rowSpan, styles: { halign: 'right', valign: 'middle', fontStyle: 'bold', textColor: [4, 120, 87], fillColor: groupBg } });
+              row.push({ content: String(m.saleQty), rowSpan, styles: { halign: 'center', valign: 'middle', fontStyle: 'bold', textColor: m.saleQty > 0 ? [30, 27, 75] : [148, 163, 184], fillColor: groupBg } });
+              row.push({ content: fmtMoney(m.totalSale), rowSpan, styles: { halign: 'right', valign: 'middle', fontStyle: 'bold', textColor: [30, 27, 75], fillColor: groupBg } });
             }
-        }
+            tableBody.push(row);
+          });
+        });
 
-        function renderEditCards() {
-            const container = document.getElementById('setsContainer');
-            container.innerHTML = state.sets.map((set, index) => {
-                const totals = calcSetTotals(set);
-                const photoHtml = set.photo
-                    ? `<div class="relative w-24 h-24 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shrink-0 shadow-sm">
-                           <img src="${set.photo}" alt="Gift Set Photo" class="w-full h-full object-cover">
-                           <button onclick="removePhoto('${set.id}')" title="លុបរូបភាព" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-600/90 text-white text-[10px] flex items-center justify-center shadow">
-                               <i class="fa-solid fa-xmark"></i>
-                           </button>
-                       </div>`
-                    : `<div class="w-24 h-24 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center shrink-0">
-                           <i class="fa-regular fa-image text-slate-300 text-2xl mb-1"></i>
-                           <span class="text-[10px] font-medium text-slate-400">គ្មានរូបភាព</span>
-                       </div>`;
+        const tableFoot = [[
+          { content: 'TOTAL AMOUNT', colSpan: 6, styles: { halign: 'right', fontStyle: 'bold', fillColor: [224, 231, 255], textColor: [30, 27, 75] } },
+          { content: fmtMoney(grandTotalCost), styles: { halign: 'right', fontStyle: 'bold', fillColor: [224, 231, 255], textColor: [30, 27, 75] } },
+          { content: fmtMoney(grandTotalPrice), styles: { halign: 'right', fontStyle: 'bold', fillColor: [224, 231, 255], textColor: [67, 56, 202] } },
+          { content: fmtMoney(grandNetProfit), styles: { halign: 'right', fontStyle: 'bold', fillColor: [224, 231, 255], textColor: [4, 120, 87] } },
+          { content: String(grandSaleQty), styles: { halign: 'center', fontStyle: 'bold', fillColor: [224, 231, 255], textColor: [30, 27, 75] } },
+          { content: fmtMoney(grandTotalSale), styles: { halign: 'right', fontStyle: 'bold', fillColor: [224, 231, 255], textColor: [30, 27, 75] } }
+        ]];
 
-                const photoButtonsHtml = `
-                    <div class="col-span-2 grid grid-cols-2 gap-2 pt-0.5">
-                        <label class="inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 active:scale-[0.98] border border-blue-200 px-2 py-2 rounded-xl cursor-pointer transition">
-                            <i class="fa-solid fa-camera"></i>
-                            <span>ថតរូបថ្មី</span>
-                            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload('${set.id}', this)">
-                        </label>
-                        <label class="inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] border border-emerald-200 px-2 py-2 rounded-xl cursor-pointer transition">
-                            <i class="fa-regular fa-images"></i>
-                            <span>រើសពីទូរស័ព្ទ</span>
-                            <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload('${set.id}', this)">
-                        </label>
-                    </div>
-                `;
-
-                const itemsHtml = set.items.map((item, iIdx) => `
-                    <div class="grid grid-cols-12 gap-1.5 items-center bg-slate-50 p-2 rounded-xl border border-slate-200/80">
-                        <div class="col-span-5">
-                            ${iIdx === 0 ? '<label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Barcode</label>' : ''}
-                            <input type="text" value="${escapeHtml(item.barcode)}" placeholder="Barcode..." oninput="updateItemField('${set.id}', '${item.id}', 'barcode', this.value)" class="w-full px-2.5 py-2 text-xs font-medium rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 outline-none">
-                        </div>
-                        <div class="col-span-3">
-                            ${iIdx === 0 ? '<label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Cost ($)</label>' : ''}
-                            <input type="number" step="0.01" inputmode="decimal" value="${item.cost}" oninput="updateItemField('${set.id}', '${item.id}', 'cost', this.value)" class="w-full px-2 py-2 text-xs font-medium text-right rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 outline-none">
-                        </div>
-                        <div class="col-span-3">
-                            ${iIdx === 0 ? '<label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Price ($)</label>' : ''}
-                            <input type="number" step="0.01" inputmode="decimal" value="${item.price}" oninput="updateItemField('${set.id}', '${item.id}', 'price', this.value)" class="w-full px-2 py-2 text-xs font-medium text-right rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 outline-none">
-                        </div>
-                        <div class="col-span-1 flex justify-center ${iIdx === 0 ? 'pt-4' : ''}">
-                            <button onclick="deleteItemRow('${set.id}', '${item.id}')" title="លុបទំនិញ" class="w-7 h-7 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition">
-                                <i class="fa-solid fa-trash-can text-xs"></i>
-                            </button>
-                        </div>
-                    </div>
-                `).join('');
-
-                return `
-                    <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                        <!-- Card Header -->
-                        <div class="flex items-center justify-between px-4 py-2.5 bg-slate-800 text-white">
-                            <div class="flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-lg bg-blue-500 text-white text-xs font-bold flex items-center justify-center">${index + 1}</span>
-                                <h3 class="text-sm font-bold">Gift Set #${index + 1}</h3>
-                                <span class="text-[11px] text-slate-300">(${set.items.length} មុខ)</span>
-                            </div>
-                            <button onclick="deleteGiftSet('${set.id}')" class="text-xs font-medium text-red-300 hover:text-red-200 bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
-                                <i class="fa-solid fa-trash"></i>
-                                <span>លុប Set</span>
-                            </button>
-                        </div>
-
-                        <div class="p-3.5 space-y-3.5">
-                            <!-- Photo & Set Level Inputs -->
-                            <div class="flex items-start gap-3">
-                                ${photoHtml}
-                                <div class="flex-1 grid grid-cols-2 gap-2.5">
-                                    <div>
-                                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Other Material ($)</label>
-                                        <input type="number" step="0.01" inputmode="decimal" value="${set.otherMaterial}" oninput="updateSetField('${set.id}', 'otherMaterial', this.value)" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none">
-                                    </div>
-                                    <div>
-                                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sale QTY</label>
-                                        <input type="number" step="1" min="0" inputmode="numeric" value="${set.saleQty}" oninput="updateSetField('${set.id}', 'saleQty', this.value)" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none">
-                                    </div>
-                                    ${photoButtonsHtml}
-                                </div>
-                            </div>
-
-                            <!-- Product Rows -->
-                            <div class="space-y-1.5">
-                                ${itemsHtml}
-                            </div>
-
-                            <button onclick="addItemRow('${set.id}')" class="w-full py-2 rounded-xl border border-dashed border-slate-300 hover:border-blue-400 hover:bg-blue-50/50 text-slate-600 hover:text-blue-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-                                <i class="fa-solid fa-plus"></i>
-                                <span>+ បន្ថែមទំនិញ</span>
-                            </button>
-
-                            <!-- Live Calculated Summary -->
-                            <div class="grid grid-cols-4 gap-2 pt-2 border-t border-slate-100">
-                                <div class="bg-slate-50 rounded-xl p-2 text-center border border-slate-200/60">
-                                    <div class="text-[10px] font-medium text-slate-500">Total Cost</div>
-                                    <div id="sum_cost_${set.id}" class="text-xs sm:text-sm font-bold text-slate-800 tabular-nums">${formatMoney(totals.totalCost)}</div>
-                                </div>
-                                <div class="bg-slate-50 rounded-xl p-2 text-center border border-slate-200/60">
-                                    <div class="text-[10px] font-medium text-slate-500">Total Price</div>
-                                    <div id="sum_price_${set.id}" class="text-xs sm:text-sm font-bold text-slate-800 tabular-nums">${formatMoney(totals.totalPrice)}</div>
-                                </div>
-                                <div class="bg-emerald-50/70 rounded-xl p-2 text-center border border-emerald-200/60">
-                                    <div class="text-[10px] font-medium text-emerald-700">Net Profit</div>
-                                    <div id="sum_profit_${set.id}" class="text-xs sm:text-sm font-bold tabular-nums ${totals.netProfit >= 0 ? 'text-emerald-700' : 'text-red-600'}">${formatMoney(totals.netProfit)}</div>
-                                </div>
-                                <div class="bg-blue-50 rounded-xl p-2 text-center border border-blue-200/70">
-                                    <div class="text-[10px] font-medium text-blue-700">Total Sale</div>
-                                    <div id="sum_sale_${set.id}" class="text-xs sm:text-sm font-bold text-blue-700 tabular-nums">${formatMoney(totals.totalSale)}</div>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-        }
-
-        function renderPreviewTable() {
-            const tbody = document.getElementById('previewTableBody');
-            let html = '';
-
-            state.sets.forEach((set) => {
-                const items = set.items && set.items.length > 0 ? set.items : [{ barcode: '-', cost: 0, price: 0 }];
-                const rowSpan = items.length;
-                const totals = calcSetTotals(set);
-
-                const photoContent = set.photo
-                    ? `<img src="${set.photo}" alt="Set Photo">`
-                    : `<div style="width:90px;height:70px;margin:0 auto;border:1px dashed #cbd5e1;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:10px;">No Photo</div>`;
-
-                items.forEach((item, idx) => {
-                    html += '<tr>';
-                    if (idx === 0) {
-                        html += `<td rowspan="${rowSpan}" class="set-photo-cell center">${photoContent}</td>`;
-                    }
-                    html += `<td class="center" style="font-family: 'Inter', monospace; font-weight: 500;">${escapeHtml(item.barcode || '-')}</td>`;
-                    html += `<td class="num">${formatMoney(item.cost)}</td>`;
-                    html += `<td class="num">${formatMoney(item.price)}</td>`;
-                    if (idx === 0) {
-                        html += `<td rowspan="${rowSpan}" class="num">${formatMoney(totals.otherMaterial)}</td>`;
-                        html += `<td rowspan="${rowSpan}" class="num" style="font-weight: 600;">${formatMoney(totals.totalCost)}</td>`;
-                        html += `<td rowspan="${rowSpan}" class="num" style="font-weight: 600;">${formatMoney(totals.totalPrice)}</td>`;
-                        html += `<td rowspan="${rowSpan}" class="num" style="font-weight: 600; color: ${totals.netProfit >= 0 ? '#047857' : '#dc2626'};">${formatMoney(totals.netProfit)}</td>`;
-                        html += `<td rowspan="${rowSpan}" class="center" style="font-weight: 600;">${totals.saleQty}</td>`;
-                        html += `<td rowspan="${rowSpan}" class="num" style="font-weight: 700; color: #1d4ed8;">${formatMoney(totals.totalSale)}</td>`;
-                    }
-                    html += '</tr>';
-                });
-            });
-
-            tbody.innerHTML = html;
-            document.getElementById('previewGrandTotal').textContent = formatMoney(calcGrandTotal());
-            document.getElementById('previewReportTitle').textContent = state.title || 'Gift Set for Product Slow Move -AP';
-            document.getElementById('reportDateLabel').textContent = new Date().toLocaleDateString('en-GB');
-        }
-
-        function exportToPDF() {
-            const btn = document.getElementById('exportPdfBtn');
-            const originalHtml = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>កំពុងបង្កើត PDF...</span>';
-
-            renderPreviewTable();
-            const element = document.getElementById('reportPaper');
-            const fileName = (state.title || 'Gift_Set_Report').replace(/[^a-zA-Z0-9\u1780-\u17FF_-]+/g, '_') + '.pdf';
-
-            const opt = {
-                margin: [6, 6, 6, 6],
-                filename: fileName,
-                image: { type: 'jpeg', quality: 0.95 },
-                html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
-            };
-
-            html2pdf().set(opt).from(element).save().then(() => {
-                btn.disabled = false;
-                btn.innerHTML = originalHtml;
-                showToast('បានទាញយក PDF រួចរាល់');
-            }).catch((err) => {
-                console.error(err);
-                btn.disabled = false;
-                btn.innerHTML = originalHtml;
-                showToast('សូមប្រើ Print / Save PDF');
-            });
-        }
-
-        function printReport() {
-            renderPreviewTable();
-            setTimeout(() => {
-                window.print();
-            }, 150);
-        }
-
-        function confirmResetData() {
-            openConfirmModal(
-                'កំណត់ទិន្នន័យដើមឡើងវិញ',
-                'តើអ្នកចង់លុបទិន្នន័យដែលបានកែ ហើយត្រឡប់ទៅទិន្នន័យគំរូដើមវិញមែនទេ?',
-                () => {
-                    state = getDefaultState();
-                    saveState();
-                    document.getElementById('reportTitleInput').value = state.title;
-                    renderEditCards();
-                    renderPreviewTable();
-                    updateTotalsUI();
-                    showToast('បានកំណត់ឡើងវិញរួចរាល់');
+        doc.autoTable({
+          startY: 32,
+          margin: { left: marginX, right: marginX, bottom: 16 },
+          head: [['#', 'Photo', 'Barcode', 'Cost', 'Price', 'Other Mat.', 'Total Cost', 'Total Price', 'Net Profit', 'Sale QTY', 'Total Sale']],
+          body: tableBody,
+          foot: tableFoot,
+          showHead: 'everyPage',
+          showFoot: 'lastPage',
+          rowPageBreak: 'avoid',
+          theme: 'grid',
+          styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 3, lineColor: [203, 213, 225], lineWidth: 0.25, textColor: [15, 23, 42] },
+          headStyles: { fillColor: [79, 70, 229], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center', valign: 'middle', fontSize: 8.5, cellPadding: 3.5 },
+          footStyles: { fillColor: [224, 231, 255], textColor: [30, 27, 75], fontStyle: 'bold', lineColor: [148, 163, 184], lineWidth: 0.35, fontSize: 9, cellPadding: 3.5 },
+          columnStyles: {
+            0: { cellWidth: 12, halign: 'center' },
+            1: { cellWidth: 20, halign: 'center' },
+            2: { cellWidth: 44 },
+            3: { cellWidth: 21, halign: 'right' },
+            4: { cellWidth: 21, halign: 'right' },
+            5: { cellWidth: 24, halign: 'right' },
+            6: { cellWidth: 26, halign: 'right' },
+            7: { cellWidth: 26, halign: 'right' },
+            8: { cellWidth: 26, halign: 'right' },
+            9: { cellWidth: 22, halign: 'center' },
+            10: { cellWidth: 31, halign: 'right' }
+          },
+          didDrawCell: function (data) {
+            if (data.section === 'body' && data.column.index === 1) {
+              const imgData = photoMap[data.row.index];
+              if (imgData) {
+                try {
+                  const maxW = data.cell.width - 3;
+                  const maxH = data.cell.height - 3;
+                  const size = Math.min(maxW, maxH, 16);
+                  const x = data.cell.x + (data.cell.width - size) / 2;
+                  const y = data.cell.y + (data.cell.height - size) / 2;
+                  doc.addImage(imgData, 'JPEG', x, y, size, size);
+                } catch (imgErr) {
+                  console.warn('Could not draw image in PDF cell:', imgErr);
                 }
-            );
+              }
+            }
+          }
+        });
+
+        const totalPages = doc.internal.getNumberOfPages();
+        for (let i = 1; i <= totalPages; i++) {
+          doc.setPage(i);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8);
+          doc.setTextColor(100, 116, 139);
+          doc.text(`Page ${i} of ${totalPages}`, pageWidth - marginX, pageHeight - 7, { align: 'right' });
+          doc.text(state.title || DEFAULT_TITLE, marginX, pageHeight - 7, { align: 'left' });
         }
 
-        // Initial Render
-        document.getElementById('reportTitleInput').value = state.title;
-        renderEditCards();
-        renderPreviewTable();
-        updateTotalsUI();
-    </script>
+        const safeFileName = (state.title || 'Gift_Set_Report').replace(/[^a-zA-Z0-9_\- ]/g, '').trim().replace(/\s+/g, '_');
+        doc.save(`${safeFileName}.pdf`);
+        showToast('បានទាញយក PDF រួចរាល់!');
+      } catch (err) {
+        console.error(err);
+        showToast('មានបញ្ហាក្នុងការ Export PDF!', 'error');
+      }
+    }
+
+    // =========================================================================
+    // IMMEDIATE INITIALIZATION
+    // =========================================================================
+    (function init() {
+      loadState();
+      const titleInput = document.getElementById('reportTitleInput');
+      if (titleInput) {
+        titleInput.value = state.title;
+        titleInput.addEventListener('input', (e) => {
+          state.title = e.target.value;
+          saveState();
+        });
+      }
+      render();
+    })();
+  </script>
 </body>
 </html>
