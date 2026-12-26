@@ -27,6 +27,8 @@
   <!-- SheetJS with Styling (xlsx-js-style) for Excel Import & Styled Export -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="./vendor/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <style>
     body {
@@ -1351,7 +1353,7 @@
     }
 
     // =========================================================================
-    // PDF EXPORT (Browser print preserves Khmer shaping)
+    // PDF EXPORT (Direct download preserves Khmer shaping)
     // =========================================================================
     async function exportToPDF() {
       try {
@@ -1450,23 +1452,60 @@
           </body>
           </html>`;
 
-        const printFrame = document.createElement('iframe');
-        printFrame.style.position = 'fixed';
-        printFrame.style.right = '0';
-        printFrame.style.bottom = '0';
-        printFrame.style.width = '1px';
-        printFrame.style.height = '1px';
-        printFrame.style.border = '0';
-        printFrame.setAttribute('aria-hidden', 'true');
-        document.body.appendChild(printFrame);
-        printFrame.onload = () => {
-          setTimeout(() => {
-            printFrame.contentWindow.focus();
-            printFrame.contentWindow.print();
-          }, 300);
-        };
-        printFrame.srcdoc = reportHtml;
-        showToast('សូមជ្រើសរើស Save as PDF ក្នុងបង្អួច Print');
+        if (!window.html2canvas || !window.jspdf) {
+          showToast('មិនអាចដំណើរការ PDF export បានទេ!', 'error');
+          return;
+        }
+
+        const reportFrame = document.createElement('iframe');
+        reportFrame.style.position = 'fixed';
+        reportFrame.style.left = '-10000px';
+        reportFrame.style.top = '0';
+        reportFrame.style.width = '1123px';
+        reportFrame.style.height = '794px';
+        reportFrame.style.border = '0';
+        reportFrame.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(reportFrame);
+        await new Promise((resolve, reject) => {
+          reportFrame.onload = resolve;
+          reportFrame.onerror = reject;
+          reportFrame.srcdoc = reportHtml;
+        });
+        await reportFrame.contentDocument.fonts.ready;
+
+        const reportBody = reportFrame.contentDocument.body;
+        const canvas = await window.html2canvas(reportBody, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          windowWidth: 1123,
+          windowHeight: 794
+        });
+        reportFrame.remove();
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const margin = 5;
+        const imgWidth = pageWidth - margin * 2;
+        const imgHeight = canvas.height * imgWidth / canvas.width;
+        const imgData = canvas.toDataURL('image/jpeg', 0.92);
+
+        let heightLeft = imgHeight;
+        let position = margin;
+        doc.addImage(imgData, 'JPEG', margin, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight - margin * 2;
+        while (heightLeft > 0) {
+          position = margin - (imgHeight - heightLeft);
+          doc.addPage();
+          doc.addImage(imgData, 'JPEG', margin, position, imgWidth, imgHeight);
+          heightLeft -= pageHeight - margin * 2;
+        }
+
+        const safeName = (state.title || 'Gift_Set_Report').replace(/[^a-zA-Z0-9_\- ]/g, '').trim().replace(/\s+/g, '_');
+        doc.save(`${safeName}.pdf`);
+        showToast('បានទាញយក PDF រួចរាល់!');
       } catch (err) {
         console.error(err);
         showToast('មានបញ្ហាក្នុងការ Export PDF!', 'error');
