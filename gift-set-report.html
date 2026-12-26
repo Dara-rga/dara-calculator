@@ -1218,6 +1218,14 @@
           { width: 15 }, { width: 15 }, { width: 16 }, { width: 17 }, { width: 12 }, { width: 16 }
         ];
         sheet.views = [{ state: 'frozen', ySplit: 2 }];
+        sheet.autoFilter = { from: 'A2', to: 'K2' };
+        sheet.pageSetup = {
+          orientation: 'landscape',
+          fitToPage: true,
+          fitToWidth: 1,
+          fitToHeight: 0,
+          margins: { left: 0.25, right: 0.25, top: 0.35, bottom: 0.35, header: 0.1, footer: 0.1 }
+        };
 
         sheet.mergeCells('A1:K1');
         sheet.getRow(1).height = 30;
@@ -1254,9 +1262,16 @@
 
           const items = set.items.length > 0 ? set.items : [{ barcode: '-', cost: 0, price: 0 }];
           const startRow = sheet.rowCount + 1;
+          for (let itemIndex = 0; itemIndex < items.length; itemIndex++) {
+            sheet.getRow(startRow + itemIndex).height = 38;
+          }
+          if (set.photo) {
+            for (let itemIndex = 0; itemIndex < items.length; itemIndex++) {
+              sheet.getRow(startRow + itemIndex).height = 46;
+            }
+          }
           items.forEach((item, itemIndex) => {
             const row = sheet.getRow(startRow + itemIndex);
-            row.height = 34;
             row.getCell(3).value = String(item.barcode || '-');
             row.getCell(4).value = item.cost === 'N/A' ? 'N/A' : (parseFloat(item.cost) || 0);
             row.getCell(5).value = item.price === 'N/A' ? 'N/A' : (parseFloat(item.price) || 0);
@@ -1301,7 +1316,7 @@
                 });
                 sheet.addImage(imageId, {
                   tl: { col: 1, row: startRow - 1 },
-                  ext: { width: 70, height: 70 },
+                  ext: { width: 66, height: 66 },
                   editAs: 'oneCell'
                 });
               }
@@ -1377,7 +1392,7 @@
           items.forEach((item, itemIndex) => {
             const first = itemIndex === 0;
             rows.push(`
-              <tr>
+              <tr class="${setIndex % 2 === 0 ? 'group-even' : 'group-alt'}">
                 ${first ? `<td rowspan="${items.length}" class="number">${setIndex + 1}</td>` : ''}
                 ${first ? `<td rowspan="${items.length}" class="photo">${set.photo ? `<img src="${set.photo}" alt="">` : '-'}</td>` : ''}
                 <td class="barcode">${escapeHtml(item.barcode || '-')}</td>
@@ -1416,12 +1431,15 @@
                 -webkit-font-feature-settings: 'liga','clig','calt';
                 font-feature-settings: 'liga','clig','calt';
               }
-              .header { border-left: 7px solid #4f46e5; padding-left: 12px; margin-bottom: 9px; }
-              h1 { margin: 0 0 5px; font-size: 20px; }
-              .meta { color: #64748b; font-size: 9px; }
-              table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8.5px; }
+              .header { border-left: 8px solid #4f46e5; padding-left: 14px; margin-bottom: 12px; }
+              h1 { margin: 0 0 7px; font-size: 22px; }
+              .meta { color: #64748b; font-size: 10.5px; line-height: 1.5; }
+              table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10px; }
               th { background: #4f46e5; color: white; font-weight: 700; }
-              th, td { border: 1px solid #cbd5e1; padding: 5px 4px; vertical-align: middle; }
+              th, td { border: 1px solid #cbd5e1; padding: 7px 5px; vertical-align: middle; }
+              tbody tr.group-even td { background: #ffffff; }
+              tbody tr.group-alt td { background: #f8fafc; }
+              tbody td { height: 42px; }
               th:nth-child(1) { width: 4%; } th:nth-child(2) { width: 7%; } th:nth-child(3) { width: 15%; }
               th:nth-child(4), th:nth-child(5) { width: 7%; } th:nth-child(6) { width: 9%; }
               th:nth-child(7), th:nth-child(8), th:nth-child(9) { width: 9%; }
