@@ -1132,7 +1132,7 @@
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function (evt) {
+      reader.onload = async function (evt) {
         try {
           if (typeof XLSX === 'undefined') {
             showToast('មិនអាចដំណើរការ SheetJS បានទេ!', 'error');
@@ -1142,6 +1142,8 @@
           const ws = wb.Sheets[wb.SheetNames[0]];
           const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
 
+          const excelBuffer = new Uint8Array(evt.target.result);
+
           // Find header row containing "Barcode"
           let headerIdx = rows.findIndex(r =>
             r.some(cell => String(cell).toLowerCase().includes('barcode'))
@@ -1150,6 +1152,7 @@
 
           const importedSets = [];
           let currentSet = null;
+          let setStartRows = [];
 
           for (let i = headerIdx + 1; i < rows.length; i++) {
             const row = rows[i];
@@ -1180,6 +1183,7 @@
                 items: []
               };
               importedSets.push(currentSet);
+              setStartRows.push(i + 1);
             }
             if (barcode !== '' || cost > 0 || price > 0) {
               currentSet.items.push({ barcode, cost, price });
@@ -1187,6 +1191,35 @@
           }
 
           if (importedSets.length > 0) {
+            if (typeof ExcelJS !== 'undefined') {
+              try {
+                const excelWorkbook = new ExcelJS.Workbook();
+                await excelWorkbook.xlsx.load(excelBuffer);
+                const excelSheet = excelWorkbook.worksheets.find(sheet => sheet.name === 'Gift Set Report') || excelWorkbook.worksheets[0];
+                if (excelSheet) {
+                  for (const drawing of excelSheet.getImages()) {
+                    const nativeRow = drawing.range?.tl?.nativeRow;
+                    if (typeof nativeRow !== 'number') continue;
+                    const imageRow = nativeRow + 1;
+                    let setIndex = 0;
+                    for (let i = 0; i < setStartRows.length; i++) {
+                      if (imageRow >= setStartRows[i]) setIndex = i;
+                    }
+                    const image = excelWorkbook.getImage(drawing.imageId);
+                    if (!image || !image.buffer) continue;
+                    const bytes = new Uint8Array(image.buffer);
+                    let binary = '';
+                    for (let i = 0; i < bytes.length; i += 0x8000) {
+                      binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+                    }
+                    const mime = image.extension === 'png' ? 'image/png' : 'image/jpeg';
+                    importedSets[setIndex].photo = `data:${mime};base64,${btoa(binary)}`;
+                  }
+                }
+              } catch (photoError) {
+                console.warn('Could not restore embedded Excel photos:', photoError);
+              }
+            }
             state.sets = importedSets;
             saveState();
             render();
