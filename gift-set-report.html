@@ -181,7 +181,7 @@
 
         <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <p class="text-[11px] font-medium text-emerald-700 truncate">ចំណេញសុទ្ធ (Net Profit)</p>
+            <p class="text-[11px] font-medium text-emerald-700 truncate">ប្រាក់ចំណេញសុទ្ធ</p>
             <p id="kpiNetProfit" class="text-base sm:text-lg font-extrabold text-emerald-700">$3.09</p>
           </div>
           <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
@@ -224,7 +224,7 @@
             type="text"
             id="searchInput"
             oninput="render()"
-            placeholder="ស្វែងរក Barcode..."
+            placeholder="ស្វែងរកបាកូដ..."
             class="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all"
           />
         </div>
@@ -264,17 +264,17 @@
           <table class="report-table text-xs sm:text-sm">
             <thead>
               <tr>
-                <th class="w-10 text-center">#</th>
-                <th class="w-20 text-center">Photo</th>
-                <th class="text-left">Barcode</th>
-                <th class="text-right">Cost</th>
-                <th class="text-right">Price</th>
-                <th class="text-right">Other Mat.</th>
-                <th class="text-right">Total Cost</th>
-                <th class="text-right">Total Price</th>
-                <th class="text-right">Net Profit</th>
-                <th class="text-center">Sale QTY</th>
-                <th class="text-right">Total Sale</th>
+                <th class="w-10 text-center">N</th>
+                <th class="w-20 text-center">រូបភាព</th>
+                <th class="text-left">បាកូដ</th>
+                <th class="text-right">ថ្លៃដើម</th>
+                <th class="text-right">តម្លៃ</th>
+                <th class="text-right">សម្ភារៈផ្សេងៗ</th>
+                <th class="text-right">ថ្លៃដើមសរុប</th>
+                <th class="text-right">តម្លៃលក់សរុប</th>
+                <th class="text-right">ប្រាក់ចំណេញសុទ្ធ</th>
+                <th class="text-center">ចំនួនលក់</th>
+                <th class="text-right">ចំនួនលក់សរុប</th>
               </tr>
             </thead>
             <tbody id="tableBody"></tbody>
@@ -633,7 +633,7 @@
                 value="${escapeHtml(item.barcode)}"
                 oninput="updateItemLive('${set.id}', ${iIdx}, 'barcode', this.value); lookupCatalogBarcodeDebounced('${set.id}', ${iIdx}, this.value)"
                 onchange="lookupCatalogBarcode('${set.id}', ${iIdx}, this.value)"
-                placeholder="Barcode"
+                placeholder="បាកូដ"
                 class="w-full px-2 py-1.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500 focus:bg-white"
               />
             </div>
@@ -689,8 +689,8 @@
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
-                    <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-bold">Set #${setNum}</span>
-                    <span class="text-[11px] font-medium text-slate-500">${set.items.length} items</span>
+                    <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-bold">ឈុតកាដូទី${setNum}</span>
+                    <span class="text-[11px] font-medium text-slate-500">ឥវ៉ាន់មាន ${set.items.length}មុខ</span>
                   </div>
                   <div class="flex items-center gap-1">
                     <button onclick="duplicateSet('${set.id}')" title="Duplicate Set" class="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">${SVG.copy}</button>
@@ -706,7 +706,7 @@
                     <button onclick="stepSaleQty('${set.id}', 1)" class="w-6 h-6 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-sm active:scale-95">${SVG.plus}</button>
                   </div>
                   <div class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">
-                    <span class="text-[10px] font-medium text-slate-500">Other Mat: $</span>
+                    <span class="text-[10px] font-medium text-slate-500">សម្ភារៈផ្សេងៗ: $</span>
                     <input
                       type="number"
                       step="0.01"
@@ -722,19 +722,19 @@
             <!-- Summary Pills -->
             <div class="grid grid-cols-4 divide-x divide-slate-100 bg-slate-50/70 border-b border-slate-100 text-center py-2 px-1">
               <div>
-                <p class="text-[10px] text-slate-500">Total Cost</p>
+                <p class="text-[10px] text-slate-500">ថ្លៃដើមសរុប</p>
                 <p class="text-xs font-bold text-slate-800">${fmtMoney(m.totalCost)}</p>
               </div>
               <div>
-                <p class="text-[10px] text-indigo-600">Total Price</p>
+                <p class="text-[10px] text-indigo-600">តម្លៃលក់សរុប</p>
                 <p class="text-xs font-bold text-indigo-700">${fmtMoney(m.totalPrice)}</p>
               </div>
               <div>
-                <p class="text-[10px] text-emerald-600">Net Profit</p>
+                <p class="text-[10px] text-emerald-600">ប្រាក់ចំណេញសុទ្ធ</p>
                 <p class="text-xs font-bold ${m.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtMoney(m.netProfit)}</p>
               </div>
               <div>
-                <p class="text-[10px] text-slate-600">Total Sale</p>
+                <p class="text-[10px] text-slate-600">ចំនួនលក់សរុប</p>
                 <p class="text-xs font-extrabold text-slate-900">${fmtMoney(m.totalSale)}</p>
               </div>
             </div>
@@ -747,9 +747,9 @@
               </button>
               ${isExpanded ? `
                 <div class="grid grid-cols-12 gap-1.5 text-[10px] font-bold uppercase text-slate-400 pb-1 border-b border-slate-200">
-                  <div class="col-span-5">Barcode</div>
-                  <div class="col-span-3 text-right">Cost ($)</div>
-                  <div class="col-span-3 text-right">Price ($)</div>
+                  <div class="col-span-5">បាកូដ</div>
+                  <div class="col-span-3 text-right">ថ្លៃដើម ($)</div>
+                  <div class="col-span-3 text-right">តម្លៃ ($)</div>
                   <div class="col-span-1"></div>
                 </div>
                 <div>${itemsRowsHtml}</div>
@@ -1118,7 +1118,7 @@
 
         const aoa = [
           [state.title || DEFAULT_TITLE],
-          ['#', 'Photo', 'Barcode', 'Cost', 'Price', 'Other Mat.', 'Total Cost', 'Total Price', 'Net Profit', 'Sale QTY', 'Total Sale']
+          ['N', 'រូបភាព', 'បាកូដ', 'ថ្លៃដើម', 'តម្លៃ', 'សម្ភារៈផ្សេងៗ', 'ថ្លៃដើមសរុប', 'តម្លៃលក់សរុប', 'ប្រាក់ចំណេញសុទ្ធ', 'ចំនួនលក់', 'ចំនួនលក់សរុប']
         ];
         const merges = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 10 } }];
 
@@ -1273,7 +1273,7 @@
         doc.setFontSize(9);
         doc.setTextColor(100, 116, 139);
         doc.text(
-          `Generated: ${new Date().toLocaleDateString()}   |   Total Sets: ${state.sets.length}   |   Sold QTY: ${grandSaleQty}   |   Total Cost: ${fmtMoney(grandTotalCost)}   |   Total Sale: ${fmtMoney(grandTotalSale)}   |   Net Profit: ${fmtMoney(grandNetProfit)}`,
+          `បានបង្កើត: ${new Date().toLocaleDateString()}   |   សរុបឈុត: ${state.sets.length}   |   ចំនួនលក់: ${grandSaleQty}   |   ថ្លៃដើមសរុប: ${fmtMoney(grandTotalCost)}   |   ចំនួនលក់សរុប: ${fmtMoney(grandTotalSale)}   |   ប្រាក់ចំណេញសុទ្ធ: ${fmtMoney(grandNetProfit)}`,
           marginX + 7, 23
         );
         doc.setDrawColor(203, 213, 225);
@@ -1328,7 +1328,7 @@
         doc.autoTable({
           startY: 32,
           margin: { left: marginX, right: marginX, bottom: 16 },
-          head: [['#', 'Photo', 'Barcode', 'Cost', 'Price', 'Other Mat.', 'Total Cost', 'Total Price', 'Net Profit', 'Sale QTY', 'Total Sale']],
+          head: [['N', 'រូបភាព', 'បាកូដ', 'ថ្លៃដើម', 'តម្លៃ', 'សម្ភារៈផ្សេងៗ', 'ថ្លៃដើមសរុប', 'តម្លៃលក់សរុប', 'ប្រាក់ចំណេញសុទ្ធ', 'ចំនួនលក់', 'ចំនួនលក់សរុប']],
           body: tableBody,
           foot: tableFoot,
           showHead: 'everyPage',
