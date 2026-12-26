@@ -346,7 +346,7 @@
         <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
           <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700">
             <svg class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-            <span>មើលតារាងជាមុន (Google Sheet Preview)</span>
+            <span>View Table Preview (Google Sheet Preview)</span>
           </div>
           <span class="text-[11px] text-slate-500 sm:hidden">← អូសឆ្វេង/ស្តាំ →</span>
         </div>
@@ -355,16 +355,16 @@
             <thead>
               <tr>
                 <th class="w-10 text-center">N</th>
-                <th class="w-20 text-center">រូបភាព</th>
-                <th class="text-left">បាកូដ</th>
-                <th class="text-right">ថ្លៃដើម</th>
-                <th class="text-right">តម្លៃ</th>
-                <th class="text-right">សម្ភារៈផ្សេងៗ</th>
-                <th class="text-right">ថ្លៃដើមសរុប</th>
-                <th class="text-right">តម្លៃលក់សរុប</th>
-                <th class="text-right">ប្រាក់ចំណេញសុទ្ធ</th>
-                <th class="text-center">ចំនួនលក់</th>
-                <th class="text-right">ចំនួនលក់សរុប</th>
+                <th class="w-20 text-center">Photo</th>
+                <th class="text-left">BARCODE</th>
+                <th class="text-right">Cost</th>
+                <th class="text-right">Price</th>
+                <th class="text-right">Other Mat.</th>
+                <th class="text-right">Total Cost</th>
+                <th class="text-right">Total Price</th>
+                <th class="text-right">Net Profit</th>
+                <th class="text-center">Sale QTY</th>
+                <th class="text-right">Total Sale</th>
               </tr>
             </thead>
             <tbody id="tableBody"></tbody>
@@ -1223,7 +1223,7 @@
         sheet.getCell('A1').font = { name: 'Noto Sans Khmer', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
         sheet.getCell('A1').alignment = { horizontal: 'center', vertical: 'middle' };
 
-        const headers = ['N', 'រូបភាព', 'បាកូដ', 'ថ្លៃដើម', 'តម្លៃ', 'សម្ភារៈផ្សេងៗ', 'ថ្លៃដើមសរុប', 'តម្លៃលក់សរុប', 'ប្រាក់ចំណេញសុទ្ធ', 'ចំនួនលក់', 'ចំនួនលក់សរុប'];
+        const headers = ['N', 'Photo', 'BARCODE', 'Cost', 'Price', 'Other Mat.', 'Total Cost', 'Total Price', 'Net Profit', 'Sale QTY', 'Total Sale'];
         const headerRow = sheet.getRow(2);
         headerRow.height = 26;
         headers.forEach((value, index) => {
@@ -1436,12 +1436,12 @@
             </div>
             <table>
               <thead><tr>
-                <th>N</th><th>រូបភាព</th><th>បាកូដ</th><th>ថ្លៃដើម</th><th>តម្លៃ</th><th>សម្ភារៈផ្សេងៗ</th>
-                <th>ថ្លៃដើមសរុប</th><th>តម្លៃលក់សរុប</th><th>ប្រាក់ចំណេញសុទ្ធ</th><th>ចំនួនលក់</th><th>ចំនួនលក់សរុប</th>
+                <th>N</th><th>Photo</th><th>BARCODE</th><th>Cost</th><th>Price</th><th>Other Mat.</th>
+                <th>Total Cost</th><th>Total Price</th><th>Net Profit</th><th>Sale QTY</th><th>Total Sale</th>
               </tr></thead>
               <tbody>${rows.join('')}</tbody>
               <tfoot><tr>
-                <td colspan="6" class="money">ចំនួនសរុប</td>
+                <td colspan="6" class="money">TOTAL AMOUNT</td>
                 <td class="money">${fmtMoney(grandTotalCost)}</td><td class="money price">${fmtMoney(grandTotalPrice)}</td>
                 <td class="money profit">${fmtMoney(grandNetProfit)}</td><td class="number">${grandSaleQty}</td><td class="money sale">${fmtMoney(grandTotalSale)}</td>
               </tr></tfoot>
