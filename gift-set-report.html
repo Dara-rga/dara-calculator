@@ -1424,22 +1424,37 @@
               * { box-sizing: border-box; }
               body {
                 margin: 0;
+                padding: 34px 38px;
                 color: #0f172a;
-                background: white;
+                background: #f1f5f9;
                 font-family: 'Noto Sans Khmer', 'Inter', Arial, sans-serif;
                 text-rendering: optimizeLegibility;
                 -webkit-font-feature-settings: 'liga','clig','calt';
                 font-feature-settings: 'liga','clig','calt';
               }
-              .header { border-left: 8px solid #4f46e5; padding-left: 14px; margin-bottom: 12px; }
-              h1 { margin: 0 0 7px; font-size: 22px; }
-              .meta { color: #64748b; font-size: 10.5px; line-height: 1.5; }
-              table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10px; }
-              th { background: #4f46e5; color: white; font-weight: 700; }
-              th, td { border: 1px solid #cbd5e1; padding: 7px 5px; vertical-align: middle; }
+              .report-card {
+                width: 100%;
+                background: #ffffff;
+                border: 1px solid #dbe3ee;
+                border-radius: 22px;
+                overflow: hidden;
+                box-shadow: 0 12px 35px rgba(15, 23, 42, 0.08);
+                padding: 24px 28px 28px;
+              }
+              .header { border-left: 8px solid #4f46e5; padding: 3px 0 3px 16px; margin-bottom: 18px; }
+              h1 { margin: 0 0 10px; font-size: 29px; line-height: 1.15; color: #111827; }
+              .meta-row { display: flex; flex-wrap: nowrap; gap: 8px; }
+              .meta { color: #4b5563; font-size: 10.5px; line-height: 1.5; }
+              .meta-item { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 9px; padding: 7px 10px; white-space: nowrap; }
+              .meta-item.profit { background: #ecfdf5; border-color: #bbf7d0; color: #047857; font-weight: 800; }
+              table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 10px; border: 1px solid #c7d2fe; border-radius: 12px; overflow: hidden; }
+              th { background: linear-gradient(135deg, #4338ca 0%, #6261ed 100%); color: white; font-weight: 800; }
+              th, td { border-right: 1px solid #dfe7f1; border-bottom: 1px solid #dfe7f1; padding: 9px 6px; vertical-align: middle; }
+              th:last-child, td:last-child { border-right: 0; }
+              tbody tr:last-child td { border-bottom: 0; }
               tbody tr.group-even td { background: #ffffff; }
               tbody tr.group-alt td { background: #f8fafc; }
-              tbody td { height: 42px; }
+              tbody td { height: 48px; }
               th:nth-child(1) { width: 4%; } th:nth-child(2) { width: 7%; } th:nth-child(3) { width: 15%; }
               th:nth-child(4), th:nth-child(5) { width: 7%; } th:nth-child(6) { width: 9%; }
               th:nth-child(7), th:nth-child(8), th:nth-child(9) { width: 9%; }
@@ -1451,22 +1466,31 @@
             </style>
           </head>
           <body>
-            <div class="header">
-              <h1>${escapeHtml(state.title || DEFAULT_TITLE)}</h1>
-              <div class="meta">បានបង្កើត: ${new Date().toLocaleDateString()} | សរុបឈុត: ${state.sets.length} | ចំនួនលក់: ${grandSaleQty} | ថ្លៃដើមសរុប: ${fmtMoney(grandTotalCost)} | ចំនួនលក់សរុប: ${fmtMoney(grandTotalSale)} | ប្រាក់ចំណេញសុទ្ធ: ${fmtMoney(grandNetProfit)}</div>
+            <div class="report-card">
+              <div class="header">
+                <h1>${escapeHtml(state.title || DEFAULT_TITLE)}</h1>
+                <div class="meta-row">
+                  <div class="meta-item">បានបង្កើត: ${new Date().toLocaleDateString()}</div>
+                  <div class="meta-item">សរុបឈុត: ${state.sets.length}</div>
+                  <div class="meta-item">ចំនួនលក់: ${grandSaleQty}</div>
+                  <div class="meta-item">ថ្លៃដើមសរុប: ${fmtMoney(grandTotalCost)}</div>
+                  <div class="meta-item">ចំនួនលក់សរុប: ${fmtMoney(grandTotalSale)}</div>
+                  <div class="meta-item profit">ប្រាក់ចំណេញសុទ្ធ: ${fmtMoney(grandNetProfit)}</div>
+                </div>
+              </div>
+              <table>
+                <thead><tr>
+                  <th>N</th><th>Photo</th><th>BARCODE</th><th>Cost</th><th>Price</th><th>Other Mat.</th>
+                  <th>Total Cost</th><th>Total Price</th><th>Net Profit</th><th>Sale QTY</th><th>Total Sale</th>
+                </tr></thead>
+                <tbody>${rows.join('')}</tbody>
+                <tfoot><tr>
+                  <td colspan="6" class="money">TOTAL AMOUNT</td>
+                  <td class="money">${fmtMoney(grandTotalCost)}</td><td class="money price">${fmtMoney(grandTotalPrice)}</td>
+                  <td class="money profit">${fmtMoney(grandNetProfit)}</td><td class="number">${grandSaleQty}</td><td class="money sale">${fmtMoney(grandTotalSale)}</td>
+                </tr></tfoot>
+              </table>
             </div>
-            <table>
-              <thead><tr>
-                <th>N</th><th>Photo</th><th>BARCODE</th><th>Cost</th><th>Price</th><th>Other Mat.</th>
-                <th>Total Cost</th><th>Total Price</th><th>Net Profit</th><th>Sale QTY</th><th>Total Sale</th>
-              </tr></thead>
-              <tbody>${rows.join('')}</tbody>
-              <tfoot><tr>
-                <td colspan="6" class="money">TOTAL AMOUNT</td>
-                <td class="money">${fmtMoney(grandTotalCost)}</td><td class="money price">${fmtMoney(grandTotalPrice)}</td>
-                <td class="money profit">${fmtMoney(grandNetProfit)}</td><td class="number">${grandSaleQty}</td><td class="money sale">${fmtMoney(grandTotalSale)}</td>
-              </tr></tfoot>
-            </table>
           </body>
           </html>`;
 
@@ -1506,20 +1530,15 @@
         const pageWidth = doc.internal.pageSize.getWidth();
         const pageHeight = doc.internal.pageSize.getHeight();
         const margin = 5;
-        const imgWidth = pageWidth - margin * 2;
-        const imgHeight = canvas.height * imgWidth / canvas.width;
+        const availableWidth = pageWidth - margin * 2;
+        const availableHeight = pageHeight - margin * 2;
+        const scale = Math.min(availableWidth / canvas.width, availableHeight / canvas.height);
+        const imgWidth = canvas.width * scale;
+        const imgHeight = canvas.height * scale;
         const imgData = canvas.toDataURL('image/jpeg', 0.92);
-
-        let heightLeft = imgHeight;
-        let position = margin;
-        doc.addImage(imgData, 'JPEG', margin, position, imgWidth, imgHeight);
-        heightLeft -= pageHeight - margin * 2;
-        while (heightLeft > 0) {
-          position = margin - (imgHeight - heightLeft);
-          doc.addPage();
-          doc.addImage(imgData, 'JPEG', margin, position, imgWidth, imgHeight);
-          heightLeft -= pageHeight - margin * 2;
-        }
+        const positionX = (pageWidth - imgWidth) / 2;
+        const positionY = (pageHeight - imgHeight) / 2;
+        doc.addImage(imgData, 'JPEG', positionX, positionY, imgWidth, imgHeight);
 
         const safeName = (state.title || 'Gift_Set_Report').replace(/[^a-zA-Z0-9_\- ]/g, '').trim().replace(/\s+/g, '_');
         doc.save(`${safeName}.pdf`);
