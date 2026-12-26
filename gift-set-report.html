@@ -28,6 +28,7 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 
   <!-- jsPDF + jspdf-autotable for crisp, vector A4 Landscape PDF Export -->
+  <script src="./vendor/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
@@ -1331,165 +1332,75 @@
     // =========================================================================
     // PDF EXPORT (Crisp Vector A4 Landscape via jsPDF + jspdf-autotable)
     // =========================================================================
-    async function loadNotoSansKhmerForPDF(doc) {
-      const response = await fetch('./fonts/NotoSansKhmer-Khmer.ttf');
-      if (!response.ok) throw new Error('Could not load Khmer PDF font');
-      const bytes = await response.arrayBuffer();
-      let binary = '';
-      const chunkSize = 0x8000;
-      const byteArray = new Uint8Array(bytes);
-      for (let i = 0; i < byteArray.length; i += chunkSize) {
-        binary += String.fromCharCode(...byteArray.subarray(i, i + chunkSize));
-      }
-      const base64 = btoa(binary);
-      const fontName = 'NotoSansKhmer';
-      doc.addFileToVFS('NotoSansKhmer-Khmer.ttf', base64);
-      doc.addFont('NotoSansKhmer-Khmer.ttf', fontName, 'normal');
-      doc.addFont('NotoSansKhmer-Khmer.ttf', fontName, 'bold');
-      return fontName;
-    }
-
     async function exportToPDF() {
       try {
         if (!window.jspdf || !window.jspdf.jsPDF) {
           showToast('មិនអាចដំណើរការ jsPDF បានទេ!', 'error');
           return;
         }
+        if (!window.html2canvas) {
+          showToast('មិនអាចរៀបចំ PDF ពីអក្សរខ្មែរបានទេ!', 'error');
+          return;
+        }
         showToast('កំពុងរៀបចំឯកសារ PDF...', 'info');
+
+        await document.fonts.ready;
+        const previousTheme = document.documentElement.dataset.theme;
+        const tableElementBeforeCapture = document.getElementById('tableViewContainer');
+        const previousViewWasTable = tableElementBeforeCapture && !tableElementBeforeCapture.classList.contains('hidden');
+        document.documentElement.dataset.theme = 'light';
+        switchView('table');
+        await new Promise(resolve => setTimeout(resolve, 150));
+        const headerElement = document.querySelector('body > header');
+        const tableElement = document.getElementById('tableViewContainer');
+        const tableScroll = tableElement.querySelector('.overflow-x-auto');
+        const reportTable = tableElement.querySelector('.report-table');
+        const previousTableOverflow = tableScroll ? tableScroll.style.overflow : '';
+        const previousTableWidth = reportTable ? reportTable.style.width : '';
+        if (tableScroll) tableScroll.style.overflow = 'visible';
+        if (reportTable) reportTable.style.width = 'max-content';
+        const headerCanvas = await window.html2canvas(headerElement, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff'
+        });
+        const tableCanvas = await window.html2canvas(tableElement, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff'
+        });
+        if (tableScroll) tableScroll.style.overflow = previousTableOverflow;
+        if (reportTable) reportTable.style.width = previousTableWidth;
+        document.documentElement.dataset.theme = previousTheme || 'light';
+        switchView(previousViewWasTable ? 'table' : 'card');
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(headerCanvas.width, tableCanvas.width);
+        canvas.height = headerCanvas.height + tableCanvas.height + 24;
+        const context = canvas.getContext('2d');
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(headerCanvas, 0, 0);
+        context.drawImage(tableCanvas, 0, headerCanvas.height + 24);
 
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-        const khmerFont = await loadNotoSansKhmerForPDF(doc);
         const pageWidth = doc.internal.pageSize.getWidth();
         const pageHeight = doc.internal.pageSize.getHeight();
-        const marginX = 12;
+        const margin = 5;
+        const imgWidth = pageWidth - margin * 2;
+        const imgHeight = canvas.height * imgWidth / canvas.width;
+        const imgData = canvas.toDataURL('image/jpeg', 0.92);
 
-        let grandTotalCost = 0, grandTotalPrice = 0, grandNetProfit = 0, grandSaleQty = 0, grandTotalSale = 0;
-        state.sets.forEach(s => {
-          const m = calcSetMetrics(s);
-          grandTotalCost += m.totalCost;
-          grandTotalPrice += m.totalPrice;
-          grandNetProfit += m.netProfit;
-          grandSaleQty += m.saleQty;
-          grandTotalSale += m.totalSale;
-        });
+        let heightLeft = imgHeight;
+        let position = margin;
+        doc.addImage(imgData, 'JPEG', margin, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight - margin * 2;
 
-        doc.setFillColor(79, 70, 229);
-        doc.rect(marginX, 10, 4, 16, 'F');
-        doc.setFont(khmerFont, 'bold');
-        doc.setFontSize(16);
-        doc.setTextColor(30, 27, 75);
-        doc.text(state.title || DEFAULT_TITLE, marginX + 7, 16);
-
-        doc.setFont(khmerFont, 'normal');
-        doc.setFontSize(9);
-        doc.setTextColor(100, 116, 139);
-        doc.text(
-          `បានបង្កើត: ${new Date().toLocaleDateString()}   |   សរុបឈុត: ${state.sets.length}   |   ចំនួនលក់: ${grandSaleQty}   |   ថ្លៃដើមសរុប: ${fmtMoney(grandTotalCost)}   |   ចំនួនលក់សរុប: ${fmtMoney(grandTotalSale)}   |   ប្រាក់ចំណេញសុទ្ធ: ${fmtMoney(grandNetProfit)}`,
-          marginX + 7, 23
-        );
-        doc.setDrawColor(203, 213, 225);
-        doc.setLineWidth(0.4);
-        doc.line(marginX, 28, pageWidth - marginX, 28);
-
-        const tableBody = [];
-        const photoMap = {};
-
-        state.sets.forEach((s, gIdx) => {
-          const m = calcSetMetrics(s);
-          const items = s.items.length > 0 ? s.items : [{ barcode: '-', cost: 0, price: 0 }];
-          const rowSpan = items.length;
-          const groupBg = gIdx % 2 === 0 ? [255, 255, 255] : [248, 250, 252];
-
-          items.forEach((item, i) => {
-            const isFirst = i === 0;
-            const rowIndex = tableBody.length;
-            const row = [];
-
-            if (isFirst) {
-              if (s.photo) photoMap[rowIndex] = s.photo;
-              row.push({ content: String(gIdx + 1), rowSpan, styles: { halign: 'center', valign: 'middle', fontStyle: 'bold', fillColor: groupBg, textColor: [30, 27, 75] } });
-              row.push({ content: s.photo ? '' : '-', rowSpan, styles: { halign: 'center', valign: 'middle', fillColor: groupBg, textColor: [148, 163, 184], minCellHeight: s.photo ? 14 : undefined } });
-            }
-
-            row.push({ content: String(item.barcode || '-'), styles: { halign: 'left', valign: 'middle', font: 'courier', fontSize: 8.5, fillColor: groupBg } });
-            row.push({ content: fmtMoney(item.cost), styles: { halign: 'right', valign: 'middle', fillColor: groupBg } });
-            row.push({ content: fmtMoney(item.price), styles: { halign: 'right', valign: 'middle', textColor: [67, 56, 202], fontStyle: 'bold', fillColor: groupBg } });
-
-            if (isFirst) {
-              row.push({ content: fmtMoney(m.otherMat), rowSpan, styles: { halign: 'right', valign: 'middle', fillColor: groupBg } });
-              row.push({ content: fmtMoney(m.totalCost), rowSpan, styles: { halign: 'right', valign: 'middle', fontStyle: 'bold', fillColor: groupBg } });
-              row.push({ content: fmtMoney(m.totalPrice), rowSpan, styles: { halign: 'right', valign: 'middle', fontStyle: 'bold', textColor: [67, 56, 202], fillColor: groupBg } });
-              row.push({ content: fmtMoney(m.netProfit), rowSpan, styles: { halign: 'right', valign: 'middle', fontStyle: 'bold', textColor: [4, 120, 87], fillColor: groupBg } });
-              row.push({ content: String(m.saleQty), rowSpan, styles: { halign: 'center', valign: 'middle', fontStyle: 'bold', textColor: m.saleQty > 0 ? [30, 27, 75] : [148, 163, 184], fillColor: groupBg } });
-              row.push({ content: fmtMoney(m.totalSale), rowSpan, styles: { halign: 'right', valign: 'middle', fontStyle: 'bold', textColor: [30, 27, 75], fillColor: groupBg } });
-            }
-            tableBody.push(row);
-          });
-        });
-
-        const tableFoot = [[
-          { content: 'ចំនួនសរុប', colSpan: 6, styles: { halign: 'right', fontStyle: 'bold', fillColor: [224, 231, 255], textColor: [30, 27, 75] } },
-          { content: fmtMoney(grandTotalCost), styles: { halign: 'right', fontStyle: 'bold', fillColor: [224, 231, 255], textColor: [30, 27, 75] } },
-          { content: fmtMoney(grandTotalPrice), styles: { halign: 'right', fontStyle: 'bold', fillColor: [224, 231, 255], textColor: [67, 56, 202] } },
-          { content: fmtMoney(grandNetProfit), styles: { halign: 'right', fontStyle: 'bold', fillColor: [224, 231, 255], textColor: [4, 120, 87] } },
-          { content: String(grandSaleQty), styles: { halign: 'center', fontStyle: 'bold', fillColor: [224, 231, 255], textColor: [30, 27, 75] } },
-          { content: fmtMoney(grandTotalSale), styles: { halign: 'right', fontStyle: 'bold', fillColor: [224, 231, 255], textColor: [30, 27, 75] } }
-        ]];
-
-        doc.autoTable({
-          startY: 32,
-          margin: { left: marginX, right: marginX, bottom: 16 },
-          head: [['N', 'រូបភាព', 'បាកូដ', 'ថ្លៃដើម', 'តម្លៃ', 'សម្ភារៈផ្សេងៗ', 'ថ្លៃដើមសរុប', 'តម្លៃលក់សរុប', 'ប្រាក់ចំណេញសុទ្ធ', 'ចំនួនលក់', 'ចំនួនលក់សរុប']],
-          body: tableBody,
-          foot: tableFoot,
-          showHead: 'everyPage',
-          showFoot: 'lastPage',
-          rowPageBreak: 'avoid',
-          theme: 'grid',
-          styles: { font: khmerFont, fontSize: 8.5, cellPadding: 3, lineColor: [203, 213, 225], lineWidth: 0.25, textColor: [15, 23, 42] },
-          headStyles: { fillColor: [79, 70, 229], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center', valign: 'middle', fontSize: 8.5, cellPadding: 3.5 },
-          footStyles: { fillColor: [224, 231, 255], textColor: [30, 27, 75], fontStyle: 'bold', lineColor: [148, 163, 184], lineWidth: 0.35, fontSize: 9, cellPadding: 3.5 },
-          columnStyles: {
-            0: { cellWidth: 12, halign: 'center' },
-            1: { cellWidth: 20, halign: 'center' },
-            2: { cellWidth: 44 },
-            3: { cellWidth: 21, halign: 'right' },
-            4: { cellWidth: 21, halign: 'right' },
-            5: { cellWidth: 24, halign: 'right' },
-            6: { cellWidth: 26, halign: 'right' },
-            7: { cellWidth: 26, halign: 'right' },
-            8: { cellWidth: 26, halign: 'right' },
-            9: { cellWidth: 22, halign: 'center' },
-            10: { cellWidth: 31, halign: 'right' }
-          },
-          didDrawCell: function (data) {
-            if (data.section === 'body' && data.column.index === 1) {
-              const imgData = photoMap[data.row.index];
-              if (imgData) {
-                try {
-                  const maxW = data.cell.width - 3;
-                  const maxH = data.cell.height - 3;
-                  const size = Math.min(maxW, maxH, 16);
-                  const x = data.cell.x + (data.cell.width - size) / 2;
-                  const y = data.cell.y + (data.cell.height - size) / 2;
-                  doc.addImage(imgData, 'JPEG', x, y, size, size);
-                } catch (imgErr) {
-                  console.warn('Could not draw image in PDF cell:', imgErr);
-                }
-              }
-            }
-          }
-        });
-
-        const totalPages = doc.internal.getNumberOfPages();
-        for (let i = 1; i <= totalPages; i++) {
-          doc.setPage(i);
-          doc.setFont(khmerFont, 'normal');
-          doc.setFontSize(8);
-          doc.setTextColor(100, 116, 139);
-          doc.text(`Page ${i} of ${totalPages}`, pageWidth - marginX, pageHeight - 7, { align: 'right' });
-          doc.text(state.title || DEFAULT_TITLE, marginX, pageHeight - 7, { align: 'left' });
+        while (heightLeft > 0) {
+          position = margin - (imgHeight - heightLeft);
+          doc.addPage();
+          doc.addImage(imgData, 'JPEG', margin, position, imgWidth, imgHeight);
+          heightLeft -= pageHeight - margin * 2;
         }
 
         const safeFileName = (state.title || 'Gift_Set_Report').replace(/[^a-zA-Z0-9_\- ]/g, '').trim().replace(/\s+/g, '_');
