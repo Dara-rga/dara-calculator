@@ -26,6 +26,7 @@
 
   <!-- SheetJS with Styling (xlsx-js-style) for Excel Import & Styled Export -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 
   <style>
     body {
@@ -1198,59 +1199,116 @@
       reader.readAsArrayBuffer(file);
     });
 
-    function exportToExcel() {
+    async function exportToExcel() {
       try {
-        if (typeof XLSX === 'undefined') {
-          showToast('មិនអាចដំណើរការ SheetJS បានទេ!', 'error');
+        if (typeof ExcelJS === 'undefined') {
+          showToast('មិនអាចដំណើរការ ExcelJS បានទេ!', 'error');
           return;
         }
+        showToast('កំពុងរៀបចំឯកសារ Excel...', 'info');
 
-        const aoa = [
-          [state.title || DEFAULT_TITLE],
-          ['N', 'រូបភាព', 'បាកូដ', 'ថ្លៃដើម', 'តម្លៃ', 'សម្ភារៈផ្សេងៗ', 'ថ្លៃដើមសរុប', 'តម្លៃលក់សរុប', 'ប្រាក់ចំណេញសុទ្ធ', 'ចំនួនលក់', 'ចំនួនលក់សរុប']
+        const workbook = new ExcelJS.Workbook();
+        workbook.creator = 'Dragon Calculator';
+        const sheet = workbook.addWorksheet('Gift Set Report');
+        sheet.columns = [
+          { width: 6 }, { width: 12 }, { width: 18 }, { width: 11 }, { width: 11 },
+          { width: 15 }, { width: 15 }, { width: 16 }, { width: 17 }, { width: 12 }, { width: 16 }
         ];
-        const merges = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 10 } }];
+        sheet.views = [{ state: 'frozen', ySplit: 2 }];
+
+        sheet.mergeCells('A1:K1');
+        sheet.getRow(1).height = 30;
+        sheet.getCell('A1').value = state.title || DEFAULT_TITLE;
+        sheet.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF312E81' } };
+        sheet.getCell('A1').font = { name: 'Noto Sans Khmer', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+        sheet.getCell('A1').alignment = { horizontal: 'center', vertical: 'middle' };
+
+        const headers = ['N', 'រូបភាព', 'បាកូដ', 'ថ្លៃដើម', 'តម្លៃ', 'សម្ភារៈផ្សេងៗ', 'ថ្លៃដើមសរុប', 'តម្លៃលក់សរុប', 'ប្រាក់ចំណេញសុទ្ធ', 'ចំនួនលក់', 'ចំនួនលក់សរុប'];
+        const headerRow = sheet.getRow(2);
+        headerRow.height = 26;
+        headers.forEach((value, index) => {
+          const cell = headerRow.getCell(index + 1);
+          cell.value = value;
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4F46E5' } };
+          cell.font = { name: 'Noto Sans Khmer', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          cell.border = {
+            top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+            left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+            bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+            right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+          };
+        });
 
         let grandCost = 0, grandPrice = 0, grandProfit = 0, grandQty = 0, grandSale = 0;
+        state.sets.forEach((set, setIndex) => {
+          const metrics = calcSetMetrics(set);
+          grandCost += metrics.totalCost;
+          grandPrice += metrics.totalPrice;
+          grandProfit += metrics.netProfit;
+          grandQty += metrics.saleQty;
+          grandSale += metrics.totalSale;
 
-        state.sets.forEach((s, gIdx) => {
-          const m = calcSetMetrics(s);
-          grandCost += m.totalCost;
-          grandPrice += m.totalPrice;
-          grandProfit += m.netProfit;
-          grandQty += m.saleQty;
-          grandSale += m.totalSale;
-
-          const items = s.items.length > 0 ? s.items : [{ barcode: '-', cost: 0, price: 0 }];
-          const startRow = aoa.length;
-
-          items.forEach((item, i) => {
-            const isFirst = i === 0;
-            aoa.push([
-              isFirst ? gIdx + 1 : '',
-              '',
-              String(item.barcode || '-'),
-              item.cost === 'N/A' ? 'N/A' : Number((parseFloat(item.cost) || 0).toFixed(2)),
-              item.price === 'N/A' ? 'N/A' : Number((parseFloat(item.price) || 0).toFixed(2)),
-              isFirst ? Number(m.otherMat.toFixed(2)) : '',
-              isFirst ? Number(m.totalCost.toFixed(2)) : '',
-              isFirst ? Number(m.totalPrice.toFixed(2)) : '',
-              isFirst ? Number(m.netProfit.toFixed(2)) : '',
-              isFirst ? m.saleQty : '',
-              isFirst ? Number(m.totalSale.toFixed(2)) : ''
-            ]);
+          const items = set.items.length > 0 ? set.items : [{ barcode: '-', cost: 0, price: 0 }];
+          const startRow = sheet.rowCount + 1;
+          items.forEach((item, itemIndex) => {
+            const row = sheet.getRow(startRow + itemIndex);
+            row.height = 34;
+            row.getCell(3).value = String(item.barcode || '-');
+            row.getCell(4).value = item.cost === 'N/A' ? 'N/A' : (parseFloat(item.cost) || 0);
+            row.getCell(5).value = item.price === 'N/A' ? 'N/A' : (parseFloat(item.price) || 0);
+            row.getCell(4).numFmt = '$#,##0.00';
+            row.getCell(5).numFmt = '$#,##0.00';
+            if (itemIndex === 0) {
+              row.getCell(1).value = setIndex + 1;
+              row.getCell(6).value = metrics.otherMat;
+              row.getCell(7).value = metrics.totalCost;
+              row.getCell(8).value = metrics.totalPrice;
+              row.getCell(9).value = metrics.netProfit;
+              row.getCell(10).value = metrics.saleQty;
+              row.getCell(11).value = metrics.totalSale;
+              [6, 7, 8, 11].forEach(column => { row.getCell(column).numFmt = '$#,##0.00'; });
+            }
+            for (let column = 1; column <= 11; column++) {
+              const cell = row.getCell(column);
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: setIndex % 2 === 0 ? 'FFFFFFFF' : 'FFF8FAFC' } };
+              cell.font = { name: 'Noto Sans Khmer', size: 10, bold: [1, 7, 8, 9, 10, 11].includes(column), color: { argb: column === 9 ? 'FF047857' : 'FF0F172A' } };
+              cell.border = {
+                top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+                left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+                bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+                right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+              };
+              cell.alignment = { horizontal: [1, 2, 10].includes(column) ? 'center' : (column === 3 ? 'left' : 'right'), vertical: 'middle' };
+            }
           });
 
-          const endRow = aoa.length - 1;
-          if (endRow > startRow) {
-            [0, 1, 5, 6, 7, 8, 9, 10].forEach(c => {
-              merges.push({ s: { r: startRow, c }, e: { r: endRow, c } });
-            });
+          const endRow = startRow + items.length - 1;
+          if (items.length > 1) {
+            [1, 2, 6, 7, 8, 9, 10, 11].forEach(column => sheet.mergeCells(startRow, column, endRow, column));
+          }
+
+          if (set.photo) {
+            try {
+              const matches = set.photo.match(/^data:(image\/[^;]+);base64,(.+)$/);
+              if (matches) {
+                const imageId = workbook.addImage({
+                  base64: set.photo,
+                  extension: matches[1].includes('png') ? 'png' : 'jpeg'
+                });
+                sheet.addImage(imageId, {
+                  tl: { col: 1, row: startRow - 1 },
+                  ext: { width: 70, height: 70 },
+                  editAs: 'oneCell'
+                });
+              }
+            } catch (imageError) {
+              console.warn('Could not embed Excel photo:', imageError);
+            }
           }
         });
 
-        const totalRowIdx = aoa.length;
-        aoa.push([
+        const totalRow = sheet.addRow([
           'TOTAL AMOUNT', '', '', '', '', '',
           Number(grandCost.toFixed(2)),
           Number(grandPrice.toFixed(2)),
@@ -1258,65 +1316,32 @@
           grandQty,
           Number(grandSale.toFixed(2))
         ]);
-        merges.push({ s: { r: totalRowIdx, c: 0 }, e: { r: totalRowIdx, c: 5 } });
+        totalRow.height = 28;
+        sheet.mergeCells(totalRow.number, 1, totalRow.number, 6);
+        [7, 8, 9, 11].forEach(column => { totalRow.getCell(column).numFmt = '$#,##0.00'; });
+        totalRow.eachCell(cell => {
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0E7FF' } };
+          cell.font = { name: 'Noto Sans Khmer', size: 10, bold: true, color: { argb: 'FF1E1B4B' } };
+          cell.border = {
+            top: { style: 'thin', color: { argb: 'FF94A3B8' } },
+            left: { style: 'thin', color: { argb: 'FF94A3B8' } },
+            bottom: { style: 'thin', color: { argb: 'FF94A3B8' } },
+            right: { style: 'thin', color: { argb: 'FF94A3B8' } }
+          };
+          cell.alignment = { horizontal: 'right', vertical: 'middle' };
+        });
 
-        const ws = XLSX.utils.aoa_to_sheet(aoa);
-        ws['!merges'] = merges;
-        ws['!cols'] = [
-          { wch: 6 }, { wch: 10 }, { wch: 18 }, { wch: 10 }, { wch: 10 },
-          { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 14 }
-        ];
-
-        const borderAll = {
-          top: { style: 'thin', color: { rgb: 'CBD5E1' } },
-          bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
-          left: { style: 'thin', color: { rgb: 'CBD5E1' } },
-          right: { style: 'thin', color: { rgb: 'CBD5E1' } }
-        };
-
-        for (let r = 0; r < aoa.length; r++) {
-          for (let c = 0; c <= 10; c++) {
-            const addr = XLSX.utils.encode_cell({ r, c });
-            if (!ws[addr]) ws[addr] = { t: 's', v: '' };
-
-            if (r === 0) {
-              ws[addr].s = {
-                font: { bold: true, sz: 14, color: { rgb: 'FFFFFF' } },
-                fill: { fgColor: { rgb: '312E81' } },
-                alignment: { horizontal: 'center', vertical: 'center' }
-              };
-            } else if (r === 1) {
-              ws[addr].s = {
-                font: { bold: true, sz: 11, color: { rgb: 'FFFFFF' } },
-                fill: { fgColor: { rgb: '4F46E5' } },
-                alignment: { horizontal: 'center', vertical: 'center' },
-                border: borderAll
-              };
-            } else if (r === totalRowIdx) {
-              ws[addr].s = {
-                font: { bold: true, sz: 11, color: { rgb: '1E1B4B' } },
-                fill: { fgColor: { rgb: 'E0E7FF' } },
-                alignment: { horizontal: c <= 5 ? 'right' : (c === 9 ? 'center' : 'right'), vertical: 'center' },
-                border: borderAll
-              };
-              if ([6, 7, 8, 10].includes(c)) ws[addr].z = '$#,##0.00';
-            } else {
-              ws[addr].s = {
-                font: { sz: 10, bold: [0, 6, 7, 8, 9, 10].includes(c), color: { rgb: c === 8 ? '047857' : '0F172A' } },
-                alignment: { horizontal: (c === 0 || c === 1 || c === 9) ? 'center' : (c === 2 ? 'left' : 'right'), vertical: 'center' },
-                border: borderAll
-              };
-              if ([3, 4, 5, 6, 7, 8, 10].includes(c) && typeof ws[addr].v === 'number') {
-                ws[addr].z = '$#,##0.00';
-              }
-            }
-          }
-        }
-
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'Gift Set Report');
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
         const safeName = (state.title || 'Gift_Set_Report').replace(/[^a-zA-Z0-9_\- ]/g, '').trim().replace(/\s+/g, '_');
-        XLSX.writeFile(wb, `${safeName}.xlsx`);
+        link.href = url;
+        link.download = `${safeName}.xlsx`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
         showToast('បានទាញយក Excel រួចរាល់!');
       } catch (err) {
         console.error(err);
