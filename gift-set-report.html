@@ -27,11 +27,6 @@
   <!-- SheetJS with Styling (xlsx-js-style) for Excel Import & Styled Export -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 
-  <!-- jsPDF + jspdf-autotable for crisp, vector A4 Landscape PDF Export -->
-  <script src="./vendor/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-
   <style>
     body {
       font-family: 'Inter', 'Noto Sans Khmer', sans-serif;
@@ -1330,82 +1325,122 @@
     }
 
     // =========================================================================
-    // PDF EXPORT (Crisp Vector A4 Landscape via jsPDF + jspdf-autotable)
+    // PDF EXPORT (Browser print preserves Khmer shaping)
     // =========================================================================
     async function exportToPDF() {
       try {
-        if (!window.jspdf || !window.jspdf.jsPDF) {
-          showToast('មិនអាចដំណើរការ jsPDF បានទេ!', 'error');
-          return;
-        }
-        if (!window.html2canvas) {
-          showToast('មិនអាចរៀបចំ PDF ពីអក្សរខ្មែរបានទេ!', 'error');
-          return;
-        }
         showToast('កំពុងរៀបចំឯកសារ PDF...', 'info');
-
         await document.fonts.ready;
-        const previousTheme = document.documentElement.dataset.theme;
-        const tableElementBeforeCapture = document.getElementById('tableViewContainer');
-        const previousViewWasTable = tableElementBeforeCapture && !tableElementBeforeCapture.classList.contains('hidden');
-        document.documentElement.dataset.theme = 'light';
-        switchView('table');
-        await new Promise(resolve => setTimeout(resolve, 150));
-        const headerElement = document.querySelector('body > header');
-        const tableElement = document.getElementById('tableViewContainer');
-        const tableScroll = tableElement.querySelector('.overflow-x-auto');
-        const reportTable = tableElement.querySelector('.report-table');
-        const previousTableOverflow = tableScroll ? tableScroll.style.overflow : '';
-        const previousTableWidth = reportTable ? reportTable.style.width : '';
-        if (tableScroll) tableScroll.style.overflow = 'visible';
-        if (reportTable) reportTable.style.width = 'max-content';
-        const headerCanvas = await window.html2canvas(headerElement, {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: '#ffffff'
+
+        let grandTotalCost = 0, grandTotalPrice = 0, grandNetProfit = 0, grandSaleQty = 0, grandTotalSale = 0;
+        state.sets.forEach(set => {
+          const metrics = calcSetMetrics(set);
+          grandTotalCost += metrics.totalCost;
+          grandTotalPrice += metrics.totalPrice;
+          grandNetProfit += metrics.netProfit;
+          grandSaleQty += metrics.saleQty;
+          grandTotalSale += metrics.totalSale;
         });
-        const tableCanvas = await window.html2canvas(tableElement, {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: '#ffffff'
+
+        const rows = [];
+        state.sets.forEach((set, setIndex) => {
+          const metrics = calcSetMetrics(set);
+          const items = set.items.length ? set.items : [{ barcode: '-', cost: 0, price: 0 }];
+          items.forEach((item, itemIndex) => {
+            const first = itemIndex === 0;
+            rows.push(`
+              <tr>
+                ${first ? `<td rowspan="${items.length}" class="number">${setIndex + 1}</td>` : ''}
+                ${first ? `<td rowspan="${items.length}" class="photo">${set.photo ? `<img src="${set.photo}" alt="">` : '-'}</td>` : ''}
+                <td class="barcode">${escapeHtml(item.barcode || '-')}</td>
+                <td class="money">${fmtMoney(item.cost)}</td>
+                <td class="money price">${fmtMoney(item.price)}</td>
+                ${first ? `<td rowspan="${items.length}" class="money">${fmtMoney(metrics.otherMat)}</td>` : ''}
+                ${first ? `<td rowspan="${items.length}" class="money">${fmtMoney(metrics.totalCost)}</td>` : ''}
+                ${first ? `<td rowspan="${items.length}" class="money price">${fmtMoney(metrics.totalPrice)}</td>` : ''}
+                ${first ? `<td rowspan="${items.length}" class="money profit">${fmtMoney(metrics.netProfit)}</td>` : ''}
+                ${first ? `<td rowspan="${items.length}" class="number">${metrics.saleQty}</td>` : ''}
+                ${first ? `<td rowspan="${items.length}" class="money sale">${fmtMoney(metrics.totalSale)}</td>` : ''}
+              </tr>
+            `);
+          });
         });
-        if (tableScroll) tableScroll.style.overflow = previousTableOverflow;
-        if (reportTable) reportTable.style.width = previousTableWidth;
-        document.documentElement.dataset.theme = previousTheme || 'light';
-        switchView(previousViewWasTable ? 'table' : 'card');
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(headerCanvas.width, tableCanvas.width);
-        canvas.height = headerCanvas.height + tableCanvas.height + 24;
-        const context = canvas.getContext('2d');
-        context.fillStyle = '#ffffff';
-        context.fillRect(0, 0, canvas.width, canvas.height);
-        context.drawImage(headerCanvas, 0, 0);
-        context.drawImage(tableCanvas, 0, headerCanvas.height + 24);
 
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-        const pageWidth = doc.internal.pageSize.getWidth();
-        const pageHeight = doc.internal.pageSize.getHeight();
-        const margin = 5;
-        const imgWidth = pageWidth - margin * 2;
-        const imgHeight = canvas.height * imgWidth / canvas.width;
-        const imgData = canvas.toDataURL('image/jpeg', 0.92);
+        const reportHtml = `<!DOCTYPE html>
+          <html lang="km">
+          <head>
+            <meta charset="UTF-8">
+            <base href="${location.href}">
+            <title>${escapeHtml(state.title || 'Gift Set Report')}</title>
+            <style>
+              @page { size: landscape; margin: 8mm; }
+              @font-face {
+                font-family: 'Noto Sans Khmer';
+                src: url('./fonts/NotoSansKhmer-Khmer.woff2') format('woff2');
+              }
+              * { box-sizing: border-box; }
+              body {
+                margin: 0;
+                color: #0f172a;
+                background: white;
+                font-family: 'Noto Sans Khmer', 'Inter', Arial, sans-serif;
+                text-rendering: optimizeLegibility;
+                -webkit-font-feature-settings: 'liga','clig','calt';
+                font-feature-settings: 'liga','clig','calt';
+              }
+              .header { border-left: 7px solid #4f46e5; padding-left: 12px; margin-bottom: 9px; }
+              h1 { margin: 0 0 5px; font-size: 20px; }
+              .meta { color: #64748b; font-size: 9px; }
+              table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8.5px; }
+              th { background: #4f46e5; color: white; font-weight: 700; }
+              th, td { border: 1px solid #cbd5e1; padding: 5px 4px; vertical-align: middle; }
+              th:nth-child(1) { width: 4%; } th:nth-child(2) { width: 7%; } th:nth-child(3) { width: 15%; }
+              th:nth-child(4), th:nth-child(5) { width: 7%; } th:nth-child(6) { width: 9%; }
+              th:nth-child(7), th:nth-child(8), th:nth-child(9) { width: 9%; }
+              th:nth-child(10) { width: 8%; } th:nth-child(11) { width: 9%; }
+              .number { text-align: center; } .money { text-align: right; } .barcode { font-family: monospace; }
+              .price { color: #4338ca; font-weight: 700; } .profit { color: #047857; font-weight: 700; } .sale { font-weight: 800; }
+              .photo img { width: 38px; height: 38px; object-fit: cover; border-radius: 5px; display: block; margin: auto; }
+              tfoot td { background: #e0e7ff; font-weight: 700; }
+            </style>
+          </head>
+          <body>
+            <div class="header">
+              <h1>${escapeHtml(state.title || DEFAULT_TITLE)}</h1>
+              <div class="meta">បានបង្កើត: ${new Date().toLocaleDateString()} | សរុបឈុត: ${state.sets.length} | ចំនួនលក់: ${grandSaleQty} | ថ្លៃដើមសរុប: ${fmtMoney(grandTotalCost)} | ចំនួនលក់សរុប: ${fmtMoney(grandTotalSale)} | ប្រាក់ចំណេញសុទ្ធ: ${fmtMoney(grandNetProfit)}</div>
+            </div>
+            <table>
+              <thead><tr>
+                <th>N</th><th>រូបភាព</th><th>បាកូដ</th><th>ថ្លៃដើម</th><th>តម្លៃ</th><th>សម្ភារៈផ្សេងៗ</th>
+                <th>ថ្លៃដើមសរុប</th><th>តម្លៃលក់សរុប</th><th>ប្រាក់ចំណេញសុទ្ធ</th><th>ចំនួនលក់</th><th>ចំនួនលក់សរុប</th>
+              </tr></thead>
+              <tbody>${rows.join('')}</tbody>
+              <tfoot><tr>
+                <td colspan="6" class="money">ចំនួនសរុប</td>
+                <td class="money">${fmtMoney(grandTotalCost)}</td><td class="money price">${fmtMoney(grandTotalPrice)}</td>
+                <td class="money profit">${fmtMoney(grandNetProfit)}</td><td class="number">${grandSaleQty}</td><td class="money sale">${fmtMoney(grandTotalSale)}</td>
+              </tr></tfoot>
+            </table>
+          </body>
+          </html>`;
 
-        let heightLeft = imgHeight;
-        let position = margin;
-        doc.addImage(imgData, 'JPEG', margin, position, imgWidth, imgHeight);
-        heightLeft -= pageHeight - margin * 2;
-
-        while (heightLeft > 0) {
-          position = margin - (imgHeight - heightLeft);
-          doc.addPage();
-          doc.addImage(imgData, 'JPEG', margin, position, imgWidth, imgHeight);
-          heightLeft -= pageHeight - margin * 2;
-        }
-
-        const safeFileName = (state.title || 'Gift_Set_Report').replace(/[^a-zA-Z0-9_\- ]/g, '').trim().replace(/\s+/g, '_');
-        doc.save(`${safeFileName}.pdf`);
-        showToast('បានទាញយក PDF រួចរាល់!');
+        const printFrame = document.createElement('iframe');
+        printFrame.style.position = 'fixed';
+        printFrame.style.right = '0';
+        printFrame.style.bottom = '0';
+        printFrame.style.width = '1px';
+        printFrame.style.height = '1px';
+        printFrame.style.border = '0';
+        printFrame.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(printFrame);
+        printFrame.onload = () => {
+          setTimeout(() => {
+            printFrame.contentWindow.focus();
+            printFrame.contentWindow.print();
+          }, 300);
+        };
+        printFrame.srcdoc = reportHtml;
+        showToast('សូមជ្រើសរើស Save as PDF ក្នុងបង្អួច Print');
       } catch (err) {
         console.error(err);
         showToast('មានបញ្ហាក្នុងការ Export PDF!', 'error');
