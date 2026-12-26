@@ -779,8 +779,8 @@
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
-                    <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-bold">ឈុតកាដូទី${setNum}</span>
-                    <span class="text-[11px] font-medium text-slate-500">ឥវ៉ាន់មាន ${set.items.length}មុខ</span>
+                    <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-bold">Set #${setNum}</span>
+                    <span class="text-[11px] font-medium text-slate-500">${set.items.length} items</span>
                   </div>
                   <div class="flex items-center gap-1">
                     <button onclick="duplicateSet('${set.id}')" title="Duplicate Set" class="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">${SVG.copy}</button>
@@ -796,7 +796,7 @@
                     <button onclick="stepSaleQty('${set.id}', 1)" class="w-6 h-6 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-sm active:scale-95">${SVG.plus}</button>
                   </div>
                   <div class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">
-                    <span class="text-[10px] font-medium text-slate-500">សម្ភារៈផ្សេងៗ: $</span>
+                    <span class="text-[10px] font-medium text-slate-500">Other Mat: $</span>
                     <input
                       type="number"
                       step="0.01"
@@ -812,19 +812,19 @@
             <!-- Summary Pills -->
             <div class="grid grid-cols-4 divide-x divide-slate-100 bg-slate-50/70 border-b border-slate-100 text-center py-2 px-1">
               <div>
-                <p class="text-[10px] text-slate-500">ថ្លៃដើមសរុប</p>
+                <p class="text-[10px] text-slate-500">Total Cost</p>
                 <p class="text-xs font-bold text-slate-800">${fmtMoney(m.totalCost)}</p>
               </div>
               <div>
-                <p class="text-[10px] text-indigo-600">តម្លៃលក់សរុប</p>
+                <p class="text-[10px] text-indigo-600">Total Price</p>
                 <p class="text-xs font-bold text-indigo-700">${fmtMoney(m.totalPrice)}</p>
               </div>
               <div>
-                <p class="text-[10px] text-emerald-600">ប្រាក់ចំណេញសុទ្ធ</p>
+                <p class="text-[10px] text-emerald-600">Net Profit</p>
                 <p class="text-xs font-bold ${m.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtMoney(m.netProfit)}</p>
               </div>
               <div>
-                <p class="text-[10px] text-slate-600">ចំនួនលក់សរុប</p>
+                <p class="text-[10px] text-slate-600">Total Sale</p>
                 <p class="text-xs font-extrabold text-slate-900">${fmtMoney(m.totalSale)}</p>
               </div>
             </div>
