@@ -83,6 +83,99 @@
     .toast-enter {
       animation: slideInUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+
+    /* Gift Set iframe dark theme */
+    html[data-theme="dark"] body {
+      background: #0f172a;
+      color: #e2e8f0;
+      color-scheme: dark;
+    }
+    html[data-theme="dark"] header,
+    html[data-theme="dark"] nav,
+    html[data-theme="dark"] .bg-white,
+    html[data-theme="dark"] .bg-white\/95 {
+      background-color: #172235 !important;
+    }
+    html[data-theme="dark"] .bg-slate-50,
+    html[data-theme="dark"] .bg-slate-50\/70,
+    html[data-theme="dark"] .bg-slate-100,
+    html[data-theme="dark"] .bg-slate-200,
+    html[data-theme="dark"] .bg-slate-200\/70,
+    html[data-theme="dark"] .bg-indigo-50\/50,
+    html[data-theme="dark"] .bg-indigo-50\/70 {
+      background-color: #1e293b !important;
+    }
+    html[data-theme="dark"] .bg-indigo-100,
+    html[data-theme="dark"] .bg-violet-100 {
+      background-color: #263b57 !important;
+    }
+    html[data-theme="dark"] .bg-emerald-50\/70 {
+      background-color: #17372b !important;
+    }
+    html[data-theme="dark"] .text-slate-900,
+    html[data-theme="dark"] .text-slate-800,
+    html[data-theme="dark"] .text-slate-700 {
+      color: #e2e8f0 !important;
+    }
+    html[data-theme="dark"] .text-slate-600,
+    html[data-theme="dark"] .text-slate-500,
+    html[data-theme="dark"] .text-slate-400,
+    html[data-theme="dark"] .text-slate-300 {
+      color: #aebbd0 !important;
+    }
+    html[data-theme="dark"] .text-indigo-900,
+    html[data-theme="dark"] .text-indigo-700 {
+      color: #b8c7ff !important;
+    }
+    html[data-theme="dark"] .text-indigo-600,
+    html[data-theme="dark"] .text-indigo-400 {
+      color: #a5b4fc !important;
+    }
+    html[data-theme="dark"] .text-emerald-700 {
+      color: #86efac !important;
+    }
+    html[data-theme="dark"] .border-slate-100,
+    html[data-theme="dark"] .border-slate-200,
+    html[data-theme="dark"] .border-slate-300,
+    html[data-theme="dark"] .divide-slate-100 > * + * {
+      border-color: #334155 !important;
+    }
+    html[data-theme="dark"] .border-indigo-200,
+    html[data-theme="dark"] .border-indigo-300 {
+      border-color: #52699a !important;
+    }
+    html[data-theme="dark"] input,
+    html[data-theme="dark"] select {
+      background-color: #111827 !important;
+      color: #e2e8f0 !important;
+      border-color: #334155 !important;
+      color-scheme: dark;
+    }
+    html[data-theme="dark"] input::placeholder {
+      color: #94a3b8;
+    }
+    html[data-theme="dark"] .report-table th,
+    html[data-theme="dark"] .report-table td {
+      border-color: #334155;
+    }
+    html[data-theme="dark"] .set-group-alt td.merged-cell {
+      background-color: #1e293b;
+    }
+    html[data-theme="dark"] .set-group-normal td.merged-cell {
+      background-color: #172235;
+    }
+    html[data-theme="dark"] .bg-indigo-50 {
+      background-color: #202d46 !important;
+    }
+    html[data-theme="dark"] #confirmModal > div {
+      background: #172235;
+      border-color: #334155;
+    }
+    html[data-theme="dark"] .shadow-sm,
+    html[data-theme="dark"] .shadow-md,
+    html[data-theme="dark"] .shadow-2xl {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
   </style>
 </head>
 <body class="pb-20 md:pb-12">
@@ -1393,6 +1486,25 @@
     // IMMEDIATE INITIALIZATION
     // =========================================================================
     (function init() {
+      const applyGiftSetTheme = (theme) => {
+        document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
+      };
+      let savedTheme = null;
+      try {
+        savedTheme = window.parent && window.parent.document
+          ? window.parent.document.documentElement.dataset.theme
+          : null;
+      } catch (_) {}
+      savedTheme = savedTheme || window.localStorage.getItem('dragon-calculator-theme');
+      applyGiftSetTheme(savedTheme);
+      window.addEventListener('storage', (event) => {
+        if (event.key === 'dragon-calculator-theme') applyGiftSetTheme(event.newValue);
+      });
+      window.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'dragon-calculator-theme') {
+          applyGiftSetTheme(event.data.theme);
+        }
+      });
       loadState();
       const titleInput = document.getElementById('reportTitleInput');
       if (titleInput) {

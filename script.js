@@ -5048,6 +5048,13 @@ function setTheme(theme) {
           ? "#080b24"
           : "#10233f";
   localStorage.setItem("dragon-calculator-theme", selectedTheme);
+  const giftSetFrame = document.querySelector("#giftSetSlowMoveView iframe");
+  if (giftSetFrame && giftSetFrame.contentWindow) {
+    giftSetFrame.contentWindow.postMessage({
+      type: "dragon-calculator-theme",
+      theme: selectedTheme
+    }, "*");
+  }
   updateThemeButton();
 }
 
