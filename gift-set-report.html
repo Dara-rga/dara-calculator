@@ -440,8 +440,8 @@
     // =========================================================================
     function calcSetMetrics(giftSet) {
       const items = Array.isArray(giftSet.items) ? giftSet.items : [];
-      const totalCost = items.reduce((sum, item) => sum + (parseFloat(item.cost) || 0), 0);
-      const totalPrice = items.reduce((sum, item) => sum + (parseFloat(item.price) || 0), 0);
+      const totalCost = items.reduce((sum, item) => sum + (parseCatalogMoney(item.cost) || 0), 0);
+      const totalPrice = items.reduce((sum, item) => sum + (parseCatalogMoney(item.price) || 0), 0);
       const otherMat = parseFloat(giftSet.otherMaterial) || 0;
       const saleQty = parseInt(giftSet.saleQty) || 0;
       const netProfit = totalPrice - totalCost - otherMat;
@@ -450,8 +450,19 @@
     }
 
     function fmtMoney(val) {
+      if (val === 'N/A' || val === null || val === undefined || String(val).trim().toUpperCase() === 'N/A') {
+        return 'N/A';
+      }
       const num = parseFloat(val) || 0;
       return '$' + num.toFixed(2);
+    }
+
+    function parseCatalogMoney(val) {
+      if (val === 'N/A' || val === null || val === undefined) return 0;
+      const text = String(val).trim();
+      if (!text || text.toUpperCase() === 'N/A') return 0;
+      const num = parseFloat(text);
+      return Number.isFinite(num) ? num : 0;
     }
 
     // =========================================================================
@@ -620,7 +631,8 @@
               <input
                 type="text"
                 value="${escapeHtml(item.barcode)}"
-                onchange="updateItem('${set.id}', ${iIdx}, 'barcode', this.value)"
+                oninput="updateItemLive('${set.id}', ${iIdx}, 'barcode', this.value); lookupCatalogBarcodeDebounced('${set.id}', ${iIdx}, this.value)"
+                onchange="lookupCatalogBarcode('${set.id}', ${iIdx}, this.value)"
                 placeholder="Barcode"
                 class="w-full px-2 py-1.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500 focus:bg-white"
               />
@@ -629,9 +641,9 @@
               <div class="relative">
                 <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">$</span>
                 <input
-                  type="number"
-                  step="0.01"
-                  value="${item.cost}"
+                  type="text"
+                  inputmode="decimal"
+                  value="${escapeHtml(item.cost === 'N/A' ? 'N/A' : item.cost)}"
                   oninput="updateItemLive('${set.id}', ${iIdx}, 'cost', this.value)"
                   onchange="render()"
                   class="w-full pl-4 pr-1.5 py-1.5 text-xs text-right bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500 focus:bg-white"
@@ -642,9 +654,9 @@
               <div class="relative">
                 <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-indigo-400">$</span>
                 <input
-                  type="number"
-                  step="0.01"
-                  value="${item.price}"
+                  type="text"
+                  inputmode="decimal"
+                  value="${escapeHtml(item.price === 'N/A' ? 'N/A' : item.price)}"
                   oninput="updateItemLive('${set.id}', ${iIdx}, 'price', this.value)"
                   onchange="render()"
                   class="w-full pl-4 pr-1.5 py-1.5 text-xs text-right font-semibold text-indigo-700 bg-indigo-50/50 border border-indigo-200 rounded-lg focus:outline-none focus:border-indigo-500 focus:bg-white"
@@ -875,7 +887,7 @@
     function addItem(setId) {
       const s = state.sets.find(x => x.id === setId);
       if (!s) return;
-      s.items.push({ barcode: '', cost: 0, price: 0 });
+      s.items.push({ barcode: '', cost: 'N/A', price: 'N/A' });
       saveState();
       render();
     }
@@ -899,9 +911,88 @@
     function updateItemLive(setId, itemIdx, field, val) {
       const s = state.sets.find(x => x.id === setId);
       if (!s || !s.items[itemIdx]) return;
-      s.items[itemIdx][field] = parseFloat(val) || 0;
+      if (field === 'barcode') {
+        s.items[itemIdx][field] = String(val).trim();
+      } else {
+        const text = String(val).trim();
+        s.items[itemIdx][field] = text.toUpperCase() === 'N/A'
+          ? 'N/A'
+          : (parseFloat(text) || 0);
+      }
       saveState();
       updateKPIs();
+    }
+
+    let giftCatalogPromise = null;
+    let giftCatalogLookupTimer = null;
+
+    function loadGiftCatalog() {
+      if (!giftCatalogPromise) {
+        giftCatalogPromise = (async () => {
+          try {
+            if (window.parent && typeof window.parent.loadInventoryProductCatalog === 'function') {
+              return await window.parent.loadInventoryProductCatalog(true);
+            }
+          } catch (error) {
+            console.warn('Could not load catalog from the parent app.', error);
+          }
+          const response = await fetch('./product-catalog.json');
+          if (!response.ok) throw new Error(`Catalog request failed: ${response.status}`);
+          return await response.json();
+        })().catch((error) => {
+          giftCatalogPromise = null;
+          throw error;
+        });
+      }
+      return giftCatalogPromise;
+    }
+
+    function lookupCatalogBarcodeDebounced(setId, itemIdx, barcode) {
+      clearTimeout(giftCatalogLookupTimer);
+      giftCatalogLookupTimer = setTimeout(() => {
+        lookupCatalogBarcode(setId, itemIdx, barcode);
+      }, 300);
+    }
+
+    async function lookupCatalogBarcode(setId, itemIdx, barcode) {
+      const s = state.sets.find(x => x.id === setId);
+      if (!s || !s.items[itemIdx]) return;
+      const code = String(barcode ?? '').trim();
+      s.items[itemIdx].barcode = code;
+      if (!code) {
+        s.items[itemIdx].cost = 'N/A';
+        s.items[itemIdx].price = 'N/A';
+        saveState();
+        render();
+        return;
+      }
+
+      try {
+        const catalog = await loadGiftCatalog();
+        const product = catalog[code] || catalog[code.toUpperCase()];
+        if (Array.isArray(product) && product.length >= 5) {
+          s.items[itemIdx].cost = product[3] === null || product[3] === undefined || product[3] === ''
+            ? 'N/A'
+            : Number(product[3]) || 0;
+          s.items[itemIdx].price = product[4] === null || product[4] === undefined || product[4] === ''
+            ? 'N/A'
+            : Number(product[4]) || 0;
+        } else if (Array.isArray(product) && product.length >= 3) {
+          s.items[itemIdx].cost = 'N/A';
+          s.items[itemIdx].price = 'N/A';
+        } else {
+          s.items[itemIdx].cost = 'N/A';
+          s.items[itemIdx].price = 'N/A';
+        }
+        saveState();
+        render();
+      } catch (error) {
+        console.warn('Could not look up Gift Set barcode in Catalog.', error);
+        s.items[itemIdx].cost = 'N/A';
+        s.items[itemIdx].price = 'N/A';
+        saveState();
+        render();
+      }
     }
 
     function handlePhotoUpload(event, setId) {
@@ -975,8 +1066,14 @@
 
             const noCell = String(row[0] ?? '').trim();
             const barcode = String(row[2] ?? '').trim();
-            const cost = parseFloat(String(row[3] ?? '').replace(/[^0-9.-]/g, '')) || 0;
-            const price = parseFloat(String(row[4] ?? '').replace(/[^0-9.-]/g, '')) || 0;
+            const costText = String(row[3] ?? '').trim();
+            const priceText = String(row[4] ?? '').trim();
+            const cost = costText.toUpperCase() === 'N/A'
+              ? 'N/A'
+              : (parseFloat(costText.replace(/[^0-9.-]/g, '')) || 0);
+            const price = priceText.toUpperCase() === 'N/A'
+              ? 'N/A'
+              : (parseFloat(priceText.replace(/[^0-9.-]/g, '')) || 0);
             const otherMat = parseFloat(String(row[5] ?? '').replace(/[^0-9.-]/g, ''));
             const saleQty = parseInt(String(row[9] ?? '').replace(/[^0-9-]/g, ''));
 
@@ -1044,8 +1141,8 @@
               isFirst ? gIdx + 1 : '',
               '',
               String(item.barcode || '-'),
-              Number((parseFloat(item.cost) || 0).toFixed(2)),
-              Number((parseFloat(item.price) || 0).toFixed(2)),
+              item.cost === 'N/A' ? 'N/A' : Number((parseFloat(item.cost) || 0).toFixed(2)),
+              item.price === 'N/A' ? 'N/A' : Number((parseFloat(item.price) || 0).toFixed(2)),
               isFirst ? Number(m.otherMat.toFixed(2)) : '',
               isFirst ? Number(m.totalCost.toFixed(2)) : '',
               isFirst ? Number(m.totalPrice.toFixed(2)) : '',

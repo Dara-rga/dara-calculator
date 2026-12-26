@@ -203,6 +203,11 @@ const sidebarInventoryItems = document.querySelectorAll(".sidebar-submenu-item[d
 const inventoryReportsMenuItem = document.querySelector('[data-inventory-target="reports"]');
 const inventoryCatalogMenuItem = document.querySelector('[data-inventory-target="catalog"]');
 const inventoryCatalogSearch = document.getElementById("inventoryCatalogSearch");
+const inventoryCatalogCategoryFilter = document.getElementById("inventoryCatalogCategoryFilter");
+const inventoryCatalogBrandFilter = document.getElementById("inventoryCatalogBrandFilter");
+const inventoryCatalogStatProducts = document.getElementById("inventoryCatalogStatProducts");
+const inventoryCatalogStatCategories = document.getElementById("inventoryCatalogStatCategories");
+const inventoryCatalogStatBrands = document.getElementById("inventoryCatalogStatBrands");
 const inventoryCatalogStatus = document.getElementById("inventoryCatalogStatus");
 const inventoryCatalogSyncStatus = document.getElementById("inventoryCatalogSyncStatus");
 const inventoryCatalogRows = document.getElementById("inventoryCatalogRows");
@@ -210,7 +215,15 @@ const inventoryCatalogPageStatus = document.getElementById("inventoryCatalogPage
 const inventoryCatalogPreviousButton = document.getElementById("inventoryCatalogPrevious");
 const inventoryCatalogNextButton = document.getElementById("inventoryCatalogNext");
 const addInventoryCatalogEntryButton = document.getElementById("addInventoryCatalogEntry");
-const inventoryCatalogActionsHeader = document.querySelector(".inventory-catalog-table thead th:last-child");
+const inventoryCatalogActionsHeader = document.querySelector(".catalog-artifact-table-wrap th:last-child");
+const inventoryCatalogDetail = document.getElementById("inventoryCatalogDetail");
+const inventoryCatalogDetailCode = document.getElementById("inventoryCatalogDetailCode");
+const inventoryCatalogDetailDescription = document.getElementById("inventoryCatalogDetailDescription");
+const inventoryCatalogDetailCategory = document.getElementById("inventoryCatalogDetailCategory");
+const inventoryCatalogDetailBrand = document.getElementById("inventoryCatalogDetailBrand");
+const inventoryCatalogDetailCost = document.getElementById("inventoryCatalogDetailCost");
+const inventoryCatalogDetailPrice = document.getElementById("inventoryCatalogDetailPrice");
+const inventoryCatalogDetailEdit = document.getElementById("inventoryCatalogDetailEdit");
 const inventoryCatalogEditor = document.getElementById("inventoryCatalogEditor");
 const inventoryCatalogEditorForm = document.getElementById("inventoryCatalogEditorForm");
 const inventoryCatalogEditorTitle = document.getElementById("inventoryCatalogEditorTitle");
@@ -218,6 +231,12 @@ const inventoryCatalogEditorCode = document.getElementById("inventoryCatalogEdit
 const inventoryCatalogEditorDescription = document.getElementById("inventoryCatalogEditorDescription");
 const inventoryCatalogEditorCategory = document.getElementById("inventoryCatalogEditorCategory");
 const inventoryCatalogEditorBrand = document.getElementById("inventoryCatalogEditorBrand");
+const inventoryCatalogEditorCost = document.getElementById("inventoryCatalogEditorCost");
+const inventoryCatalogEditorPrice = document.getElementById("inventoryCatalogEditorPrice");
+const inventoryCatalogExcelInput = document.getElementById("inventoryCatalogExcelInput");
+const inventoryCatalogImportButton = document.getElementById("inventoryCatalogImportButton");
+const inventoryCatalogExportButton = document.getElementById("inventoryCatalogExportButton");
+const inventoryCatalogClearButton = document.getElementById("inventoryCatalogClearButton");
 const inventoryCatalogEditorStatus = document.getElementById("inventoryCatalogEditorStatus");
 const saveInventoryCatalogEntryButton = document.getElementById("saveInventoryCatalogEntry");
 const inventoryReportForm = document.getElementById("inventoryReportForm");
@@ -308,7 +327,7 @@ let inventoryCatalogEntryBeingEdited = null;
 let inventoryCatalogSaveInProgress = false;
 let inventoryCatalogEntries = [];
 let inventoryCatalogPage = 0;
-const inventoryCatalogPageSize = 100;
+const inventoryCatalogPageSize = 50;
 let inventoryProductDetailsCode = "";
 let inventoryBarcodeSuggestionRequest = 0;
 let inventoryScannerLibraryPromise;
@@ -1962,6 +1981,16 @@ const translations = {
     giftSetPdfHint: "ជ្រើស Save as PDF ក្នុងផ្ទាំងបោះពុម្ព។",
     inventoryCatalogSearchLabel: "ស្វែងរកកូត, Description, Category ឬ Brand",
     inventoryCatalogSearchPlaceholder: "បញ្ចូលកូត ឬឈ្មោះផលិតផល",
+    inventoryCatalogExactMatch: "លទ្ធផលកូតត្រឹមត្រូវ",
+    inventoryCatalogCatalogReady: "ស្វែងរកបានលឿនក្នុង Catalog ទាំងមូល",
+    inventoryCatalogCatalogReadyHint: "ស្វែងរកតាមកូត, Description, Category ឬ Brand។",
+    inventoryCatalogTotalProducts: "ចំនួនទំនិញសរុប",
+    inventoryCatalogTotalCategories: "ប្រភេទសរុប",
+    inventoryCatalogTotalBrands: "ម៉ាកសរុប",
+    inventoryCatalogAllCategories: "ប្រភេទទាំងអស់",
+    inventoryCatalogAllBrands: "ម៉ាកទាំងអស់",
+    inventoryCatalogCost: "តម្លៃដើម",
+    inventoryCatalogPrice: "តម្លៃលក់",
     inventoryCatalogCode: "កូត / Barcode",
     inventoryCatalogLoading: "កំពុងផ្ទុកកូតក្នុង Catalog...",
     inventoryCatalogLoadError: "មិនអាចផ្ទុក Catalog បានទេ។ សូមពិនិត្យការភ្ជាប់ ហើយព្យាយាមម្ដងទៀត។",
@@ -2695,6 +2724,16 @@ const translations = {
     giftSetPdfHint: "Choose Save as PDF in the print dialog.",
     inventoryCatalogSearchLabel: "Search code, description, category, or brand",
     inventoryCatalogSearchPlaceholder: "Enter a code or product name",
+    inventoryCatalogExactMatch: "Exact code match",
+    inventoryCatalogCatalogReady: "Fast search across the complete catalog",
+    inventoryCatalogCatalogReadyHint: "Search by code, description, category, or brand.",
+    inventoryCatalogTotalProducts: "Total products",
+    inventoryCatalogTotalCategories: "Total categories",
+    inventoryCatalogTotalBrands: "Total brands",
+    inventoryCatalogAllCategories: "All categories",
+    inventoryCatalogAllBrands: "All brands",
+    inventoryCatalogCost: "Cost",
+    inventoryCatalogPrice: "Price",
     inventoryCatalogCode: "Code / Barcode",
     inventoryCatalogLoading: "Loading catalog codes...",
     inventoryCatalogLoadError: "Could not load the catalog. Check your connection and try again.",
@@ -3428,6 +3467,16 @@ const translations = {
     giftSetPdfHint: "请在打印窗口中选择“另存为 PDF”。",
     inventoryCatalogSearchLabel: "搜索代码、描述、类别或品牌",
     inventoryCatalogSearchPlaceholder: "输入代码或商品名称",
+    inventoryCatalogExactMatch: "精确代码匹配",
+    inventoryCatalogCatalogReady: "全量 Catalog 快速搜索",
+    inventoryCatalogCatalogReadyHint: "可按代码、描述、类别或品牌搜索。",
+    inventoryCatalogTotalProducts: "商品总数",
+    inventoryCatalogTotalCategories: "类别总数",
+    inventoryCatalogTotalBrands: "品牌总数",
+    inventoryCatalogAllCategories: "全部类别",
+    inventoryCatalogAllBrands: "全部品牌",
+    inventoryCatalogCost: "成本",
+    inventoryCatalogPrice: "售价",
     inventoryCatalogCode: "代码 / 条码",
     inventoryCatalogLoading: "正在加载 Catalog 代码……",
     inventoryCatalogLoadError: "无法加载 Catalog。请检查网络连接并重试。",
@@ -4233,6 +4282,8 @@ function setCurrentUserRole(role) {
   stockAdminEditor.hidden = role !== "admin";
   stockWithdrawalForm.hidden = false;
   addInventoryCatalogEntryButton.hidden = role !== "admin" || inventoryCatalogOverridesLoadError;
+  inventoryCatalogImportButton.hidden = role !== "admin" || inventoryCatalogOverridesLoadError;
+  inventoryCatalogClearButton.hidden = role !== "admin" || inventoryCatalogOverridesLoadError;
   inventoryCatalogActionsHeader.hidden = role !== "admin" || inventoryCatalogOverridesLoadError;
   if (role !== "admin" && inventoryCatalogEditor.open) inventoryCatalogEditor.close();
   inventoryReportsActionsHeader.hidden = role !== "admin";
@@ -4512,7 +4563,7 @@ async function persistCompanyConditionsDocument() {
   const accessToken = await getAdminAccessToken();
   const url = new URL(`${settings.projectUrl}/rest/v1/company_conditions_document`);
   url.searchParams.set("on_conflict", "id");
-  const response = await fetch(url, {
+  let response = await fetch(url, {
     method: "POST",
     headers: {
       apikey: settings.publishableKey,
@@ -8747,10 +8798,22 @@ async function loadInventoryCatalogOverrides(forceRefresh = false) {
     const settings = getInventorySupabaseSettings();
     if (!settings) throw new Error("Supabase is not configured");
     const url = new URL(`${settings.projectUrl}/rest/v1/${inventoryCatalogStorageKey}`);
-    url.searchParams.set("select", "code,description,category,brand,is_deleted");
-    inventoryCatalogOverridesPromise = fetch(url, {
-      headers: { apikey: settings.publishableKey }
-    }).then(async (response) => {
+    url.searchParams.set("select", "code,description,category,brand,cost,price,is_deleted");
+    inventoryCatalogOverridesPromise = (async () => {
+      let response = await fetch(url, {
+        headers: { apikey: settings.publishableKey }
+      });
+      if (!response.ok) {
+        const errorText = await response.text();
+        if (/PGRST204|42703|Could not find the .*cost.*column|Could not find the .*price.*column|column .*cost|column .*price/i.test(errorText)) {
+          url.searchParams.set("select", "code,description,category,brand,is_deleted");
+          response = await fetch(url, {
+            headers: { apikey: settings.publishableKey }
+          });
+        } else {
+          throw new Error(`Could not load catalog overrides: ${response.status} ${errorText}`);
+        }
+      }
       if (!response.ok) {
         throw new Error(`Could not load catalog overrides: ${response.status} ${await response.text()}`);
       }
@@ -8771,6 +8834,8 @@ async function loadInventoryCatalogOverrides(forceRefresh = false) {
           description: row.description,
           category: row.category,
           brand: row.brand,
+          cost: Number(row.cost) || 0,
+          price: Number(row.price) || 0,
           isDeleted: row.is_deleted
         });
       });
@@ -8778,7 +8843,7 @@ async function loadInventoryCatalogOverrides(forceRefresh = false) {
       inventoryCatalogOverridesLoadError = false;
       inventoryCatalogSyncErrorKey = "";
       return overrides;
-    }).catch((error) => {
+    })().catch((error) => {
       inventoryCatalogOverridesPromise = null;
       throw error;
     });
@@ -8824,7 +8889,7 @@ async function loadInventoryProductCatalog(refreshOverrides = false) {
       return;
     }
     Object.defineProperty(mergedCatalog, code, {
-      value: [entry.description, entry.category, entry.brand],
+      value: [entry.description, entry.category, entry.brand, entry.cost, entry.price],
       enumerable: true,
       configurable: true,
       writable: true
@@ -8833,48 +8898,137 @@ async function loadInventoryProductCatalog(refreshOverrides = false) {
   return mergedCatalog;
 }
 
+function formatCatalogMoney(value) {
+  return `$${(Number(value) || 0).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  })}`;
+}
+
 function createInventoryCatalogEntries(catalog) {
   return Object.entries(catalog).map(([code, product]) => {
     if (!Array.isArray(product) || product.length < 3) {
       throw new Error(`Product catalog entry is incomplete for code ${code}.`);
     }
-    const [description, category, brand] = product;
+    const [description, category, brand, cost = 0, price = 0] = product;
     return {
       code,
       description,
       category,
       brand,
+      cost: Number(cost) || 0,
+      price: Number(price) || 0,
       searchText: `${code} ${description} ${category} ${brand}`.toLocaleLowerCase()
     };
   });
 }
 
+function updateInventoryCatalogStatsAndFilters() {
+  const categories = new Set();
+  const brands = new Set();
+  inventoryCatalogEntries.forEach((entry) => {
+    if (entry.category) categories.add(entry.category.trim());
+    if (entry.brand) brands.add(entry.brand.trim());
+  });
+
+  inventoryCatalogStatProducts.textContent = inventoryCatalogEntries.length.toLocaleString();
+  inventoryCatalogStatCategories.textContent = categories.size.toLocaleString();
+  inventoryCatalogStatBrands.textContent = brands.size.toLocaleString();
+
+  const selectedCategory = inventoryCatalogCategoryFilter.value;
+  const selectedBrand = inventoryCatalogBrandFilter.value;
+  inventoryCatalogCategoryFilter.replaceChildren(
+    new Option(translate("inventoryCatalogAllCategories"), "")
+  );
+  Array.from(categories).sort((a, b) => a.localeCompare(b)).forEach((category) => {
+    inventoryCatalogCategoryFilter.add(new Option(category, category));
+  });
+  inventoryCatalogBrandFilter.replaceChildren(
+    new Option(translate("inventoryCatalogAllBrands"), "")
+  );
+  Array.from(brands).sort((a, b) => a.localeCompare(b)).forEach((brand) => {
+    inventoryCatalogBrandFilter.add(new Option(brand, brand));
+  });
+  inventoryCatalogCategoryFilter.value = selectedCategory;
+  inventoryCatalogBrandFilter.value = selectedBrand;
+}
+
 function renderInventoryCatalog() {
+  updateInventoryCatalogStatsAndFilters();
   const query = inventoryCatalogSearch.value.trim().toLocaleLowerCase();
+  const category = inventoryCatalogCategoryFilter.value;
+  const brand = inventoryCatalogBrandFilter.value;
   const canManageCatalog = currentUserRole === "admin" && !inventoryCatalogOverridesLoadError;
-  const filteredEntries = query
-    ? inventoryCatalogEntries.filter((entry) => entry.searchText.includes(query))
-    : inventoryCatalogEntries;
+  let filteredEntries = inventoryCatalogEntries.filter((entry) => {
+    if (category && entry.category !== category) return false;
+    if (brand && entry.brand !== brand) return false;
+    return !query || entry.searchText.includes(query);
+  });
+  filteredEntries = query
+    ? filteredEntries
+      .sort((first, second) => {
+        const firstCode = first.code.toLocaleLowerCase();
+        const secondCode = second.code.toLocaleLowerCase();
+        const firstDescription = first.description.toLocaleLowerCase();
+        const secondDescription = second.description.toLocaleLowerCase();
+
+        const rank = (entryCode, entryDescription) => {
+          if (entryCode === query) return 0;
+          if (entryCode.startsWith(query)) return 1;
+          if (/^\d+$/.test(query) && entryCode.endsWith(query)) return 2;
+          if (entryDescription === query) return 3;
+          if (entryDescription.startsWith(query)) return 4;
+          return 5;
+        };
+        const rankDifference = rank(firstCode, firstDescription) - rank(secondCode, secondDescription);
+        return rankDifference || firstCode.localeCompare(secondCode);
+      })
+    : filteredEntries;
+
+  const exactEntry = query
+    ? filteredEntries.find((entry) => entry.code.toLocaleLowerCase() === query)
+    : null;
+  if (exactEntry) {
+    inventoryCatalogDetailCode.textContent = exactEntry.code;
+    inventoryCatalogDetailDescription.textContent = exactEntry.description || "-";
+    inventoryCatalogDetailCategory.textContent = exactEntry.category || "-";
+    inventoryCatalogDetailBrand.textContent = exactEntry.brand || "-";
+    inventoryCatalogDetailCost.textContent = formatCatalogMoney(exactEntry.cost);
+    inventoryCatalogDetailPrice.textContent = formatCatalogMoney(exactEntry.price);
+    inventoryCatalogDetail.hidden = false;
+    inventoryCatalogDetailEdit.hidden = !canManageCatalog;
+    inventoryCatalogDetailEdit.onclick = () => openInventoryCatalogEditor(exactEntry);
+  } else {
+    inventoryCatalogDetail.hidden = true;
+    inventoryCatalogDetailEdit.onclick = null;
+  }
   const pageCount = Math.max(1, Math.ceil(filteredEntries.length / inventoryCatalogPageSize));
   inventoryCatalogPage = Math.min(inventoryCatalogPage, pageCount - 1);
   const pageStart = inventoryCatalogPage * inventoryCatalogPageSize;
   const pageEntries = filteredEntries.slice(pageStart, pageStart + inventoryCatalogPageSize);
+  const catalogShowingCount = document.getElementById("inventoryCatalogShowingCount");
+  const catalogFilteredCount = document.getElementById("inventoryCatalogFilteredCount");
+  if (catalogShowingCount) {
+    catalogShowingCount.textContent = pageEntries.length
+      ? `${pageStart + 1} - ${pageStart + pageEntries.length}`
+      : "0";
+  }
+  if (catalogFilteredCount) catalogFilteredCount.textContent = String(filteredEntries.length);
 
   inventoryCatalogRows.replaceChildren();
   if (!pageEntries.length) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
-    cell.colSpan = canManageCatalog ? 6 : 5;
+    cell.colSpan = canManageCatalog ? 7 : 6;
     cell.textContent = translate("inventoryCatalogNoResults");
     row.append(cell);
     inventoryCatalogRows.append(row);
   } else {
-    pageEntries.forEach((entry, index) => {
+    pageEntries.forEach((entry) => {
       const row = document.createElement("tr");
-      const numberCell = document.createElement("td");
-      numberCell.textContent = String(pageStart + index + 1);
-      row.append(numberCell);
-      [entry.code, entry.description, entry.category, entry.brand].forEach((value) => {
+      row.dataset.catalogCode = entry.code;
+      row.style.cursor = "pointer";
+      [entry.code, entry.description, entry.category, entry.brand, formatCatalogMoney(entry.cost), formatCatalogMoney(entry.price)].forEach((value) => {
         const cell = document.createElement("td");
         cell.textContent = value;
         row.append(cell);
@@ -8882,15 +9036,14 @@ function renderInventoryCatalog() {
       if (canManageCatalog) {
         const actionsCell = document.createElement("td");
         const actions = document.createElement("div");
-        actions.className = "inventory-catalog-actions";
+        actions.className = "catalog-artifact-actions-cell";
         const editButton = document.createElement("button");
-        editButton.className = "secondary-button";
         editButton.type = "button";
         editButton.dataset.catalogAction = "edit";
         editButton.dataset.catalogCode = entry.code;
-        editButton.textContent = translate("inventoryCatalogEdit");
+        editButton.textContent = "✎";
+        editButton.title = translate("inventoryCatalogEdit");
         const deleteButton = document.createElement("button");
-        deleteButton.className = "company-condition-action company-condition-delete";
         deleteButton.type = "button";
         deleteButton.dataset.catalogAction = "delete";
         deleteButton.dataset.catalogCode = entry.code;
@@ -8898,7 +9051,7 @@ function renderInventoryCatalog() {
           "aria-label",
           `${translate("inventoryCatalogDelete")}: ${entry.code}`
         );
-        deleteButton.textContent = translate("inventoryCatalogDelete");
+        deleteButton.textContent = "♲";
         actions.append(editButton, deleteButton);
         actionsCell.append(actions);
         row.append(actionsCell);
@@ -8918,10 +9071,8 @@ function renderInventoryCatalog() {
     count: String(filteredEntries.length),
     total: String(inventoryCatalogEntries.length)
   });
-  inventoryCatalogPageStatus.textContent = translate("inventoryCatalogPageStatus", {
-    page: String(inventoryCatalogPage + 1),
-    pages: String(pageCount)
-  });
+  inventoryCatalogPageStatus.textContent =
+    `${inventoryCatalogPage + 1} / ${pageCount} · ${inventoryCatalogPageSize} ជួរ/ទំព័រ`;
   inventoryCatalogPreviousButton.disabled = inventoryCatalogPage === 0;
   inventoryCatalogNextButton.disabled = inventoryCatalogPage >= pageCount - 1;
 }
@@ -8943,6 +9094,8 @@ function resetInventoryCatalogEditor() {
   inventoryCatalogEditorForm.reset();
   inventoryCatalogEntryBeingEdited = null;
   inventoryCatalogEditorCode.disabled = false;
+  inventoryCatalogEditorCost.value = "0";
+  inventoryCatalogEditorPrice.value = "0";
   inventoryCatalogEditorTitle.dataset.i18n = "inventoryCatalogAdd";
   inventoryCatalogEditorTitle.textContent = translate("inventoryCatalogAdd");
   inventoryCatalogEditorStatus.textContent = "";
@@ -8964,6 +9117,8 @@ function openInventoryCatalogEditor(entry = null) {
     inventoryCatalogEditorDescription.value = entry.description;
     inventoryCatalogEditorCategory.value = entry.category;
     inventoryCatalogEditorBrand.value = entry.brand;
+    inventoryCatalogEditorCost.value = entry.cost ?? 0;
+    inventoryCatalogEditorPrice.value = entry.price ?? 0;
   }
   inventoryCatalogEditor.showModal();
   (entry ? inventoryCatalogEditorDescription : inventoryCatalogEditorCode).focus();
@@ -8984,6 +9139,8 @@ async function saveInventoryCatalogEntry(event) {
   const description = inventoryCatalogEditorDescription.value.trim();
   const category = inventoryCatalogEditorCategory.value.trim();
   const brand = inventoryCatalogEditorBrand.value.trim();
+  const cost = Math.max(0, Number(inventoryCatalogEditorCost.value) || 0);
+  const price = Math.max(0, Number(inventoryCatalogEditorPrice.value) || 0);
   if (!code || !description) return;
   if (
     !inventoryCatalogEntryBeingEdited
@@ -9015,6 +9172,8 @@ async function saveInventoryCatalogEntry(event) {
         description,
         category,
         brand,
+        cost,
+        price,
         is_deleted: false,
         updated_at: new Date().toISOString(),
         updated_by: adminSession.user.id
@@ -9028,6 +9187,8 @@ async function saveInventoryCatalogEntry(event) {
       description,
       category,
       brand,
+      cost,
+      price,
       isDeleted: false
     });
     inventoryCatalogOverridesPromise = Promise.resolve(inventoryCatalogOverrides);
@@ -9062,7 +9223,7 @@ async function deleteInventoryCatalogEntry(entry) {
     const accessToken = await getAdminAccessToken();
     const url = new URL(`${settings.projectUrl}/rest/v1/${inventoryCatalogStorageKey}`);
     url.searchParams.set("on_conflict", "code");
-    const response = await fetch(url, {
+    let response = await fetch(url, {
       method: "POST",
       headers: {
         apikey: settings.publishableKey,
@@ -9075,19 +9236,53 @@ async function deleteInventoryCatalogEntry(entry) {
         description: entry.description,
         category: entry.category,
         brand: entry.brand,
+        cost: entry.cost,
+        price: entry.price,
         is_deleted: true,
         updated_at: new Date().toISOString(),
         updated_by: adminSession.user.id
       })
     });
     if (!response.ok) {
-      throw new Error(`Could not delete catalog entry: ${response.status} ${await response.text()}`);
+      let errorText = await response.text();
+      if (/PGRST204|42703|Could not find the .*cost.*column|Could not find the .*price.*column/i.test(errorText)) {
+        response = await fetch(url, {
+          method: "POST",
+          headers: {
+            apikey: settings.publishableKey,
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+            Prefer: "resolution=merge-duplicates,return=minimal"
+          },
+          body: JSON.stringify({
+            code: entry.code,
+            description: entry.description,
+            category: entry.category,
+            brand: entry.brand,
+            is_deleted: true,
+            updated_at: new Date().toISOString(),
+            updated_by: adminSession.user.id
+          })
+        });
+      }
+      if (!response.ok) {
+        errorText = await response.text();
+        if (/PGRST204|Could not find the .*is_deleted.*column/i.test(errorText)) {
+          inventoryCatalogSyncErrorKey = "inventoryCatalogDeleteMigrationRequired";
+          inventoryCatalogStatus.textContent = translate(inventoryCatalogSyncErrorKey);
+          inventoryCatalogOverridesLoadError = true;
+          return;
+        }
+        throw new Error(`Could not delete catalog entry: ${response.status} ${errorText}`);
+      }
     }
 
     inventoryCatalogOverrides.set(entry.code, {
       description: entry.description,
       category: entry.category,
       brand: entry.brand,
+      cost: entry.cost,
+      price: entry.price,
       isDeleted: true
     });
     inventoryCatalogOverridesPromise = Promise.resolve(inventoryCatalogOverrides);
@@ -9098,10 +9293,208 @@ async function deleteInventoryCatalogEntry(entry) {
     inventoryCatalogStatus.textContent = translate("inventoryCatalogDeleteSuccess");
   } catch (error) {
     console.error("Could not delete product catalog entry.", error);
-    inventoryCatalogStatus.textContent = translate("inventoryCatalogDeleteError");
+    const errorMessage = String(error);
+    inventoryCatalogStatus.textContent = /PGRST204|is_deleted|Could not find the .*column/i.test(errorMessage)
+      ? translate("inventoryCatalogDeleteMigrationRequired")
+      : translate("inventoryCatalogDeleteError");
   } finally {
     inventoryCatalogSaveInProgress = false;
   }
+}
+
+async function clearInventoryCatalog() {
+  if (!window.confirm("តើពិតជាចង់សម្អាត Catalog ទាំងអស់មែនទេ?")) return;
+  try {
+    const settings = getInventorySupabaseSettings();
+    if (!settings) throw new Error("Supabase is not configured");
+    const accessToken = await getAdminAccessToken();
+    const url = new URL(`${settings.projectUrl}/rest/v1/${inventoryCatalogStorageKey}`);
+    url.searchParams.set("on_conflict", "code");
+    const entries = inventoryCatalogEntries;
+    for (let index = 0; index < entries.length; index += 500) {
+      const chunk = entries.slice(index, index + 500).map((entry) => ({
+        code: entry.code,
+        description: entry.description,
+        category: entry.category,
+        brand: entry.brand,
+        cost: entry.cost,
+        price: entry.price,
+        is_deleted: true,
+        updated_at: new Date().toISOString(),
+        updated_by: adminSession.user.id
+      }));
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          apikey: settings.publishableKey,
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+          Prefer: "resolution=merge-duplicates,return=minimal"
+        },
+        body: JSON.stringify(chunk)
+      });
+      if (!response.ok) {
+        const errorText = await response.text();
+        if (/PGRST204|42703|Could not find the .*cost.*column|Could not find the .*price.*column/i.test(errorText)) {
+          const fallbackChunk = chunk.map(({ cost, price, ...item }) => item);
+          response = await fetch(url, {
+            method: "POST",
+            headers: {
+              apikey: settings.publishableKey,
+              Authorization: `Bearer ${accessToken}`,
+              "Content-Type": "application/json",
+              Prefer: "resolution=merge-duplicates,return=minimal"
+            },
+            body: JSON.stringify(fallbackChunk)
+          });
+        }
+        if (!response.ok) {
+          const fallbackText = await response.text();
+          if (/PGRST204|Could not find the .*is_deleted.*column/i.test(fallbackText)) {
+            throw new Error(`Clear failed: is_deleted migration required`);
+          }
+          throw new Error(`Clear failed: ${response.status}`);
+        }
+      }
+    }
+    await loadInventoryCatalogView();
+    inventoryCatalogStatus.textContent = "បានសម្អាត Catalog ទាំងអស់។";
+  } catch (error) {
+    console.error("Could not clear catalog.", error);
+    inventoryCatalogStatus.textContent = /is_deleted|PGRST204/i.test(String(error))
+      ? translate("inventoryCatalogDeleteMigrationRequired")
+      : "មិនអាចសម្អាត Catalog បានទេ។";
+  }
+}
+
+function exportInventoryCatalogToExcel() {
+  if (typeof XLSX === "undefined") {
+    inventoryCatalogStatus.textContent = "Excel library unavailable.";
+    return;
+  }
+  const rows = inventoryCatalogEntries.map((entry) => ({
+    "Product Barcode": entry.code,
+    "Description": entry.description,
+    "Category": entry.category,
+    "Brand": entry.brand,
+    "Cost": entry.cost,
+    "Price": entry.price
+  }));
+  const worksheet = XLSX.utils.json_to_sheet(rows);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Products");
+  XLSX.writeFile(workbook, `Product_List_Updated_${new Date().toISOString().slice(0, 10)}.xlsx`);
+}
+
+async function importInventoryCatalogFromExcel(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file || typeof XLSX === "undefined") return;
+  inventoryCatalogStatus.textContent = "កំពុងអាន Excel...";
+  const reader = new FileReader();
+  reader.onload = async (loadEvent) => {
+    try {
+      const workbook = XLSX.read(new Uint8Array(loadEvent.target.result), { type: "array" });
+      const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+      const matrix = XLSX.utils.sheet_to_json(worksheet, {
+        header: 1,
+        defval: "",
+        raw: true
+      });
+      if (!matrix.length) throw new Error("Excel sheet is empty");
+
+      const normalizeHeader = (value) => String(value ?? "")
+        .trim()
+        .toLocaleLowerCase()
+        .replace(/\s+/g, " ");
+      let headerIndex = -1;
+      let headers = [];
+      for (let rowIndex = 0; rowIndex < Math.min(20, matrix.length); rowIndex += 1) {
+        headers = matrix[rowIndex].map(normalizeHeader);
+        if (headers.includes("product barcode") || headers.includes("barcode") || headers.includes("code")) {
+          headerIndex = rowIndex;
+          break;
+        }
+      }
+      if (headerIndex === -1) throw new Error("Product Barcode header not found");
+
+      const findColumn = (aliases) => headers.findIndex((header) =>
+        aliases.includes(header) || aliases.some((alias) => header.startsWith(alias))
+      );
+      const codeColumn = findColumn(["product barcode", "barcode", "code"]);
+      const descriptionColumn = findColumn(["description", "name", "product name", "item name"]);
+      const categoryColumn = findColumn(["category", "catagory"]);
+      const brandColumn = findColumn(["brand"]);
+      const costColumn = findColumn(["cost", "cost ($)", "unit cost"]);
+      const priceColumn = findColumn(["price", "price ($)", "selling price"]);
+      if (codeColumn === -1) throw new Error("Product Barcode header not found");
+
+      const productMap = new Map();
+      for (let rowIndex = headerIndex + 1; rowIndex < matrix.length; rowIndex += 1) {
+        const row = matrix[rowIndex];
+        if (!row || row.length === 0) continue;
+        const code = String(row[codeColumn] ?? "").trim();
+        if (!code) continue;
+        const description = descriptionColumn === -1 ? "" : String(row[descriptionColumn] ?? "").trim();
+        const category = categoryColumn === -1 ? "" : String(row[categoryColumn] ?? "").trim();
+        const brand = brandColumn === -1 ? "" : String(row[brandColumn] ?? "").trim();
+        const cost = costColumn === -1 ? 0 : Math.max(0, Number(row[costColumn]) || 0);
+        const price = priceColumn === -1 ? 0 : Math.max(0, Number(row[priceColumn]) || 0);
+        productMap.set(code, { code, description, category, brand, cost, price });
+      }
+      const items = Array.from(productMap.values());
+      if (!items.length) throw new Error("No product rows found");
+
+      const settings = getInventorySupabaseSettings();
+      if (!settings) throw new Error("Supabase is not configured");
+      const accessToken = await getAdminAccessToken();
+      for (let index = 0; index < items.length; index += 500) {
+        const chunk = items.slice(index, index + 500).map((item) => ({
+          ...item,
+          is_deleted: false,
+          updated_at: new Date().toISOString(),
+          updated_by: adminSession.user.id
+        }));
+        const url = new URL(`${settings.projectUrl}/rest/v1/${inventoryCatalogStorageKey}`);
+        url.searchParams.set("on_conflict", "code");
+        let response = await fetch(url, {
+          method: "POST",
+          headers: {
+            apikey: settings.publishableKey,
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+            Prefer: "resolution=merge-duplicates,return=minimal"
+          },
+          body: JSON.stringify(chunk)
+        });
+        if (!response.ok) {
+          const errorText = await response.text();
+          if (/PGRST204|42703|Could not find the .*cost.*column|Could not find the .*price.*column|column .*cost|column .*price/i.test(errorText)) {
+            const fallbackChunk = chunk.map(({ cost, price, ...item }) => item);
+            response = await fetch(url, {
+              method: "POST",
+              headers: {
+                apikey: settings.publishableKey,
+                Authorization: `Bearer ${accessToken}`,
+                "Content-Type": "application/json",
+                Prefer: "resolution=merge-duplicates,return=minimal"
+              },
+              body: JSON.stringify(fallbackChunk)
+            });
+          }
+          if (!response.ok) throw new Error(`Excel import failed: ${response.status}`);
+        }
+        inventoryCatalogStatus.textContent = `កំពុងនាំចូល ${Math.min(index + 500, items.length).toLocaleString()} / ${items.length.toLocaleString()}...`;
+      }
+      await loadInventoryCatalogView();
+      inventoryCatalogStatus.textContent = `បាននាំចូល ${items.length.toLocaleString()} កូត។`;
+    } catch (error) {
+      console.error("Could not import catalog Excel.", error);
+      inventoryCatalogStatus.textContent = "មិនអាចនាំចូល Excel បានទេ។";
+    } finally {
+      event.target.value = "";
+    }
+  };
+  reader.readAsArrayBuffer(file);
 }
 
 function hideInventoryBarcodeSuggestions() {
@@ -10389,14 +10782,45 @@ inventoryCatalogSearch.addEventListener("input", () => {
   inventoryCatalogPage = 0;
   if (inventoryCatalogEntries.length) renderInventoryCatalog();
 });
+inventoryCatalogCategoryFilter.addEventListener("change", () => {
+  inventoryCatalogPage = 0;
+  if (inventoryCatalogEntries.length) renderInventoryCatalog();
+});
+inventoryCatalogBrandFilter.addEventListener("change", () => {
+  inventoryCatalogPage = 0;
+  if (inventoryCatalogEntries.length) renderInventoryCatalog();
+});
+inventoryCatalogImportButton.addEventListener("click", () => inventoryCatalogExcelInput.click());
+inventoryCatalogExportButton.addEventListener("click", exportInventoryCatalogToExcel);
+inventoryCatalogExcelInput.addEventListener("change", importInventoryCatalogFromExcel);
+inventoryCatalogClearButton.addEventListener("click", clearInventoryCatalog);
 addInventoryCatalogEntryButton.addEventListener("click", () => openInventoryCatalogEditor());
 inventoryCatalogRows.addEventListener("click", (event) => {
   const actionButton = event.target.closest("[data-catalog-action]");
-  if (!actionButton || currentUserRole !== "admin") return;
-  const entry = inventoryCatalogEntries.find((item) => item.code === actionButton.dataset.catalogCode);
+  if (actionButton) {
+    if (currentUserRole !== "admin") return;
+    const entry = inventoryCatalogEntries.find((item) => item.code === actionButton.dataset.catalogCode);
+    if (!entry) return;
+    if (actionButton.dataset.catalogAction === "edit") openInventoryCatalogEditor(entry);
+    else if (actionButton.dataset.catalogAction === "delete") void deleteInventoryCatalogEntry(entry);
+    return;
+  }
+
+  const row = event.target.closest("tr[data-catalog-code]");
+  if (!row) return;
+  const entry = inventoryCatalogEntries.find((item) => item.code === row.dataset.catalogCode);
   if (!entry) return;
-  if (actionButton.dataset.catalogAction === "edit") openInventoryCatalogEditor(entry);
-  else if (actionButton.dataset.catalogAction === "delete") void deleteInventoryCatalogEntry(entry);
+  const canManageCatalog = currentUserRole === "admin" && !inventoryCatalogOverridesLoadError;
+  inventoryCatalogDetailCode.textContent = entry.code;
+  inventoryCatalogDetailDescription.textContent = entry.description || "-";
+  inventoryCatalogDetailCategory.textContent = entry.category || "-";
+  inventoryCatalogDetailBrand.textContent = entry.brand || "-";
+  inventoryCatalogDetailCost.textContent = formatCatalogMoney(entry.cost);
+  inventoryCatalogDetailPrice.textContent = formatCatalogMoney(entry.price);
+  inventoryCatalogDetail.hidden = false;
+  inventoryCatalogDetailEdit.hidden = !canManageCatalog;
+  inventoryCatalogDetailEdit.onclick = () => openInventoryCatalogEditor(entry);
+  inventoryCatalogDetail.scrollIntoView({ behavior: "smooth", block: "nearest" });
 });
 inventoryCatalogEditorForm.addEventListener("submit", saveInventoryCatalogEntry);
 document.getElementById("closeInventoryCatalogEditor").addEventListener("click", () => {

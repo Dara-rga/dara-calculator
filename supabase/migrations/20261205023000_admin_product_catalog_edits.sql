@@ -3,9 +3,15 @@ create table if not exists public.inventory_product_catalog (
   description text not null check (char_length(btrim(description)) between 1 and 250),
   category text not null default '' check (char_length(category) <= 120),
   brand text not null default '' check (char_length(brand) <= 120),
+  cost numeric(12,4) not null default 0,
+  price numeric(12,4) not null default 0,
   updated_at timestamptz not null default now(),
   updated_by uuid not null references auth.users(id)
 );
+
+alter table public.inventory_product_catalog
+  add column if not exists cost numeric(12,4) not null default 0,
+  add column if not exists price numeric(12,4) not null default 0;
 
 alter table public.inventory_product_catalog enable row level security;
 

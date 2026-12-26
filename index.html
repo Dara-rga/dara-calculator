@@ -1411,53 +1411,148 @@
         <iframe
           class="gift-set-report-frame"
           title="Gift Set for Product Slow Move -AP"
-          src="gift-set-report.html"
+          src="gift-set-report.html?v=catalog-auto-v1"
           loading="eager"
         ></iframe>
       </div>
 
       <div class="app-view" id="inventoryCatalogView" hidden>
-        <button class="app-back-button" type="button" data-app-back>
-          <span aria-hidden="true">←</span>
-          <span data-i18n="backToApps">ត្រឡប់ទៅជម្រើសមុខងារ</span>
-        </button>
-        <section class="app-card inventory-card" aria-labelledby="inventoryCatalogViewTitle">
-          <header class="app-card-header">
-            <div>
-              <span class="eyebrow" data-i18n="inventoryEyebrow">បញ្ជីរួម</span>
-              <h3 id="inventoryCatalogViewTitle" tabindex="-1" data-i18n="inventoryCatalogTitle">ស្វែងរកកូតឥវ៉ាន់</h3>
-              <p data-i18n="inventoryCatalogDescription">ស្វែងរកកូតក្នុង Catalog និងមើល Category និង Brand។</p>
+        <section class="catalog-artifact" aria-labelledby="inventoryCatalogViewTitle">
+          <header class="catalog-artifact-header">
+            <div class="catalog-artifact-brand">
+              <div class="catalog-artifact-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/>
+                  <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+                  <path d="M8 7v10M12 7v10M16 7v10"/>
+                  <path d="M7 10h2M11 10h2M15 10h2"/>
+                </svg>
+              </div>
+              <div>
+                <h3 id="inventoryCatalogViewTitle" tabindex="-1" data-i18n="inventoryCatalogTitle">ប្រព័ន្ធស្វែងរក និងគ្រប់គ្រងកូដទំនិញ</h3>
+                <p data-i18n="inventoryCatalogDescription">Product Barcode Lookup &amp; Management System</p>
+              </div>
+            </div>
+            <div class="catalog-artifact-actions">
+              <input type="file" id="inventoryCatalogExcelInput" accept=".xlsx,.xls,.csv" hidden>
+              <button id="inventoryCatalogImportButton" type="button" hidden>
+                <span aria-hidden="true">↥</span>
+                <span>នាំចូល Excel</span>
+              </button>
+              <button id="inventoryCatalogExportButton" type="button">
+                <span aria-hidden="true">↧</span>
+                <span>នាំចេញ Excel</span>
+              </button>
+              <button class="catalog-clear-button" id="inventoryCatalogClearButton" type="button" hidden>
+                <span aria-hidden="true">♲</span>
+                <span>សម្អាតទាំងអស់</span>
+              </button>
+              <button class="catalog-add-button" id="addInventoryCatalogEntry" type="button" hidden>
+                <span aria-hidden="true">＋</span>
+                <span data-i18n="inventoryCatalogAdd">បន្ថែមទំនិញថ្មី</span>
+              </button>
             </div>
           </header>
-          <div class="inventory-catalog-toolbar">
-            <label class="field" for="inventoryCatalogSearch">
-              <span data-i18n="inventoryCatalogSearchLabel">ស្វែងរកកូត, Description, Category ឬ Brand</span>
-              <input id="inventoryCatalogSearch" type="search" autocomplete="off" data-i18n-placeholder="inventoryCatalogSearchPlaceholder" placeholder="បញ្ចូលកូត ឬឈ្មោះផលិតផល">
-            </label>
+
+          <main class="catalog-artifact-main">
+            <div class="catalog-artifact-stats" aria-label="Catalog summary">
+              <article>
+                <div class="catalog-stat-icon catalog-stat-red" aria-hidden="true">◇</div>
+                <div>
+                  <span>ចំនួនទំនិញសរុប (Total Products)</span>
+                  <strong id="inventoryCatalogStatProducts">0</strong>
+                </div>
+              </article>
+              <article>
+                <div class="catalog-stat-icon catalog-stat-blue" aria-hidden="true">≋</div>
+                <div>
+                  <span>ប្រភេទទំនិញសរុប (Categories)</span>
+                  <strong id="inventoryCatalogStatCategories">0</strong>
+                </div>
+              </article>
+              <article>
+                <div class="catalog-stat-icon catalog-stat-green" aria-hidden="true">♢</div>
+                <div>
+                  <span>ម៉ាកសញ្ញាសរុប (Brands)</span>
+                  <strong id="inventoryCatalogStatBrands">0</strong>
+                </div>
+              </article>
+            </div>
+
+            <div class="catalog-artifact-filters">
+              <label class="catalog-search-field" for="inventoryCatalogSearch">
+                <span aria-hidden="true">⌕</span>
+                <input id="inventoryCatalogSearch" type="search" autocomplete="off"
+                  placeholder="ស្វែងរកកូដ (Barcode), បរិយាយ (Description), ប្រភេទ ឬ ម៉ាក..."
+                  data-i18n-placeholder="inventoryCatalogSearchPlaceholder">
+              </label>
+              <select id="inventoryCatalogCategoryFilter" aria-label="Category">
+                <option value="" data-i18n="inventoryCatalogAllCategories">ប្រភេទទាំងអស់ (All Categories)</option>
+              </select>
+              <select id="inventoryCatalogBrandFilter" aria-label="Brand">
+                <option value="" data-i18n="inventoryCatalogAllBrands">ម៉ាកទាំងអស់ (All Brands)</option>
+              </select>
+            </div>
+
             <p class="inventory-status" id="inventoryCatalogStatus" role="status" aria-live="polite"></p>
-            <button class="primary-button" id="addInventoryCatalogEntry" type="button" data-i18n="inventoryCatalogAdd" hidden>បន្ថែមកូតថ្មី</button>
-          </div>
-          <p class="inventory-status" id="inventoryCatalogSyncStatus" role="status" aria-live="polite"></p>
-          <div class="inventory-table-wrap inventory-catalog-table-wrap" role="region" aria-label="បញ្ជីកូតឥវ៉ាន់" data-i18n-aria-label="inventoryCatalogTitle">
-            <table class="inventory-table inventory-catalog-table">
-              <thead>
-                <tr>
-                  <th scope="col">#</th>
-                  <th scope="col" data-i18n="inventoryCatalogCode">កូត / Barcode</th>
-                  <th scope="col" data-i18n="inventoryProductDescription">Description</th>
-                  <th scope="col" data-i18n="inventoryCategory">Category</th>
-                  <th scope="col" data-i18n="inventoryBrand">Brand</th>
-                  <th scope="col" data-i18n="inventoryCatalogActions" hidden>សកម្មភាព</th>
-                </tr>
-              </thead>
-              <tbody id="inventoryCatalogRows"></tbody>
-            </table>
-          </div>
-          <nav class="inventory-catalog-pagination" aria-label="ទំព័របញ្ជីកូត" data-i18n-aria-label="inventoryCatalogPaginationLabel">
-            <button class="secondary-button" id="inventoryCatalogPrevious" type="button" data-i18n="inventoryCatalogPrevious">មុន</button>
-            <span id="inventoryCatalogPageStatus" aria-live="polite"></span>
-            <button class="secondary-button" id="inventoryCatalogNext" type="button" data-i18n="inventoryCatalogNext">បន្ទាប់</button>
-          </nav>
+            <p class="inventory-status" id="inventoryCatalogSyncStatus" role="status" aria-live="polite"></p>
+
+            <section class="catalog-artifact-detail" id="inventoryCatalogDetail" hidden aria-live="polite">
+              <header>
+                <strong>ព័ត៌មានលម្អិតនៃទំនិញ (Product Details)</strong>
+                <button id="inventoryCatalogDetailEdit" type="button" hidden>កែប្រែ</button>
+              </header>
+              <div class="catalog-artifact-detail-body">
+                <div class="catalog-detail-left">
+                  <span>កូដទំនិញ (Barcode)</span>
+                  <strong id="inventoryCatalogDetailCode"></strong>
+                  <span>បរិយាយ (Description)</span>
+                  <p id="inventoryCatalogDetailDescription">-</p>
+                  <div class="catalog-detail-tags">
+                    <span><small>ប្រភេទ (Category)</small><b id="inventoryCatalogDetailCategory">-</b></span>
+                    <span><small>ម៉ាក (Brand)</small><b id="inventoryCatalogDetailBrand">-</b></span>
+                  </div>
+                </div>
+                <div class="catalog-detail-pricing">
+                  <div><span>តម្លៃដើម (Cost)</span><strong id="inventoryCatalogDetailCost">$0.00</strong></div>
+                  <div><span>តម្លៃលក់ (Price)</span><strong id="inventoryCatalogDetailPrice">$0.00</strong></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="catalog-artifact-table-card">
+              <header>
+                <div>
+                  បង្ហាញលទ្ធផល <strong id="inventoryCatalogShowingCount">0</strong>
+                  ក្នុងចំណោម <strong id="inventoryCatalogFilteredCount">0</strong> ទំនិញ
+                </div>
+                <span class="catalog-artifact-ready"><i></i> រួចរាល់ (IndexedDB)</span>
+              </header>
+              <div class="catalog-artifact-table-wrap" role="region" aria-label="បញ្ជីកូតឥវ៉ាន់">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>កូដទំនិញ (Barcode)</th>
+                      <th>បរិយាយ (Description)</th>
+                      <th>ប្រភេទ (Category)</th>
+                      <th>ម៉ាក (Brand)</th>
+                      <th>តម្លៃដើម (Cost)</th>
+                      <th>តម្លៃលក់ (Price)</th>
+                      <th>សកម្មភាព</th>
+                    </tr>
+                  </thead>
+                  <tbody id="inventoryCatalogRows"></tbody>
+                </table>
+              </div>
+              <footer>
+                <div>ទំព័រទី <strong id="inventoryCatalogPageStatus">1</strong></div>
+                <nav aria-label="Catalog pagination">
+                  <button id="inventoryCatalogPrevious" type="button" data-i18n="inventoryCatalogPrevious">ថយក្រោយ</button>
+                  <button id="inventoryCatalogNext" type="button" data-i18n="inventoryCatalogNext">បន្ទាប់</button>
+                </nav>
+              </footer>
+            </section>
+          </main>
         </section>
       </div>
 
@@ -1485,6 +1580,16 @@
             <span data-i18n="inventoryBrand">Brand</span>
             <input id="inventoryCatalogEditorBrand" type="text" maxlength="120">
           </label>
+          <div class="company-condition-editor-grid">
+            <label class="field" for="inventoryCatalogEditorCost">
+              <span data-i18n="inventoryCatalogCost">តម្លៃដើម</span>
+              <input id="inventoryCatalogEditorCost" type="number" min="0" step="0.01" value="0">
+            </label>
+            <label class="field" for="inventoryCatalogEditorPrice">
+              <span data-i18n="inventoryCatalogPrice">តម្លៃលក់</span>
+              <input id="inventoryCatalogEditorPrice" type="number" min="0" step="0.01" value="0">
+            </label>
+          </div>
           <p class="company-editor-status" id="inventoryCatalogEditorStatus" role="status" aria-live="polite"></p>
           <div class="dialog-actions">
             <button class="secondary-button" id="cancelInventoryCatalogEdit" type="button" data-i18n="inventoryCatalogCancel">បោះបង់</button>
@@ -2153,13 +2258,14 @@
     <div class="inventory-scanner-reader" id="inventoryScannerReader" aria-label="ទិដ្ឋភាពកាមេរ៉ាស្កេន Barcode" data-i18n-aria-label="inventoryScannerView"></div>
   </dialog>
 
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
   <script src="supabase-config.js?v=admin-password-setup-v1" defer></script>
   <script src="vendor/lottie.min.js" defer></script>
   <script src="vendor/html2canvas.min.js?v=html2canvas-1.4.1" defer></script>
   <script src="baby-artwork-export.js?v=baby-artwork-export-v6" defer></script>
   <script src="baby-artwork-templates.js?v=baby-artwork-text-toolbar-v1" defer></script>
   <script src="baby-artwork-canvas.js?v=baby-artwork-canvas-v6" defer></script>
-  <script src="script.js?v=lucky-spin-fullscreen-v1" defer></script>
+  <script src="script.js?v=catalog-delete-v4" defer></script>
   <script src="baby-artwork-studio.js?v=baby-artwork-groups-v1" defer></script>
 </body>
 </html>
