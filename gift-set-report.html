@@ -1331,7 +1331,25 @@
     // =========================================================================
     // PDF EXPORT (Crisp Vector A4 Landscape via jsPDF + jspdf-autotable)
     // =========================================================================
-    function exportToPDF() {
+    async function loadNotoSansKhmerForPDF(doc) {
+      const response = await fetch('./fonts/NotoSansKhmer-Khmer.ttf');
+      if (!response.ok) throw new Error('Could not load Khmer PDF font');
+      const bytes = await response.arrayBuffer();
+      let binary = '';
+      const chunkSize = 0x8000;
+      const byteArray = new Uint8Array(bytes);
+      for (let i = 0; i < byteArray.length; i += chunkSize) {
+        binary += String.fromCharCode(...byteArray.subarray(i, i + chunkSize));
+      }
+      const base64 = btoa(binary);
+      const fontName = 'NotoSansKhmer';
+      doc.addFileToVFS('NotoSansKhmer-Khmer.ttf', base64);
+      doc.addFont('NotoSansKhmer-Khmer.ttf', fontName, 'normal');
+      doc.addFont('NotoSansKhmer-Khmer.ttf', fontName, 'bold');
+      return fontName;
+    }
+
+    async function exportToPDF() {
       try {
         if (!window.jspdf || !window.jspdf.jsPDF) {
           showToast('មិនអាចដំណើរការ jsPDF បានទេ!', 'error');
@@ -1341,6 +1359,7 @@
 
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const khmerFont = await loadNotoSansKhmerForPDF(doc);
         const pageWidth = doc.internal.pageSize.getWidth();
         const pageHeight = doc.internal.pageSize.getHeight();
         const marginX = 12;
@@ -1357,12 +1376,12 @@
 
         doc.setFillColor(79, 70, 229);
         doc.rect(marginX, 10, 4, 16, 'F');
-        doc.setFont('helvetica', 'bold');
+        doc.setFont(khmerFont, 'bold');
         doc.setFontSize(16);
         doc.setTextColor(30, 27, 75);
         doc.text(state.title || DEFAULT_TITLE, marginX + 7, 16);
 
-        doc.setFont('helvetica', 'normal');
+        doc.setFont(khmerFont, 'normal');
         doc.setFontSize(9);
         doc.setTextColor(100, 116, 139);
         doc.text(
@@ -1410,7 +1429,7 @@
         });
 
         const tableFoot = [[
-          { content: 'TOTAL AMOUNT', colSpan: 6, styles: { halign: 'right', fontStyle: 'bold', fillColor: [224, 231, 255], textColor: [30, 27, 75] } },
+          { content: 'ចំនួនសរុប', colSpan: 6, styles: { halign: 'right', fontStyle: 'bold', fillColor: [224, 231, 255], textColor: [30, 27, 75] } },
           { content: fmtMoney(grandTotalCost), styles: { halign: 'right', fontStyle: 'bold', fillColor: [224, 231, 255], textColor: [30, 27, 75] } },
           { content: fmtMoney(grandTotalPrice), styles: { halign: 'right', fontStyle: 'bold', fillColor: [224, 231, 255], textColor: [67, 56, 202] } },
           { content: fmtMoney(grandNetProfit), styles: { halign: 'right', fontStyle: 'bold', fillColor: [224, 231, 255], textColor: [4, 120, 87] } },
@@ -1428,7 +1447,7 @@
           showFoot: 'lastPage',
           rowPageBreak: 'avoid',
           theme: 'grid',
-          styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 3, lineColor: [203, 213, 225], lineWidth: 0.25, textColor: [15, 23, 42] },
+          styles: { font: khmerFont, fontSize: 8.5, cellPadding: 3, lineColor: [203, 213, 225], lineWidth: 0.25, textColor: [15, 23, 42] },
           headStyles: { fillColor: [79, 70, 229], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center', valign: 'middle', fontSize: 8.5, cellPadding: 3.5 },
           footStyles: { fillColor: [224, 231, 255], textColor: [30, 27, 75], fontStyle: 'bold', lineColor: [148, 163, 184], lineWidth: 0.35, fontSize: 9, cellPadding: 3.5 },
           columnStyles: {
@@ -1466,7 +1485,7 @@
         const totalPages = doc.internal.getNumberOfPages();
         for (let i = 1; i <= totalPages; i++) {
           doc.setPage(i);
-          doc.setFont('helvetica', 'normal');
+          doc.setFont(khmerFont, 'normal');
           doc.setFontSize(8);
           doc.setTextColor(100, 116, 139);
           doc.text(`Page ${i} of ${totalPages}`, pageWidth - marginX, pageHeight - 7, { align: 'right' });
