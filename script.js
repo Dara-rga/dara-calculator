@@ -2205,14 +2205,19 @@ const translations = {
     createUserButton: "បង្កើតអ្នកប្រើ",
     userActiveLabel: "គណនីសកម្ម",
     saveUserButton: "រក្សាទុក",
+    deleteUserButton: "លុប",
     userManagementLoading: "កំពុងដំណើរការអ្នកប្រើ...",
     userManagementSaving: "កំពុងរក្សាទុក...",
     userManagementCreating: "កំពុងបង្កើតអ្នកប្រើ...",
     userManagementSaved: "បានរក្សាទុកសិទ្ធិដោយជោគជ័យ។",
+    userManagementDeleting: "កំពុងលុបអ្នកប្រើ...",
+    userManagementDeleted: "បានលុបអ្នកប្រើដោយជោគជ័យ។",
     userManagementCreated: "បានបង្កើតអ្នកប្រើថ្មីដោយជោគជ័យ។",
     userManagementEmpty: "មិនទាន់មានអ្នកប្រើទេ។",
     userManagementLoadError: "មិនអាចទាញអ្នកប្រើបានទេ។",
     userManagementUpdateError: "មិនអាចកែប្រែអ្នកប្រើបានទេ។",
+    userManagementDeleteError: "មិនអាចលុបអ្នកប្រើបានទេ។",
+    deleteUserConfirm: "តើអ្នកប្រាកដជាចង់លុប User \"{name}\" មែនទេ?",
     userManagementCreateError: "មិនអាចបង្កើតអ្នកប្រើបានទេ។",
     loginRequestsTitle: "សំណើចូលប្រើ",
     loginRequestsLoading: "កំពុងដំណើរការសំណើ...",
@@ -2994,14 +2999,19 @@ const translations = {
     createUserButton: "Create user",
     userActiveLabel: "Active account",
     saveUserButton: "Save",
+    deleteUserButton: "Delete",
     userManagementLoading: "Loading users...",
     userManagementSaving: "Saving...",
     userManagementCreating: "Creating user...",
     userManagementSaved: "Permissions saved successfully.",
+    userManagementDeleting: "Deleting user...",
+    userManagementDeleted: "User deleted successfully.",
     userManagementCreated: "User created successfully.",
     userManagementEmpty: "No users have been created yet.",
     userManagementLoadError: "Could not load users.",
     userManagementUpdateError: "Could not update the user.",
+    userManagementDeleteError: "Could not delete the user.",
+    deleteUserConfirm: "Are you sure you want to delete user \"{name}\"?",
     userManagementCreateError: "Could not create the user.",
     loginRequestsTitle: "Login requests",
     loginRequestsLoading: "Loading login requests...",
@@ -3781,14 +3791,19 @@ const translations = {
     createUserButton: "创建用户",
     userActiveLabel: "账户已启用",
     saveUserButton: "保存",
+    deleteUserButton: "删除",
     userManagementLoading: "正在加载用户……",
     userManagementSaving: "正在保存……",
     userManagementCreating: "正在创建用户……",
     userManagementSaved: "权限已成功保存。",
+    userManagementDeleting: "正在删除用户……",
+    userManagementDeleted: "用户已成功删除。",
     userManagementCreated: "用户已成功创建。",
     userManagementEmpty: "尚未创建用户。",
     userManagementLoadError: "无法加载用户。",
     userManagementUpdateError: "无法更新用户。",
+    userManagementDeleteError: "无法删除用户。",
+    deleteUserConfirm: "确定要删除用户“{name}”吗？",
     userManagementCreateError: "无法创建用户。",
     loginRequestsTitle: "登录申请",
     loginRequestsLoading: "正在加载登录申请……",
@@ -5265,7 +5280,33 @@ function createUserManagementRow(user) {
     }
   });
 
-  row.append(identity, role, active, save);
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "secondary-button user-management-delete";
+  remove.textContent = translate("deleteUserButton");
+  remove.addEventListener("click", async () => {
+    if (!window.confirm(translate("deleteUserConfirm", { name: user.full_name || user.email }))) return;
+    remove.disabled = true;
+    userManagementStatus.textContent = translate("userManagementDeleting");
+    try {
+      await requestUserManagement("delete", {
+        action: "delete",
+        user_id: user.id
+      });
+      userManagementStatus.textContent = translate("userManagementDeleted");
+      await loadUserManagementUsers();
+    } catch (error) {
+      console.error("Could not delete a user.", error);
+      userManagementStatus.textContent = translate("userManagementDeleteError");
+    } finally {
+      remove.disabled = false;
+    }
+  });
+
+  const actions = document.createElement("div");
+  actions.className = "user-management-actions";
+  actions.append(save, remove);
+  row.append(identity, role, active, actions);
   return row;
 }
 

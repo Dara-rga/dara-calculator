@@ -5083,6 +5083,15 @@ body {
   font-size: 0.78rem;
 }
 
+.user-management-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.user-management-delete {
+  color: #b4232f;
+}
+
 .normal-login-request-button {
   width: 100%;
   margin-top: 12px;

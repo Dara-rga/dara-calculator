@@ -423,6 +423,27 @@ Deno.serve(async (request) => {
       return jsonResponse({ success: true }, 200, origin);
     }
 
+    if (action === "delete") {
+      const userId = typeof payload.user_id === "string" ? payload.user_id : "";
+      if (!userId) {
+        return jsonResponse({ error: "invalid_user_input" }, 400, origin);
+      }
+      if (userId === actor.id) {
+        return jsonResponse({ error: "cannot_delete_current_super_admin" }, 400, origin);
+      }
+
+      const response = await fetch(`${projectUrl}/auth/v1/admin/users/${userId}`, {
+        method: "DELETE",
+        headers: adminHeaders,
+      });
+      if (!response.ok) {
+        const error = await response.text();
+        console.error("Could not delete a user.", error);
+        return jsonResponse({ error: "delete_user_failed" }, 400, origin);
+      }
+      return jsonResponse({ success: true }, 200, origin);
+    }
+
     return jsonResponse({ error: "unknown_action" }, 400, origin);
   } catch (error) {
     console.error("User management request failed.", error);
