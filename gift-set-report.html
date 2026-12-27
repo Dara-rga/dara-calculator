@@ -865,7 +865,7 @@
               </div>
               <div>
                 <p class="text-[10px] text-emerald-600">Net Profit</p>
-                <p class="text-xs font-bold ${m.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtMoney(m.netProfit)}</p>
+                <p data-set-net-profit="${set.id}" class="text-xs font-bold ${m.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtMoney(m.netProfit)}</p>
               </div>
               <div>
                 <p class="text-[10px] text-slate-600">Total Sale</p>
@@ -924,7 +924,7 @@
           : `<span class="text-slate-300 text-xs">-</span>`;
 
         return items.map((item, i) => `
-          <tr class="${rowClass}">
+          <tr class="${rowClass}" ${i === 0 ? `data-set-table="${set.id}"` : ''}>
             ${i === 0 ? `<td rowspan="${rs}" class="merged-cell text-center font-bold text-slate-800">${originalIndex + 1}</td>` : ''}
             ${i === 0 ? `<td rowspan="${rs}" class="merged-cell text-center">${photoCell}</td>` : ''}
             <td class="font-mono text-xs text-slate-700">${escapeHtml(item.barcode || '-')}</td>
@@ -933,7 +933,7 @@
             ${i === 0 ? `<td rowspan="${rs}" class="merged-cell text-right text-slate-700">${fmtMoney(m.otherMat)}</td>` : ''}
             ${i === 0 ? `<td rowspan="${rs}" class="merged-cell text-right font-bold text-slate-800">${fmtMoney(m.totalCost)}</td>` : ''}
             ${i === 0 ? `<td rowspan="${rs}" class="merged-cell text-right font-bold text-indigo-700">${fmtMoney(m.totalPrice)}</td>` : ''}
-            ${i === 0 ? `<td rowspan="${rs}" class="merged-cell text-right font-bold ${m.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtMoney(m.netProfit)}</td>` : ''}
+            ${i === 0 ? `<td data-set-net-profit="${set.id}" rowspan="${rs}" class="merged-cell text-right font-bold ${m.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtMoney(m.netProfit)}</td>` : ''}
             ${i === 0 ? `<td rowspan="${rs}" class="merged-cell text-center font-bold ${m.saleQty > 0 ? 'text-slate-900' : 'text-slate-400'}">${m.saleQty}</td>` : ''}
             ${i === 0 ? `<td rowspan="${rs}" class="merged-cell text-right font-extrabold text-slate-900">${fmtMoney(m.totalSale)}</td>` : ''}
           </tr>
@@ -1024,6 +1024,19 @@
       s.otherMaterial = parseFloat(val) || 0;
       saveState();
       updateKPIs();
+      updateSetProfitDisplay(setId);
+    }
+
+    function updateSetProfitDisplay(setId) {
+      const set = state.sets.find(x => x.id === setId);
+      if (!set) return;
+      const netProfit = calcSetMetrics(set).netProfit;
+
+      document.querySelectorAll(`[data-set-net-profit="${setId}"]`).forEach((element) => {
+        element.textContent = fmtMoney(netProfit);
+        element.classList.toggle('text-emerald-700', netProfit >= 0);
+        element.classList.toggle('text-rose-600', netProfit < 0);
+      });
     }
 
     function addItem(setId) {
