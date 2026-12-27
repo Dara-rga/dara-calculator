@@ -211,9 +211,9 @@
                 <path d="m15 5 4 4"/>
               </svg>
             </div>
-            <p class="text-[11px] sm:text-xs text-slate-500 px-1.5 flex items-center gap-1.5">
-              <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span>រក្សាទុកស្វ័យប្រវត្តិ • Auto-saved</span>
+            <p id="saveStatus" class="text-[11px] sm:text-xs text-slate-500 px-1.5 flex items-center gap-1.5" role="status" aria-live="polite">
+              <span id="saveStatusDot" class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="saveStatusText">រក្សាទុកស្វ័យប្រវត្តិ • Auto-saved</span>
             </p>
           </div>
         </div>
@@ -392,7 +392,14 @@
 
   <!-- Mobile Bottom Floating Action Bar -->
   <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-2 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
-    <div class="grid grid-cols-4 gap-1.5">
+    <div class="grid grid-cols-5 gap-1.5">
+      <button onclick="goBackToApps()" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-100 text-slate-700 active:scale-95 transition-transform">
+        <svg class="w-5 h-5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5"/>
+          <path d="m12 19-7-7 7-7"/>
+        </svg>
+        <span class="text-[10px] font-semibold mt-0.5">ត្រឡប់</span>
+      </button>
       <button onclick="addNewGiftSet()" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-indigo-600 text-white active:scale-95 transition-transform">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
         <span class="text-[10px] font-semibold mt-0.5">+ បន្ថែម</span>
@@ -498,6 +505,19 @@
         .replace(/'/g, '&#39;');
     }
 
+    let saveTimer = null;
+    let saveErrorShown = false;
+
+    function setSaveStatus(message, isError = false) {
+      const text = document.getElementById('saveStatusText');
+      const dot = document.getElementById('saveStatusDot');
+      if (text) text.textContent = message;
+      if (dot) {
+        dot.classList.toggle('bg-emerald-500', !isError);
+        dot.classList.toggle('bg-rose-500', isError);
+      }
+    }
+
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -509,22 +529,43 @@
             return;
           }
         }
-      } catch (e) {
-        // Ignore storage errors in sandboxed iframes / WebViews
+      } catch (error) {
+        console.error('Could not restore Gift Set state.', error);
+        setSaveStatus('មិនអាចផ្ទុកទិន្នន័យបានទេ • Load failed', true);
+        showToast('មិនអាចផ្ទុកទិន្នន័យបានទេ!', 'error');
       }
       state.title = DEFAULT_TITLE;
       state.sets = JSON.parse(JSON.stringify(DEFAULT_SETS));
     }
 
-    function saveState() {
+    function flushSaveState() {
+      if (saveTimer) {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+      }
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           title: state.title,
           sets: state.sets
         }));
-      } catch (e) {
-        // Ignore quota / security errors
+        saveErrorShown = false;
+        setSaveStatus('រក្សាទុកស្វ័យប្រវត្តិ • Auto-saved');
+        return true;
+      } catch (error) {
+        console.error('Could not save Gift Set state.', error);
+        setSaveStatus('រក្សាទុកមិនបានសម្រេច • Save failed', true);
+        if (!saveErrorShown) {
+          saveErrorShown = true;
+          showToast('រក្សាទុកមិនបានសម្រេច! សូមពិនិត្យការអនុញ្ញាត ឬទំហំផ្ទុក។', 'error');
+        }
+        return false;
       }
+    }
+
+    function saveState() {
+      setSaveStatus('កំពុងរក្សាទុក... • Saving...');
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(flushSaveState, 180);
     }
 
     // =========================================================================
@@ -914,6 +955,14 @@
     // =========================================================================
     // CRUD ACTIONS
     // =========================================================================
+    function goBackToApps() {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'gift-set-back-to-apps' }, '*');
+      } else if (window.history.length > 1) {
+        window.history.back();
+      }
+    }
+
     function addNewGiftSet() {
       state.sets.push({
         id: generateId(),
@@ -1018,6 +1067,7 @@
 
     let giftCatalogPromise = null;
     let giftCatalogLookupTimer = null;
+    let giftCatalogLookupSequence = 0;
 
     function loadGiftCatalog() {
       if (!giftCatalogPromise) {
@@ -1042,12 +1092,15 @@
 
     function lookupCatalogBarcodeDebounced(setId, itemIdx, barcode) {
       clearTimeout(giftCatalogLookupTimer);
+      giftCatalogLookupSequence++;
       giftCatalogLookupTimer = setTimeout(() => {
         lookupCatalogBarcode(setId, itemIdx, barcode);
       }, 300);
     }
 
     async function lookupCatalogBarcode(setId, itemIdx, barcode) {
+      clearTimeout(giftCatalogLookupTimer);
+      const requestId = ++giftCatalogLookupSequence;
       const s = state.sets.find(x => x.id === setId);
       if (!s || !s.items[itemIdx]) return;
       const code = String(barcode ?? '').trim();
@@ -1062,6 +1115,9 @@
 
       try {
         const catalog = await loadGiftCatalog();
+        if (requestId !== giftCatalogLookupSequence) return;
+        const currentSet = state.sets.find(x => x.id === setId);
+        if (!currentSet || currentSet.items[itemIdx]?.barcode !== code) return;
         const product = catalog[code] || catalog[code.toUpperCase()];
         if (Array.isArray(product) && product.length >= 5) {
           s.items[itemIdx].cost = product[3] === null || product[3] === undefined || product[3] === ''
@@ -1080,6 +1136,7 @@
         saveState();
         render();
       } catch (error) {
+        if (requestId !== giftCatalogLookupSequence) return;
         console.warn('Could not look up Gift Set barcode in Catalog.', error);
         s.items[itemIdx].cost = 'N/A';
         s.items[itemIdx].price = 'N/A';
@@ -1606,6 +1663,8 @@
         }
       });
       loadState();
+      window.addEventListener('pagehide', flushSaveState);
+      window.addEventListener('beforeunload', flushSaveState);
       const titleInput = document.getElementById('reportTitleInput');
       if (titleInput) {
         titleInput.value = state.title;

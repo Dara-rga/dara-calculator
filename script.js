@@ -4504,15 +4504,16 @@ function updateSidebarUserProfile(role) {
 function saveAdminSession(session) {
   adminSession = session;
   try {
-    sessionStorage.setItem(adminSessionStorageKey, JSON.stringify(session));
+    localStorage.setItem(adminSessionStorageKey, JSON.stringify(session));
   } catch (error) {
-    console.error("Could not persist the admin session in this tab.", error);
+    console.error("Could not persist the admin session on this device.", error);
   }
 }
 
 function clearAdminSession() {
   adminSession = null;
   try {
+    localStorage.removeItem(adminSessionStorageKey);
     sessionStorage.removeItem(adminSessionStorageKey);
   } catch (error) {
     console.error("Could not clear the saved admin session.", error);
@@ -4522,15 +4523,16 @@ function clearAdminSession() {
 function saveNormalSession(session) {
   normalSession = session;
   try {
-    sessionStorage.setItem(normalSessionStorageKey, JSON.stringify(session));
+    localStorage.setItem(normalSessionStorageKey, JSON.stringify(session));
   } catch (error) {
-    console.error("Could not persist the Normal User session in this tab.", error);
+    console.error("Could not persist the Normal User session on this device.", error);
   }
 }
 
 function clearNormalSession() {
   normalSession = null;
   try {
+    localStorage.removeItem(normalSessionStorageKey);
     sessionStorage.removeItem(normalSessionStorageKey);
   } catch (error) {
     console.error("Could not clear the saved Normal User session.", error);
@@ -4616,10 +4618,21 @@ async function getAdminAccessToken() {
   return adminSession.access_token;
 }
 
+function readSavedSession(storageKey) {
+  const savedSession = localStorage.getItem(storageKey);
+  if (savedSession) return JSON.parse(savedSession);
+
+  const tabSession = sessionStorage.getItem(storageKey);
+  if (!tabSession) return null;
+  localStorage.setItem(storageKey, tabSession);
+  sessionStorage.removeItem(storageKey);
+  return JSON.parse(tabSession);
+}
+
 async function restoreAdminSession() {
   let savedSession;
   try {
-    savedSession = JSON.parse(sessionStorage.getItem(adminSessionStorageKey) || "null");
+    savedSession = readSavedSession(adminSessionStorageKey);
   } catch (error) {
     console.error("Could not read the saved admin session.", error);
     clearAdminSession();
@@ -4642,7 +4655,7 @@ async function restoreAdminSession() {
 async function restoreNormalSession() {
   let savedSession;
   try {
-    savedSession = JSON.parse(sessionStorage.getItem(normalSessionStorageKey) || "null");
+    savedSession = readSavedSession(normalSessionStorageKey);
   } catch (error) {
     console.error("Could not read the saved Normal User session.", error);
     clearNormalSession();
