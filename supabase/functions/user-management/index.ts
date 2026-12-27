@@ -53,6 +53,36 @@ function isActive(user: Record<string, unknown>) {
   return !Number.isFinite(bannedUntil) || bannedUntil <= Date.now();
 }
 
+function toHex(bytes: ArrayBuffer) {
+  return Array.from(new Uint8Array(bytes))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function hmacSha256Hex(secret: string, value: string) {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    new TextEncoder().encode(value),
+  );
+  return toHex(signature);
+}
+
+async function createPasswordHash(secret: string, password: string, salt: string) {
+  return hmacSha256Hex(secret, `${salt}:${password}`);
+}
+
+async function createAuthPassword(secret: string, email: string) {
+  return hmacSha256Hex(secret, `auth-password:${email}`);
+}
+
 function isNormalUser(user: Record<string, unknown>) {
   const role = (user.app_metadata as Record<string, unknown> | undefined)?.role;
   return role === "normal_user";
@@ -141,9 +171,23 @@ Deno.serve(async (request) => {
     if (matches.length !== 1) {
       return jsonResponse({ error: "normal_user_not_found" }, 401, origin);
     }
+    const matchedUser = matches[0];
+    const appMetadata = matchedUser.app_metadata as Record<string, unknown> | undefined;
     const email = typeof matches[0].email === "string" ? matches[0].email : "";
     if (!email) {
       return jsonResponse({ error: "invalid_credentials" }, 401, origin);
+    }
+
+    let authPassword = password;
+    if (typeof appMetadata?.password_hash === "string") {
+      const salt = typeof appMetadata.password_salt === "string"
+        ? appMetadata.password_salt
+        : "";
+      const passwordHash = await createPasswordHash(serviceRoleKey, password, salt);
+      if (passwordHash !== appMetadata.password_hash) {
+        return jsonResponse({ error: "invalid_credentials" }, 401, origin);
+      }
+      authPassword = await createAuthPassword(serviceRoleKey, email);
     }
 
     const authResponse = await fetch(
@@ -154,7 +198,7 @@ Deno.serve(async (request) => {
           apikey: publicKey,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password: authPassword }),
       },
     );
     if (!authResponse.ok) {
@@ -324,17 +368,24 @@ Deno.serve(async (request) => {
       if (duplicateName) {
         return jsonResponse({ error: "user_name_exists" }, 409, origin);
       }
+      const passwordSalt = crypto.randomUUID();
+      const passwordHash = await createPasswordHash(serviceRoleKey, password, passwordSalt);
       const email = `user-${crypto.randomUUID()}@dara-calculator.local`;
+      const authPassword = await createAuthPassword(serviceRoleKey, email);
 
       const response = await fetch(`${projectUrl}/auth/v1/admin/users`, {
         method: "POST",
         headers: adminHeaders,
         body: JSON.stringify({
           email,
-          password,
+          password: authPassword,
           email_confirm: true,
           user_metadata: { full_name: fullName },
-          app_metadata: { role },
+          app_metadata: {
+            role,
+            password_hash: passwordHash,
+            password_salt: passwordSalt,
+          },
         }),
       });
       if (!response.ok) {
