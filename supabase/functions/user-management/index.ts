@@ -432,6 +432,18 @@ Deno.serve(async (request) => {
         return jsonResponse({ error: "cannot_delete_current_super_admin" }, 400, origin);
       }
 
+      const requestsUrl = new URL(`${projectUrl}/rest/v1/login_requests`);
+      requestsUrl.searchParams.set("user_id", `eq.${userId}`);
+      const deleteRequestsResponse = await fetch(requestsUrl, {
+        method: "DELETE",
+        headers: adminHeaders,
+      });
+      if (!deleteRequestsResponse.ok) {
+        const error = await deleteRequestsResponse.text();
+        console.error("Could not delete login requests.", error);
+        return jsonResponse({ error: "delete_login_requests_failed" }, 400, origin);
+      }
+
       const response = await fetch(`${projectUrl}/auth/v1/admin/users/${userId}`, {
         method: "DELETE",
         headers: adminHeaders,
