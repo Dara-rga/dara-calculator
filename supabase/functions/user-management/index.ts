@@ -441,7 +441,11 @@ Deno.serve(async (request) => {
       if (!deleteRequestsResponse.ok) {
         const error = await deleteRequestsResponse.text();
         console.error("Could not delete login requests.", error);
-        return jsonResponse({ error: "delete_login_requests_failed" }, 400, origin);
+        return jsonResponse({
+          error: "delete_login_requests_failed",
+          status: deleteRequestsResponse.status,
+          detail: error,
+        }, 400, origin);
       }
 
       const response = await fetch(`${projectUrl}/auth/v1/admin/users/${userId}`, {
@@ -451,7 +455,11 @@ Deno.serve(async (request) => {
       if (!response.ok) {
         const error = await response.text();
         console.error("Could not delete a user.", error);
-        return jsonResponse({ error: "delete_user_failed" }, 400, origin);
+        return jsonResponse({
+          error: "delete_user_failed",
+          status: response.status,
+          detail: error,
+        }, 400, origin);
       }
       return jsonResponse({ success: true }, 200, origin);
     }
