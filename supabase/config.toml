@@ -1,2 +1,8 @@
 [functions.send-feedback]
 verify_jwt = false
+
+[functions.admin-storage-usage]
+verify_jwt = false
+
+[functions.user-management]
+verify_jwt = false

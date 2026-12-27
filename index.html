@@ -84,6 +84,9 @@
             <button class="sidebar-user-menu-action" id="sidebarAdminPasswordButton" type="button" data-i18n="adminPasswordChangeButton" hidden>
               ប្តូរពាក្យសម្ងាត់
             </button>
+            <button class="sidebar-user-menu-action" id="sidebarUserManagementButton" type="button" data-i18n="userManagementButton" hidden>
+              គ្រប់គ្រងអ្នកប្រើ
+            </button>
             <button class="sidebar-user-menu-action" id="sidebarAdminLogoutButton" type="button" data-i18n="adminLogout" hidden>
               ចាកចេញពី Admin
             </button>
@@ -107,9 +110,6 @@
           </section>
         </div>
       </div>
-      <button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-expanded="false" aria-controls="functionToolbar" aria-label="បើកម៉ឺនុយ" data-i18n-aria-label="openMenu">
-        <span aria-hidden="true">☰</span>
-      </button>
     </header>
 
     <div class="function-toolbar" id="functionToolbar">
@@ -1894,7 +1894,7 @@
         </button>
       </div>
       <p class="role-status" id="roleStatus" role="status" aria-live="polite"></p>
-      <form id="adminLoginForm" class="admin-login-form" hidden>
+      <form id="adminLoginForm" class="admin-login-form role-login-form" hidden>
         <label class="field" for="adminUsername">
           <span data-i18n="adminUsernameLabel">ឈ្មោះអ្នកប្រើ</span>
           <input id="adminUsername" name="username" type="text" autocomplete="username" required>
@@ -1912,6 +1912,64 @@
           <button class="primary-button" id="adminLoginSubmit" type="submit" data-i18n="adminLogin">ចូលជា Admin</button>
         </div>
       </form>
+      <form id="normalLoginForm" class="admin-login-form role-login-form" hidden>
+        <label class="field" for="normalPhone">
+          <span data-i18n="normalPhoneLabel">លេខទូរស័ព្ទ ឬឈ្មោះ</span>
+          <input id="normalPhone" name="identifier" type="text" autocomplete="username" required>
+        </label>
+        <label class="field" for="normalPassword">
+          <span data-i18n="normalPasswordLabel">ពាក្យសម្ងាត់</span>
+          <span class="password-input-wrap">
+            <input id="normalPassword" name="password" type="password" autocomplete="current-password" required>
+            <button class="password-visibility-toggle" id="normalPasswordToggle" type="button" aria-label="បង្ហាញពាក្យសម្ងាត់" aria-pressed="false" data-i18n="showPassword">បង្ហាញពាក្យសម្ងាត់</button>
+          </span>
+        </label>
+        <p class="admin-login-status" id="normalLoginStatus" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="normalBackToRoleChoices" type="button" data-i18n="roleBack">ត្រឡប់ក្រោយ</button>
+          <button class="primary-button" id="normalLoginSubmit" type="submit" data-i18n="normalLogin">ចូលជា Normal User</button>
+        </div>
+        <button class="secondary-button normal-login-request-button" id="normalLoginRequestSubmit" type="button" data-i18n="normalLoginRequest">ស្នើសុំចូលប្រើ</button>
+      </form>
+    </dialog>
+
+    <dialog class="calculator-dialog user-management-dialog" id="userManagementDialog" aria-labelledby="userManagementTitle">
+      <header class="calculator-dialog-header">
+        <div>
+          <h2 id="userManagementTitle" data-i18n="userManagementTitle">គ្រប់គ្រងអ្នកប្រើ</h2>
+          <p data-i18n="userManagementDescription">បង្កើតអ្នកប្រើថ្មី និងកំណត់សិទ្ធិប្រើប្រាស់</p>
+        </div>
+        <button class="dialog-close" id="closeUserManagement" type="button" aria-label="បិទ" data-i18n-aria-label="close">×</button>
+      </header>
+      <form id="userManagementCreateForm" class="user-management-create-form">
+        <label class="field" for="newUserName">
+          <span data-i18n="newUserNameLabel">ឈ្មោះ</span>
+          <input id="newUserName" name="name" type="text" autocomplete="name" required>
+        </label>
+        <label class="field" for="newUserPhone">
+          <span data-i18n="newUserPhoneLabel">លេខទូរស័ព្ទ</span>
+          <input id="newUserPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required>
+        </label>
+        <label class="field" for="newUserPassword">
+          <span data-i18n="newUserPasswordLabel">ពាក្យសម្ងាត់</span>
+          <input id="newUserPassword" name="password" type="password" minlength="8" autocomplete="new-password" required>
+        </label>
+        <label class="field" for="newUserRole">
+          <span data-i18n="newUserRoleLabel">សិទ្ធិ</span>
+          <select id="newUserRole" name="role" required>
+            <option value="normal_user" data-i18n="normalUserRoleOption">Normal User · Read Only</option>
+            <option value="super_admin" data-i18n="superAdminRoleOption">Super Admin · Full Access</option>
+          </select>
+        </label>
+        <button class="primary-button" id="createUserSubmit" type="submit" data-i18n="createUserButton">បង្កើតអ្នកប្រើ</button>
+      </form>
+      <p class="admin-login-status" id="userManagementStatus" role="status" aria-live="polite"></p>
+      <div class="user-management-list" id="userManagementList" aria-live="polite"></div>
+      <section class="login-request-section">
+        <h3 data-i18n="loginRequestsTitle">សំណើចូលប្រើ</h3>
+        <p class="admin-login-status" id="loginRequestsStatus" role="status" aria-live="polite"></p>
+        <div class="login-request-list" id="loginRequestsList" aria-live="polite"></div>
+      </section>
     </dialog>
 
     <dialog class="calculator-dialog role-dialog" id="adminPasswordSetupDialog" aria-labelledby="adminPasswordSetupTitle">

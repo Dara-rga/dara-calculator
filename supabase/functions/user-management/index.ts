@@ -1,0 +1,360 @@
+const allowedOrigins = (Deno.env.get("USER_MANAGEMENT_ALLOWED_ORIGIN") ||
+  "https://dara-rga.github.io")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+function getCorsHeaders(origin: string | null) {
+  const headers = new Headers({
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+    "Cache-Control": "no-store",
+    Vary: "Origin",
+  });
+  if (origin && allowedOrigins.includes(origin)) {
+    headers.set("Access-Control-Allow-Origin", origin);
+  }
+  return headers;
+}
+
+function jsonResponse(
+  body: Record<string, unknown>,
+  status: number,
+  origin: string | null,
+) {
+  const headers = getCorsHeaders(origin);
+  headers.set("Content-Type", "application/json");
+  return new Response(JSON.stringify(body), { status, headers });
+}
+
+function isSuperAdmin(user: Record<string, unknown>) {
+  const role = (user.app_metadata as Record<string, unknown> | undefined)?.role;
+  return role === "admin" || role === "super_admin";
+}
+
+function normalizeRole(role: unknown) {
+  if (role === "super_admin") return "admin";
+  if (role === "normal_user") return "normal_user";
+  return null;
+}
+
+function normalizePhone(value: unknown) {
+  const digits = typeof value === "string" ? value.replace(/\D/g, "") : "";
+  if (!digits) return "";
+  if (digits.startsWith("855")) return `+${digits}`;
+  if (digits.startsWith("0")) return `+855${digits.slice(1)}`;
+  return `+855${digits}`;
+}
+
+function isActive(user: Record<string, unknown>) {
+  const bannedUntil = typeof user.banned_until === "string"
+    ? Date.parse(user.banned_until)
+    : Number.NaN;
+  return !Number.isFinite(bannedUntil) || bannedUntil <= Date.now();
+}
+
+function isNormalUser(user: Record<string, unknown>) {
+  const role = (user.app_metadata as Record<string, unknown> | undefined)?.role;
+  return role === "normal_user";
+}
+
+async function getAuthUsers(
+  projectUrl: string,
+  adminHeaders: Record<string, string>,
+) {
+  const response = await fetch(
+    `${projectUrl}/auth/v1/admin/users?page=1&per_page=100`,
+    { headers: adminHeaders },
+  );
+  if (!response.ok) {
+    throw new Error(`Could not list users: HTTP ${response.status}`);
+  }
+  return (await response.json()).users || [];
+}
+
+async function getLoginRequests(
+  projectUrl: string,
+  adminHeaders: Record<string, string>,
+) {
+  const url = new URL(`${projectUrl}/rest/v1/login_requests`);
+  url.searchParams.set("select", "id,user_id,status,requested_at,reviewed_at");
+  url.searchParams.set("order", "requested_at.desc");
+  const response = await fetch(url, { headers: adminHeaders });
+  if (!response.ok) {
+    throw new Error(`Could not list login requests: HTTP ${response.status}`);
+  }
+  return await response.json();
+}
+
+Deno.serve(async (request) => {
+  const origin = request.headers.get("origin");
+  if (origin && !allowedOrigins.includes(origin)) {
+    return jsonResponse({ error: "origin_not_allowed" }, 403, null);
+  }
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: getCorsHeaders(origin) });
+  }
+  if (!["GET", "POST"].includes(request.method)) {
+    return jsonResponse({ error: "method_not_allowed" }, 405, origin);
+  }
+
+  const projectUrl = Deno.env.get("SUPABASE_URL")?.trim().replace(/\/+$/, "");
+  const publicKey = Deno.env.get("SUPABASE_ANON_KEY")?.trim();
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")?.trim();
+  if (!projectUrl || !publicKey || !serviceRoleKey) {
+    return jsonResponse({ error: "user_management_not_configured" }, 503, origin);
+  }
+
+  const body = request.method === "POST" ? await request.json() : null;
+  const action = body?.action;
+
+  if (action === "normal_login") {
+    const identifier = typeof body.identifier === "string" ? body.identifier.trim() : "";
+    const password = typeof body.password === "string" ? body.password : "";
+    if (!identifier || !password) {
+      return jsonResponse({ error: "invalid_credentials" }, 400, origin);
+    }
+
+    const adminHeaders = {
+      apikey: serviceRoleKey,
+      Authorization: `Bearer ${serviceRoleKey}`,
+      "Content-Type": "application/json",
+    };
+    let phone = normalizePhone(identifier);
+    if (!phone) {
+      const authUsers = await getAuthUsers(projectUrl, adminHeaders);
+      const matches = authUsers.filter((user: Record<string, unknown>) => {
+        const metadata = user.user_metadata as Record<string, unknown> | undefined;
+        return metadata?.full_name === identifier;
+      });
+      if (matches.length !== 1) {
+        return jsonResponse({ error: "invalid_credentials" }, 401, origin);
+      }
+      phone = normalizePhone(matches[0].phone);
+    }
+    if (!phone) {
+      return jsonResponse({ error: "invalid_credentials" }, 401, origin);
+    }
+
+    const authResponse = await fetch(
+      `${projectUrl}/auth/v1/token?grant_type=password`,
+      {
+        method: "POST",
+        headers: {
+          apikey: publicKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ phone, password }),
+      },
+    );
+    if (!authResponse.ok) {
+      return jsonResponse({ error: "invalid_credentials" }, 401, origin);
+    }
+    const session = await authResponse.json();
+    if (!session.user || !isNormalUser(session.user)) {
+      return jsonResponse({ error: "normal_user_required" }, 403, origin);
+    }
+    return jsonResponse(session, 200, origin);
+  }
+
+  const authorization = request.headers.get("authorization");
+  if (!authorization?.startsWith("Bearer ")) {
+    return jsonResponse({ error: "unauthorized" }, 401, origin);
+  }
+
+  try {
+    const userResponse = await fetch(`${projectUrl}/auth/v1/user`, {
+      headers: { apikey: publicKey, Authorization: authorization },
+    });
+    if (userResponse.status === 401 || userResponse.status === 403) {
+      return jsonResponse({ error: "unauthorized" }, 401, origin);
+    }
+    if (!userResponse.ok) {
+      throw new Error(`Could not validate Super Admin session: HTTP ${userResponse.status}`);
+    }
+    const actor = await userResponse.json();
+
+    const adminHeaders = {
+      apikey: serviceRoleKey,
+      Authorization: `Bearer ${serviceRoleKey}`,
+      "Content-Type": "application/json",
+    };
+
+    if (request.method === "GET") {
+      if (!isSuperAdmin(actor)) {
+        return jsonResponse({ error: "super_admin_required" }, 403, origin);
+      }
+      const authUsers = await getAuthUsers(projectUrl, adminHeaders);
+      const users = authUsers.map((user: Record<string, unknown>) => {
+        const role = (user.app_metadata as Record<string, unknown> | undefined)?.role;
+        return {
+          id: user.id,
+          phone: user.phone || user.email,
+          full_name: (user.user_metadata as Record<string, unknown> | undefined)?.full_name || "",
+          role: role === "admin" || role === "super_admin" ? "super_admin" : "normal_user",
+          active: isActive(user),
+          created_at: user.created_at,
+        };
+      });
+      return jsonResponse({ users }, 200, origin);
+    }
+
+    if (action === "request_login" || action === "login_status") {
+      if (!isNormalUser(actor)) {
+        return jsonResponse({ error: "normal_user_required" }, 403, origin);
+      }
+
+      if (action === "request_login") {
+        const existingUrl = new URL(`${projectUrl}/rest/v1/login_requests`);
+        existingUrl.searchParams.set("select", "id,status");
+        existingUrl.searchParams.set("user_id", `eq.${actor.id}`);
+        existingUrl.searchParams.set("status", "eq.pending");
+        existingUrl.searchParams.set("limit", "1");
+        const existingResponse = await fetch(existingUrl, { headers: adminHeaders });
+        if (!existingResponse.ok) {
+          throw new Error(`Could not check login requests: HTTP ${existingResponse.status}`);
+        }
+        const existing = await existingResponse.json();
+        if (existing.length > 0) {
+          return jsonResponse({ request_id: existing[0].id, status: "pending" }, 200, origin);
+        }
+
+        const createResponse = await fetch(`${projectUrl}/rest/v1/login_requests`, {
+          method: "POST",
+          headers: { ...adminHeaders, Prefer: "return=representation" },
+          body: JSON.stringify({ user_id: actor.id }),
+        });
+        if (!createResponse.ok) {
+          throw new Error(`Could not create login request: HTTP ${createResponse.status}`);
+        }
+        const created = await createResponse.json();
+        return jsonResponse({ request_id: created[0].id, status: "pending" }, 200, origin);
+      }
+
+      const requestId = typeof body.request_id === "string" ? body.request_id : "";
+      if (!requestId) {
+        return jsonResponse({ error: "invalid_request_id" }, 400, origin);
+      }
+      const statusUrl = new URL(`${projectUrl}/rest/v1/login_requests`);
+      statusUrl.searchParams.set("select", "id,status");
+      statusUrl.searchParams.set("id", `eq.${requestId}`);
+      statusUrl.searchParams.set("user_id", `eq.${actor.id}`);
+      statusUrl.searchParams.set("limit", "1");
+      const statusResponse = await fetch(statusUrl, { headers: adminHeaders });
+      if (!statusResponse.ok) {
+        throw new Error(`Could not read login request: HTTP ${statusResponse.status}`);
+      }
+      const statusRows = await statusResponse.json();
+      if (statusRows.length !== 1) {
+        return jsonResponse({ error: "login_request_not_found" }, 404, origin);
+      }
+      return jsonResponse({ status: statusRows[0].status }, 200, origin);
+    }
+
+    if (!isSuperAdmin(actor)) {
+      return jsonResponse({ error: "super_admin_required" }, 403, origin);
+    }
+
+    if (action === "list_login_requests") {
+      const requests = await getLoginRequests(projectUrl, adminHeaders);
+      const authUsers = await getAuthUsers(projectUrl, adminHeaders);
+      const usersById = new Map(
+        authUsers.map((user: Record<string, unknown>) => [user.id, user]),
+      );
+      const rows = requests.map((requestRow: Record<string, unknown>) => {
+        const user = usersById.get(requestRow.user_id) as Record<string, unknown> | undefined;
+        const metadata = user?.user_metadata as Record<string, unknown> | undefined;
+        return {
+          ...requestRow,
+          full_name: metadata?.full_name || "",
+          phone: user?.phone || user?.email || "",
+        };
+      });
+      return jsonResponse({ requests: rows }, 200, origin);
+    }
+
+    if (action === "approve_login" || action === "deny_login") {
+      const requestId = typeof body.request_id === "string" ? body.request_id : "";
+      if (!requestId) {
+        return jsonResponse({ error: "invalid_request_id" }, 400, origin);
+      }
+      const status = action === "approve_login" ? "approved" : "denied";
+      const url = new URL(`${projectUrl}/rest/v1/login_requests`);
+      url.searchParams.set("id", `eq.${requestId}`);
+      url.searchParams.set("status", "eq.pending");
+      const response = await fetch(url, {
+        method: "PATCH",
+        headers: { ...adminHeaders, Prefer: "return=minimal" },
+        body: JSON.stringify({
+          status,
+          reviewed_at: new Date().toISOString(),
+          reviewed_by: actor.id,
+        }),
+      });
+      if (!response.ok) {
+        throw new Error(`Could not review login request: HTTP ${response.status}`);
+      }
+      return jsonResponse({ success: true }, 200, origin);
+    }
+
+    if (action === "create") {
+      const phone = normalizePhone(body.phone);
+      const password = typeof body.password === "string" ? body.password : "";
+      const fullName = typeof body.full_name === "string" ? body.full_name.trim() : "";
+      const role = normalizeRole(body.role);
+      if (!phone || password.length < 8 || !role) {
+        return jsonResponse({ error: "invalid_user_input" }, 400, origin);
+      }
+
+      const response = await fetch(`${projectUrl}/auth/v1/admin/users`, {
+        method: "POST",
+        headers: adminHeaders,
+        body: JSON.stringify({
+          phone,
+          password,
+          phone_confirm: true,
+          user_metadata: { full_name: fullName },
+          app_metadata: { role },
+        }),
+      });
+      if (!response.ok) {
+        const error = await response.text();
+        console.error("Could not create a user.", error);
+        return jsonResponse({ error: "create_user_failed" }, 400, origin);
+      }
+      return jsonResponse({ success: true }, 200, origin);
+    }
+
+    if (action === "update") {
+      const userId = typeof body.user_id === "string" ? body.user_id : "";
+      const role = normalizeRole(body.role);
+      const active = typeof body.active === "boolean" ? body.active : null;
+      if (!userId || !role || active === null) {
+        return jsonResponse({ error: "invalid_user_input" }, 400, origin);
+      }
+      if (userId === actor.id && (!active || role !== "admin")) {
+        return jsonResponse({ error: "cannot_change_current_super_admin" }, 400, origin);
+      }
+
+      const response = await fetch(`${projectUrl}/auth/v1/admin/users/${userId}`, {
+        method: "PUT",
+        headers: adminHeaders,
+        body: JSON.stringify({
+          app_metadata: { role },
+          ban_duration: active ? "none" : "876000h",
+        }),
+      });
+      if (!response.ok) {
+        const error = await response.text();
+        console.error("Could not update a user.", error);
+        return jsonResponse({ error: "update_user_failed" }, 400, origin);
+      }
+      return jsonResponse({ success: true }, 200, origin);
+    }
+
+    return jsonResponse({ error: "unknown_action" }, 400, origin);
+  } catch (error) {
+    console.error("User management request failed.", error);
+    return jsonResponse({ error: "user_management_unavailable" }, 500, origin);
+  }
+});

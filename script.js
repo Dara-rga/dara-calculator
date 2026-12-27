@@ -40,7 +40,6 @@ const introWelcome = document.getElementById("introWelcome");
 const brandName = document.getElementById("brandName");
 const calculatorLayout = document.querySelector(".calculator");
 const functionToolbar = document.getElementById("functionToolbar");
-const mobileMenuToggle = document.getElementById("mobileMenuToggle");
 const mobileAppNavigation = document.getElementById("mobileAppNavigation");
 const mobileHomeActions = document.querySelectorAll("[data-mobile-home-action]");
 let activeMobileNavigation = "home";
@@ -57,6 +56,7 @@ const sidebarUserMenuName = document.getElementById("sidebarUserMenuName");
 const sidebarUserMenuDetails = document.getElementById("sidebarUserMenuDetails");
 const sidebarAdminFeedbackButton = document.getElementById("sidebarAdminFeedbackButton");
 const sidebarAdminPasswordButton = document.getElementById("sidebarAdminPasswordButton");
+const sidebarUserManagementButton = document.getElementById("sidebarUserManagementButton");
 const sidebarAdminLogoutButton = document.getElementById("sidebarAdminLogoutButton");
 const adminFeedbackDashboard = document.getElementById("adminFeedbackDashboard");
 const adminFeedbackIdentity = document.getElementById("adminFeedbackIdentity");
@@ -373,6 +373,20 @@ const adminPassword = document.getElementById("adminPassword");
 const adminPasswordToggle = document.getElementById("adminPasswordToggle");
 const adminLoginStatus = document.getElementById("adminLoginStatus");
 const adminLoginSubmit = document.getElementById("adminLoginSubmit");
+const normalLoginForm = document.getElementById("normalLoginForm");
+const normalPhone = document.getElementById("normalPhone");
+const normalPassword = document.getElementById("normalPassword");
+const normalPasswordToggle = document.getElementById("normalPasswordToggle");
+const normalLoginStatus = document.getElementById("normalLoginStatus");
+const normalLoginSubmit = document.getElementById("normalLoginSubmit");
+const normalLoginRequestSubmit = document.getElementById("normalLoginRequestSubmit");
+const normalBackToRoleChoices = document.getElementById("normalBackToRoleChoices");
+const userManagementDialog = document.getElementById("userManagementDialog");
+const userManagementCreateForm = document.getElementById("userManagementCreateForm");
+const userManagementStatus = document.getElementById("userManagementStatus");
+const userManagementList = document.getElementById("userManagementList");
+const loginRequestsStatus = document.getElementById("loginRequestsStatus");
+const loginRequestsList = document.getElementById("loginRequestsList");
 const addCompanyConditionButton = document.getElementById("addCompanyConditionButton");
 const companyAdminStatus = document.getElementById("companyAdminStatus");
 const companyActionsColumnHeader = document.getElementById("companyActionsColumnHeader");
@@ -388,8 +402,13 @@ const companyEditorNote = document.getElementById("companyEditorNote");
 const companyEditorHighlight = document.getElementById("companyEditorHighlight");
 const companyEditorStatus = document.getElementById("companyEditorStatus");
 const adminSessionStorageKey = "dragon-calculator-admin-session-v1";
+const normalSessionStorageKey = "dragon-calculator-normal-session-v1";
 let currentUserRole = "viewer";
 let adminSession = null;
+let normalSession = null;
+let pendingLoginRequestId = null;
+let pendingLoginSession = null;
+let pendingLoginPollTimer = null;
 let feedbackAuthSession = null;
 let feedbackSubmissions = [];
 let feedbackSelectedSubmission = null;
@@ -1629,10 +1648,10 @@ const translations = {
     mobileHomeCalculatorAction: "ម៉ាស៊ីនគណនា",
     hideMenu: "លាក់ម៉ឺនុយ",
     showMenu: "បង្ហាញម៉ឺនុយ",
-    normalUserLabel: "អ្នកប្រើធម្មតា",
-    adminUserLabel: "អ្នកគ្រប់គ្រង",
-    normalUserDetails: "សិទ្ធិអ្នកប្រើធម្មតា",
-    adminUserDetails: "គណនី Admin",
+    normalUserLabel: "Normal User",
+    adminUserLabel: "Super Admin",
+    normalUserDetails: "Read Only",
+    adminUserDetails: "Full Access",
     adminPasswordChangeButton: "ប្តូរពាក្យសម្ងាត់",
     adminPasswordChangeTitle: "ប្តូរពាក្យសម្ងាត់",
     adminCurrentPasswordLabel: "ពាក្យសម្ងាត់បច្ចុប្បន្ន",
@@ -1979,6 +1998,7 @@ const translations = {
     giftSetExportPdf: "Export PDF",
     giftSetClear: "សម្អាត",
     giftSetPdfHint: "ជ្រើស Save as PDF ក្នុងផ្ទាំងបោះពុម្ព។",
+    giftSetDraftSaveError: "មិនអាចរក្សាទុកទិន្នន័យរបាយការណ៍បានទេ។ សូមពិនិត្យការអនុញ្ញាត ឬទំហំផ្ទុក។",
     inventoryCatalogSearchLabel: "ស្វែងរកកូត, Description, Category ឬ Brand",
     inventoryCatalogSearchPlaceholder: "បញ្ចូលកូត ឬឈ្មោះផលិតផល",
     inventoryCatalogExactMatch: "លទ្ធផលកូតត្រឹមត្រូវ",
@@ -2126,6 +2146,7 @@ const translations = {
     wheelEmpty: "សូមបញ្ចូលឈ្មោះ និងរក្សាទុកបញ្ជីសិន។",
     wheelCanvasLabel: "កងបង្វិលសំណាង មានឈ្មោះ {count} នាក់",
     wheelStorageError: "មិនអាចអានទិន្នន័យចាស់បានទេ។ សូមរក្សាទុកបញ្ជីថ្មី ឬចាប់ផ្ដើមជុំថ្មី។",
+    wheelSaveStorageError: "មិនអាចរក្សាទុកទិន្នន័យជុំបានទេ។ សូមពិនិត្យការអនុញ្ញាត ឬទំហំផ្ទុក។",
     stockSupervisorEyebrow: "ព័ត៌មាន",
     stockSupervisorTitle: "លក្ខ័ណ ប្តូក្រុមហ៊ុន",
     stockSupervisorDescription: "បង្ហាញតារាង Brand និងលក្ខ័ណប្តូក្រុមហ៊ុន។",
@@ -2153,13 +2174,58 @@ const translations = {
     companyCategoryNoData: "មិនទាន់មានទិន្នន័យសម្រាប់ប្រភេទនេះទេ។",
     roleDialogTitle: "ជ្រើសរើសប្រភេទអ្នកប្រើ",
     roleDialogDescription: "ជ្រើសរើសសិទ្ធិដែលត្រូវប្រើលើគេហទំព័រ",
-    regularUserChoice: "អ្នកប្រើធម្មតា",
-    adminUserChoice: "អ្នកគ្រប់គ្រង",
-    adminUsernameLabel: "ឈ្មោះអ្នកប្រើ",
+    regularUserChoice: "Normal User",
+    adminUserChoice: "Super Admin",
+    adminUsernameLabel: "លេខទូរស័ព្ទ / ឈ្មោះអ្នកប្រើ",
     adminPasswordLabel: "ពាក្យសម្ងាត់",
     showPassword: "បង្ហាញពាក្យសម្ងាត់",
     hidePassword: "លាក់ពាក្យសម្ងាត់",
-    adminLogin: "ចូលជា Admin",
+    adminLogin: "ចូលជា Super Admin",
+    normalPhoneLabel: "លេខទូរស័ព្ទ ឬឈ្មោះ",
+    normalPasswordLabel: "ពាក្យសម្ងាត់",
+    normalLogin: "ចូលជា Normal User",
+    normalLoginRequest: "ស្នើសុំចូលប្រើ",
+    normalLoginChecking: "កំពុងផ្ទៀងផ្ទាត់គណនី...",
+    normalLoginFailed: "មិនអាចចូលបានទេ។ សូមពិនិត្យលេខទូរស័ព្ទ ឬឈ្មោះ និងពាក្យសម្ងាត់។",
+    normalLoginNotAuthorized: "គណនីនេះមិនមានសិទ្ធិ Normal User ទេ។",
+    normalLoginRequestSending: "កំពុងស្នើសុំចូលប្រើ...",
+    normalLoginRequestSent: "បានស្នើសុំចូលប្រើ។ សូមរង់ចាំ Super Admin អនុញ្ញាត។",
+    normalLoginRequestDenied: "Super Admin បានបដិសេធសំណើចូលប្រើនេះ។",
+    normalLoginRequestError: "មិនអាចស្នើសុំចូលប្រើបានទេ។",
+    normalLogout: "ចាកចេញពី Normal User",
+    normalLogoutError: "បានចាកចេញក្នុងឧបករណ៍នេះ ប៉ុន្តែមិនអាចបញ្ចប់ Session លើ Server បានទេ។",
+    userManagementButton: "គ្រប់គ្រងអ្នកប្រើ",
+    userManagementTitle: "គ្រប់គ្រងអ្នកប្រើ",
+    userManagementDescription: "បង្កើតអ្នកប្រើថ្មី និងកំណត់សិទ្ធិប្រើប្រាស់",
+    newUserNameLabel: "ឈ្មោះ",
+    newUserPhoneLabel: "លេខទូរស័ព្ទ",
+    newUserPasswordLabel: "ពាក្យសម្ងាត់",
+    newUserRoleLabel: "សិទ្ធិ",
+    normalUserRoleOption: "Normal User · Read Only",
+    superAdminRoleOption: "Super Admin · Full Access",
+    createUserButton: "បង្កើតអ្នកប្រើ",
+    userActiveLabel: "គណនីសកម្ម",
+    saveUserButton: "រក្សាទុក",
+    userManagementLoading: "កំពុងដំណើរការអ្នកប្រើ...",
+    userManagementSaving: "កំពុងរក្សាទុក...",
+    userManagementCreating: "កំពុងបង្កើតអ្នកប្រើ...",
+    userManagementSaved: "បានរក្សាទុកសិទ្ធិដោយជោគជ័យ។",
+    userManagementCreated: "បានបង្កើតអ្នកប្រើថ្មីដោយជោគជ័យ។",
+    userManagementEmpty: "មិនទាន់មានអ្នកប្រើទេ។",
+    userManagementLoadError: "មិនអាចទាញអ្នកប្រើបានទេ។",
+    userManagementUpdateError: "មិនអាចកែប្រែអ្នកប្រើបានទេ។",
+    userManagementCreateError: "មិនអាចបង្កើតអ្នកប្រើបានទេ។",
+    loginRequestsTitle: "សំណើចូលប្រើ",
+    loginRequestsLoading: "កំពុងដំណើរការសំណើ...",
+    loginRequestsSaving: "កំពុងរក្សាទុក...",
+    loginRequestsSaved: "បានពិនិត្យសំណើដោយជោគជ័យ។",
+    loginRequestsError: "មិនអាចដំណើរការសំណើចូលប្រើបានទេ។",
+    loginRequestsEmpty: "មិនមានសំណើចូលប្រើទេ។",
+    loginRequestPending: "រង់ចាំពិនិត្យ",
+    loginRequestApproved: "បានអនុញ្ញាត",
+    loginRequestDenied: "បានបដិសេធ",
+    approveLoginRequest: "អនុញ្ញាត",
+    denyLoginRequest: "បដិសេធ",
     roleBack: "ត្រឡប់ក្រោយ",
     adminLoginChecking: "កំពុងផ្ទៀងផ្ទាត់គណនី...",
     adminLoginFailed: "មិនអាចចូលបានទេ។ សូមពិនិត្យឈ្មោះ និងពាក្យសម្ងាត់។",
@@ -2174,7 +2240,7 @@ const translations = {
     adminPasswordSetupFailed: "មិនអាចរក្សាទុកពាក្យសម្ងាត់បានទេ។ សូមស្នើតំណថ្មី ឬពិនិត្យការភ្ជាប់។",
     adminPasswordSave: "រក្សាទុកពាក្យសម្ងាត់",
     adminLogoutError: "បានចាកចេញក្នុងឧបករណ៍នេះ ប៉ុន្តែមិនអាចបញ្ចប់ Session លើ Server បានទេ។",
-    adminLogout: "ចាកចេញពី Admin",
+    adminLogout: "ចាកចេញពី Super Admin",
     companyAddRow: "បន្ថែមព័ត៌មាន",
     companyActionsColumn: "កែប្រែ",
     companyEditorTitle: "កែព័ត៌មានក្នុងតារាង",
@@ -2372,10 +2438,10 @@ const translations = {
     mobileHomeCalculatorAction: "Calculators",
     hideMenu: "Hide menu",
     showMenu: "Show menu",
-    normalUserLabel: "Regular user",
-    adminUserLabel: "Administrator",
-    normalUserDetails: "Regular user access",
-    adminUserDetails: "Administrator account",
+    normalUserLabel: "Normal User",
+    adminUserLabel: "Super Admin",
+    normalUserDetails: "Read Only",
+    adminUserDetails: "Full Access",
     adminPasswordChangeButton: "Change Password",
     adminPasswordChangeTitle: "Change Password",
     adminCurrentPasswordLabel: "Current Password",
@@ -2722,6 +2788,7 @@ const translations = {
     giftSetExportPdf: "Export PDF",
     giftSetClear: "Clear",
     giftSetPdfHint: "Choose Save as PDF in the print dialog.",
+    giftSetDraftSaveError: "Could not save the report draft. Check browser storage permissions or available storage.",
     inventoryCatalogSearchLabel: "Search code, description, category, or brand",
     inventoryCatalogSearchPlaceholder: "Enter a code or product name",
     inventoryCatalogExactMatch: "Exact code match",
@@ -2869,6 +2936,7 @@ const translations = {
     wheelEmpty: "Enter names and save the list before spinning.",
     wheelCanvasLabel: "Lucky wheel with {count} participant names",
     wheelStorageError: "The saved game data could not be read. Save a new list or start a new game.",
+    wheelSaveStorageError: "Could not save the wheel game. Check browser storage permissions or available storage.",
     stockSupervisorEyebrow: "INFORMATION",
     stockSupervisorTitle: "Company Change Conditions",
     stockSupervisorDescription: "View the Brand and company change conditions table.",
@@ -2896,13 +2964,58 @@ const translations = {
     companyCategoryNoData: "No data has been added for this category yet.",
     roleDialogTitle: "Choose your user type",
     roleDialogDescription: "Select how you want to use this website.",
-    regularUserChoice: "Regular user",
-    adminUserChoice: "Administrator",
-    adminUsernameLabel: "Username",
+    regularUserChoice: "Normal User",
+    adminUserChoice: "Super Admin",
+    adminUsernameLabel: "Phone number / username",
     adminPasswordLabel: "Password",
     showPassword: "Show password",
     hidePassword: "Hide password",
-    adminLogin: "Sign in as Admin",
+    adminLogin: "Sign in as Super Admin",
+    normalPhoneLabel: "Phone number or name",
+    normalPasswordLabel: "Password",
+    normalLogin: "Sign in as Normal User",
+    normalLoginRequest: "Request login",
+    normalLoginChecking: "Verifying account...",
+    normalLoginFailed: "Could not sign in. Check the phone number or name and password.",
+    normalLoginNotAuthorized: "This account does not have Normal User access.",
+    normalLoginRequestSending: "Sending login request...",
+    normalLoginRequestSent: "Login request sent. Waiting for Super Admin approval.",
+    normalLoginRequestDenied: "The Super Admin denied this login request.",
+    normalLoginRequestError: "Could not send the login request.",
+    normalLogout: "Sign out of Normal User",
+    normalLogoutError: "Signed out on this device, but the server session could not be revoked.",
+    userManagementButton: "Manage users",
+    userManagementTitle: "User Management",
+    userManagementDescription: "Create users and assign permissions",
+    newUserNameLabel: "Name",
+    newUserPhoneLabel: "Phone number",
+    newUserPasswordLabel: "Password",
+    newUserRoleLabel: "Permission",
+    normalUserRoleOption: "Normal User · Read Only",
+    superAdminRoleOption: "Super Admin · Full Access",
+    createUserButton: "Create user",
+    userActiveLabel: "Active account",
+    saveUserButton: "Save",
+    userManagementLoading: "Loading users...",
+    userManagementSaving: "Saving...",
+    userManagementCreating: "Creating user...",
+    userManagementSaved: "Permissions saved successfully.",
+    userManagementCreated: "User created successfully.",
+    userManagementEmpty: "No users have been created yet.",
+    userManagementLoadError: "Could not load users.",
+    userManagementUpdateError: "Could not update the user.",
+    userManagementCreateError: "Could not create the user.",
+    loginRequestsTitle: "Login requests",
+    loginRequestsLoading: "Loading login requests...",
+    loginRequestsSaving: "Saving...",
+    loginRequestsSaved: "Login request reviewed successfully.",
+    loginRequestsError: "Could not process the login request.",
+    loginRequestsEmpty: "There are no login requests.",
+    loginRequestPending: "Pending",
+    loginRequestApproved: "Approved",
+    loginRequestDenied: "Denied",
+    approveLoginRequest: "Approve",
+    denyLoginRequest: "Deny",
     roleBack: "Back",
     adminLoginChecking: "Verifying account...",
     adminLoginFailed: "Could not sign in. Check the username and password.",
@@ -2917,7 +3030,7 @@ const translations = {
     adminPasswordSetupFailed: "Could not save the password. Request a new link or check your connection.",
     adminPasswordSave: "Save password",
     adminLogoutError: "Signed out on this device, but the server session could not be revoked.",
-    adminLogout: "Sign out of Admin",
+    adminLogout: "Sign out of Super Admin",
     companyAddRow: "Add information",
     companyActionsColumn: "Actions",
     companyEditorTitle: "Edit table information",
@@ -3116,9 +3229,9 @@ const translations = {
     hideMenu: "隐藏菜单",
     showMenu: "显示菜单",
     normalUserLabel: "普通用户",
-    adminUserLabel: "管理员",
-    normalUserDetails: "普通用户权限",
-    adminUserDetails: "管理员账户",
+    adminUserLabel: "超级管理员",
+    normalUserDetails: "只读访问",
+    adminUserDetails: "完全访问",
     adminPasswordChangeButton: "更改密码",
     adminPasswordChangeTitle: "更改密码",
     adminCurrentPasswordLabel: "当前密码",
@@ -3465,6 +3578,7 @@ const translations = {
     giftSetExportPdf: "导出 PDF",
     giftSetClear: "清除",
     giftSetPdfHint: "请在打印窗口中选择“另存为 PDF”。",
+    giftSetDraftSaveError: "无法保存报表草稿。请检查浏览器存储权限或可用空间。",
     inventoryCatalogSearchLabel: "搜索代码、描述、类别或品牌",
     inventoryCatalogSearchPlaceholder: "输入代码或商品名称",
     inventoryCatalogExactMatch: "精确代码匹配",
@@ -3610,6 +3724,7 @@ const translations = {
     wheelEmpty: "请先输入姓名并保存名单。",
     wheelCanvasLabel: "幸运转盘，共有 {count} 位参与者",
     wheelStorageError: "无法读取已保存的游戏数据。请保存新名单或开始新一轮。",
+    wheelSaveStorageError: "无法保存转盘游戏数据。请检查浏览器存储权限或可用空间。",
     stockSupervisorEyebrow: "信息",
     stockSupervisorTitle: "更换公司条件",
     stockSupervisorDescription: "查看品牌及更换公司条件表。",
@@ -3638,12 +3753,57 @@ const translations = {
     roleDialogTitle: "选择用户类型",
     roleDialogDescription: "请选择您使用此网站的方式。",
     regularUserChoice: "普通用户",
-    adminUserChoice: "管理员",
-    adminUsernameLabel: "用户名",
+    adminUserChoice: "超级管理员",
+    adminUsernameLabel: "电话号码 / 用户名",
     adminPasswordLabel: "密码",
     showPassword: "显示密码",
     hidePassword: "隐藏密码",
-    adminLogin: "以管理员身份登录",
+    adminLogin: "以超级管理员身份登录",
+    normalPhoneLabel: "电话号码或姓名",
+    normalPasswordLabel: "密码",
+    normalLogin: "以普通用户身份登录",
+    normalLoginRequest: "申请登录",
+    normalLoginChecking: "正在验证账户……",
+    normalLoginFailed: "无法登录。请检查电话号码或姓名和密码。",
+    normalLoginNotAuthorized: "此账户没有普通用户权限。",
+    normalLoginRequestSending: "正在发送登录申请……",
+    normalLoginRequestSent: "登录申请已发送，请等待超级管理员批准。",
+    normalLoginRequestDenied: "超级管理员已拒绝此登录申请。",
+    normalLoginRequestError: "无法发送登录申请。",
+    normalLogout: "退出普通用户",
+    normalLogoutError: "已在此设备退出，但无法撤销服务器会话。",
+    userManagementButton: "用户管理",
+    userManagementTitle: "用户管理",
+    userManagementDescription: "创建用户并分配权限",
+    newUserNameLabel: "姓名",
+    newUserPhoneLabel: "电话号码",
+    newUserPasswordLabel: "密码",
+    newUserRoleLabel: "权限",
+    normalUserRoleOption: "普通用户 · 只读",
+    superAdminRoleOption: "超级管理员 · 完全访问",
+    createUserButton: "创建用户",
+    userActiveLabel: "账户已启用",
+    saveUserButton: "保存",
+    userManagementLoading: "正在加载用户……",
+    userManagementSaving: "正在保存……",
+    userManagementCreating: "正在创建用户……",
+    userManagementSaved: "权限已成功保存。",
+    userManagementCreated: "用户已成功创建。",
+    userManagementEmpty: "尚未创建用户。",
+    userManagementLoadError: "无法加载用户。",
+    userManagementUpdateError: "无法更新用户。",
+    userManagementCreateError: "无法创建用户。",
+    loginRequestsTitle: "登录申请",
+    loginRequestsLoading: "正在加载登录申请……",
+    loginRequestsSaving: "正在保存……",
+    loginRequestsSaved: "登录申请已成功处理。",
+    loginRequestsError: "无法处理登录申请。",
+    loginRequestsEmpty: "目前没有登录申请。",
+    loginRequestPending: "等待审核",
+    loginRequestApproved: "已批准",
+    loginRequestDenied: "已拒绝",
+    approveLoginRequest: "批准",
+    denyLoginRequest: "拒绝",
     roleBack: "返回",
     adminLoginChecking: "正在验证账户……",
     adminLoginFailed: "无法登录。请检查用户名和密码。",
@@ -3658,7 +3818,7 @@ const translations = {
     adminPasswordSetupFailed: "无法保存密码。请重新申请链接或检查网络连接。",
     adminPasswordSave: "保存密码",
     adminLogoutError: "已在此设备退出，但无法撤销服务器会话。",
-    adminLogout: "退出管理员",
+    adminLogout: "退出超级管理员",
     companyAddRow: "添加信息",
     companyActionsColumn: "操作",
     companyEditorTitle: "编辑表格信息",
@@ -4280,7 +4440,8 @@ function setCurrentUserRole(role) {
   addCompanyConditionButton.hidden = role !== "admin" || selectedCompanyCategory === "all";
   addCompanyConditionButton.disabled = role === "admin" && !companyConditionsDocumentLoaded;
   stockAdminEditor.hidden = role !== "admin";
-  stockWithdrawalForm.hidden = false;
+  stockWithdrawalForm.hidden = role !== "admin";
+  inventoryReportForm.hidden = role !== "admin";
   addInventoryCatalogEntryButton.hidden = role !== "admin" || inventoryCatalogOverridesLoadError;
   inventoryCatalogImportButton.hidden = role !== "admin" || inventoryCatalogOverridesLoadError;
   inventoryCatalogClearButton.hidden = role !== "admin" || inventoryCatalogOverridesLoadError;
@@ -4301,18 +4462,23 @@ function setCurrentUserRole(role) {
 
 function updateSidebarUserProfile(role) {
   const isAdmin = role === "admin";
+  const isNormal = role === "normal";
   const roleKey = isAdmin ? "adminUserLabel" : "normalUserLabel";
   const detailsKey = isAdmin ? "adminUserDetails" : "normalUserDetails";
-  const metadata = adminSession && adminSession.user && adminSession.user.user_metadata;
-  const displayName = isAdmin
+  const session = isAdmin ? adminSession : normalSession;
+  const metadata = session && session.user && session.user.user_metadata;
+  const displayName = isAdmin || isNormal
     ? String((metadata && (metadata.full_name || metadata.name)) || translate(roleKey))
     : translate(roleKey);
   const details = translate(detailsKey);
-  const avatar = isAdmin ? "A" : "U";
+  const avatar = isAdmin ? "S" : "U";
 
   sidebarAdminFeedbackButton.hidden = !isAdmin;
   sidebarAdminPasswordButton.hidden = !isAdmin;
-  sidebarAdminLogoutButton.hidden = !isAdmin;
+  sidebarUserManagementButton.hidden = !isAdmin;
+  sidebarAdminLogoutButton.hidden = !(isAdmin || isNormal);
+  sidebarAdminLogoutButton.dataset.i18n = isAdmin ? "adminLogout" : "normalLogout";
+  sidebarAdminLogoutButton.textContent = translate(isAdmin ? "adminLogout" : "normalLogout");
   sidebarUserButton.dataset.i18nAriaLabel = "userProfileButtonLabel";
   sidebarUserButton.setAttribute("aria-label", translate("userProfileButtonLabel", { role: translate(roleKey) }));
   sidebarUserAvatar.textContent = avatar;
@@ -4341,6 +4507,24 @@ function clearAdminSession() {
   }
 }
 
+function saveNormalSession(session) {
+  normalSession = session;
+  try {
+    sessionStorage.setItem(normalSessionStorageKey, JSON.stringify(session));
+  } catch (error) {
+    console.error("Could not persist the Normal User session in this tab.", error);
+  }
+}
+
+function clearNormalSession() {
+  normalSession = null;
+  try {
+    sessionStorage.removeItem(normalSessionStorageKey);
+  } catch (error) {
+    console.error("Could not clear the saved Normal User session.", error);
+  }
+}
+
 async function requestSupabaseAuth(path, options) {
   const settings = getInventorySupabaseSettings();
   if (!settings) throw new Error("Supabase is not configured");
@@ -4358,6 +4542,14 @@ async function requestSupabaseAuth(path, options) {
     throw new Error(`Supabase authentication request failed: ${response.status} ${await response.text()}`);
   }
   return response.status === 204 ? null : response.json();
+}
+
+function normalizePhoneNumber(value) {
+  const digits = String(value || "").replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("855")) return `+${digits}`;
+  if (digits.startsWith("0")) return `+855${digits.slice(1)}`;
+  return `+855${digits}`;
 }
 
 async function refreshAdminSession() {
@@ -4378,6 +4570,32 @@ async function refreshAdminSession() {
     expires_at: Date.now() + Number(refreshed.expires_in || 3600) * 1000
   });
   return adminSession.access_token;
+}
+
+async function refreshNormalSession() {
+  if (!normalSession || !normalSession.refresh_token) {
+    throw new Error("No refresh token is available for the Normal User session");
+  }
+  const refreshed = await requestSupabaseAuth("token?grant_type=refresh_token", {
+    method: "POST",
+    body: { refresh_token: normalSession.refresh_token }
+  });
+  if (!refreshed.user || refreshed.user.app_metadata?.role !== "normal_user") {
+    clearNormalSession();
+    setCurrentUserRole("viewer");
+    throw new Error("The refreshed account is not a Normal User");
+  }
+  saveNormalSession({
+    ...refreshed,
+    expires_at: Date.now() + Number(refreshed.expires_in || 3600) * 1000
+  });
+  return normalSession.access_token;
+}
+
+async function getNormalAccessToken() {
+  if (!normalSession) throw new Error("Normal User sign-in is required");
+  if (normalSession.expires_at <= Date.now() + 60000) return refreshNormalSession();
+  return normalSession.access_token;
 }
 
 async function getAdminAccessToken() {
@@ -4409,6 +4627,29 @@ async function restoreAdminSession() {
   }
 }
 
+async function restoreNormalSession() {
+  let savedSession;
+  try {
+    savedSession = JSON.parse(sessionStorage.getItem(normalSessionStorageKey) || "null");
+  } catch (error) {
+    console.error("Could not read the saved Normal User session.", error);
+    clearNormalSession();
+    return false;
+  }
+  if (!savedSession || !savedSession.access_token || !savedSession.refresh_token) return false;
+  normalSession = savedSession;
+  try {
+    await refreshNormalSession();
+    setCurrentUserRole("normal");
+    return true;
+  } catch (error) {
+    console.error("Could not restore the Normal User session.", error);
+    clearNormalSession();
+    setCurrentUserRole("viewer");
+    return false;
+  }
+}
+
 async function initializeUserAccess() {
   const setupLink = getAdminPasswordSetupSessionFromUrl();
   if (setupLink) {
@@ -4424,6 +4665,10 @@ async function initializeUserAccess() {
     return;
   }
   if (await restoreAdminSession()) {
+    void loadFeedbackNotifications({ silent: true });
+    return;
+  }
+  if (await restoreNormalSession()) {
     void loadFeedbackNotifications({ silent: true });
     return;
   }
@@ -4757,7 +5002,12 @@ async function submitAdminLogin(event) {
   if (!adminLoginForm.reportValidity()) return;
   const username = adminUsername.value.trim().toLocaleLowerCase();
   const email = String(inventorySupabaseConfig.adminEmail || "").trim();
-  if (username !== "dara-vs" || !email) {
+  const phone = normalizePhoneNumber(username);
+  if (username !== "dara-vs" && !phone) {
+    adminLoginStatus.textContent = translate("adminLoginFailed");
+    return;
+  }
+  if (username === "dara-vs" && !email) {
     adminLoginStatus.textContent = translate("adminLoginFailed");
     return;
   }
@@ -4767,7 +5017,9 @@ async function submitAdminLogin(event) {
   try {
     const session = await requestSupabaseAuth("token?grant_type=password", {
       method: "POST",
-      body: { email, password: adminPassword.value }
+      body: username === "dara-vs"
+        ? { email, password: adminPassword.value }
+        : { phone, password: adminPassword.value }
     });
     if (!session.user || session.user.app_metadata?.role !== "admin") {
       adminLoginStatus.textContent = translate("adminLoginNotAuthorized");
@@ -4788,6 +5040,124 @@ async function submitAdminLogin(event) {
   }
 }
 
+async function submitNormalLogin(event) {
+  event.preventDefault();
+  if (!normalLoginForm.reportValidity()) return;
+
+  normalLoginSubmit.disabled = true;
+  normalLoginStatus.textContent = translate("normalLoginChecking");
+  try {
+    const session = await requestNormalLogin(normalPhone.value, normalPassword.value);
+    saveNormalSession({
+      ...session,
+      expires_at: Date.now() + Number(session.expires_in || 3600) * 1000
+    });
+    setCurrentUserRole("normal");
+    normalPassword.value = "";
+    roleDialog.close();
+  } catch (error) {
+    console.error("Normal User sign-in failed.", error);
+    normalLoginStatus.textContent = translate("normalLoginFailed");
+  } finally {
+    normalLoginSubmit.disabled = false;
+  }
+}
+
+async function submitNormalLoginRequest() {
+  if (!normalLoginForm.reportValidity()) return;
+  normalLoginRequestSubmit.disabled = true;
+  normalLoginStatus.textContent = translate("normalLoginRequestSending");
+  try {
+    const session = await requestNormalLogin(normalPhone.value, normalPassword.value);
+    const result = await requestUserManagement(
+      "request_login",
+      { action: "request_login" },
+      session.access_token
+    );
+    pendingLoginRequestId = result.request_id;
+    pendingLoginSession = {
+      ...session,
+      expires_at: Date.now() + Number(session.expires_in || 3600) * 1000
+    };
+    normalPassword.value = "";
+    normalLoginStatus.textContent = translate("normalLoginRequestSent");
+    startPendingLoginPolling();
+  } catch (error) {
+    console.error("Normal User login request failed.", error);
+    normalLoginStatus.textContent = translate("normalLoginRequestError");
+  } finally {
+    normalLoginRequestSubmit.disabled = false;
+  }
+
+  async function requestNormalLogin(identifier, password) {
+    const settings = getInventorySupabaseSettings();
+    if (!settings) throw new Error("Supabase is not configured");
+    const response = await fetch(`${settings.projectUrl}/functions/v1/user-management`, {
+      method: "POST",
+      headers: {
+        apikey: settings.publishableKey,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        action: "normal_login",
+        identifier: identifier.trim(),
+        password
+      })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (result.error === "normal_user_required") {
+        normalLoginStatus.textContent = translate("normalLoginNotAuthorized");
+      }
+      throw new Error(String(result.error || "normal_login_failed"));
+    }
+    if (!result.user || result.user.app_metadata?.role !== "normal_user") {
+      throw new Error("Normal User login did not return a valid session");
+    }
+    return result;
+  }
+}
+
+function clearPendingLoginPolling() {
+  if (pendingLoginPollTimer) window.clearInterval(pendingLoginPollTimer);
+  pendingLoginPollTimer = null;
+}
+
+async function pollPendingLoginRequest() {
+  if (!pendingLoginRequestId || !pendingLoginSession) return;
+  try {
+    const result = await requestUserManagement(
+      "login_status",
+      { action: "login_status", request_id: pendingLoginRequestId },
+      pendingLoginSession.access_token
+    );
+    if (result.status === "approved") {
+      clearPendingLoginPolling();
+      saveNormalSession(pendingLoginSession);
+      pendingLoginRequestId = null;
+      pendingLoginSession = null;
+      setCurrentUserRole("normal");
+      roleDialog.close();
+      normalLoginStatus.textContent = "";
+    } else if (result.status === "denied") {
+      clearPendingLoginPolling();
+      pendingLoginRequestId = null;
+      pendingLoginSession = null;
+      normalLoginStatus.textContent = translate("normalLoginRequestDenied");
+    }
+  } catch (error) {
+    console.error("Could not check the login request.", error);
+  }
+}
+
+function startPendingLoginPolling() {
+  clearPendingLoginPolling();
+  void pollPendingLoginRequest();
+  pendingLoginPollTimer = window.setInterval(() => {
+    void pollPendingLoginRequest();
+  }, 3000);
+}
+
 async function signOutAdmin() {
   const accessToken = adminSession && adminSession.access_token;
   clearAdminSession();
@@ -4802,6 +5172,236 @@ async function signOutAdmin() {
   } catch (error) {
     console.error("Could not revoke the Supabase session during sign-out.", error);
     roleStatus.textContent = translate("adminLogoutError");
+  }
+}
+
+async function signOutNormal() {
+  const accessToken = normalSession && normalSession.access_token;
+  clearNormalSession();
+  setCurrentUserRole("viewer");
+  normalLoginForm.hidden = true;
+  roleChoices.hidden = false;
+  roleStatus.textContent = "";
+  roleDialog.showModal();
+  if (!accessToken) return;
+  try {
+    await requestSupabaseAuth("logout", { method: "POST", accessToken });
+  } catch (error) {
+    console.error("Could not revoke the Normal User session during sign-out.", error);
+    roleStatus.textContent = translate("normalLogoutError");
+  }
+}
+
+async function requestUserManagement(action, body, accessTokenOverride) {
+  const settings = getInventorySupabaseSettings();
+  if (!settings) throw new Error("Supabase is not configured");
+  const accessToken = accessTokenOverride || await getAdminAccessToken();
+  const response = await fetch(`${settings.projectUrl}/functions/v1/user-management`, {
+    method: action ? "POST" : "GET",
+    headers: {
+      apikey: settings.publishableKey,
+      Authorization: `Bearer ${accessToken}`,
+      ...(action ? { "Content-Type": "application/json" } : {})
+    },
+    ...(action ? { body: JSON.stringify(body) } : {})
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(String(result.error || "user_management_failed"));
+  }
+  return result;
+}
+
+function createUserManagementRow(user) {
+  const row = document.createElement("div");
+  row.className = "user-management-row";
+
+  const identity = document.createElement("div");
+  identity.className = "user-management-user";
+  const name = document.createElement("strong");
+  name.textContent = user.full_name || user.phone || user.email || "User";
+  const phone = document.createElement("span");
+  phone.textContent = user.phone || user.email;
+  identity.append(name, phone);
+
+  const role = document.createElement("select");
+  role.setAttribute("aria-label", translate("newUserRoleLabel"));
+  ["normal_user", "super_admin"].forEach((value) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = translate(value === "normal_user" ? "normalUserRoleOption" : "superAdminRoleOption");
+    role.append(option);
+  });
+  role.value = user.role;
+
+  const active = document.createElement("label");
+  active.className = "user-management-active";
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.checked = user.active;
+  const activeText = document.createElement("span");
+  activeText.textContent = translate("userActiveLabel");
+  active.append(checkbox, activeText);
+
+  const save = document.createElement("button");
+  save.type = "button";
+  save.className = "secondary-button";
+  save.textContent = translate("saveUserButton");
+  save.addEventListener("click", async () => {
+    save.disabled = true;
+    userManagementStatus.textContent = translate("userManagementSaving");
+    try {
+      await requestUserManagement("update", {
+        action: "update",
+        user_id: user.id,
+        role: role.value,
+        active: checkbox.checked
+      });
+      userManagementStatus.textContent = translate("userManagementSaved");
+      await loadUserManagementUsers();
+    } catch (error) {
+      console.error("Could not update a user.", error);
+      userManagementStatus.textContent = translate("userManagementUpdateError");
+    } finally {
+      save.disabled = false;
+    }
+  });
+
+  row.append(identity, role, active, save);
+  return row;
+}
+
+function renderUserManagementUsers(users) {
+  userManagementList.replaceChildren();
+  if (!Array.isArray(users) || users.length === 0) {
+    const empty = document.createElement("p");
+    empty.textContent = translate("userManagementEmpty");
+    userManagementList.append(empty);
+    return;
+  }
+  users.forEach((user) => userManagementList.append(createUserManagementRow(user)));
+}
+
+async function loadUserManagementUsers() {
+  userManagementStatus.textContent = translate("userManagementLoading");
+  try {
+    const result = await requestUserManagement();
+    renderUserManagementUsers(result.users);
+    userManagementStatus.textContent = "";
+  } catch (error) {
+    console.error("Could not load users.", error);
+    userManagementStatus.textContent = translate("userManagementLoadError");
+  }
+}
+
+async function createUserManagementUser(event) {
+  event.preventDefault();
+  if (!userManagementCreateForm.reportValidity()) return;
+  const submit = document.getElementById("createUserSubmit");
+  submit.disabled = true;
+  userManagementStatus.textContent = translate("userManagementCreating");
+  try {
+    await requestUserManagement("create", {
+      action: "create",
+      full_name: document.getElementById("newUserName").value.trim(),
+      phone: document.getElementById("newUserPhone").value.trim(),
+      password: document.getElementById("newUserPassword").value,
+      role: document.getElementById("newUserRole").value
+    });
+    userManagementCreateForm.reset();
+    userManagementStatus.textContent = translate("userManagementCreated");
+    await loadUserManagementUsers();
+  } catch (error) {
+    console.error("Could not create a user.", error);
+    userManagementStatus.textContent = translate("userManagementCreateError");
+  } finally {
+    submit.disabled = false;
+  }
+}
+
+function createLoginRequestRow(request) {
+  const row = document.createElement("div");
+  row.className = "login-request-row";
+
+  const identity = document.createElement("div");
+  identity.className = "user-management-user";
+  const name = document.createElement("strong");
+  name.textContent = request.full_name || request.phone || "User";
+  const phone = document.createElement("span");
+  phone.textContent = request.phone || "";
+  identity.append(name, phone);
+
+  const status = document.createElement("span");
+  status.className = "login-request-status";
+  status.textContent = translate(request.status === "pending"
+    ? "loginRequestPending"
+    : request.status === "approved" ? "loginRequestApproved" : "loginRequestDenied");
+
+  const actions = document.createElement("div");
+  actions.className = "login-request-actions";
+  const approve = document.createElement("button");
+  approve.type = "button";
+  approve.className = "primary-button";
+  approve.textContent = translate("approveLoginRequest");
+  const deny = document.createElement("button");
+  deny.type = "button";
+  deny.className = "secondary-button";
+  deny.textContent = translate("denyLoginRequest");
+
+  const review = async (nextStatus) => {
+    approve.disabled = true;
+    deny.disabled = true;
+    loginRequestsStatus.textContent = translate("loginRequestsSaving");
+    try {
+      await requestUserManagement(
+        nextStatus === "approved" ? "approve_login" : "deny_login",
+        {
+          action: nextStatus === "approved" ? "approve_login" : "deny_login",
+          request_id: request.id
+        }
+      );
+      loginRequestsStatus.textContent = translate("loginRequestsSaved");
+      await loadLoginRequests();
+    } catch (error) {
+      console.error("Could not review login request.", error);
+      loginRequestsStatus.textContent = translate("loginRequestsError");
+    }
+  };
+
+  approve.addEventListener("click", () => void review("approved"));
+  deny.addEventListener("click", () => void review("denied"));
+  if (request.status !== "pending") {
+    approve.hidden = true;
+    deny.hidden = true;
+  }
+  actions.append(approve, deny);
+  row.append(identity, status, actions);
+  return row;
+}
+
+function renderLoginRequests(requests) {
+  loginRequestsList.replaceChildren();
+  if (!Array.isArray(requests) || requests.length === 0) {
+    const empty = document.createElement("p");
+    empty.textContent = translate("loginRequestsEmpty");
+    loginRequestsList.append(empty);
+    return;
+  }
+  requests.forEach((request) => loginRequestsList.append(createLoginRequestRow(request)));
+}
+
+async function loadLoginRequests() {
+  loginRequestsStatus.textContent = translate("loginRequestsLoading");
+  try {
+    const result = await requestUserManagement(
+      "list_login_requests",
+      { action: "list_login_requests" }
+    );
+    renderLoginRequests(result.requests);
+    loginRequestsStatus.textContent = "";
+  } catch (error) {
+    console.error("Could not load login requests.", error);
+    loginRequestsStatus.textContent = translate("loginRequestsError");
   }
 }
 
@@ -4950,14 +5550,6 @@ function updateThemeButton() {
   });
 }
 
-function setMobileMenuOpen(isOpen) {
-  const labelKey = isOpen ? "closeMenu" : "openMenu";
-  calculatorLayout.classList.toggle("mobile-menu-open", isOpen);
-  mobileMenuToggle.setAttribute("aria-expanded", String(isOpen));
-  mobileMenuToggle.dataset.i18nAriaLabel = labelKey;
-  mobileMenuToggle.setAttribute("aria-label", translate(labelKey));
-}
-
 function setMobileNavigation(selectedSection) {
   activeMobileNavigation = selectedSection;
   mobileAppNavigation.querySelectorAll("[data-mobile-nav]").forEach((button) => {
@@ -4969,7 +5561,6 @@ function setMobileNavigation(selectedSection) {
 }
 
 function navigateMobileSection(section) {
-  setMobileMenuOpen(false);
   if (section === "home") {
     showLandingPanel();
   } else if (section === "scan") {
@@ -5191,7 +5782,14 @@ function normalizeWheelName(name) {
 }
 
 function saveWheelState() {
-  localStorage.setItem(wheelStorageKey, JSON.stringify(wheelState));
+  try {
+    localStorage.setItem(wheelStorageKey, JSON.stringify(wheelState));
+    return true;
+  } catch (error) {
+    console.error("Could not save the lucky wheel game.", error);
+    wheelNotice = { key: "wheelSaveStorageError" };
+    return false;
+  }
 }
 
 function setWheelNotice(key, values) {
@@ -5291,7 +5889,13 @@ function renderWheel() {
 }
 
 function initializeWheel() {
-  const savedState = localStorage.getItem(wheelStorageKey);
+  let savedState = null;
+  try {
+    savedState = localStorage.getItem(wheelStorageKey);
+  } catch (error) {
+    console.error("Could not read the saved lucky wheel game.", error);
+    wheelNotice = { key: "wheelStorageError" };
+  }
   if (savedState) {
     try {
       const parsed = JSON.parse(savedState);
@@ -5350,9 +5954,20 @@ function saveWheelNames() {
     return;
   }
 
+  const previousState = {
+    participants: [...wheelState.participants],
+    remaining: [...wheelState.remaining],
+    winners: [...wheelState.winners]
+  };
+  const previousInput = wheelNamesInput.value;
   wheelState.remaining = names;
   wheelState.participants = [...names, ...wheelState.winners];
-  saveWheelState();
+  if (!saveWheelState()) {
+    wheelState = previousState;
+    wheelNamesInput.value = previousInput;
+    renderWheel();
+    return;
+  }
   setWheelNotice("wheelNamesSaved", { count: String(names.length) });
   renderWheel();
 }
@@ -5361,10 +5976,21 @@ function resetWheel() {
   if (wheelIsSpinning || wheelState.participants.length === 0) return;
   if (!window.confirm(translate("wheelResetConfirm"))) return;
 
+  const previousState = {
+    participants: [...wheelState.participants],
+    remaining: [...wheelState.remaining],
+    winners: [...wheelState.winners]
+  };
+  const previousInput = wheelNamesInput.value;
   wheelState.remaining = [...wheelState.participants];
   wheelState.winners = [];
   wheelNamesInput.value = wheelState.remaining.join("\n");
-  saveWheelState();
+  if (!saveWheelState()) {
+    wheelState = previousState;
+    wheelNamesInput.value = previousInput;
+    renderWheel();
+    return;
+  }
   setWheelNotice("wheelResetDone");
   renderWheel();
 }
@@ -5394,8 +6020,9 @@ function spinWheel() {
     wheelState.remaining.splice(selectedIndex, 1);
     wheelState.winners.push(selectedName);
     wheelNamesInput.value = wheelState.remaining.join("\n");
-    saveWheelState();
-    setWheelNotice("wheelWinner", { name: selectedName });
+    if (saveWheelState()) {
+      setWheelNotice("wheelWinner", { name: selectedName });
+    }
     renderWheel();
   };
   const handleTransitionEnd = (event) => {
@@ -9837,18 +10464,25 @@ function updateGiftSetReportRowNumbers() {
 }
 
 function saveGiftSetSlowMoveDraft() {
-  if (!giftSetSlowMoveForm) return;
-  const items = Array.from(giftSetSlowMoveRows.children).map((row) =>
-    Object.fromEntries(Array.from(row.querySelectorAll("[name]")).map((input) => [input.name, input.value]))
-  );
-  const draft = {
-    date: giftSetReportDate.value,
-    branch: giftSetReportBranch.value,
-    preparedBy: giftSetReportPreparedBy.value,
-    note: giftSetReportNote.value,
-    items
-  };
-  window.localStorage.setItem(giftSetSlowMoveDraftKey, JSON.stringify(draft));
+  if (!giftSetSlowMoveForm) return false;
+  try {
+    const items = Array.from(giftSetSlowMoveRows.children).map((row) =>
+      Object.fromEntries(Array.from(row.querySelectorAll("[name]")).map((input) => [input.name, input.value]))
+    );
+    const draft = {
+      date: giftSetReportDate.value,
+      branch: giftSetReportBranch.value,
+      preparedBy: giftSetReportPreparedBy.value,
+      note: giftSetReportNote.value,
+      items
+    };
+    window.localStorage.setItem(giftSetSlowMoveDraftKey, JSON.stringify(draft));
+    return true;
+  } catch (error) {
+    console.error("Could not save the Gift Set report draft.", error);
+    giftSetSlowMoveStatus.textContent = translate("giftSetDraftSaveError");
+    return false;
+  }
 }
 
 function restoreGiftSetSlowMoveDraft() {
@@ -9871,7 +10505,7 @@ function restoreGiftSetSlowMoveDraft() {
 function exportGiftSetSlowMovePdf() {
   if (!giftSetSlowMoveForm.reportValidity()) return;
   if (!giftSetSlowMoveRows.children.length) addGiftSetReportRow();
-  saveGiftSetSlowMoveDraft();
+  if (!saveGiftSetSlowMoveDraft()) return;
   giftSetSlowMoveStatus.textContent = translate("giftSetPdfHint");
   window.requestAnimationFrame(() => window.print());
 }
@@ -10166,11 +10800,11 @@ function playUserEntryAnimation() {
 }
 
 regularUserButton.addEventListener("click", () => {
-  clearAdminSession();
-  setCurrentUserRole("viewer");
+  roleChoices.hidden = true;
+  normalLoginForm.hidden = false;
   roleStatus.textContent = "";
-  roleDialog.close();
-  window.requestAnimationFrame(playUserEntryAnimation);
+  normalLoginStatus.textContent = "";
+  normalPhone.focus();
 });
 adminUserButton.addEventListener("click", () => {
   roleChoices.hidden = true;
@@ -10193,6 +10827,19 @@ adminPasswordToggle.addEventListener("click", () => {
   updateAdminPasswordToggle();
 });
 adminLoginForm.addEventListener("submit", submitAdminLogin);
+normalBackToRoleChoices.addEventListener("click", () => {
+  normalLoginForm.hidden = true;
+  roleChoices.hidden = false;
+  normalLoginStatus.textContent = "";
+});
+normalPasswordToggle.addEventListener("click", () => {
+  normalPassword.type = normalPassword.type === "password" ? "text" : "password";
+  const isVisible = normalPassword.type === "text";
+  normalPasswordToggle.setAttribute("aria-pressed", String(isVisible));
+  normalPasswordToggle.textContent = translate(isVisible ? "hidePassword" : "showPassword");
+});
+normalLoginForm.addEventListener("submit", submitNormalLogin);
+normalLoginRequestSubmit.addEventListener("click", submitNormalLoginRequest);
 adminPasswordSetupForm.addEventListener("submit", submitAdminPasswordSetup);
 adminPasswordChangeForm.addEventListener("submit", submitAdminPasswordChange);
 document.getElementById("closeAdminPasswordChange").addEventListener("click", () => {
@@ -10232,10 +10879,6 @@ document.getElementById("cancelCompanyConditionEdit").addEventListener("click", 
 companyConditionEditor.addEventListener("click", (event) => {
   if (event.target === companyConditionEditor) companyConditionEditor.close();
 });
-mobileMenuToggle.addEventListener("click", () => {
-  setSidebarUserMenuOpen(false);
-  setMobileMenuOpen(mobileMenuToggle.getAttribute("aria-expanded") !== "true");
-});
 mobileAppNavigation.addEventListener("click", (event) => {
   const button = event.target instanceof Element
     ? event.target.closest("[data-mobile-nav]")
@@ -10244,7 +10887,6 @@ mobileAppNavigation.addEventListener("click", (event) => {
   const section = button.dataset.mobileNav;
   if (section === "profile") {
     event.stopPropagation();
-    setMobileMenuOpen(false);
     setSidebarUserMenuOpen(sidebarUserMenu.hidden);
   } else {
     navigateMobileSection(section);
@@ -10270,9 +10912,23 @@ sidebarAdminPasswordButton.addEventListener("click", () => {
   adminPasswordChangeDialog.showModal();
   adminCurrentPassword.focus();
 });
+sidebarUserManagementButton.addEventListener("click", () => {
+  setSidebarUserMenuOpen(false);
+  userManagementDialog.showModal();
+  void loadUserManagementUsers();
+  void loadLoginRequests();
+});
 sidebarAdminLogoutButton.addEventListener("click", () => {
   setSidebarUserMenuOpen(false);
-  void signOutAdmin();
+  if (currentUserRole === "normal") void signOutNormal();
+  else void signOutAdmin();
+});
+userManagementCreateForm.addEventListener("submit", createUserManagementUser);
+document.getElementById("closeUserManagement").addEventListener("click", () => {
+  userManagementDialog.close();
+});
+userManagementDialog.addEventListener("click", (event) => {
+  if (event.target === userManagementDialog) userManagementDialog.close();
 });
 document.querySelectorAll("[data-admin-feedback-view]").forEach((button) => {
   button.addEventListener("click", () => {
@@ -10344,24 +11000,12 @@ document.addEventListener("click", (event) => {
     setSidebarUserMenuOpen(false);
   }
 });
-functionToolbar.addEventListener("click", (event) => {
-  const clickedButton = event.target instanceof Element ? event.target.closest("button") : null;
-  if (clickedButton && !["inventoryReportsButton", "gamesMenuButton", "sidebarUserButton"].includes(clickedButton.id)) {
-    setMobileMenuOpen(false);
-  }
-});
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") setSidebarUserMenuOpen(false);
-  if (event.key === "Escape" && mobileMenuToggle.getAttribute("aria-expanded") === "true") {
-    setMobileMenuOpen(false);
-  }
 });
 window.addEventListener("resize", () => {
   updateSidebarSubmenus();
   updateSettingsSubmenu();
-  if (window.innerWidth > 760 && mobileMenuToggle.getAttribute("aria-expanded") === "true") {
-    setMobileMenuOpen(false);
-  }
 });
 sidebarThemeButton.addEventListener("click", () => {
   const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
@@ -10940,6 +11584,19 @@ document.querySelectorAll("[data-app-back]").forEach((button) => {
     showAppChoices();
     selectedButton.focus();
   });
+});
+
+window.addEventListener("message", (event) => {
+  if (event.source !== giftSetSlowMoveView?.querySelector("iframe")?.contentWindow) return;
+  if (event.data?.type !== "gift-set-back-to-apps") return;
+
+  if (window.matchMedia("(max-width: 760px)").matches) {
+    showLandingPanel();
+    document.querySelector(".mobile-home-dashboard")?.scrollIntoView({ block: "start" });
+  } else {
+    showAppChoices();
+    openGiftSetSlowMoveAppButton?.focus();
+  }
 });
 
 

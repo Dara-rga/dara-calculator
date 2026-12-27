@@ -4288,20 +4288,7 @@ body {
   .brand-name { flex: 1 1 auto; }
   .brand-icon { flex-basis: 38px; width: 38px; height: 38px; }
   .brand-copy strong { font-size: 0.86rem; }
-  .mobile-menu-toggle {
-    flex: 0 0 44px;
-    width: 44px;
-    height: 44px;
-    place-items: center;
-    border: 1px solid #dfeaf3;
-    border-radius: 12px;
-    color: #236ea2;
-    background: #fff;
-    font: 700 1.15rem/1 system-ui, sans-serif;
-    cursor: pointer;
-  }
   .function-toolbar { display: none; padding: 8px 0 0; }
-  .calculator.mobile-menu-open .function-toolbar { display: block; }
   .tool-tabs { gap: 6px; }
   .tool-tab { min-height: 54px; padding: 6px; }
   .tab-icon { flex-basis: 30px; width: 30px; height: 30px; }
@@ -4357,12 +4344,6 @@ body {
 
 @media (min-width: 360px) and (max-width: 760px) {
   .site-footer { align-items: center; flex-direction: row; justify-content: space-between; }
-}
-
-.mobile-menu-toggle { display: none; }
-
-@media (max-width: 760px) {
-  .mobile-menu-toggle { display: grid; }
 }
 
 @media (max-width: 520px) {
@@ -5046,7 +5027,119 @@ body {
 .admin-hover-label { position: relative; z-index: 3; }
 .admin-login-form { padding: 8px 24px 24px; }
 
-#roleDialog:has(#adminLoginForm:not([hidden])) {
+.user-management-dialog {
+  width: min(760px, calc(100vw - 32px));
+}
+
+.user-management-create-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 24px 18px;
+}
+
+.user-management-create-form .primary-button {
+  align-self: end;
+  min-height: 44px;
+}
+
+.user-management-list {
+  display: grid;
+  gap: 10px;
+  max-height: 42vh;
+  padding: 0 24px 24px;
+  overflow: auto;
+}
+
+.user-management-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) 170px 120px auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.user-management-user {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.user-management-user span {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-management-active {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+}
+
+.normal-login-request-button {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.login-request-section {
+  padding: 18px 24px 24px;
+  border-top: 1px solid var(--line);
+}
+
+.login-request-section h3 {
+  margin: 0 0 12px;
+}
+
+.login-request-list {
+  display: grid;
+  gap: 10px;
+}
+
+.login-request-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.login-request-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.login-request-status {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+@media (max-width: 620px) {
+  .user-management-create-form,
+  .user-management-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .login-request-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .user-management-list {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}
+
+#roleDialog:has(.role-login-form:not([hidden])) {
   border: 1px solid rgba(224, 184, 103, 0.58);
   border-radius: 24px;
   color: #f5ecda;
@@ -5062,20 +5155,20 @@ body {
   backdrop-filter: blur(18px) saturate(125%);
 }
 
-#roleDialog:has(#adminLoginForm:not([hidden]))::backdrop {
+#roleDialog:has(.role-login-form:not([hidden]))::backdrop {
   background: rgba(5, 6, 9, 0.72);
   -webkit-backdrop-filter: blur(7px);
   backdrop-filter: blur(7px);
 }
 
-#roleDialog:has(#adminLoginForm:not([hidden])) .calculator-dialog-header {
+#roleDialog:has(.role-login-form:not([hidden])) .calculator-dialog-header {
   align-items: center;
   padding: 24px clamp(16px, 5vw, 26px) 18px;
   border-bottom: 1px solid rgba(224, 184, 103, 0.16);
   background: linear-gradient(110deg, rgba(129, 31, 41, 0.12), transparent 72%);
 }
 
-#roleDialog:has(#adminLoginForm:not([hidden])) .calculator-dialog-header::before {
+#roleDialog:has(.role-login-form:not([hidden])) .calculator-dialog-header::before {
   display: grid;
   flex: 0 0 44px;
   width: 44px;
@@ -5090,33 +5183,33 @@ body {
   font: 750 1.15rem/1 system-ui, sans-serif;
 }
 
-#roleDialog:has(#adminLoginForm:not([hidden])) .calculator-dialog-header > div {
+#roleDialog:has(.role-login-form:not([hidden])) .calculator-dialog-header > div {
   flex: 1;
 }
 
-#roleDialog:has(#adminLoginForm:not([hidden])) .calculator-dialog-header h2 {
+#roleDialog:has(.role-login-form:not([hidden])) .calculator-dialog-header h2 {
   color: #f1d391;
   font-size: clamp(1.1rem, 3.8vw, 1.35rem);
   letter-spacing: 0.015em;
 }
 
-#roleDialog:has(#adminLoginForm:not([hidden])) .calculator-dialog-header p {
+#roleDialog:has(.role-login-form:not([hidden])) .calculator-dialog-header p {
   color: #b7a98f;
   font-size: 0.88rem;
 }
 
-#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form {
+#roleDialog:has(.role-login-form:not([hidden])) .admin-login-form {
   gap: 18px;
   padding: 22px clamp(16px, 5vw, 26px) 26px;
 }
 
-#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form .field {
+#roleDialog:has(.role-login-form:not([hidden])) .admin-login-form .field {
   gap: 8px;
   color: #e8dcc5;
   font-size: 0.88rem;
 }
 
-#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form .field input {
+#roleDialog:has(.role-login-form:not([hidden])) .admin-login-form .field input {
   min-height: 50px;
   border: 1px solid rgba(206, 177, 121, 0.26);
   border-radius: 12px;
@@ -5126,18 +5219,18 @@ body {
   caret-color: #eac56f;
 }
 
-#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form .field input::placeholder {
+#roleDialog:has(.role-login-form:not([hidden])) .admin-login-form .field input::placeholder {
   color: #847a68;
 }
 
-#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form .field input:focus-visible {
+#roleDialog:has(.role-login-form:not([hidden])) .admin-login-form .field input:focus-visible {
   border-color: #d9ad56;
   outline: 2px solid rgba(225, 184, 99, 0.2);
   outline-offset: 1px;
   box-shadow: 0 0 0 3px rgba(208, 161, 67, 0.12), 0 0 20px rgba(179, 126, 45, 0.12);
 }
 
-#roleDialog:has(#adminLoginForm:not([hidden])) .password-visibility-toggle {
+#roleDialog:has(.role-login-form:not([hidden])) .password-visibility-toggle {
   min-height: 50px;
   border-color: rgba(206, 177, 121, 0.3);
   border-radius: 12px;
@@ -5145,53 +5238,53 @@ body {
   background: linear-gradient(145deg, rgba(57, 34, 27, 0.82), rgba(22, 18, 18, 0.92));
 }
 
-#roleDialog:has(#adminLoginForm:not([hidden])) .password-visibility-toggle:hover,
-#roleDialog:has(#adminLoginForm:not([hidden])) .password-visibility-toggle:focus-visible {
+#roleDialog:has(.role-login-form:not([hidden])) .password-visibility-toggle:hover,
+#roleDialog:has(.role-login-form:not([hidden])) .password-visibility-toggle:focus-visible {
   border-color: #d9ad56;
   color: #fff0c8;
 }
 
-#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-status {
+#roleDialog:has(.role-login-form:not([hidden])) .admin-login-status {
   color: #f0a29b;
 }
 
-#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-status.is-success {
+#roleDialog:has(.role-login-form:not([hidden])) .admin-login-status.is-success {
   color: #a5d6a5;
 }
 
-#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form .dialog-actions {
+#roleDialog:has(.role-login-form:not([hidden])) .admin-login-form .dialog-actions {
   gap: 12px;
   padding-top: 2px;
 }
 
-#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form .secondary-button {
+#roleDialog:has(.role-login-form:not([hidden])) .admin-login-form .secondary-button {
   border-color: rgba(210, 178, 116, 0.32);
   color: #e8dcc5;
   background: linear-gradient(145deg, rgba(45, 24, 28, 0.9), rgba(18, 16, 18, 0.96));
 }
 
-#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form .secondary-button:hover:not(:disabled) {
+#roleDialog:has(.role-login-form:not([hidden])) .admin-login-form .secondary-button:hover:not(:disabled) {
   border-color: rgba(224, 184, 103, 0.7);
   color: #fff0cb;
   background: linear-gradient(145deg, rgba(74, 31, 35, 0.94), rgba(25, 19, 20, 0.98));
 }
 
-#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form .primary-button {
+#roleDialog:has(.role-login-form:not([hidden])) .admin-login-form .primary-button {
   border-color: #e3bd68;
   color: #21170d;
   background: linear-gradient(135deg, #f3d993, #d4a84e 55%, #ae792c);
   box-shadow: inset 0 1px rgba(255, 250, 223, 0.58), 0 7px 20px rgba(163, 109, 34, 0.2);
 }
 
-#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form .primary-button:hover:not(:disabled) {
+#roleDialog:has(.role-login-form:not([hidden])) .admin-login-form .primary-button:hover:not(:disabled) {
   border-color: #ffe7a9;
   color: #150f08;
   background: linear-gradient(135deg, #ffe9aa, #e1b654 58%, #bf8733);
   box-shadow: inset 0 1px rgba(255, 255, 238, 0.72), 0 9px 24px rgba(187, 132, 43, 0.28);
 }
 
-#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form .primary-button:focus-visible,
-#roleDialog:has(#adminLoginForm:not([hidden])) .admin-login-form .secondary-button:focus-visible {
+#roleDialog:has(.role-login-form:not([hidden])) .admin-login-form .primary-button:focus-visible,
+#roleDialog:has(.role-login-form:not([hidden])) .admin-login-form .secondary-button:focus-visible {
   outline: 2px solid #f1d18a;
   outline-offset: 3px;
 }
@@ -7098,14 +7191,6 @@ body {
     background: rgba(8, 15, 27, 0.96);
   }
 
-  :root[data-theme="dark"] .calculator.mobile-menu-open .function-toolbar {
-    max-height: calc(100vh - 74px);
-    max-height: calc(100dvh - 74px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-  }
-
   :root[data-theme="dark"] .tool-tab,
   :root[data-theme="dark"] .sidebar-action,
   :root[data-theme="dark"] .sidebar-submenu-item,
@@ -7220,7 +7305,6 @@ body {
 
   :root[data-theme="dark"] .brand-icon { flex-basis: 34px; width: 34px; height: 34px; }
   :root[data-theme="dark"] .brand-copy strong { font-size: 0.78rem; }
-  :root[data-theme="dark"] .mobile-menu-toggle { flex-basis: 42px; width: 42px; height: 42px; }
   :root[data-theme="dark"] .tool-panel { padding-right: 10px; padding-left: 10px; }
   :root[data-theme="dark"] .calculator-card,
   :root[data-theme="dark"] .app-card { padding-right: 12px; padding-left: 12px; }
@@ -7507,50 +7591,6 @@ body {
     border-radius: 18px;
     background: #111f31;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
-  }
-
-  .mobile-menu-toggle {
-    order: 1;
-    flex: 0 0 38px;
-    width: 38px;
-    height: 38px;
-    border: 1px solid rgba(206, 221, 241, 0.2);
-    border-radius: 12px;
-    color: #e7eef9;
-    background: rgba(255, 255, 255, 0.08);
-  }
-
-  .calculator.mobile-menu-open .function-toolbar {
-    position: fixed;
-    z-index: 50;
-    top: calc(68px + env(safe-area-inset-top));
-    right: 10px;
-    left: 10px;
-    display: block;
-    max-height: calc(100vh - 150px);
-    max-height: calc(100dvh - 150px);
-    margin: 0;
-    padding: 14px;
-    overflow: auto;
-    border: 1px solid rgba(166, 188, 217, 0.2);
-    border-radius: 20px;
-    background: #111f31;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
-  }
-
-  .calculator.mobile-menu-open .tool-tab,
-  .calculator.mobile-menu-open .sidebar-action,
-  .calculator.mobile-menu-open .inventory-menu-group .sidebar-submenu-item {
-    color: #d6e1ef;
-    background: transparent;
-  }
-
-  .calculator.mobile-menu-open .tool-tab.active,
-  .calculator.mobile-menu-open .sidebar-action:hover,
-  .calculator.mobile-menu-open .inventory-menu-group .sidebar-submenu-item:hover,
-  .calculator.mobile-menu-open .inventory-menu-group .sidebar-submenu-item.active {
-    color: #b6d2ff;
-    background: #21334b;
   }
 
   .tool-panel { margin-top: 0; }
@@ -8223,7 +8263,6 @@ body {
   }
 
   .brand-actions { display: flex !important; }
-  #mobileMenuToggle { display: grid !important; }
   #functionToolbar { display: none; }
   #mobileAppNavigation { display: none !important; }
 
@@ -8289,8 +8328,51 @@ body {
   }
 
   .calculator .brand {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
     width: calc(100% + 28px);
-    margin: 0 -14px 10px;
+    min-height: 64px;
+    margin: 0 -14px 14px;
+    padding: max(10px, env(safe-area-inset-top)) 12px 10px;
+  }
+
+  .brand-name {
+    grid-column: 1;
+    min-width: 0;
+    justify-content: flex-start;
+  }
+
+  .brand-actions {
+    grid-column: 2;
+    justify-self: end;
+  }
+
+  .brand-icon {
+    flex-basis: 42px;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+  }
+
+  .brand-copy strong {
+    font-size: clamp(0.78rem, 3.8vw, 1.02rem);
+  }
+
+  .brand-actions .sidebar-user-section,
+  .brand-actions .sidebar-user-button {
+    flex-basis: 42px;
+    width: 42px;
+  }
+
+  .brand-actions .sidebar-user-button,
+  .brand-actions .feedback-notification-bell {
+    min-height: 42px;
+  }
+
+  .brand-actions .feedback-notification-bell {
+    width: 42px;
   }
 
   .landing-panel {
@@ -8301,8 +8383,8 @@ body {
   }
 
   .home-clock-shell {
-    min-height: 154px;
-    padding: 13px 16px 12px;
+    min-height: 224px;
+    padding: 16px 18px 14px;
     border: 1px solid rgba(156, 184, 224, 0.14);
     border-radius: 16px;
     background:
@@ -8329,19 +8411,19 @@ body {
     display: flex;
     margin: 0;
     color: #86a8cb;
-    font-size: 0.66rem;
+    font-size: 0.72rem;
   }
 
   .home-clock-layout {
-    grid-template-columns: minmax(0, 1fr) 92px;
+    grid-template-columns: minmax(0, 1fr) 132px;
     align-items: center;
-    gap: 8px;
-    padding: 6px 0 0;
+    gap: 12px;
+    padding: 10px 0 0;
   }
 
   .home-clock-analog {
     order: 2;
-    width: 92px;
+    width: 132px;
   }
 
   .home-clock-digital {
@@ -8375,7 +8457,7 @@ body {
 
   .home-clock-time {
     color: #edf5ff;
-    font-size: clamp(2.1rem, 11vw, 2.8rem);
+    font-size: clamp(3rem, 13vw, 3.45rem);
   }
 
   .home-clock-time-meta {
@@ -8384,12 +8466,13 @@ body {
 
   .home-clock-period {
     color: #aab9c9;
+    font-size: 0.9rem;
   }
 
   .home-clock-date {
     margin: 2px 0 0;
     color: #cbd7e7;
-    font-size: 0.78rem;
+    font-size: 0.86rem;
   }
 
   .mobile-home-section-heading {
@@ -8398,17 +8481,26 @@ body {
 
   .mobile-home-section-heading h3 {
     color: #edf4ff;
+    font-size: 1.05rem;
   }
 
   .mobile-home-actions {
-    gap: 10px;
+    gap: 12px;
   }
 
   .mobile-home-actions button {
-    min-height: 76px;
+    min-height: 92px;
+    padding: 14px;
     border-color: rgba(139, 173, 216, 0.12);
-    border-radius: 11px;
+    border-radius: 14px;
     background: linear-gradient(145deg, #17283e, #121d2d);
+  }
+
+  .mobile-home-action-icon {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
   }
 
   #calculatePanel.calculator-dashboard.has-selected-calculator {
@@ -8534,6 +8626,64 @@ body {
     border: 2px solid #8ca1b5;
     color: #f1f5fb;
     background: #1d2b3d;
+  }
+}
+
+@media (max-width: 360px) {
+  .calculator .brand {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .brand-name {
+    gap: 5px;
+  }
+
+  .brand-icon {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .brand-copy strong {
+    font-size: 0.72rem;
+  }
+
+  .brand-actions .sidebar-user-section,
+  .brand-actions .sidebar-user-button,
+  .brand-actions .feedback-notification-bell {
+    flex-basis: 38px;
+    width: 38px;
+    min-height: 38px;
+  }
+
+  .home-clock-shell {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .home-clock-layout {
+    grid-template-columns: minmax(0, 1fr) 112px;
+    gap: 8px;
+  }
+
+  .home-clock-analog {
+    width: 112px;
+  }
+
+  .home-clock-time {
+    font-size: 2.65rem;
+  }
+
+  .mobile-home-actions button {
+    padding: 12px;
+    font-size: 0.78rem;
+  }
+
+  .mobile-home-action-icon {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
   }
 }
 
