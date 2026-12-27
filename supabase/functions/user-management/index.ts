@@ -105,12 +105,24 @@ Deno.serve(async (request) => {
     return jsonResponse({ error: "user_management_not_configured" }, 503, origin);
   }
 
-  const body = request.method === "POST" ? await request.json() : null;
-  const action = body?.action;
+  let body: Record<string, unknown> | null = null;
+  if (request.method === "POST") {
+    try {
+      const rawBody = await request.text();
+      body = rawBody ? JSON.parse(rawBody) : null;
+    } catch {
+      return jsonResponse({ error: "invalid_json" }, 400, origin);
+    }
+  }
+  const payload = body || {};
+  const action = payload.action;
+  if (request.method === "POST" && body === null) {
+    return jsonResponse({ error: "invalid_json" }, 400, origin);
+  }
 
   if (action === "normal_login") {
-    const identifier = typeof body.identifier === "string" ? body.identifier.trim() : "";
-    const password = typeof body.password === "string" ? body.password : "";
+    const identifier = typeof payload.identifier === "string" ? payload.identifier.trim() : "";
+    const password = typeof payload.password === "string" ? payload.password : "";
     if (!identifier || !password) {
       return jsonResponse({ error: "invalid_credentials" }, 400, origin);
     }
@@ -120,19 +132,20 @@ Deno.serve(async (request) => {
       Authorization: `Bearer ${serviceRoleKey}`,
       "Content-Type": "application/json",
     };
-    let phone = normalizePhone(identifier);
-    if (!phone) {
-      const authUsers = await getAuthUsers(projectUrl, adminHeaders);
-      const matches = authUsers.filter((user: Record<string, unknown>) => {
-        const metadata = user.user_metadata as Record<string, unknown> | undefined;
-        return metadata?.full_name === identifier;
-      });
-      if (matches.length !== 1) {
-        return jsonResponse({ error: "invalid_credentials" }, 401, origin);
+    const normalizedPhone = normalizePhone(identifier);
+    const authUsers = await getAuthUsers(projectUrl, adminHeaders);
+    const matches = authUsers.filter((user: Record<string, unknown>) => {
+      const metadata = user.user_metadata as Record<string, unknown> | undefined;
+      if (normalizedPhone) {
+        return metadata?.phone === normalizedPhone || user.phone === normalizedPhone;
       }
-      phone = normalizePhone(matches[0].phone);
+      return metadata?.full_name === identifier;
+    });
+    if (matches.length !== 1) {
+      return jsonResponse({ error: "normal_user_not_found" }, 401, origin);
     }
-    if (!phone) {
+    const email = typeof matches[0].email === "string" ? matches[0].email : "";
+    if (!email) {
       return jsonResponse({ error: "invalid_credentials" }, 401, origin);
     }
 
@@ -144,7 +157,7 @@ Deno.serve(async (request) => {
           apikey: publicKey,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ phone, password }),
+        body: JSON.stringify({ email, password }),
       },
     );
     if (!authResponse.ok) {
@@ -189,7 +202,8 @@ Deno.serve(async (request) => {
         const role = (user.app_metadata as Record<string, unknown> | undefined)?.role;
         return {
           id: user.id,
-          phone: user.phone || user.email,
+          phone: (user.user_metadata as Record<string, unknown> | undefined)?.phone ||
+            user.phone || user.email,
           full_name: (user.user_metadata as Record<string, unknown> | undefined)?.full_name || "",
           role: role === "admin" || role === "super_admin" ? "super_admin" : "normal_user",
           active: isActive(user),
@@ -231,7 +245,7 @@ Deno.serve(async (request) => {
         return jsonResponse({ request_id: created[0].id, status: "pending" }, 200, origin);
       }
 
-      const requestId = typeof body.request_id === "string" ? body.request_id : "";
+      const requestId = typeof payload.request_id === "string" ? payload.request_id : "";
       if (!requestId) {
         return jsonResponse({ error: "invalid_request_id" }, 400, origin);
       }
@@ -274,7 +288,7 @@ Deno.serve(async (request) => {
     }
 
     if (action === "approve_login" || action === "deny_login") {
-      const requestId = typeof body.request_id === "string" ? body.request_id : "";
+      const requestId = typeof payload.request_id === "string" ? payload.request_id : "";
       if (!requestId) {
         return jsonResponse({ error: "invalid_request_id" }, 400, origin);
       }
@@ -298,22 +312,24 @@ Deno.serve(async (request) => {
     }
 
     if (action === "create") {
-      const phone = normalizePhone(body.phone);
-      const password = typeof body.password === "string" ? body.password : "";
-      const fullName = typeof body.full_name === "string" ? body.full_name.trim() : "";
-      const role = normalizeRole(body.role);
+      const phone = normalizePhone(payload.phone);
+      const password = typeof payload.password === "string" ? payload.password : "";
+      const fullName = typeof payload.full_name === "string" ? payload.full_name.trim() : "";
+      const role = normalizeRole(payload.role);
       if (!phone || password.length < 8 || !role) {
         return jsonResponse({ error: "invalid_user_input" }, 400, origin);
       }
+      const digits = phone.replace(/\D/g, "");
+      const email = `phone-${digits}@dara-calculator.local`;
 
       const response = await fetch(`${projectUrl}/auth/v1/admin/users`, {
         method: "POST",
         headers: adminHeaders,
         body: JSON.stringify({
-          phone,
+          email,
           password,
-          phone_confirm: true,
-          user_metadata: { full_name: fullName },
+          email_confirm: true,
+          user_metadata: { full_name: fullName, phone },
           app_metadata: { role },
         }),
       });
@@ -326,9 +342,9 @@ Deno.serve(async (request) => {
     }
 
     if (action === "update") {
-      const userId = typeof body.user_id === "string" ? body.user_id : "";
-      const role = normalizeRole(body.role);
-      const active = typeof body.active === "boolean" ? body.active : null;
+      const userId = typeof payload.user_id === "string" ? payload.user_id : "";
+      const role = normalizeRole(payload.role);
+      const active = typeof payload.active === "boolean" ? payload.active : null;
       if (!userId || !role || active === null) {
         return jsonResponse({ error: "invalid_user_input" }, 400, origin);
       }
