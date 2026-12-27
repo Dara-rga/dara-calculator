@@ -374,7 +374,7 @@ const adminPasswordToggle = document.getElementById("adminPasswordToggle");
 const adminLoginStatus = document.getElementById("adminLoginStatus");
 const adminLoginSubmit = document.getElementById("adminLoginSubmit");
 const normalLoginForm = document.getElementById("normalLoginForm");
-const normalPhone = document.getElementById("normalPhone");
+const normalName = document.getElementById("normalName");
 const normalPassword = document.getElementById("normalPassword");
 const normalPasswordToggle = document.getElementById("normalPasswordToggle");
 const normalLoginStatus = document.getElementById("normalLoginStatus");
@@ -2181,12 +2181,12 @@ const translations = {
     showPassword: "បង្ហាញពាក្យសម្ងាត់",
     hidePassword: "លាក់ពាក្យសម្ងាត់",
     adminLogin: "ចូលជា Super Admin",
-    normalPhoneLabel: "លេខទូរស័ព្ទ ឬឈ្មោះ",
+    normalNameLabel: "ឈ្មោះ",
     normalPasswordLabel: "ពាក្យសម្ងាត់",
     normalLogin: "ចូលជា Normal User",
     normalLoginRequest: "ស្នើសុំចូលប្រើ",
     normalLoginChecking: "កំពុងផ្ទៀងផ្ទាត់គណនី...",
-    normalLoginFailed: "មិនអាចចូលបានទេ។ សូមពិនិត្យលេខទូរស័ព្ទ ឬឈ្មោះ និងពាក្យសម្ងាត់។",
+    normalLoginFailed: "មិនអាចចូលបានទេ។ សូមពិនិត្យឈ្មោះ និងពាក្យសម្ងាត់។",
     normalLoginNotAuthorized: "គណនីនេះមិនមានសិទ្ធិ Normal User ទេ។",
     normalLoginRequestSending: "កំពុងស្នើសុំចូលប្រើ...",
     normalLoginRequestSent: "បានស្នើសុំចូលប្រើ។ សូមរង់ចាំ Super Admin អនុញ្ញាត។",
@@ -2198,7 +2198,6 @@ const translations = {
     userManagementTitle: "គ្រប់គ្រងអ្នកប្រើ",
     userManagementDescription: "បង្កើតអ្នកប្រើថ្មី និងកំណត់សិទ្ធិប្រើប្រាស់",
     newUserNameLabel: "ឈ្មោះ",
-    newUserPhoneLabel: "លេខទូរស័ព្ទ",
     newUserPasswordLabel: "ពាក្យសម្ងាត់",
     newUserRoleLabel: "សិទ្ធិ",
     normalUserRoleOption: "Normal User · Read Only",
@@ -2971,12 +2970,12 @@ const translations = {
     showPassword: "Show password",
     hidePassword: "Hide password",
     adminLogin: "Sign in as Super Admin",
-    normalPhoneLabel: "Phone number or name",
+    normalNameLabel: "Name",
     normalPasswordLabel: "Password",
     normalLogin: "Sign in as Normal User",
     normalLoginRequest: "Request login",
     normalLoginChecking: "Verifying account...",
-    normalLoginFailed: "Could not sign in. Check the phone number or name and password.",
+    normalLoginFailed: "Could not sign in. Check the name and password.",
     normalLoginNotAuthorized: "This account does not have Normal User access.",
     normalLoginRequestSending: "Sending login request...",
     normalLoginRequestSent: "Login request sent. Waiting for Super Admin approval.",
@@ -2988,7 +2987,6 @@ const translations = {
     userManagementTitle: "User Management",
     userManagementDescription: "Create users and assign permissions",
     newUserNameLabel: "Name",
-    newUserPhoneLabel: "Phone number",
     newUserPasswordLabel: "Password",
     newUserRoleLabel: "Permission",
     normalUserRoleOption: "Normal User · Read Only",
@@ -3759,12 +3757,12 @@ const translations = {
     showPassword: "显示密码",
     hidePassword: "隐藏密码",
     adminLogin: "以超级管理员身份登录",
-    normalPhoneLabel: "电话号码或姓名",
+    normalNameLabel: "姓名",
     normalPasswordLabel: "密码",
     normalLogin: "以普通用户身份登录",
     normalLoginRequest: "申请登录",
     normalLoginChecking: "正在验证账户……",
-    normalLoginFailed: "无法登录。请检查电话号码或姓名和密码。",
+    normalLoginFailed: "无法登录。请检查姓名和密码。",
     normalLoginNotAuthorized: "此账户没有普通用户权限。",
     normalLoginRequestSending: "正在发送登录申请……",
     normalLoginRequestSent: "登录申请已发送，请等待超级管理员批准。",
@@ -3776,7 +3774,6 @@ const translations = {
     userManagementTitle: "用户管理",
     userManagementDescription: "创建用户并分配权限",
     newUserNameLabel: "姓名",
-    newUserPhoneLabel: "电话号码",
     newUserPasswordLabel: "密码",
     newUserRoleLabel: "权限",
     normalUserRoleOption: "普通用户 · 只读",
@@ -5047,7 +5044,7 @@ async function submitNormalLogin(event) {
   normalLoginSubmit.disabled = true;
   normalLoginStatus.textContent = translate("normalLoginChecking");
   try {
-    const session = await requestNormalLogin(normalPhone.value, normalPassword.value);
+    const session = await requestNormalLogin(normalName.value, normalPassword.value);
     saveNormalSession({
       ...session,
       expires_at: Date.now() + Number(session.expires_in || 3600) * 1000
@@ -5068,7 +5065,7 @@ async function submitNormalLoginRequest() {
   normalLoginRequestSubmit.disabled = true;
   normalLoginStatus.textContent = translate("normalLoginRequestSending");
   try {
-    const session = await requestNormalLogin(normalPhone.value, normalPassword.value);
+    const session = await requestNormalLogin(normalName.value, normalPassword.value);
     const result = await requestUserManagement(
       "request_login",
       { action: "request_login" },
@@ -5089,33 +5086,34 @@ async function submitNormalLoginRequest() {
     normalLoginRequestSubmit.disabled = false;
   }
 
-  async function requestNormalLogin(identifier, password) {
-    const settings = getInventorySupabaseSettings();
-    if (!settings) throw new Error("Supabase is not configured");
-    const response = await fetch(`${settings.projectUrl}/functions/v1/user-management`, {
-      method: "POST",
-      headers: {
-        apikey: settings.publishableKey,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        action: "normal_login",
-        identifier: identifier.trim(),
-        password
-      })
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      if (result.error === "normal_user_required") {
-        normalLoginStatus.textContent = translate("normalLoginNotAuthorized");
-      }
-      throw new Error(String(result.error || "normal_login_failed"));
+}
+
+async function requestNormalLogin(name, password) {
+  const settings = getInventorySupabaseSettings();
+  if (!settings) throw new Error("Supabase is not configured");
+  const response = await fetch(`${settings.projectUrl}/functions/v1/user-management`, {
+    method: "POST",
+    headers: {
+      apikey: settings.publishableKey,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      action: "normal_login",
+      name: name.trim(),
+      password
+    })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    if (result.error === "normal_user_required") {
+      normalLoginStatus.textContent = translate("normalLoginNotAuthorized");
     }
-    if (!result.user || result.user.app_metadata?.role !== "normal_user") {
-      throw new Error("Normal User login did not return a valid session");
-    }
-    return result;
+    throw new Error(String(result.error || "normal_login_failed"));
   }
+  if (!result.user || result.user.app_metadata?.role !== "normal_user") {
+    throw new Error("Normal User login did not return a valid session");
+  }
+  return result;
 }
 
 function clearPendingLoginPolling() {
@@ -5304,7 +5302,6 @@ async function createUserManagementUser(event) {
     await requestUserManagement("create", {
       action: "create",
       full_name: document.getElementById("newUserName").value.trim(),
-      phone: document.getElementById("newUserPhone").value.trim(),
       password: document.getElementById("newUserPassword").value,
       role: document.getElementById("newUserRole").value
     });
@@ -10804,7 +10801,7 @@ regularUserButton.addEventListener("click", () => {
   normalLoginForm.hidden = false;
   roleStatus.textContent = "";
   normalLoginStatus.textContent = "";
-  normalPhone.focus();
+  normalName.focus();
 });
 adminUserButton.addEventListener("click", () => {
   roleChoices.hidden = true;

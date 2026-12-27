@@ -121,9 +121,9 @@ Deno.serve(async (request) => {
   }
 
   if (action === "normal_login") {
-    const identifier = typeof payload.identifier === "string" ? payload.identifier.trim() : "";
+    const name = typeof payload.name === "string" ? payload.name.trim() : "";
     const password = typeof payload.password === "string" ? payload.password : "";
-    if (!identifier || !password) {
+    if (!name || !password) {
       return jsonResponse({ error: "invalid_credentials" }, 400, origin);
     }
 
@@ -132,14 +132,11 @@ Deno.serve(async (request) => {
       Authorization: `Bearer ${serviceRoleKey}`,
       "Content-Type": "application/json",
     };
-    const normalizedPhone = normalizePhone(identifier);
     const authUsers = await getAuthUsers(projectUrl, adminHeaders);
     const matches = authUsers.filter((user: Record<string, unknown>) => {
       const metadata = user.user_metadata as Record<string, unknown> | undefined;
-      if (normalizedPhone) {
-        return metadata?.phone === normalizedPhone || user.phone === normalizedPhone;
-      }
-      return metadata?.full_name === identifier;
+      return typeof metadata?.full_name === "string"
+        && metadata.full_name.trim().toLocaleLowerCase() === name.toLocaleLowerCase();
     });
     if (matches.length !== 1) {
       return jsonResponse({ error: "normal_user_not_found" }, 401, origin);
@@ -312,15 +309,22 @@ Deno.serve(async (request) => {
     }
 
     if (action === "create") {
-      const phone = normalizePhone(payload.phone);
       const password = typeof payload.password === "string" ? payload.password : "";
       const fullName = typeof payload.full_name === "string" ? payload.full_name.trim() : "";
       const role = normalizeRole(payload.role);
-      if (!phone || password.length < 8 || !role) {
+      if (!fullName || !password || !role) {
         return jsonResponse({ error: "invalid_user_input" }, 400, origin);
       }
-      const digits = phone.replace(/\D/g, "");
-      const email = `phone-${digits}@dara-calculator.local`;
+      const authUsers = await getAuthUsers(projectUrl, adminHeaders);
+      const duplicateName = authUsers.some((user: Record<string, unknown>) => {
+        const metadata = user.user_metadata as Record<string, unknown> | undefined;
+        return typeof metadata?.full_name === "string"
+          && metadata.full_name.trim().toLocaleLowerCase() === fullName.toLocaleLowerCase();
+      });
+      if (duplicateName) {
+        return jsonResponse({ error: "user_name_exists" }, 409, origin);
+      }
+      const email = `user-${crypto.randomUUID()}@dara-calculator.local`;
 
       const response = await fetch(`${projectUrl}/auth/v1/admin/users`, {
         method: "POST",
@@ -329,7 +333,7 @@ Deno.serve(async (request) => {
           email,
           password,
           email_confirm: true,
-          user_metadata: { full_name: fullName, phone },
+          user_metadata: { full_name: fullName },
           app_metadata: { role },
         }),
       });
