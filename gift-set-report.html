@@ -766,8 +766,8 @@
                 type="text"
                 value="${escapeHtml(item.barcode)}"
                 oninput="updateItemLive('${set.id}', ${iIdx}, 'barcode', this.value); lookupCatalogBarcodeDebounced('${set.id}', ${iIdx}, this.value)"
-                onchange="lookupCatalogBarcode('${set.id}', ${iIdx}, this.value)"
-                onblur="lookupCatalogBarcode('${set.id}', ${iIdx}, this.value)"
+                onchange="lookupCatalogBarcode('${set.id}', ${iIdx}, this.value, true)"
+                onblur="lookupCatalogBarcode('${set.id}', ${iIdx}, this.value, true)"
                 placeholder="បាកូដ"
                 class="w-full px-2 py-1.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500 focus:bg-white"
               />
@@ -1118,7 +1118,7 @@
       }, 120);
     }
 
-    async function lookupCatalogBarcode(setId, itemIdx, barcode) {
+    async function lookupCatalogBarcode(setId, itemIdx, barcode, isFinal = false) {
       clearTimeout(giftCatalogLookupTimer);
       const requestId = ++giftCatalogLookupSequence;
       const s = state.sets.find(x => x.id === setId);
@@ -1126,10 +1126,12 @@
       const code = String(barcode ?? '').trim();
       s.items[itemIdx].barcode = code;
       if (!code) {
-        s.items[itemIdx].cost = 'N/A';
-        s.items[itemIdx].price = 'N/A';
-        saveState();
-        render();
+        if (isFinal) {
+          s.items[itemIdx].cost = 'N/A';
+          s.items[itemIdx].price = 'N/A';
+          saveState();
+          render();
+        }
         return;
       }
 
@@ -1150,16 +1152,16 @@
           s.items[itemIdx].cost = 'N/A';
           s.items[itemIdx].price = 'N/A';
         } else {
-          s.items[itemIdx].cost = 'N/A';
-          s.items[itemIdx].price = 'N/A';
+          if (isFinal) {
+            s.items[itemIdx].cost = 'N/A';
+            s.items[itemIdx].price = 'N/A';
+          }
         }
         saveState();
         render();
       } catch (error) {
         if (requestId !== giftCatalogLookupSequence) return;
         console.warn('Could not look up Gift Set barcode in Catalog.', error);
-        s.items[itemIdx].cost = 'N/A';
-        s.items[itemIdx].price = 'N/A';
         saveState();
         render();
       }

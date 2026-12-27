@@ -1,8 +1,8 @@
-const CACHE_NAME = "dragon-calculator-v162";
+const CACHE_NAME = "dragon-calculator-v163";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=user-permission-dropdown-v1",
+  "./styles.css?v=fullscreen-v1",
   "./baby-artwork-studio.css?v=baby-artwork-groups-v1",
   "./baby-artwork-templates.js?v=baby-artwork-library-v1",
   "./baby-artwork-canvas.js?v=baby-artwork-canvas-v4",

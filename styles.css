@@ -3873,6 +3873,19 @@ body {
 }
 
 @media (max-width: 760px) {
+  html.gift-set-open,
+  body.gift-set-open {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  body.gift-set-open {
+    margin: 0;
+    padding: 0;
+  }
+
   #giftSetSlowMoveView {
     height: 100dvh;
     min-height: 0;
@@ -3892,17 +3905,22 @@ body {
   }
   .gift-set-open .calculator {
     padding: 0;
+    overflow: visible;
   }
   .gift-set-open #giftSetSlowMoveView {
     position: fixed;
     inset: 0;
     z-index: 70;
-    width: 100%;
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
     height: 100dvh;
+    max-height: none;
     background: #f8fafc;
   }
   .gift-set-open #giftSetSlowMoveView .gift-set-report-frame {
-    width: 100%;
+    width: 100vw;
+    height: 100vh;
     height: 100dvh;
   }
   .mobile-home-icon-gift-set {
