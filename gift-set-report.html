@@ -767,6 +767,7 @@
                 value="${escapeHtml(item.barcode)}"
                 oninput="updateItemLive('${set.id}', ${iIdx}, 'barcode', this.value); lookupCatalogBarcodeDebounced('${set.id}', ${iIdx}, this.value)"
                 onchange="lookupCatalogBarcode('${set.id}', ${iIdx}, this.value)"
+                onblur="lookupCatalogBarcode('${set.id}', ${iIdx}, this.value)"
                 placeholder="បាកូដ"
                 class="w-full px-2 py-1.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500 focus:bg-white"
               />
@@ -1085,16 +1086,22 @@
     function loadGiftCatalog() {
       if (!giftCatalogPromise) {
         giftCatalogPromise = (async () => {
+          const catalogSources = [];
           try {
             if (window.parent && typeof window.parent.loadInventoryProductCatalog === 'function') {
-              return await window.parent.loadInventoryProductCatalog(true);
+              catalogSources.push(Promise.resolve(window.parent.loadInventoryProductCatalog(true)));
             }
           } catch (error) {
             console.warn('Could not load catalog from the parent app.', error);
           }
-          const response = await fetch('./product-catalog.json');
-          if (!response.ok) throw new Error(`Catalog request failed: ${response.status}`);
-          return await response.json();
+          catalogSources.push(
+            fetch('./product-catalog.json?v=gift-set-catalog-v1')
+              .then((response) => {
+                if (!response.ok) throw new Error(`Catalog request failed: ${response.status}`);
+                return response.json();
+              })
+          );
+          return await Promise.any(catalogSources);
         })().catch((error) => {
           giftCatalogPromise = null;
           throw error;
@@ -1108,7 +1115,7 @@
       giftCatalogLookupSequence++;
       giftCatalogLookupTimer = setTimeout(() => {
         lookupCatalogBarcode(setId, itemIdx, barcode);
-      }, 300);
+      }, 120);
     }
 
     async function lookupCatalogBarcode(setId, itemIdx, barcode) {
