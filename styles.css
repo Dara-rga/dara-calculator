@@ -5207,6 +5207,10 @@ body {
 }
 
 #roleDialog:has(.role-login-form:not([hidden])) {
+  width: min(480px, calc(100vw - 32px));
+  max-height: min(88dvh, 720px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid rgba(224, 184, 103, 0.58);
   border-radius: 24px;
   color: #f5ecda;
@@ -5266,8 +5270,16 @@ body {
 }
 
 #roleDialog:has(.role-login-form:not([hidden])) .admin-login-form {
-  gap: 18px;
+  gap: 16px;
   padding: 22px clamp(16px, 5vw, 26px) 26px;
+}
+
+#roleDialog:has(.role-login-form:not([hidden])) .admin-login-status:empty {
+  display: none;
+}
+
+#roleDialog:has(.role-login-form:not([hidden])) .admin-login-form .dialog-actions > button {
+  min-height: 48px;
 }
 
 #roleDialog:has(.role-login-form:not([hidden])) .admin-login-form .field {
@@ -5354,6 +5366,79 @@ body {
 #roleDialog:has(.role-login-form:not([hidden])) .admin-login-form .secondary-button:focus-visible {
   outline: 2px solid #f1d18a;
   outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  #roleDialog:has(.role-login-form:not([hidden])) {
+    width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    border-radius: 20px;
+  }
+
+  #roleDialog:has(.role-login-form:not([hidden])) .calculator-dialog-header {
+    gap: 12px;
+    padding: 18px 18px 14px;
+  }
+
+  #roleDialog:has(.role-login-form:not([hidden])) .calculator-dialog-header::before {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  #roleDialog:has(.role-login-form:not([hidden])) .calculator-dialog-header h2 {
+    font-size: clamp(1rem, 4.8vw, 1.2rem);
+  }
+
+  #roleDialog:has(.role-login-form:not([hidden])) .calculator-dialog-header p {
+    font-size: 0.8rem;
+  }
+
+  #roleDialog:has(.role-login-form:not([hidden])) .admin-login-form {
+    gap: 14px;
+    padding: 18px 18px 20px;
+  }
+
+  #roleDialog:has(.role-login-form:not([hidden])) .admin-login-form .dialog-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #roleDialog:has(.role-login-form:not([hidden])) .admin-login-form .dialog-actions > button {
+    min-width: 0;
+    padding: 10px 8px;
+    white-space: normal;
+    line-height: 1.35;
+  }
+
+  #roleDialog:has(.role-login-form:not([hidden])) .normal-login-request-button {
+    margin-top: 0;
+  }
+
+  #roleDialog:has(.role-login-form:not([hidden])) .password-input-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #roleDialog:has(.role-login-form:not([hidden])) .password-input-wrap input {
+    width: 100%;
+  }
+
+  #roleDialog:has(.role-login-form:not([hidden])) .password-visibility-toggle {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 360px) {
+  #roleDialog:has(.role-login-form:not([hidden])) .calculator-dialog-header {
+    padding: 16px 14px 12px;
+  }
+
+  #roleDialog:has(.role-login-form:not([hidden])) .admin-login-form {
+    padding: 16px 14px 18px;
+  }
 }
 
 .role-status {
