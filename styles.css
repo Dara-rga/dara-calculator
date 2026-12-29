@@ -3578,6 +3578,11 @@ body {
   background: #edf5fb;
 }
 
+.sidebar-action .info-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
 @media (max-width: 760px) {
   .sidebar-actions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4772,6 +4777,12 @@ body {
 }
 
 .sidebar-user-menu-action[hidden] { display: none; }
+
+.sidebar-user-management-mobile { display: none; }
+
+@media (max-width: 760px) {
+  .sidebar-user-management-mobile:not([hidden]) { display: flex; }
+}
 
 .sidebar-collapse-toggle { display: none; }
 

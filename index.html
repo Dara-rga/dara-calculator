@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="Dragon Calculator">
   <link rel="apple-touch-icon" href="icons/icon-192.png?v=dragon-logo-v1">
   <link rel="preload" href="fonts/NotoSansKhmer-Khmer.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=fullscreen-v1">
+  <link rel="stylesheet" href="styles.css?v=sidebar-management-v1">
   <link rel="stylesheet" href="baby-artwork-studio.css?v=baby-artwork-groups-v1">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dragon Calculator">
@@ -84,7 +84,7 @@
             <button class="sidebar-user-menu-action" id="sidebarAdminPasswordButton" type="button" data-i18n="adminPasswordChangeButton" hidden>
               ប្តូរពាក្យសម្ងាត់
             </button>
-            <button class="sidebar-user-menu-action" id="sidebarUserManagementButton" type="button" data-i18n="userManagementButton" hidden>
+            <button class="sidebar-user-menu-action sidebar-user-management-mobile" id="sidebarUserManagementButton" type="button" aria-haspopup="dialog" aria-controls="userManagementDialog" data-i18n="userManagementButton" hidden>
               គ្រប់គ្រងអ្នកប្រើ
             </button>
             <button class="sidebar-user-menu-action" id="sidebarAdminLogoutButton" type="button" data-i18n="adminLogout" hidden>
@@ -219,6 +219,15 @@
         <button class="about-button sidebar-action" id="feedbackButton" type="button" aria-haspopup="dialog" aria-controls="feedbackDialog">
           <span class="info-icon" aria-hidden="true">✉</span>
           <span data-i18n="feedbackButton">មតិទៅកាន់អ្នកគ្រប់គ្រង</span>
+        </button>
+        <button class="about-button sidebar-action" id="sidebarUserManagementSidebarButton" type="button" aria-haspopup="dialog" aria-controls="userManagementDialog" data-i18n="userManagementButton" hidden>
+          <span class="info-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="9" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8"></circle>
+              <path d="M2.5 20c.5-3.1 2.7-5 6.5-5s6 1.9 6.5 5M16 5a3.5 3.5 0 0 1 0 6.5m1 3.2c2.2.7 3.5 2.4 3.8 5.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+            </svg>
+          </span>
+          <span data-i18n="userManagementButton">គ្រប់គ្រងអ្នកប្រើ</span>
         </button>
         <div class="sidebar-action-group">
           <button class="about-button sidebar-action" id="settingsButton" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="settingsSubmenu settingsDialog">
@@ -2344,7 +2353,7 @@
   <script src="baby-artwork-export.js?v=baby-artwork-export-v6" defer></script>
   <script src="baby-artwork-templates.js?v=baby-artwork-text-toolbar-v1" defer></script>
   <script src="baby-artwork-canvas.js?v=baby-artwork-canvas-v6" defer></script>
-  <script src="script.js?v=persistent-login-v1" defer></script>
+  <script src="script.js?v=sidebar-management-v1" defer></script>
   <script src="baby-artwork-studio.js?v=baby-artwork-groups-v1" defer></script>
 </body>
 </html>

@@ -57,6 +57,7 @@ const sidebarUserMenuDetails = document.getElementById("sidebarUserMenuDetails")
 const sidebarAdminFeedbackButton = document.getElementById("sidebarAdminFeedbackButton");
 const sidebarAdminPasswordButton = document.getElementById("sidebarAdminPasswordButton");
 const sidebarUserManagementButton = document.getElementById("sidebarUserManagementButton");
+const sidebarUserManagementSidebarButton = document.getElementById("sidebarUserManagementSidebarButton");
 const sidebarAdminLogoutButton = document.getElementById("sidebarAdminLogoutButton");
 const adminFeedbackDashboard = document.getElementById("adminFeedbackDashboard");
 const adminFeedbackIdentity = document.getElementById("adminFeedbackIdentity");
@@ -4549,6 +4550,7 @@ function updateSidebarUserProfile(role) {
   sidebarAdminFeedbackButton.hidden = !isAdmin;
   sidebarAdminPasswordButton.hidden = !isAdmin;
   sidebarUserManagementButton.hidden = !isAdmin;
+  sidebarUserManagementSidebarButton.hidden = !isAdmin;
   sidebarAdminLogoutButton.hidden = !(isAdmin || isNormal);
   sidebarAdminLogoutButton.dataset.i18n = isAdmin ? "adminLogout" : "normalLogout";
   sidebarAdminLogoutButton.textContent = translate(isAdmin ? "adminLogout" : "normalLogout");
@@ -11065,12 +11067,14 @@ sidebarAdminPasswordButton.addEventListener("click", () => {
   adminPasswordChangeDialog.showModal();
   adminCurrentPassword.focus();
 });
-sidebarUserManagementButton.addEventListener("click", () => {
+function openUserManagementFromSidebar() {
   setSidebarUserMenuOpen(false);
   userManagementDialog.showModal();
   void loadUserManagementUsers();
   void loadLoginRequests();
-});
+}
+sidebarUserManagementButton.addEventListener("click", openUserManagementFromSidebar);
+sidebarUserManagementSidebarButton.addEventListener("click", openUserManagementFromSidebar);
 sidebarAdminLogoutButton.addEventListener("click", () => {
   setSidebarUserMenuOpen(false);
   if (currentUserRole === "normal") void signOutNormal();
