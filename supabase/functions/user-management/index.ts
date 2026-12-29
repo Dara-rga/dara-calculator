@@ -145,7 +145,7 @@ async function registerNormalUserRequest(
 ) {
   const userName = typeof payload.username === "string" ? payload.username.trim() : "";
   const password = typeof payload.password === "string" ? payload.password : "";
-  if (!userName || userName.length > 80 || password.length < 8 || password.length > 128) {
+  if (!userName || userName.length > 80 || !password || password.length > 128) {
     return jsonResponse({ error: "invalid_user_input" }, 400, origin);
   }
 
@@ -388,6 +388,9 @@ Deno.serve(async (request) => {
           role: role === "admin" || role === "super_admin" ? "super_admin" : "normal_user",
           active: isActive(user),
           created_at: user.created_at,
+          last_sign_in_at: typeof user.last_sign_in_at === "string"
+            ? user.last_sign_in_at
+            : null,
         };
       });
       return jsonResponse({ users }, 200, origin);
@@ -449,6 +452,48 @@ Deno.serve(async (request) => {
       return jsonResponse({ error: "super_admin_required" }, 403, origin);
     }
 
+    if (action === "reset_password") {
+      const userId = typeof payload.user_id === "string" ? payload.user_id : "";
+      const password = typeof payload.password === "string" ? payload.password : "";
+      if (!userId || !password || password.length > 128) {
+        return jsonResponse({ error: "invalid_user_input" }, 400, origin);
+      }
+
+      const authUsers = await getAuthUsers(projectUrl, adminHeaders);
+      const target = authUsers.find((user) => user.id === userId);
+      if (!target || !isNormalUser(target)) {
+        return jsonResponse({ error: "normal_user_not_found" }, 404, origin);
+      }
+      const email = typeof target.email === "string" ? target.email : "";
+      if (!email) {
+        return jsonResponse({ error: "invalid_user_input" }, 400, origin);
+      }
+
+      const passwordSalt = crypto.randomUUID();
+      const appMetadata = target.app_metadata as Record<string, unknown> | undefined;
+      const response = await fetch(
+        `${projectUrl}/auth/v1/admin/users/${encodeURIComponent(userId)}`,
+        {
+          method: "PUT",
+          headers: adminHeaders,
+          body: JSON.stringify({
+            password: await createAuthPassword(serviceRoleKey, email),
+            app_metadata: {
+              ...appMetadata,
+              password_hash: await createPasswordHash(serviceRoleKey, password, passwordSalt),
+              password_salt: passwordSalt,
+            },
+          }),
+        },
+      );
+      if (!response.ok) {
+        const error = await response.text();
+        console.error("Could not reset a user's password.", error);
+        return jsonResponse({ error: "reset_password_failed" }, 400, origin);
+      }
+      return jsonResponse({ success: true }, 200, origin);
+    }
+
     if (action === "list_login_requests") {
       const requests = await getLoginRequests(projectUrl, adminHeaders);
       const authUsers = await getAuthUsers(projectUrl, adminHeaders);
@@ -495,7 +540,7 @@ Deno.serve(async (request) => {
       const password = typeof payload.password === "string" ? payload.password : "";
       const fullName = typeof payload.full_name === "string" ? payload.full_name.trim() : "";
       const role = normalizeRole(payload.role);
-      if (!fullName || !password || !role) {
+      if (!fullName || fullName.length > 80 || !password || password.length > 128 || !role) {
         return jsonResponse({ error: "invalid_user_input" }, 400, origin);
       }
       const authUsers = await getAuthUsers(projectUrl, adminHeaders);

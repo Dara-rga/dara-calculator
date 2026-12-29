@@ -385,6 +385,10 @@ const userManagementDialog = document.getElementById("userManagementDialog");
 const userManagementCreateForm = document.getElementById("userManagementCreateForm");
 const userManagementStatus = document.getElementById("userManagementStatus");
 const userManagementList = document.getElementById("userManagementList");
+const userPasswordResetDialog = document.getElementById("userPasswordResetDialog");
+const userPasswordResetForm = document.getElementById("userPasswordResetForm");
+const userPasswordResetStatus = document.getElementById("userPasswordResetStatus");
+let userManagementResetTarget = null;
 const loginRequestsStatus = document.getElementById("loginRequestsStatus");
 const loginRequestsList = document.getElementById("loginRequestsList");
 const addCompanyConditionButton = document.getElementById("addCompanyConditionButton");
@@ -2191,7 +2195,7 @@ const translations = {
     normalLoginRequestDenied: "Super Admin បានបដិសេធសំណើចូលប្រើនេះ។",
     normalLoginRequestError: "មិនអាចស្នើសុំចូលប្រើបានទេ។",
     normalLoginRequestExists: "ឈ្មោះអ្នកប្រើនេះមានរួចហើយ។ សូមចូលដោយប្រើឈ្មោះ និងពាក្យសម្ងាត់នេះ។",
-    normalLoginRequestInvalid: "សូមប្រើឈ្មោះអ្នកប្រើមិនលើស ៨០ តួអក្សរ និងពាក្យសម្ងាត់យ៉ាងតិច ៨ តួអក្សរ។",
+    normalLoginRequestInvalid: "សូមដាក់ឈ្មោះអ្នកប្រើមិនលើស ៨០ តួ និងពាក្យសម្ងាត់ពី ១ ដល់ ១២៨ តួអក្សរ។",
     normalLoginRequestUnavailable: "ប្រព័ន្ធចុះឈ្មោះមិនទាន់បានធ្វើបច្ចុប្បន្នភាពទេ។ សូមឱ្យ Admin deploy user-management Edge Function រួចសាកម្ដងទៀត។",
     normalLoginApprovalPending: "សំណើនេះកំពុងរង់ចាំ Admin អនុញ្ញាត។",
     normalLogout: "ចាកចេញពី Normal User",
@@ -2221,6 +2225,21 @@ const translations = {
     userManagementDeleteError: "មិនអាចលុបអ្នកប្រើបានទេ។",
     deleteUserConfirm: "តើអ្នកប្រាកដជាចង់លុប User \"{name}\" មែនទេ?",
     userManagementCreateError: "មិនអាចបង្កើតអ្នកប្រើបានទេ។",
+    userLastSignIn: "ចូលចុងក្រោយ",
+    userNeverSignedIn: "មិនទាន់ចូលប្រើ",
+    userLastSignInUnknown: "មិនស្គាល់ពេលចូលចុងក្រោយ",
+    resetUserPassword: "កំណត់ Password ថ្មី",
+    resetUserPasswordInvalid: "Password ត្រូវមានពី ១ ដល់ ១២៨ តួអក្សរ។",
+    resetUserPasswordTitle: "កំណត់ Password ថ្មី",
+    resetUserPasswordDescription: "Password ចាស់មិនអាចមើលបានទេ។ កំណត់ Password ថ្មី ហើយចែករំលែកវាដោយសុវត្ថិភាពជាមួយអ្នកប្រើ។",
+    resetUserPasswordLabel: "Password ថ្មី",
+    resetUserPasswordConfirmLabel: "បញ្ជាក់ Password ថ្មី",
+    resetUserPasswordMismatch: "Password ទាំងពីរមិនដូចគ្នាទេ។",
+    resetUserPasswordSubmit: "រក្សាទុក Password ថ្មី",
+    resetUserPasswordCancel: "បោះបង់",
+    resetUserPasswordSaving: "កំពុងកំណត់ Password ថ្មី...",
+    resetUserPasswordSaved: "បានកំណត់ Password ថ្មីដោយជោគជ័យ។",
+    resetUserPasswordError: "មិនអាចកំណត់ Password ថ្មីបានទេ។",
     loginRequestsTitle: "សំណើចូលប្រើ",
     loginRequestsLoading: "កំពុងដំណើរការសំណើ...",
     loginRequestsSaving: "កំពុងរក្សាទុក...",
@@ -2990,7 +3009,7 @@ const translations = {
     normalLoginRequestDenied: "The Super Admin denied this login request.",
     normalLoginRequestError: "Could not send the login request.",
     normalLoginRequestExists: "That username already exists. Sign in with that username and password.",
-    normalLoginRequestInvalid: "Use a username up to 80 characters and a password of at least 8 characters.",
+    normalLoginRequestInvalid: "Use a username up to 80 characters and a password from 1 to 128 characters.",
     normalLoginRequestUnavailable: "Account registration is not enabled on the server yet. Ask an administrator to deploy the updated user-management Edge Function.",
     normalLoginApprovalPending: "This request is waiting for administrator approval.",
     normalLogout: "Sign out of Normal User",
@@ -3020,6 +3039,21 @@ const translations = {
     userManagementDeleteError: "Could not delete the user.",
     deleteUserConfirm: "Are you sure you want to delete user \"{name}\"?",
     userManagementCreateError: "Could not create the user.",
+    userLastSignIn: "Last sign-in",
+    userNeverSignedIn: "Never signed in",
+    userLastSignInUnknown: "Last sign-in time unavailable",
+    resetUserPassword: "Set new password",
+    resetUserPasswordInvalid: "Password must be 1–128 characters.",
+    resetUserPasswordTitle: "Set a new password",
+    resetUserPasswordDescription: "The existing password cannot be viewed. Set a new password and share it securely with the user.",
+    resetUserPasswordLabel: "New password",
+    resetUserPasswordConfirmLabel: "Confirm new password",
+    resetUserPasswordMismatch: "The passwords do not match.",
+    resetUserPasswordSubmit: "Save new password",
+    resetUserPasswordCancel: "Cancel",
+    resetUserPasswordSaving: "Setting new password...",
+    resetUserPasswordSaved: "New password saved successfully.",
+    resetUserPasswordError: "Could not set the new password.",
     loginRequestsTitle: "Login requests",
     loginRequestsLoading: "Loading login requests...",
     loginRequestsSaving: "Saving...",
@@ -3787,7 +3821,7 @@ const translations = {
     normalLoginRequestDenied: "超级管理员已拒绝此登录申请。",
     normalLoginRequestError: "无法发送登录申请。",
     normalLoginRequestExists: "该用户名已存在，请使用该用户名和密码登录。",
-    normalLoginRequestInvalid: "用户名最多 80 个字符，密码至少 8 个字符。",
+    normalLoginRequestInvalid: "用户名最多 80 个字符，密码为 1 到 128 个字符。",
     normalLoginRequestUnavailable: "服务器尚未启用账户注册。请管理员部署更新后的 user-management Edge Function。",
     normalLoginApprovalPending: "此申请正在等待管理员批准。",
     normalLogout: "退出普通用户",
@@ -3817,6 +3851,21 @@ const translations = {
     userManagementDeleteError: "无法删除用户。",
     deleteUserConfirm: "确定要删除用户“{name}”吗？",
     userManagementCreateError: "无法创建用户。",
+    userLastSignIn: "最近登录",
+    userNeverSignedIn: "从未登录",
+    userLastSignInUnknown: "无法获取最近登录时间",
+    resetUserPassword: "设置新密码",
+    resetUserPasswordInvalid: "密码长度必须为 1–128 个字符。",
+    resetUserPasswordTitle: "设置新密码",
+    resetUserPasswordDescription: "无法查看原密码。请设置新密码，并安全地告知用户。",
+    resetUserPasswordLabel: "新密码",
+    resetUserPasswordConfirmLabel: "确认新密码",
+    resetUserPasswordMismatch: "两次输入的密码不一致。",
+    resetUserPasswordSubmit: "保存新密码",
+    resetUserPasswordCancel: "取消",
+    resetUserPasswordSaving: "正在设置新密码……",
+    resetUserPasswordSaved: "新密码已成功设置。",
+    resetUserPasswordError: "无法设置新密码。",
     loginRequestsTitle: "登录申请",
     loginRequestsLoading: "正在加载登录申请……",
     loginRequestsSaving: "正在保存……",
@@ -5242,6 +5291,18 @@ function createUserManagementRow(user) {
   const phone = document.createElement("span");
   phone.textContent = user.phone || user.email;
   identity.append(name, phone);
+  if (user.last_sign_in_at) {
+    const lastSignIn = document.createElement("span");
+    const date = new Date(user.last_sign_in_at);
+    lastSignIn.textContent = Number.isNaN(date.getTime())
+      ? translate("userLastSignInUnknown")
+      : `${translate("userLastSignIn")}: ${date.toLocaleString()}`;
+    identity.append(lastSignIn);
+  } else {
+    const neverSignedIn = document.createElement("span");
+    neverSignedIn.textContent = translate("userNeverSignedIn");
+    identity.append(neverSignedIn);
+  }
 
   const role = document.createElement("select");
   role.setAttribute("aria-label", translate("newUserRoleLabel"));
@@ -5286,6 +5347,25 @@ function createUserManagementRow(user) {
     }
   });
 
+  const actions = document.createElement("div");
+  actions.className = "user-management-actions";
+  actions.append(save);
+
+  if (user.role === "normal_user") {
+    const resetPassword = document.createElement("button");
+    resetPassword.type = "button";
+    resetPassword.className = "secondary-button";
+    resetPassword.textContent = translate("resetUserPassword");
+    resetPassword.addEventListener("click", () => {
+      userManagementResetTarget = user;
+      userPasswordResetForm.reset();
+      userPasswordResetStatus.textContent = "";
+      userPasswordResetDialog.showModal();
+      document.getElementById("resetUserPasswordInput").focus();
+    });
+    actions.append(resetPassword);
+  }
+
   const remove = document.createElement("button");
   remove.type = "button";
   remove.className = "secondary-button user-management-delete";
@@ -5309,9 +5389,7 @@ function createUserManagementRow(user) {
     }
   });
 
-  const actions = document.createElement("div");
-  actions.className = "user-management-actions";
-  actions.append(save, remove);
+  actions.append(remove);
   row.append(identity, role, active, actions);
   return row;
 }
@@ -5358,6 +5436,37 @@ async function createUserManagementUser(event) {
   } catch (error) {
     console.error("Could not create a user.", error);
     userManagementStatus.textContent = translate("userManagementCreateError");
+  } finally {
+    submit.disabled = false;
+  }
+}
+
+async function resetUserManagementPassword(event) {
+  event.preventDefault();
+  if (!userManagementResetTarget || !userPasswordResetForm.reportValidity()) return;
+
+  const passwordInput = document.getElementById("resetUserPasswordInput");
+  const confirmInput = document.getElementById("resetUserPasswordConfirm");
+  if (passwordInput.value !== confirmInput.value) {
+    userPasswordResetStatus.textContent = translate("resetUserPasswordMismatch");
+    confirmInput.focus();
+    return;
+  }
+
+  const submit = document.getElementById("resetUserPasswordSubmit");
+  submit.disabled = true;
+  userPasswordResetStatus.textContent = translate("resetUserPasswordSaving");
+  try {
+    await requestUserManagement("reset_password", {
+      action: "reset_password",
+      user_id: userManagementResetTarget.id,
+      password: passwordInput.value
+    });
+    userPasswordResetForm.reset();
+    userPasswordResetStatus.textContent = translate("resetUserPasswordSaved");
+  } catch (error) {
+    console.error("Could not reset a user's password.", error);
+    userPasswordResetStatus.textContent = translate("resetUserPasswordError");
   } finally {
     submit.disabled = false;
   }
@@ -10968,6 +11077,21 @@ sidebarAdminLogoutButton.addEventListener("click", () => {
   else void signOutAdmin();
 });
 userManagementCreateForm.addEventListener("submit", createUserManagementUser);
+userPasswordResetForm.addEventListener("submit", resetUserManagementPassword);
+document.getElementById("closeUserPasswordReset").addEventListener("click", () => {
+  userPasswordResetDialog.close();
+});
+document.getElementById("cancelUserPasswordReset").addEventListener("click", () => {
+  userPasswordResetDialog.close();
+});
+userPasswordResetDialog.addEventListener("close", () => {
+  userManagementResetTarget = null;
+  userPasswordResetForm.reset();
+  userPasswordResetStatus.textContent = "";
+});
+userPasswordResetDialog.addEventListener("click", (event) => {
+  if (event.target === userPasswordResetDialog) userPasswordResetDialog.close();
+});
 document.getElementById("closeUserManagement").addEventListener("click", () => {
   userManagementDialog.close();
 });

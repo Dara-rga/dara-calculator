@@ -1915,12 +1915,12 @@
       <form id="normalLoginForm" class="admin-login-form role-login-form" hidden>
         <label class="field" for="normalName">
           <span data-i18n="normalNameLabel">ឈ្មោះអ្នកប្រើ</span>
-          <input id="normalName" name="name" type="text" autocomplete="username" required>
+          <input id="normalName" name="name" type="text" autocomplete="username" maxlength="80" required>
         </label>
         <label class="field" for="normalPassword">
           <span data-i18n="normalPasswordLabel">ពាក្យសម្ងាត់</span>
           <span class="password-input-wrap">
-            <input id="normalPassword" name="password" type="password" autocomplete="current-password" required>
+            <input id="normalPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required>
             <button class="password-visibility-toggle" id="normalPasswordToggle" type="button" aria-label="បង្ហាញពាក្យសម្ងាត់" aria-pressed="false" data-i18n="showPassword">បង្ហាញពាក្យសម្ងាត់</button>
           </span>
         </label>
@@ -1944,11 +1944,11 @@
       <form id="userManagementCreateForm" class="user-management-create-form">
         <label class="field" for="newUserName">
           <span data-i18n="newUserNameLabel">ឈ្មោះ</span>
-          <input id="newUserName" name="name" type="text" autocomplete="name" required>
+          <input id="newUserName" name="name" type="text" autocomplete="name" maxlength="80" required>
         </label>
         <label class="field" for="newUserPassword">
           <span data-i18n="newUserPasswordLabel">ពាក្យសម្ងាត់</span>
-          <input id="newUserPassword" name="password" type="password" autocomplete="new-password" required>
+          <input id="newUserPassword" name="password" type="password" autocomplete="new-password" maxlength="128" required>
         </label>
         <label class="field" for="newUserRole">
           <span data-i18n="newUserRoleLabel">សិទ្ធិ</span>
@@ -1966,6 +1966,31 @@
         <p class="admin-login-status" id="loginRequestsStatus" role="status" aria-live="polite"></p>
         <div class="login-request-list" id="loginRequestsList" aria-live="polite"></div>
       </section>
+    </dialog>
+
+    <dialog class="calculator-dialog role-dialog" id="userPasswordResetDialog" aria-labelledby="resetUserPasswordTitle">
+      <header class="calculator-dialog-header">
+        <div>
+          <h2 id="resetUserPasswordTitle" data-i18n="resetUserPasswordTitle">កំណត់ Password ថ្មី</h2>
+          <p data-i18n="resetUserPasswordDescription">Password ចាស់មិនអាចមើលបានទេ។ កំណត់ Password ថ្មី ហើយចែករំលែកវាដោយសុវត្ថិភាពជាមួយអ្នកប្រើ។</p>
+        </div>
+        <button class="dialog-close" id="closeUserPasswordReset" type="button" aria-label="បិទ" data-i18n-aria-label="close">×</button>
+      </header>
+      <form id="userPasswordResetForm" class="admin-login-form">
+        <label class="field" for="resetUserPasswordInput">
+          <span data-i18n="resetUserPasswordLabel">Password ថ្មី</span>
+          <input id="resetUserPasswordInput" type="password" autocomplete="new-password" maxlength="128" required>
+        </label>
+        <label class="field" for="resetUserPasswordConfirm">
+          <span data-i18n="resetUserPasswordConfirmLabel">បញ្ជាក់ Password ថ្មី</span>
+          <input id="resetUserPasswordConfirm" type="password" autocomplete="new-password" maxlength="128" required>
+        </label>
+        <p class="admin-login-status" id="userPasswordResetStatus" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="cancelUserPasswordReset" type="button" data-i18n="resetUserPasswordCancel">បោះបង់</button>
+          <button class="primary-button" id="resetUserPasswordSubmit" type="submit" data-i18n="resetUserPasswordSubmit">រក្សាទុក Password ថ្មី</button>
+        </div>
+      </form>
     </dialog>
 
     <dialog class="calculator-dialog role-dialog" id="adminPasswordSetupDialog" aria-labelledby="adminPasswordSetupTitle">
