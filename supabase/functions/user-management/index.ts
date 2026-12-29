@@ -17,6 +17,19 @@ function getCorsHeaders(origin: string | null) {
   return headers;
 }
 
+function normalizeUserName(value: string) {
+  return value.normalize("NFKC").trim().toLowerCase();
+}
+
+async function createAuthEmail(userName: string) {
+  const normalized = normalizeUserName(userName);
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(normalized),
+  );
+  return `user-${toHex(digest)}@dara-calculator.local`;
+}
+
 function jsonResponse(
   body: Record<string, unknown>,
   status: number,
@@ -92,14 +105,22 @@ async function getAuthUsers(
   projectUrl: string,
   adminHeaders: Record<string, string>,
 ) {
-  const response = await fetch(
-    `${projectUrl}/auth/v1/admin/users?page=1&per_page=100`,
-    { headers: adminHeaders },
-  );
-  if (!response.ok) {
-    throw new Error(`Could not list users: HTTP ${response.status}`);
+  const users: Record<string, unknown>[] = [];
+  for (let page = 1; ; page += 1) {
+    const response = await fetch(
+      `${projectUrl}/auth/v1/admin/users?page=${page}&per_page=100`,
+      { headers: adminHeaders },
+    );
+    if (!response.ok) {
+      throw new Error(`Could not list users: HTTP ${response.status}`);
+    }
+    const pageUsers = (await response.json()).users;
+    if (!Array.isArray(pageUsers)) {
+      throw new Error("Could not list users: invalid response");
+    }
+    users.push(...pageUsers);
+    if (pageUsers.length < 100) return users;
   }
-  return (await response.json()).users || [];
 }
 
 async function getLoginRequests(
@@ -114,6 +135,97 @@ async function getLoginRequests(
     throw new Error(`Could not list login requests: HTTP ${response.status}`);
   }
   return await response.json();
+}
+
+async function registerNormalUserRequest(
+  projectUrl: string,
+  serviceRoleKey: string,
+  payload: Record<string, unknown>,
+  origin: string | null,
+) {
+  const userName = typeof payload.username === "string" ? payload.username.trim() : "";
+  const password = typeof payload.password === "string" ? payload.password : "";
+  if (!userName || userName.length > 80 || password.length < 8 || password.length > 128) {
+    return jsonResponse({ error: "invalid_user_input" }, 400, origin);
+  }
+
+  const adminHeaders = {
+    apikey: serviceRoleKey,
+    Authorization: `Bearer ${serviceRoleKey}`,
+    "Content-Type": "application/json",
+  };
+  let createdUserId = "";
+  try {
+    const authUsers = await getAuthUsers(projectUrl, adminHeaders);
+    const duplicateName = authUsers.some((user) => {
+      const metadata = user.user_metadata as Record<string, unknown> | undefined;
+      return typeof metadata?.full_name === "string"
+        && normalizeUserName(metadata.full_name) === normalizeUserName(userName);
+    });
+    if (duplicateName) {
+      return jsonResponse({ error: "user_name_exists" }, 409, origin);
+    }
+
+    const passwordSalt = crypto.randomUUID();
+    const passwordHash = await createPasswordHash(serviceRoleKey, password, passwordSalt);
+    const email = await createAuthEmail(userName);
+    const createResponse = await fetch(`${projectUrl}/auth/v1/admin/users`, {
+      method: "POST",
+      headers: adminHeaders,
+      body: JSON.stringify({
+        email,
+        password: await createAuthPassword(serviceRoleKey, email),
+        email_confirm: true,
+        user_metadata: { full_name: userName },
+        app_metadata: {
+          role: "normal_user",
+          password_hash: passwordHash,
+          password_salt: passwordSalt,
+        },
+      }),
+    });
+    if (!createResponse.ok) {
+      const error = await createResponse.text();
+      console.error("Could not create a self-registered user.", error);
+      if (createResponse.status === 409 || createResponse.status === 422) {
+        return jsonResponse({ error: "user_name_exists" }, 409, origin);
+      }
+      throw new Error(`Could not create user: HTTP ${createResponse.status}`);
+    }
+
+    const created = await createResponse.json();
+    createdUserId = typeof created.id === "string" ? created.id : "";
+    if (!createdUserId) throw new Error("User creation did not return an ID");
+
+    const requestResponse = await fetch(`${projectUrl}/rest/v1/login_requests`, {
+      method: "POST",
+      headers: { ...adminHeaders, Prefer: "return=minimal" },
+      body: JSON.stringify({ user_id: createdUserId }),
+    });
+    if (!requestResponse.ok) {
+      throw new Error(`Could not create login request: HTTP ${requestResponse.status}`);
+    }
+    return jsonResponse({ success: true, status: "pending" }, 200, origin);
+  } catch (error) {
+    if (createdUserId) {
+      try {
+        const rollbackResponse = await fetch(
+          `${projectUrl}/auth/v1/admin/users/${createdUserId}`,
+          { method: "DELETE", headers: adminHeaders },
+        );
+        if (!rollbackResponse.ok) {
+          console.error(
+            "Could not remove a user after registration failed.",
+            await rollbackResponse.text(),
+          );
+        }
+      } catch (rollbackError) {
+        console.error("Could not remove a user after registration failed.", rollbackError);
+      }
+    }
+    console.error("Could not register a user access request.", error);
+    return jsonResponse({ error: "registration_failed" }, 500, origin);
+  }
 }
 
 Deno.serve(async (request) => {
@@ -150,6 +262,10 @@ Deno.serve(async (request) => {
     return jsonResponse({ error: "invalid_json" }, 400, origin);
   }
 
+  if (action === "register_request") {
+    return await registerNormalUserRequest(projectUrl, serviceRoleKey, payload, origin);
+  }
+
   if (action === "normal_login") {
     const name = typeof payload.name === "string" ? payload.name.trim() : "";
     const password = typeof payload.password === "string" ? payload.password : "";
@@ -166,7 +282,7 @@ Deno.serve(async (request) => {
     const matches = authUsers.filter((user: Record<string, unknown>) => {
       const metadata = user.user_metadata as Record<string, unknown> | undefined;
       return typeof metadata?.full_name === "string"
-        && metadata.full_name.trim().toLocaleLowerCase() === name.toLocaleLowerCase();
+        && normalizeUserName(metadata.full_name) === normalizeUserName(name);
     });
     if (matches.length !== 1) {
       return jsonResponse({ error: "normal_user_not_found" }, 401, origin);
@@ -188,6 +304,29 @@ Deno.serve(async (request) => {
         return jsonResponse({ error: "invalid_credentials" }, 401, origin);
       }
       authPassword = await createAuthPassword(serviceRoleKey, email);
+    }
+
+    const requestUrl = new URL(`${projectUrl}/rest/v1/login_requests`);
+    requestUrl.searchParams.set("select", "status");
+    requestUrl.searchParams.set("user_id", `eq.${matchedUser.id}`);
+    requestUrl.searchParams.set("order", "requested_at.desc");
+    requestUrl.searchParams.set("limit", "1");
+    const requestResponse = await fetch(requestUrl, {
+      headers: {
+        apikey: serviceRoleKey,
+        Authorization: `Bearer ${serviceRoleKey}`,
+      },
+    });
+    if (!requestResponse.ok) {
+      throw new Error(`Could not check login request status: HTTP ${requestResponse.status}`);
+    }
+    const requests = await requestResponse.json();
+    if (requests.length > 0 && requests[0].status !== "approved") {
+      return jsonResponse({
+        error: requests[0].status === "denied"
+          ? "login_request_denied"
+          : "login_request_pending",
+      }, 403, origin);
     }
 
     const authResponse = await fetch(
@@ -363,14 +502,14 @@ Deno.serve(async (request) => {
       const duplicateName = authUsers.some((user: Record<string, unknown>) => {
         const metadata = user.user_metadata as Record<string, unknown> | undefined;
         return typeof metadata?.full_name === "string"
-          && metadata.full_name.trim().toLocaleLowerCase() === fullName.toLocaleLowerCase();
+          && normalizeUserName(metadata.full_name) === normalizeUserName(fullName);
       });
       if (duplicateName) {
         return jsonResponse({ error: "user_name_exists" }, 409, origin);
       }
       const passwordSalt = crypto.randomUUID();
       const passwordHash = await createPasswordHash(serviceRoleKey, password, passwordSalt);
-      const email = `user-${crypto.randomUUID()}@dara-calculator.local`;
+      const email = await createAuthEmail(fullName);
       const authPassword = await createAuthPassword(serviceRoleKey, email);
 
       const response = await fetch(`${projectUrl}/auth/v1/admin/users`, {

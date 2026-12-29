@@ -39,6 +39,7 @@ Animation ពេលជ្រើសរើស «អ្នកប្រើធម្�
 
 1. បង្កើត Supabase project រួចបើក **SQL Editor**។
 2. ចម្លង និងដំណើរការកូដក្នុង `supabase-setup.sql` ដើម្បីបង្កើតតារាង និង Row Level Security សម្រាប់បញ្ជីឥវ៉ាន់ និងលក្ខខណ្ឌប្តូរក្រុមហ៊ុន។
+   ដើម្បីបើកសំណើចូលប្រើ និងការចុះឈ្មោះដោយខ្លួនឯង សូមដំណើរការ migration ទាំងនេះតាមលំដាប់៖ `supabase/migrations/20261227201000_login_requests.sql`, `supabase/migrations/20261227205000_login_requests_service_role.sql`, `supabase/migrations/20261227210000_login_requests_delete_privilege.sql` និង `supabase/migrations/20261227211000_remove_orphan_login_requests.sql`។
    ដើម្បីបង្កើតតារាងទិន្នន័យស្តុក សូមដំណើរការ migration `supabase/migrations/20261202120000_stock_inventory_alerts.sql`។ បន្ទាប់មកដំណើរការ `supabase/migrations/20261205210000_stock_inventory_withdrawals.sql`, `supabase/migrations/20261205220000_admin_stock_inventory_withdrawals_edits.sql` និង `supabase/migrations/20261205230000_stock_inventory_withdrawals_public_add_review.sql` តាមលំដាប់ ដើម្បីបើកកំណត់ត្រាដកឥវ៉ាន់ និងសិទ្ធិថ្មី។
    ដើម្បីឱ្យ Admin អាចបន្ថែម និងកែព័ត៌មានកូតក្នុង Catalog សូមដំណើរការ migration `supabase/migrations/20261205023000_admin_product_catalog_edits.sql` ផងដែរ។
    ដើម្បីបើកសិទ្ធិលុបកូត សូមដំណើរការ migration `supabase/migrations/20261205030500_admin_product_catalog_soft_delete.sql` បន្ទាប់ពី migration Catalog ខាងលើ។
@@ -55,7 +56,13 @@ Animation ពេលជ្រើសរើស «អ្នកប្រើធម្�
    where lower(email) = lower('vondara61@gmail.com');
    ```
 
-6. នៅក្នុង **Authentication → URL Configuration** កំណត់ **Site URL** និង **Redirect URLs** ទៅ URL គេហទំព័រ រួចបញ្ចូល Project URL និង `publishableKey` នៅក្នុង `supabase-config.js` និង deploy។ អ្នកប្រើគ្រប់គ្រងចូលដោយឈ្មោះ `Dara-VS` និងពាក្យសម្ងាត់របស់គណនី Supabase។ អ្នកប្រើធម្មតាជ្រើសរើសមើលដោយមិនចាំបាច់វាយឈ្មោះ។
+6. នៅក្នុង **Authentication → URL Configuration** កំណត់ **Site URL** និង **Redirect URLs** ទៅ URL គេហទំព័រ រួចបញ្ចូល Project URL និង `publishableKey` នៅក្នុង `supabase-config.js` និង deploy។ Deploy Edge Function ដែលគ្រប់គ្រងការចូល និងសំណើអ្នកប្រើផងដែរ៖
+
+   ```powershell
+   supabase functions deploy user-management --no-verify-jwt
+   ```
+
+   អ្នកប្រើគ្រប់គ្រងចូលដោយឈ្មោះ `Dara-VS` និងពាក្យសម្ងាត់របស់គណនី Supabase។ អ្នកប្រើធម្មតាអាចបង្កើតឈ្មោះអ្នកប្រើ និងពាក្យសម្ងាត់ដោយខ្លួនឯង រួចចុច **បង្កើតគណនី និងស្នើសុំចូលប្រើ**។ គណនីអាចចូលប្រើបានក្រោយ Super Admin អនុម័តសំណើនៅក្នុង **គ្រប់គ្រងអ្នកប្រើ → សំណើចូលប្រើ**។
 
 `publishable key` និងអ៊ីមែល Admin ត្រូវបានបង្ហាញក្នុងគេហទំព័រ។ កុំដាក់ពាក្យសម្ងាត់ ឬ `service_role`/secret key ក្នុង source code។ Supabase RLS អនុញ្ញាតឱ្យសាធារណជនមើលលក្ខខណ្ឌ និងទិន្នន័យស្តុក ប៉ុន្តែអនុញ្ញាតឱ្យកែប្រែឯកសារទាំងនេះតែចំពោះអ្នកដែលមាន `app_metadata.role = admin` ប៉ុណ្ណោះ។ អ្នកគ្រប់គ្រងអាចបន្ថែម កែ និងលុបជួរតារាងលក្ខខណ្ឌបាន; ការកែដំបូងនឹងរក្សាទុកទិន្នន័យដើមទៅ Supabase។ ការកំណត់ `user_metadata` មិនផ្ដល់សិទ្ធិ Admin ទេ។
 

@@ -406,9 +406,6 @@ const normalSessionStorageKey = "dragon-calculator-normal-session-v1";
 let currentUserRole = "viewer";
 let adminSession = null;
 let normalSession = null;
-let pendingLoginRequestId = null;
-let pendingLoginSession = null;
-let pendingLoginPollTimer = null;
 let feedbackAuthSession = null;
 let feedbackSubmissions = [];
 let feedbackSelectedSubmission = null;
@@ -2181,17 +2178,22 @@ const translations = {
     showPassword: "បង្ហាញពាក្យសម្ងាត់",
     hidePassword: "លាក់ពាក្យសម្ងាត់",
     adminLogin: "ចូលជា Super Admin",
-    normalNameLabel: "ឈ្មោះ",
+    normalNameLabel: "ឈ្មោះអ្នកប្រើ",
     normalPasswordLabel: "ពាក្យសម្ងាត់",
     normalLogin: "ចូលជា Normal User",
-    normalLoginRequest: "ស្នើសុំចូលប្រើ",
+    normalLoginRequest: "បង្កើតគណនី និងស្នើសុំចូលប្រើ",
     normalLoginChecking: "កំពុងផ្ទៀងផ្ទាត់គណនី...",
     normalLoginFailed: "មិនអាចចូលបានទេ។ សូមពិនិត្យឈ្មោះ និងពាក្យសម្ងាត់។",
+    normalLoginNotFound: "រកមិនឃើញគណនីនេះទេ។ សូមចុច «បង្កើតគណនី និងស្នើសុំចូលប្រើ» ខាងក្រោម។",
     normalLoginNotAuthorized: "គណនីនេះមិនមានសិទ្ធិ Normal User ទេ។",
     normalLoginRequestSending: "កំពុងស្នើសុំចូលប្រើ...",
     normalLoginRequestSent: "បានស្នើសុំចូលប្រើ។ សូមរង់ចាំ Super Admin អនុញ្ញាត។",
     normalLoginRequestDenied: "Super Admin បានបដិសេធសំណើចូលប្រើនេះ។",
     normalLoginRequestError: "មិនអាចស្នើសុំចូលប្រើបានទេ។",
+    normalLoginRequestExists: "ឈ្មោះអ្នកប្រើនេះមានរួចហើយ។ សូមចូលដោយប្រើឈ្មោះ និងពាក្យសម្ងាត់នេះ។",
+    normalLoginRequestInvalid: "សូមប្រើឈ្មោះអ្នកប្រើមិនលើស ៨០ តួអក្សរ និងពាក្យសម្ងាត់យ៉ាងតិច ៨ តួអក្សរ។",
+    normalLoginRequestUnavailable: "ប្រព័ន្ធចុះឈ្មោះមិនទាន់បានធ្វើបច្ចុប្បន្នភាពទេ។ សូមឱ្យ Admin deploy user-management Edge Function រួចសាកម្ដងទៀត។",
+    normalLoginApprovalPending: "សំណើនេះកំពុងរង់ចាំ Admin អនុញ្ញាត។",
     normalLogout: "ចាកចេញពី Normal User",
     normalLogoutError: "បានចាកចេញក្នុងឧបករណ៍នេះ ប៉ុន្តែមិនអាចបញ្ចប់ Session លើ Server បានទេ។",
     userManagementButton: "គ្រប់គ្រងអ្នកប្រើ",
@@ -2975,17 +2977,22 @@ const translations = {
     showPassword: "Show password",
     hidePassword: "Hide password",
     adminLogin: "Sign in as Super Admin",
-    normalNameLabel: "Name",
+    normalNameLabel: "Username",
     normalPasswordLabel: "Password",
     normalLogin: "Sign in as Normal User",
-    normalLoginRequest: "Request login",
+    normalLoginRequest: "Create account & request access",
     normalLoginChecking: "Verifying account...",
     normalLoginFailed: "Could not sign in. Check the name and password.",
+    normalLoginNotFound: "No account was found. Click “Create account & request access” below.",
     normalLoginNotAuthorized: "This account does not have Normal User access.",
     normalLoginRequestSending: "Sending login request...",
     normalLoginRequestSent: "Login request sent. Waiting for Super Admin approval.",
     normalLoginRequestDenied: "The Super Admin denied this login request.",
     normalLoginRequestError: "Could not send the login request.",
+    normalLoginRequestExists: "That username already exists. Sign in with that username and password.",
+    normalLoginRequestInvalid: "Use a username up to 80 characters and a password of at least 8 characters.",
+    normalLoginRequestUnavailable: "Account registration is not enabled on the server yet. Ask an administrator to deploy the updated user-management Edge Function.",
+    normalLoginApprovalPending: "This request is waiting for administrator approval.",
     normalLogout: "Sign out of Normal User",
     normalLogoutError: "Signed out on this device, but the server session could not be revoked.",
     userManagementButton: "Manage users",
@@ -3767,17 +3774,22 @@ const translations = {
     showPassword: "显示密码",
     hidePassword: "隐藏密码",
     adminLogin: "以超级管理员身份登录",
-    normalNameLabel: "姓名",
+    normalNameLabel: "用户名",
     normalPasswordLabel: "密码",
     normalLogin: "以普通用户身份登录",
-    normalLoginRequest: "申请登录",
+    normalLoginRequest: "创建账户并申请访问",
     normalLoginChecking: "正在验证账户……",
     normalLoginFailed: "无法登录。请检查姓名和密码。",
+    normalLoginNotFound: "未找到该账户。请点击下方的“创建账户并申请访问”。",
     normalLoginNotAuthorized: "此账户没有普通用户权限。",
     normalLoginRequestSending: "正在发送登录申请……",
     normalLoginRequestSent: "登录申请已发送，请等待超级管理员批准。",
     normalLoginRequestDenied: "超级管理员已拒绝此登录申请。",
     normalLoginRequestError: "无法发送登录申请。",
+    normalLoginRequestExists: "该用户名已存在，请使用该用户名和密码登录。",
+    normalLoginRequestInvalid: "用户名最多 80 个字符，密码至少 8 个字符。",
+    normalLoginRequestUnavailable: "服务器尚未启用账户注册。请管理员部署更新后的 user-management Edge Function。",
+    normalLoginApprovalPending: "此申请正在等待管理员批准。",
     normalLogout: "退出普通用户",
     normalLogoutError: "已在此设备退出，但无法撤销服务器会话。",
     userManagementButton: "用户管理",
@@ -5082,7 +5094,14 @@ async function submitNormalLogin(event) {
     roleDialog.close();
   } catch (error) {
     console.error("Normal User sign-in failed.", error);
-    normalLoginStatus.textContent = translate("normalLoginFailed");
+    const loginErrorMessages = {
+      login_request_pending: "normalLoginApprovalPending",
+      login_request_denied: "normalLoginRequestDenied",
+      normal_user_not_found: "normalLoginNotFound"
+    };
+    normalLoginStatus.textContent = translate(
+      loginErrorMessages[error.message] || "normalLoginFailed"
+    );
   } finally {
     normalLoginSubmit.disabled = false;
   }
@@ -5093,27 +5112,41 @@ async function submitNormalLoginRequest() {
   normalLoginRequestSubmit.disabled = true;
   normalLoginStatus.textContent = translate("normalLoginRequestSending");
   try {
-    const session = await requestNormalLogin(normalName.value, normalPassword.value);
-    const result = await requestUserManagement(
-      "request_login",
-      { action: "request_login" },
-      session.access_token
-    );
-    pendingLoginRequestId = result.request_id;
-    pendingLoginSession = {
-      ...session,
-      expires_at: Date.now() + Number(session.expires_in || 3600) * 1000
-    };
+    await requestNormalRegistration(normalName.value, normalPassword.value);
     normalPassword.value = "";
     normalLoginStatus.textContent = translate("normalLoginRequestSent");
-    startPendingLoginPolling();
   } catch (error) {
     console.error("Normal User login request failed.", error);
-    normalLoginStatus.textContent = translate("normalLoginRequestError");
+    normalLoginStatus.textContent = error.message === "user_name_exists"
+      ? translate("normalLoginRequestExists")
+      : error.message === "invalid_user_input"
+      ? translate("normalLoginRequestInvalid")
+      : error.message === "unauthorized"
+      ? translate("normalLoginRequestUnavailable")
+      : translate("normalLoginRequestError");
   } finally {
     normalLoginRequestSubmit.disabled = false;
   }
+}
 
+async function requestNormalRegistration(name, password) {
+  const settings = getInventorySupabaseSettings();
+  if (!settings) throw new Error("Supabase is not configured");
+  const response = await fetch(`${settings.projectUrl}/functions/v1/user-management`, {
+    method: "POST",
+    headers: {
+      apikey: settings.publishableKey,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      action: "register_request",
+      username: name.trim(),
+      password
+    })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(String(result.error || "registration_failed"));
+  return result;
 }
 
 async function requestNormalLogin(name, password) {
@@ -5142,46 +5175,6 @@ async function requestNormalLogin(name, password) {
     throw new Error("Normal User login did not return a valid session");
   }
   return result;
-}
-
-function clearPendingLoginPolling() {
-  if (pendingLoginPollTimer) window.clearInterval(pendingLoginPollTimer);
-  pendingLoginPollTimer = null;
-}
-
-async function pollPendingLoginRequest() {
-  if (!pendingLoginRequestId || !pendingLoginSession) return;
-  try {
-    const result = await requestUserManagement(
-      "login_status",
-      { action: "login_status", request_id: pendingLoginRequestId },
-      pendingLoginSession.access_token
-    );
-    if (result.status === "approved") {
-      clearPendingLoginPolling();
-      saveNormalSession(pendingLoginSession);
-      pendingLoginRequestId = null;
-      pendingLoginSession = null;
-      setCurrentUserRole("normal");
-      roleDialog.close();
-      normalLoginStatus.textContent = "";
-    } else if (result.status === "denied") {
-      clearPendingLoginPolling();
-      pendingLoginRequestId = null;
-      pendingLoginSession = null;
-      normalLoginStatus.textContent = translate("normalLoginRequestDenied");
-    }
-  } catch (error) {
-    console.error("Could not check the login request.", error);
-  }
-}
-
-function startPendingLoginPolling() {
-  clearPendingLoginPolling();
-  void pollPendingLoginRequest();
-  pendingLoginPollTimer = window.setInterval(() => {
-    void pollPendingLoginRequest();
-  }, 3000);
 }
 
 async function signOutAdmin() {
